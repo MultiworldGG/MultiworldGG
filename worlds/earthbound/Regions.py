@@ -8,13 +8,9 @@ if TYPE_CHECKING:
 
 class EBLocation(Location):
     game: str = "EarthBound"
-    region: str
-
-    def __init__(self, player: int, name: str = " ", address: Optional[int] = None, parent=None):
-        super().__init__(player, name, address, parent)
 
 
-def init_areas(world: "EarthBoundWorld", locations: List[LocationData]) -> None:
+def init_areas(world: "EarthBoundWorld", locations: list[LocationData]) -> None:
     multiworld = world.multiworld
     player = world.player
 
@@ -84,7 +80,7 @@ def init_areas(world: "EarthBoundWorld", locations: List[LocationData]) -> None:
         ])
     multiworld.regions += regions
 
-def connect_area_exits(world):
+def connect_area_exits(world: "EarthBoundWorld"):
     multiworld = world.multiworld
     player = world.player
 
@@ -233,7 +229,6 @@ def connect_area_exits(world):
 
 def create_location(player: int, location_data: LocationData, region: Region) -> Location:
     location = EBLocation(player, location_data.name, location_data.code, region)
-    location.region = location_data.region
 
     return location
 

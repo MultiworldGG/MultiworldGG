@@ -102,6 +102,7 @@ class GrinchClient(BizHawkClient):
     randomize_mission_items: bool = False
     randomize_sleigh_parts: bool = False
     supadow_minigames: int = 0
+    language: int = 0
     #yes
 
     def __init__(self):
@@ -116,6 +117,7 @@ class GrinchClient(BizHawkClient):
         self.teleport_multibind = False
         self.randomize_mission_items = False
         self.randomize_sleigh_parts = False
+        self.language = 0
         self.supadow_minigames = 0
 
     async def validate_rom(self, ctx: "BizHawkClientContext") -> bool:
@@ -180,6 +182,7 @@ class GrinchClient(BizHawkClient):
                 self.randomize_mission_items = bool(ctx.slot_data["randomize_mission_items"])
                 self.randomize_sleigh_parts = bool(ctx.slot_data["randomize_sleigh_parts"])
                 self.supadow_minigames = bool(ctx.slot_data["supadow_minigames"])
+                self.language = bool(ctx.slot_data["language"])
                 self.unique_client_id = self._get_uuid()
                 # logger.info(
                 #     "You are now connected to the client. "
@@ -237,8 +240,8 @@ class GrinchClient(BizHawkClient):
                 ):
                     Utils.async_start(self.ring_link_input(args["data"]["amount"], ctx), "Grinch - SyncEggs")
 
-    async def set_auth(self, ctx: "BizHawkClientContext") -> None:
-        await ctx.get_username()
+    # async def set_auth(self, ctx: "BizHawkClientContext") -> None:
+    #     await ctx.get_username()
 
     async def game_watcher(self, ctx: "BizHawkClientContext") -> None:
         from CommonClient import logger
@@ -265,6 +268,7 @@ class GrinchClient(BizHawkClient):
             await self.option_handler(ctx)
             await self.constant_address_update(ctx)
             await self.supadow_handler(ctx)
+            # await self.language_select(ctx) # TODO Re-enable until you figure out offsets for grinch table for dedicated language
             # await self.funny_secret_goal(ctx)
             #await self.adjust_damage_rate(ctx)
 
@@ -745,7 +749,7 @@ class GrinchClient(BizHawkClient):
                 [(0x08FA20, int(1).to_bytes(1, "little"), "MainRAM")],
             )
             if not self.menu_log:
-                print("Currently in menu screen")
+                # print("Currently in menu screen")
                 self.menu_log = True
             self.ingame_log = False
             self.cutscene_goo_log = False
@@ -780,10 +784,16 @@ class GrinchClient(BizHawkClient):
             # Update the previous map we were on to be the current map.
             self.last_map_location = ingame_map_id
 
+        curr_region_data = ALL_REGIONS_INFO[await self.get_current_region()]
+
+        death_cutscene: int = int.from_bytes((await bizhawk.read(ctx.bizhawk_ctx,
+        [(curr_region_data.map_table_addr + DEATHLINK_CHECK_OFFSET,
+                                                                      1, "MainRAM")]))[0], "little")
+
         # Add failsafe for goal region to ensure it is able to trigger goal
-        if await self.loading_state(ctx) and not ingame_map_id == 0x3E:
+        if await self.loading_state(ctx) and not ingame_map_id == 0x3E and not self.is_grinch_dead and death_cutscene != 2:
             if not self.cutscene_goo_log:
-                print("Currently in cutscene or goo")
+                # print("Currently in cutscene or goo")
                 self.cutscene_goo_log = True
             self.ingame_log = False
             self.menu_log = False
@@ -804,7 +814,7 @@ class GrinchClient(BizHawkClient):
 
         if demo_mode == 1:
             if not self.demo_log:
-                print("Connected in demo mode, warping back to main menu")
+                # print("Connected in demo mode, warping back to main menu")
                 self.demo_log = True
             await bizhawk.write(
                 ctx.bizhawk_ctx,
@@ -820,7 +830,7 @@ class GrinchClient(BizHawkClient):
             return False
 
         if not self.ingame_log:
-            print("You can now start sending locations from the Grinch!")
+            # print("You can now start sending locations from the Grinch!")
             self.ingame_log = True
             self.cutscene_goo_log = False
             self.menu_log = False
@@ -1085,14 +1095,18 @@ class GrinchClient(BizHawkClient):
                 continue
 
     async def check_grinch_alive(self, ctx: "BizHawkClientContext"):
+        # This constantly checks if grinch dies at any moment in the game.
         reg_name = await self.get_current_region()
         if not reg_name:
+            # print("not reg_name")
             return
         elif self.is_grinch_dead:
+            # print("if grinch dead")
             return
 
         curr_region_data = ALL_REGIONS_INFO[reg_name]
         if not curr_region_data.allow_deathlink:
+            # print("not in valid death region")
             return
 
         death_cutscene: int = int.from_bytes((await bizhawk.read(ctx.bizhawk_ctx,
@@ -1102,24 +1116,46 @@ class GrinchClient(BizHawkClient):
         loading_goo: int = int.from_bytes((await bizhawk.read(ctx.bizhawk_ctx,
                                                                  [(0x010094, 1, "MainRAM")]))[0], "little")
 
-        if not await self.paused_state(ctx) and death_cutscene == 2 and not self.is_grinch_dead:
+        in_cutscene: int = int.from_bytes((await bizhawk.read(ctx.bizhawk_ctx,
+                [(0x01009E, 1, "MainRAM")]))[0], "little")
+
+        # print("actively checking deaths")
+
+        if death_cutscene == 2 and not self.is_grinch_dead and in_cutscene:
+            # print("grinch died1")
             self.is_grinch_dead = True
             await ctx.send_death(ctx.player_names[ctx.slot] + " could not fight off the Christmas cheer...")
             await self.kill_grinch(ctx)
 
     async def kill_grinch(self, ctx: "BizHawkClientContext"):
+        # This triggers grinch's deaths ingame
         reg_name = await self.get_current_region()
         if not (await self.ingame_checker(ctx) and reg_name):
+            # print("not currently ingame")
             return
 
         curr_region_data = ALL_REGIONS_INFO[reg_name]
+        death_cutscene: int = int.from_bytes((await bizhawk.read(ctx.bizhawk_ctx,
+                                                                 [(
+                                                                      curr_region_data.map_table_addr + DEATHLINK_CHECK_OFFSET,
+                                                                      1, "MainRAM")]))[0], "little")
+        in_cutscene: int = int.from_bytes((await bizhawk.read(ctx.bizhawk_ctx,
+                [(0x01009E, 1, "MainRAM")]))[0], "little")
+
         if not curr_region_data.allow_deathlink:
+            # print("not in approved region")
             return
 
+        if death_cutscene == 0 and not self.loading_state:
+            return
+        # print(death_cutscene)
+
         if await self.paused_state(ctx): # or await self.loading_state(ctx):
+            # print("in a paused state")
             return
 
         # Update the Health Address to X amount and DeathLink Trigger to 0
+        # print("grinch should be dying!")
         self.is_grinch_dead = True
         await bizhawk.write(
             ctx.bizhawk_ctx,
@@ -1132,6 +1168,7 @@ class GrinchClient(BizHawkClient):
             [(curr_region_data.map_table_addr + DEATHLINK_REGION_OFFSET, int(death_init_val+0x40).to_bytes(1, "little"), "MainRAM"),],
         )
 
+        # print("waiting for grinch death cutscene to complete")
         await self.wait_for_grinch_alive(ctx)
 
     async def adjust_damage_rate(self, ctx: "BizHawkClientContext"):
@@ -1141,20 +1178,26 @@ class GrinchClient(BizHawkClient):
         )
 
     async def wait_for_grinch_alive(self, ctx: "BizHawkClientContext"):
+        # While the grinch is in the death cutscene animation, we wait until he is
+        # ready to receive another death without breaking anything.
         curr_region_data = ALL_REGIONS_INFO[await self.get_current_region()]
 
         death_cutscene: int = int.from_bytes((await bizhawk.read(ctx.bizhawk_ctx,
         [(curr_region_data.map_table_addr + DEATHLINK_CHECK_OFFSET,
                                                                       1, "MainRAM")]))[0], "little")
 
+
         while death_cutscene == 2 and not await self.paused_state(ctx):
+            # print("currently in death cutscene")
             await asyncio.sleep(3.0)
             death_cutscene: int = int.from_bytes((await bizhawk.read(ctx.bizhawk_ctx,
                                                                      [(
                                                                           curr_region_data.map_table_addr + DEATHLINK_CHECK_OFFSET,
                                                                           1, "MainRAM")]))[0], "little")
 
+        # print("grinch is no longer dead")
         self.is_grinch_dead = False
+        # await self.check_grinch_alive(ctx)
 
     async def loading_state(self, ctx: "BizHawkClientContext"):
         loading_goo: int = int.from_bytes((await bizhawk.read(ctx.bizhawk_ctx,
@@ -1170,6 +1213,27 @@ class GrinchClient(BizHawkClient):
                 [(0x0952A5, 1, "MainRAM")]))[0], "little")
         # This function returns true if the player is paused
         return is_game_paused > 0
+
+    async def language_select(self, ctx: "BizHawkClientContext"):
+        ingame_map_id = await self.get_current_map_id(ctx)
+        # print("Got map ID:", ingame_map_id)
+        language_address_value: int = int.from_bytes((await bizhawk.read(ctx.bizhawk_ctx,
+                [(0x010093, 1, "MainRAM")]))[0], "little")
+
+        # print(language_address_value)
+        if (self.ingame_checker or ingame_map_id in [0,3]) and language_address_value != self.language:
+                # print(self.language)
+                await bizhawk.write(
+                    ctx.bizhawk_ctx,
+                    [(0x010093, self.language.to_bytes(1, "little"), "MainRAM"), ],)
+                if ingame_map_id == 0:
+                    await bizhawk.write(
+                        ctx.bizhawk_ctx,
+                        [(MAP_REGION_ADDR, int(3).to_bytes(1, "little"), "MainRAM")], )
+                await bizhawk.write(
+                    ctx.bizhawk_ctx,
+                    [(TRIGGER_PLAYER_TELEPORT, int(1).to_bytes(1, "little"), "MainRAM")],)
+
 
     async def randomize_music(self, ctx: "BizHawkClientContext"):
         from CommonClient import logger

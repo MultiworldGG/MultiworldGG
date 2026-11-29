@@ -57,6 +57,7 @@ class EBWeb(WebWorld):
     option_groups = eb_option_groups
     # option_presets = eb_option_presets
 
+
 class EBItem(Item):
     game: str = "EarthBound"
 
@@ -71,6 +72,7 @@ class EarthBoundWorld(World):
     required_client_version = (0, 5, 0) 
 
     item_name_to_id = {item: data.code for item, data in item_table.items() if data.code}
+    disable_ut = True
     location_name_to_id = location_ids
     item_name_groups = get_item_names_per_category()
     location_name_groups = location_groups
@@ -97,7 +99,6 @@ class EarthBoundWorld(World):
         self.progressive_filler_guns: int = 0
         self.progressive_filler_bracelets: int = 0
         self.progressive_filler_other: int = 0
-        self.world_version: str = world_version
         self.armor_list = Dict[str, EBArmor]
         self.weapon_list = Dict[str, EBWeapon]
         self.boss_slots = Dict[str, SlotInfo]

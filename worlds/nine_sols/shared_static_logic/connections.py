@@ -1482,7 +1482,7 @@ connections_data = [
     { "from": "BR - Gauntlet Part 2 (Before Laser Hallway)", "to": "BR - Gauntlet Part 2 (After Laser Hallway)", "requires": [
         { "item": "Wall Climb" } # much longer green wall, so there's finally no alternative to WC
     ] },
-    { "from": "BR - Gauntlet Part 2 (After Laser Hallway)", "to": "BR - After Gauntlet", "requires": [
+    { "from": "BR - Gauntlet Part 2 (After Laser Hallway)", "to": "BR - Finished Gauntlet", "requires": [
         # remaining Part 2 platforming is all doable with AD, among other stuff, but AD is hard-required later
         { "item": "Wall Climb" }, { "item": "Tai-Chi Kick" }, # the start of Part 3 immediately requires WC AND TCK
         # it is possible to replace the TCK with a "triple jump" (CL, LS vault, CL again) but you need to carry
@@ -1495,7 +1495,12 @@ connections_data = [
         # wall slide *almost* works here, but unless you get a really fast slide Yanlao will just shoot you off
         # WC AND AD are required yet again when the very end of Part 4 puts a vertical laser between green walls
     ] }, # surprisingly, logic level makes no difference here
+    { "from": "BR - Finished Gauntlet", "to": "BR - After Gauntlet", "requires": [] }, # simply walk out
+    # This distinction between Finished and After is important because in ER,
+    # you can reach After Gauntlet without doing the Gauntlet first.
+    { "from": "BR - After Gauntlet", "to": "BR - Root Node", "requires": [] }, # shortcut door, matters in ER
     { "from": "BR - After Gauntlet", "to": "BR - Inside Vault", "requires": [
+        { "region": "BR - Finished Gauntlet" }, # due to ER, we need to explicitly require actually finishing the gauntlet
         # Locks 1 and 2 are on the critical path itemless
         # Lock 3 requires CL OR AD (use the rising platform for AD)
         # Lock 4 requires clearing the shielded enemies; there are many options here but
@@ -1653,6 +1658,17 @@ connections_data = [
         ] } ]
     },
     { "from": "AM - Above Root Node", "to": "AM - Upper Right Exit", "requires": [ { "item": "Grapple" } ] },
+    { # matters in ER
+        "from": "AM - Upper Right Exit", "to": "AM - Above Root Node",
+        "requires": [{"item": "Grapple"}], # the intended zipline
+        "medium_requires": [{"item": "Trick - Bow Hover"}],
+    },
+    # AD or CL while blindly holding left does get you past the spikes onto one of the lower platforms,
+    # which is technically not the same region as ARN, even if CL makes it easy to climb back up to ARN.
+    {"from": "AM - Upper Right Exit", "to": "AM - Behind One-Way Barrier Next To Root Node", "requires": [{"anyOf": [
+        {"item": "Air Dash"},
+        {"item": "Cloud Leap"}
+    ]}]}, # can also single jump and fall precisely in the dark, but I'd rather not include that
     {
         "from": "AM - Highest Light Spinner", "to": "AM - Upper Right Exit",
         "medium_requires": [{ "item": "Trick - Bow Hover" }],
@@ -1952,6 +1968,7 @@ connections_data = [
         { "anyOf": [ { "item": "Wall Climb" }, { "item": "Cloud Leap" } ] }
     ] },
     { "from": "UC - Camp", "to": "Lieguan Arena", "requires": [] },
+    {"from": "Lieguan Arena", "to": "UC - Camp", "requires": []},
 
     { "from": "Lieguan Arena", "to": "Galactic Dock - Left Exit", "requires": [], "portal_name": "PBV_EAST_RIGHT_PORTAL" }, # TODO: combat logic?
     # one-way connection, so this reverse connection is logically redundant / only here to get ER'd
@@ -2340,11 +2357,24 @@ connections_data = [
     # this is where the LS shenanigans end for our ST logic, because on UCP there's no way to set up another LS without CL
     # (...except carrying qi all the way up here from outside ST lol)
     { "from": "Sky Tower - Upper Checkpoint Platform", "to": "Sky Tower - Lower Checkpoint Platform", "requires": [] }, # fall
-    { "from": "Sky Tower - Upper Checkpoint Platform", "to": "Sky Tower - Stowaway", "requires": [
-        { "item": "Cloud Leap" },
-        { "item": "Wall Climb" },
-        { "anyOf": [{ "item": "Air Dash" }, { "item": "Ledge Grab" }] }
-    ] },
+    {
+        "from": "Sky Tower - Upper Checkpoint Platform", "to": "Sky Tower - Stowaway",
+        "requires": [
+            { "item": "Cloud Leap" }, # several of the little toggling platforms are spaced for CL
+            { "item": "Wall Climb" }, # the green wall before the final ropes is mandatory
+            # What's less clear-cut is how to get past the long red rope in the middle of the toggling platforms
+            { "anyOf": [
+                { "item": "Air Dash" }, # the intended solution is of course dashing through it
+                { "item": "Ledge Grab" } # you can also fall below the rope, Cloud Leap around the other side of it, and grab onto the next platform
+                # apparently this is possible with CL only, but I need CL + LG to make it feasible
+            ] }
+        ],
+        "medium_requires": [ # an alternative solution to the long red rope is bow hovering between two of the toggling platforms below it
+            {"item": "Trick - Bow Hover"},
+            {"item": "Cloud Leap"},
+            { "item": "Wall Climb" }, # the green wall before the final ropes is still mandatory
+        ],
+    },
     { "from": "Sky Tower - Stowaway", "to": "Sky Tower - Upper Checkpoint Platform", "requires": [] }, # fall
     {
         "from": "Sky Tower - Stowaway", "to": "Sky Tower - Upper Exit & Root Node",
@@ -2588,6 +2618,7 @@ connections_data = [
         ]
     },
     { "from": "ED (Passages) - Outside Tianshou Arena", "to": "ED (Passages) - Between Root Node & Tianshou Arena", "requires": [] }, # shortcut rope
+    { "from": "ED (Passages) - Between Root Node & Tianshou Arena", "to": "ED (Passages) - Around Root Node", "requires": [] }, # shortcut elevator
     {
         "from": "ED (Passages) - Between Root Node & Tianshou Arena", "to": "ED (Passages) - Outside Tianshou Arena",
         "ls_requires": [{ "item": "Cloud Leap" }, { "item": "Ledge Grab" }] # triple jump
@@ -2655,9 +2686,11 @@ connections_data = [
     { "from": "ED (Passages) - Outside Tianshou Arena", "to": "ED (Passages) - Tianshou Arena", "requires": [
         { "item": "Mystic Nymph: Scout Mode" } # to disable the triple pink waterfall
     ] },
+    { "from": "ED (Passages) - Tianshou Arena", "to": "ED (Passages) - Outside Tianshou Arena", "requires": [] }, # walk out
     { "from": "ED (Passages) - Tianshou Arena", "to": "ED (Passages) - Upper Elevator", "requires": [
         { "item": "Cloud Leap" }, { "item": "Grapple" } # after defeating Tianshou
     ] },
+    { "from": "ED (Passages) - Upper Elevator", "to": "ED (Passages) - Tianshou Arena", "requires": [] }, # fall down
     { "from": "ED (Passages) - Upper Elevator", "to": "ED (Passages) - Upper Right Exit", "requires": [] }, # one-way door
     # in most speedruns, the rope storage setup known as "miner skip" is all about teleporting past ^this door
     { "from": "ED (Passages) - Upper Right Exit", "to": "ED (Passages) - Laser Gauntlet", "requires": [ { "item": "Tai-Chi Kick" } ] },
@@ -2698,7 +2731,7 @@ connections_data = [
     },
     {
         "from": "ED (Living Area) - Root Node & Lower Elevator", "to": "ED (Living Area) - East Building Rooftops",
-        "ls_requires": [{ "item": "Ledge Grab" }] # wal; slide even longer
+        "ls_requires": [{ "item": "Ledge Grab" }] # wall slide even longer
     },
     { "from": "ED (Living Area) - East Building Interior Part 1", "to": "ED (Living Area) - East Building Interior Part 2", "requires": [
         { "item": "Cloud Leap" }
@@ -2725,6 +2758,7 @@ connections_data = [
         { "item": "Cloud Leap" }, { "item": "Ledge Grab" }
     ] },
     { "from": "ED (Living Area) - Opera Theater Roofs", "to": "ED (Living Area) - East Building Rooftops", "requires": [] }, # fall
+    { "from": "ED (Living Area) - East Building Rooftops", "to": "ED (Living Area) - East Building Interior Part 1", "requires": [] }, # fall
     {
         "from": "ED (Living Area) - East Building Rooftops", "to": "ED (Living Area) - East Building Rooftops Chest",
         "requires": [{ "item": "Mystic Nymph: Scout Mode" }], # to lower rope

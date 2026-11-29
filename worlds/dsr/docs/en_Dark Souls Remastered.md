@@ -10,24 +10,22 @@ See full instructions on [the setup page](/tutorial/Dark%20Souls%20Remastered/se
 
 ## What does randomization do to this game?
 
-1. Every loose item on the ground, and potentially fog walls, are "locations" or "checks".
-   Some guaranteed drops are also locations, in addition to the White Sign Soapstone location from the first Solaire encounter.
-   All items in those locations will be shuffled into the randomized multiworld Item Pool.
+1. Treasure chest loot, loot found on corpses, most shop inventories, one-time enemy drops, boss drops, and passing through fog walls, can be "locations" or "checks".
+   Depending on options, items in those locations will be shuffled into the randomized multiworld Item Pool.
    This means they can be found elsewhere, and that the items at those locations will themselves be replaced by other items in the Item Pool.
 
-2. All keys and progression items (e.g. Lordvessel) will be forced into the Item Pool, unless they drop or are shoppable from non-randomized locations.
-
-3. Undead Asylum is only partially randomized. This is intended behavior so as to not put the player into BK mode immediately.
+2. Undead Asylum is only partially randomized. This is intended behavior so as to not put the player into BK mode immediately.
    The keys and Estus flask are not randomized, but class equipment can be, depending on your settings.
    The only randomized ground item in the AP item pool is the one by the stairs to the exit.
+
+3. By default, fog walls are locked until you get their keys (see [below](#isnt-the-game-extremely-open-from-the-start-what-is-fogwall-sanity))
 
 4. By default, the starting equipment for each class is randomized. This can be
    disabled by setting "Randomize Starting Loadout" to false.
 
-5. By setting the "Upgraded Weapons Percentage", you can randomize whether the
-   weapons you find will be upgraded and/or infused.
+5. There are options for "Progressive Soul Multipliers", "Progressive Weight Reducers", and "Progressive Incoming Weapon Upgrades" to modify soul drops, equipment weight, and received weapon upgrade levels as you receive these items, or you can set fixed multipliers or upgrade levels instead. See the settings for more details.
 
-6. You can exclude some locations from being randomized at all using specific options.
+6. You can optionally limit the number of AP checks the game has by turning off shuffling of certain regions (`include_dlc`, `include_pw`, `include_gh`) or either unshuffling or only locally shuffling certain categories of check (e.g `corpse_filler_item_shuffle`, `mimic_drop_shuffle`, etc).
 
 There are also options that can make playing the game more convenient or
 bring a new experience, like removing start requiements for spells or weapons.
@@ -35,19 +33,19 @@ Check the options for more.
 
 ## How is the item pool constructed?
 * Item Pool is currently constructed as follows:
-    1. First all items in locations which were randomized are added to the pool.
+    1. First all items in locations which were randomized to AP are added to the pool.
     2. Then, key items and embers will replace any filler items. This includes any "Fog Wall Keys", if either `fogwall_sanity` option is on. This includes the three living Firekeepers' Souls.
     3. Then, Guaranteed items are added to the pool.
-    4. If there are any Filler or Junk items left over, they are replaced with Souls of a Proud Knight (2000 souls each).
-* If locations are excluded and excluded_locations_behavior is set to "do_not_randomize", then the items in those locations will not be added to the pool, and those locations will have their vanilla items. Even with `fogwall_sanity` on, fog walls excluded in this manner this will provide no item, as fog walls do not provide items in the base game.
+    4. If any of the options which create Progressive upgrades (soul multiplier, weight reducers, or incoming weapon upgrades) are configured with non-zero `_steps`, then those will be added to the pool. To make room for them, minor Soul items will be removed as needed. If there were not enough minor souls, then a percentage of armor, consumable, shield, upgrade material, then weapon items will be removed (in that order).
+    5. If there are any Filler or Junk items left over, they are replaced with Souls of a Proud Knight (2000 souls each).
 
 ## What's the goal?
 
 That depends on your choice of `goal_condition`.
 If you choose `gwyn`, it is to defeat Gwyn, which will require opening the path to his arena (by finding the lordvessel & 4 lord souls, which are randomized into the pool) and defeating him.
-If you choose `all_bosses`, it is to defeat all 26 bosses.
+If you choose `all_bosses`, it is to defeat all 26 bosses. If you have limited your regions by turning off `include_dlc` and/or `include_pw`, then those 4 and/or 1 bosses will not be required to goal.
 If you choose `manus`, it is to defeat Manus, Father of the Abyss in the Artorias of the Abyss DLC (which is included in Remastered).
-If you choose `ornstein_and_smough`, it is to defeat Ornstein and Smough in Anor Londo (recommended for short syncs). Note: You should exclude at least the `After O+S` location group if choosing this option. This will exclude all post-lordvessel checks, and the DLC.
+If you choose `ornstein_and_smough`, it is to defeat Ornstein and Smough in Anor Londo (recommended for short syncs). Choosing this option also excludes all checks that would require the Lordvessel in vanilla (including the DLC). If `logic_to_access_catacombs` is also set to `ornstein_and_smough`, the catacombs will be unshuffled as well.
 
 ## Isn't the game extremely open from the start? What is fogwall sanity?
 
@@ -62,30 +60,25 @@ Passing through them will also count as a location or "check".
 
 ## Do I have to check every item in every area?
 
-By default, you will have to check every non-missable item.
+By default, you will have to check every non-missable item, and kill most one-time enemies with drops.
 This does not include failable quests or other missable items.
 
 ## What if I don't want to do the whole game?
 
-If you want a shorter DSR randomizer experience, you can exclude certain locations
-from containing progression items. By default, the items from those regions will
-still be included in the randomization pool, but none of them will be mandatory.
-However, you can set the `Excluded Location Behavior` option to `do_not_randomize`
-in order to have their items not in the item pool and have them not impacted by AP randomization at all.
+If you want a shorter DSR randomizer experience, there are several ways to do so.
+You can choose the `ornstein_and_smough` goal, which will make your goal faster and
+also remove all post-lordvessel locations from the game. You can also configure
+`Item Pickup Shuffling`  and other `Shuffling`-type groups of options, to limit
+what categories of locations will be created as valid AP locations.
+For example, you can change `corpse_filler_item_shuffle` to `false` or `local_only`, 
+and all corpses in DSR that have filler (in vanilla) will be unrandomized or shuffled
+locally only, respectively. This reduces the check count significantly, and can result 
+in a much faster game.
 
-Besides excluding individual locations, you can exclude whole regions via the [Location Groups](#Location-Groups) listed below.
-
-For example, the following configuration will not require you to do the DLC, The Great Hollow, or Ash Lake:
-
-```yaml
-  # Exclude DLC and out-of-the-way regions
-  exclude_locations:
-    ["All DLC regions", "Ash Lake", "The Great Hollow"]
-```
+You can also "exclude" whole regions or categories of locations via the [Location Groups](#Location-Groups) listed below, which will make them guaranteed to not contain items tagged as Useful or Progression.
 
 ## Artificial Logic Without Fogwall Locking
-* If you disable the options for fogwall or boss fogwall locking, some artificial "logic" is introduced to limit the number of items that are "in logic" extremely early. This does not affect actual access, but affects what the randomizer considers "logically possible" to access at any point. Such rules are listed below:
-* Access to the Great Hollow is behind Blighttown access + Lordvessel item.
+* If you disable the options for fogwall or boss fogwall locking, some artificial "logic" is introduced to limit the number of items that are "in logic" extremely early. This does not affect actual access, but affects what the randomizer considers "logically possible" to access at any point. The only such rule are listed below:
 * Access to New Londo Ruins Door to the Seal + Lower New Londo Ruins from Upper New Londo Ruins requires access to being able to defeat Ornstein and Smough (in addition to having the Key to the Seal - the default rule).
 
 ## How do I read the location names?
@@ -127,7 +120,7 @@ CotA - Chasm of the Abyss
 
 
 ## Location Groups
-By Category of check:
+### Location Groups By Category of check:
 Fog Walls (17)
 Boss Fog Walls (22)
 Shop Basic Items (96)
@@ -152,7 +145,7 @@ Frozen Blacksmiths (5)
 Corpse Ring Items (7)
 Npc Prog Items (2)
 
-By region:
+### Location Groups By Region:
 2 Merchants - Bottomless Box (1)
 3 Blacksmiths - Smithboxen (2)
 4 Merchants - Repairbox (1)

@@ -316,6 +316,13 @@ ALL_LOCATIONS_INFO: dict[str, GrinchLocationInfo] = {
                 grinch_items.moves.MAX,
             ],
         ],
+        advanced_location_access=[
+            [
+                grinch_items.gadgets.ROTTEN_EGG_LAUNCHER,
+                grinch_items.gadgets.OCTOPUS_CLIMBING_DEVICE,
+                grinch_items.moves.PANCAKE,
+            ],
+        ]
     ),
     "WF - Squashing All Gifts": GrinchLocationInfo(
         location_access=[
@@ -1836,6 +1843,36 @@ ALL_LOCATIONS_INFO: dict[str, GrinchLocationInfo] = {
         ],
     ),
     "MC - Interact with the Telescope": GrinchLocationInfo(
+        location_access=[
+            [],
+        ],
+    ),
+    "MC - Odio a los Whos!": GrinchLocationInfo(
+        location_access=[
+            [],
+        ],
+    ),
+    "MC - Odio la Navidad!": GrinchLocationInfo(
+        location_access=[
+            [],
+        ],
+    ),
+    "MC - Mi corazon es como un guisante!": GrinchLocationInfo(
+        location_access=[
+            [],
+        ],
+    ),
+    "MC - Je deteste les Whos!": GrinchLocationInfo(
+        location_access=[
+            [],
+        ],
+    ),
+    "MC - Je deteste Noel!": GrinchLocationInfo(
+        location_access=[
+            [],
+        ],
+    ),
+    "MC - Mon coeur est comme un petit pois!": GrinchLocationInfo(
         location_access=[
             [],
         ],

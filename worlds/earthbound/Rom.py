@@ -686,7 +686,7 @@ def patch_rom(world: "EarthBoundWorld", rom: LocalRom, player: int) -> None:
     rom.write_bytes(0x17FD00, world.credits_player)
     rom.write_bytes(0x155027, world.badge_name)
     rom.write_bytes(0x17FD50, struct.pack("H", world.multiworld.players))
-    rom.write_bytes(0x3FF0A0, world.world_version.encode("ascii"))
+    rom.write_bytes(0x3FF0A0, world_version.encode("ascii"))
     display_version = text_encoder(world_version, 15)
     display_version.extend([0x02])
     rom.write_bytes(0x3CFFBF, display_version)
@@ -837,9 +837,9 @@ def get_base_rom_bytes(file_name: str = "") -> bytes:
 
 
 def get_base_rom_path(file_name: str = "") -> str:
-    options: settings.Settings = settings.get_settings()
+    from worlds.earthbound import EarthBoundWorld
     if not file_name:
-        file_name = options["earthbound_options"]["rom_file"]
+        file_name = EarthBoundWorld.settings.rom_file
     if not os.path.exists(file_name):
         file_name = Utils.user_path(file_name)
     return file_name

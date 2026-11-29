@@ -651,6 +651,17 @@ class FasterRunSpeed(CemuChoice):
     ]
 
 
+class LocalFill(Range):
+    """
+    Choose the percentage of your non-progression items that will be kept local.
+    """
+    internal_name = "local_fill"
+    display_name = "Local Fill Percent"
+    range_start = 0
+    range_end = 99
+    default = 0
+
+
 class IncludeCollectopediaLocations(DefaultOnToggle):
     """Allows you to get items from collectopedia entries and adds those locations to the pool"""
     display_name = "Include Collectopedia Locations"
@@ -918,6 +929,17 @@ class IncludeBlueprints(CemuChoice):
     ]
 
 
+class BattleItemRatio(Range):
+    """
+    Transforms a percentage of the gear items into battle items.
+     Recommended values are < 15.
+    """
+    display_name = "Battle Item Ratio"
+    default = 7
+    range_start = 0
+    range_end = 99
+
+
 class IncludeCharacterLevel(CemuChoice):
     """Connects your logic level to your character level. This disables the normal way to increase your level.
      Dont enable if Logic Level Steps is disabled."""
@@ -1050,6 +1072,7 @@ class HiddenPriorityLocations(PriorityLocations):
 class XenobladeXOptions(PerGameCommonOptions):
     # Game
     death_link: DeathLink
+    local_fill: LocalFill
 
     # Locations
     clp: IncludeCollectopediaLocations
@@ -1075,6 +1098,7 @@ class XenobladeXOptions(PerGameCommonOptions):
     skaug: IncludeSkellAugments
     impit: IncludeImportantItems
     # blp: IncludeBlueprints
+    battle_item_ratio: BattleItemRatio
     character_level: IncludeCharacterLevel
 
     # Logic
@@ -1163,6 +1187,7 @@ option_groups: list[OptionGroup] = [
         IncludeSkellAugments,
         IncludeImportantItems,
         # IncludeBlueprints,
+        BattleItemRatio,
         IncludeCharacterLevel,
     ]),
     OptionGroup("Logic", [

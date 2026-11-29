@@ -35,8 +35,8 @@ def adjust_options(world):
     if world.options.min_custom_goal_cost > tot_coins:
         world.options.min_custom_goal_cost.value = tot_coins
 
-    if world.options.swimming.value == 0:
-        world.options.precisejumps.value = 0
+    # if world.options.swimming.value == 0:
+    #     world.options.precisejumps.value = 0
 
     if world.options.cassette_logic.value == 0:
         world.options.extra_cassettes.value = 0
@@ -282,8 +282,7 @@ class AppleBasket(Toggle):
 
 
 class PreciseJumps(Toggle):
-    """Only available when Swimming is enabled.
-    When this option is enabled, the logic will expect you to reach locations that require precise jumps"""
+    """When this option is enabled, the logic will expect you to reach locations that require precise jumps"""
     display_name = "Precise Jumps"
 
 

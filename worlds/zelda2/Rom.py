@@ -141,7 +141,7 @@ def patch_rom(world, rom, player: int):
         # rom.write_bytes(0x0573, bytearray([0xEA, 0xEA, 0xEA])) # Prevent the game from calling the encounter check
         # rom.write_bytes(0x02A3, bytearray([0x4C, 0xAF, 0x82]))
     
-    rom.write_bytes(0x3A2B0, world.world_version.encode("ascii"))
+    rom.write_bytes(0x3A2B0, world_version.encode("ascii"))
     rom.write_bytes(0x3A2E0, bytearray([world.options.encounter_rate.value]))
 
 

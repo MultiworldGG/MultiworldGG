@@ -105,6 +105,7 @@ def has_access_garden(state: CollectionState, player, world):
         return (state.has("Gary's Garden Ticket", player)
                 and state.has("Tadpole HQ Ticket", player)
                 and (has_textbox(state, player, world, "Tadpole HQ"))
+                and (has_textbox(state, player, world, "Gary's Garden"))
                 and can_swim(state, player, world))
     elif access_option == 2:
         return (state.has("Gary's Garden Ticket", player)
@@ -112,6 +113,7 @@ def has_access_garden(state: CollectionState, player, world):
     else:
         return (state.has("Tadpole HQ Ticket", player)
                 and (has_textbox(state, player, world, "Tadpole HQ"))
+                and (has_textbox(state, player, world, "Gary's Garden"))
                 and can_swim(state, player, world))
 
 
@@ -434,6 +436,7 @@ def get_location_rules(player, world):
                           and state.has("Public Pool Ticket", player)
                           and state.has("Bathhouse Ticket", player)
                           and state.has("Tadpole HQ Ticket", player)
+                          and has_textbox(state, player, world, "Tadpole HQ")
                           and has_enough_coins(state, player, world.kiosk_cost["Elevator"])
                           and can_soda(state, player, world)
                           and can_parasol(state, player, world),
@@ -905,6 +908,9 @@ def get_location_rules(player, world):
 
         "Hairball City - Big Umbrella":
             lambda state: can_parasol(state, player, world),
+        "Hairball City - Above Tree Near Gabi":
+            lambda state: (can_parasol(state, player, world)
+                          or (world.options.precisejumps.value == 1)),
         "Hairball City - Palm Tree":
             lambda state: can_parasol(state, player, world),
         "Hairball City - Bug On Tall Palm Tree Platform 1":
@@ -1214,6 +1220,14 @@ def get_location_rules(player, world):
             lambda state: can_swim(state, player, world),
         "Salmon Creek Forest - Apple On Second Rock Cluster Near Building Submerged In Ocean 3":
             lambda state: can_swim(state, player, world),
+        "Salmon Creek Forest - Apple on Second Rock Cluster Near Front Of Train 1":
+            lambda state: can_swim(state, player, world),
+        "Salmon Creek Forest - Apple on Second Rock Cluster Near Front Of Train 2":
+            lambda state: can_swim(state, player, world),
+        "Salmon Creek Forest - Apple on Second Rock Cluster Near Front Of Train 3":
+            lambda state: can_swim(state, player, world),
+        "Salmon Creek Forest - Apple on Second Rock Cluster Near Front Of Train 4":
+            lambda state: can_swim(state, player, world),
         "Salmon Creek Forest - Bug On Second Rock Cluster Near Submerged Building In Ocean":
             lambda state: can_swim(state, player, world),
         "Salmon Creek Forest - Bug On Fourth Rock Cluster Near Submerged Building In Ocean":
@@ -1448,6 +1462,9 @@ def get_location_rules(player, world):
         "Bathhouse - Game Kid":
             lambda state: has_textbox(state, player, world, "Bathhouse"),
         "Bathhouse - Handsome Frog":
+            lambda state: has_textbox(state, player, world, "Bathhouse")
+                          and (can_soda(state, player, world) or can_ac(state, player, world)),
+        "Bathhouse - Handsome Frog (Chatsanity)":
             lambda state: has_textbox(state, player, world, "Bathhouse")
                           and (can_soda(state, player, world) or can_ac(state, player, world)),
         "Bathhouse - LONG VOLLEY":
@@ -2133,8 +2150,8 @@ def get_location_rules(player, world):
             lambda state: state.has("Public Pool Ticket", player)
                           and has_textbox(state, player, world, "Public Pool"),
         "Chatsanity - Mom Gull (TT)":
-            lambda state: state.has("Turbine Town Ticket", player)
-                          and has_textbox(state, player, world, "Turbine Town"),
+            lambda state: state.has("Public Pool Ticket", player)
+                          and has_textbox(state, player, world, "Public Pool"),
         "Chatsanity - Monty":
             lambda state: state.has("Bathhouse Ticket", player)
                           and has_textbox(state, player, world, "Bathhouse"),

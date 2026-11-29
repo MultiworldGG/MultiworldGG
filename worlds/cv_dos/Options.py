@@ -310,7 +310,7 @@ class RandomWeaponAttributes(Choice):
        Normal: Leaves elements as they normally are.
        Consistent: Weapons of the same type will all use the same base element
        Chaos: All weapons will have a random base element."""
-    display_name = "Randomize Weapon Stats"
+    display_name = "Randomize Weapon Attributes"
     option_normal = 0
     option_consistent = 1
     option_chaos = 2

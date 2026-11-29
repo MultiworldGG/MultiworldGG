@@ -1,4 +1,4 @@
-world_version = "3.1"
+world_version = "3.1.1"
 
 global_soul_table = [
     "Puppet Master Soul",

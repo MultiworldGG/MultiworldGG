@@ -14,7 +14,7 @@
 2. Extract the contents of the BepInEx .zip file into your Here Comes Niko! game directory:
    - Default Steam path: `C:\Program Files (x86)\Steam\steamapps\common\Here Comes Niko`
    - Otherwise, right click Here Comes Niko! in your Steam Library, then Manage and Browse local files
-3. If you are playing on Linux add `./run_bepinex.sh %command%`, run the game and after that add `WINEDLLOVERRIDES="winhttp=n,b" %command%` to your Steam launch options
+3. If you are playing on Linux add `WINEDLLOVERRIDES="winhttp=n,b" %command%` to your Steam launch options
 4. Run the game once to allow BepInEx to create necessary folders.
 
 ### Install The Here Comes Niko! Randomizer Mod

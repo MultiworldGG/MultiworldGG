@@ -119,7 +119,7 @@ def get_locations(world: "DoSWorld") -> List[LocationData]:
         LocationData("Condemned Tower Bottom", "Condemned Tower: 1F East"),
         LocationData("Condemned Tower Bottom", "Condemned Tower: 2F East"),
         LocationData("Condemned Tower Main", "Condemned Tower: 5F West"),
-        LocationData("Condemned Tower Main", "Condemned Tower: 7F West"),
+        LocationData("Condemned Tower Top Floor Pre-Boss Chamber", "Condemned Tower: 7F West"),
         LocationData("Condemned Tower Top", "Condemned Tower: Top of the Tower"),
         LocationData("Condemned Tower Main", "Gergoth Soul"),
         LocationData("Condemned Tower Main", "Condemned Tower: Boss Room", True),

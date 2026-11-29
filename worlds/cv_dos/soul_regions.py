@@ -38,7 +38,8 @@ def create_soul_regions(world):
                                                           {"Mimic Soul": small_uppies})
     world.get_region("Garden of Madness Upper").add_exits(["Corpseweed Soul", "Rycuda Soul", "Mollusca Soul", "Barbariccia Soul", "Skeleton Ape Soul", "Treant Soul",])
     world.get_region("Garden of Madness Post-Boss").add_exits(["Corpseweed Soul", "Skelerang Soul", "Une Soul", "Skeleton Ape Soul", "Ghoul Soul"])
-    world.get_region("Garden of Madness East Gate").add_exits(["Wakwak Tree Soul"])
+    world.get_region("Garden of Madness East Gate").add_exits(["Wakwak Tree Soul", "Yorick Soul", "Mimic Soul", "Une Soul", "Catoblepas Soul", "Skelerang Soul",
+                                                              "Rycuda Soul", "Corpseweed Soul", "Ghoul Soul"])
     # DEMON GUEST HOUSE ####
 
     world.get_region("Demon Guest House Lower").add_exits(["Axe Armor Soul", "Skeleton Soul", "Peeping Eye Soul"])
@@ -67,6 +68,7 @@ def create_soul_regions(world):
     # CONDEMNED TOWER #####
     world.get_region("Condemned Tower Bottom").add_exits(["Draghignazzo Soul", "Skeleton Ape Soul", "Great Axe Armor Soul"])
     world.get_region("Condemned Tower Main").add_exits(["Buer Soul", "Disc Armor Soul", "Werewolf Soul", "Fleaman Soul"])
+    world.get_region("Condemned Tower Top Floor Pre-Boss Chamber").add_exits(["Great Axe Armor Soul", "Fleaman Soul"])
 
     # CURSED CLOCK TOWER ######
     world.get_region("Cursed Clock Tower Entrance").add_exits(["Harpy Soul", "Catoblepas Soul", "Imp Soul", "Malachi Soul", "Dead Pirate Soul",

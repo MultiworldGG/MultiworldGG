@@ -659,18 +659,14 @@ class TTYDWorld(World):
 
     def lock_item(self, location: str, item_name: str):
         if location not in self.disabled_locations:
-            item = self.create_item(item_name)
-            item.location = self.get_location(location)
-            self.get_location(location).place_locked_item(item)
+            self.get_location(location).place_locked_item(self.create_item(item_name))
 
     def lock_vanilla_items(self, locations: LocationData | List[LocationData]) -> None:
         if isinstance(locations, LocationData):
             locations = [locations]
         for location in locations:
             if location.name not in self.disabled_locations:
-                item = self.create_item(items_by_id[location.vanilla_item].item_name)
-                item.location = self.get_location(location.name)
-                self.get_location(location.name).place_locked_item(item)
+                self.lock_item(location.name, items_by_id[location.vanilla_item].item_name)
 
     def lock_vanilla_items_remove_from_pool(self, locations: LocationData | List[LocationData]) -> None:
         if isinstance(locations, LocationData):
@@ -679,32 +675,19 @@ class TTYDWorld(World):
             if location.name not in self.disabled_locations:
                 if self.get_location(location.name).locked:
                     continue
-                self.locked_item_frequencies[
-                    items_by_id[location.vanilla_item].item_name] = self.locked_item_frequencies.get(
-                    items_by_id[location.vanilla_item].item_name, 0) + 1
-                item = self.create_item(items_by_id[location.vanilla_item].item_name)
-                item.location = self.get_location(location.name)
-                self.get_location(location.name).place_locked_item(item)
+                self.lock_item_remove_from_pool(location.name, items_by_id[location.vanilla_item].item_name)
 
     def lock_filler_items_remove_from_pool(self, locations: LocationData | List[LocationData]) -> None:
         if isinstance(locations, LocationData):
             locations = [locations]
         for location in locations:
             if location.name not in self.disabled_locations:
-                filler_item_name = self.get_filler_item_name()
-                self.locked_item_frequencies[filler_item_name] = self.locked_item_frequencies.get(filler_item_name,                                                                             0) + 1
-                item = self.create_item(filler_item_name)
-                item.location = self.get_location(location.name)
-                self.get_location(location.name).place_locked_item(item)
+                self.lock_item_remove_from_pool(location.name, self.get_filler_item_name())
 
     def lock_item_remove_from_pool(self, location: str, item_name: str):
         if location not in self.disabled_locations:
+            self.lock_item(location, item_name)
             self.locked_item_frequencies[item_name] = self.locked_item_frequencies.get(item_name, 0) + 1
-            item = self.create_item(item_name)
-            item.location = self.get_location(location)
-            item = self.create_item(item_name)
-            item.location = self.get_location(location)
-            self.get_location(location).place_locked_item(item)
 
     def disable_remove_from_pool(self, locations: LocationData | List[LocationData],
                                  *, keep_in_logic: bool = False) -> None:

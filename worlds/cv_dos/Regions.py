@@ -53,6 +53,7 @@ region_list = [
     "Condemned Tower Bottom",
     "Condemned Tower Main",
     "Condemned Tower Post Wall",
+    "Condemned Tower Top Floor Pre-Boss Chamber",
     "Condemned Tower Top",
 
     "Cursed Clock Tower Entrance",
@@ -265,14 +266,17 @@ def connect_regions(world):
             world.get_region("Condemned Tower Bottom").add_exits(["Mine of Judgment"],
                                                                  {"Mine of Judgment": HasAll(*world.mine_triggers)})
 
-    world.get_region("Condemned Tower Main").add_exits(["Condemned Tower Bottom", "Condemned Tower Post Wall", "Condemned Tower Top"],
+    world.get_region("Condemned Tower Main").add_exits(["Condemned Tower Bottom", "Condemned Tower Post Wall", "Condemned Tower Top Floor Pre-Boss Chamber"],
                                                        {"Condemned Tower Post Wall": Has("Tower Key"),
-                                                        "Condemned Tower Top": Has(world.magic_seal_table["Condemned Tower"])})
+                                                        "Condemned Tower Top Floor Pre-Boss Chamber": small_uppies | Has("Puppet Master Soul")})
 
     world.get_region("Condemned Tower Post Wall").add_exits({"Cursed Clock Tower Entrance": "Sec05Rm00", "Condemned Tower Main": None},
                                                             {"Condemned Tower Main": Has("Tower Key")})
 
-    world.get_region("Condemned Tower Top").add_exits(["Condemned Tower Main", "Warp Room"],
+    world.get_region("Condemned Tower Top Floor Pre-Boss Chamber").add_exits(["Condemned Tower Main", "Condemned Tower Top"],
+                                                                             {"Condemned Tower Top": Has(world.magic_seal_table["Condemned Tower"])})
+
+    world.get_region("Condemned Tower Top").add_exits(["Condemned Tower Top Floor Pre-Boss Chamber", "Warp Room"],
                                                       {"Condemned Tower Main": Has(world.magic_seal_table["Condemned Tower"])})
                                                                     
     ################################
