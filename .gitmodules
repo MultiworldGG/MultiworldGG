@@ -1,0 +1,1050 @@
+[submodule "worlds/2048"]
+	path = worlds/2048
+	url = https://github.com/Ishigh1/Archipelago.git
+	tag = 2048-1.1.3
+[submodule "worlds/adventure"]
+	path = worlds/adventure
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/against_the_storm"]
+	path = worlds/against_the_storm
+	url = https://github.com/Ryguy-9999/ArchipelagoATS.git
+	tag = v1.2.2
+[submodule "worlds/ahit"]
+	path = worlds/ahit
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/albw"]
+	path = worlds/albw
+	url = https://github.com/randomsalience/albw-archipelago.git
+	tag = v0.3.6
+[submodule "worlds/alttp"]
+	path = worlds/alttp
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/alttpr"]
+	path = worlds/alttpr
+	url = https://github.com/aurabot24/Archipelago-ALttPR.git
+	tag = v1.8.2
+	asset = alttpr.apworld
+[submodule "worlds/am2r"]
+	path = worlds/am2r
+	url = https://github.com/Ehseezed/Archipelago-Integration.git
+	tag = 1.4.6-M2
+[submodule "worlds/animal_well"]
+	path = worlds/animal_well
+	url = https://github.com/ScipioWright/Archipelago-SW.git
+	tag = 0.5.5
+[submodule "worlds/apeescape"]
+	path = worlds/apeescape
+	url = https://github.com/Thedragon005/Archipelago-Ape-Escape.git
+	tag = v0.9.10
+[submodule "worlds/apgo"]
+	path = worlds/apgo
+	url = https://github.com/aki665/react-native-archipelago.git
+	tag = 0.7.0
+	asset = apgo.apworld
+[submodule "worlds/apquest"]
+	path = worlds/apquest
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/aquaria"]
+	path = worlds/aquaria
+	url = https://github.com/tioui/Aquaria_Randomizer.git
+	tag = v1.5.2-Release
+	asset = aquaria.apworld
+[submodule "worlds/archipelaballs"]
+	path = worlds/archipelaballs
+	url = https://github.com/StellatedCUBE/Archipelaballs.git
+	tag = v1.0.1
+	world-path = APWorld
+[submodule "worlds/aus"]
+	path = worlds/aus
+	url = https://github.com/ThatOneGuy27/Archipelago-aus.git
+	tag = v1.5-beta
+[submodule "worlds/balatro"]
+	path = worlds/balatro
+	url = https://github.com/BurndiL/BalatroAP.git
+	tag = v0.1.9f
+	asset = balatro.apworld
+[submodule "worlds/banjo_tooie"]
+	path = worlds/banjo_tooie
+	url = https://github.com/jjjj12212/Archipelago-BanjoTooie.git
+	tag = V4.13.1
+	world-path = worlds/banjo_tooie
+[submodule "worlds/bksim"]
+	path = worlds/bksim
+	url = https://github.com/BK-Simulator/BK-Simulator.git
+	tag = 1.0.2
+	world-path = apworld/bksim
+[submodule "worlds/blasphemous"]
+	path = worlds/blasphemous
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/bomb_rush_cyberfunk"]
+	path = worlds/bomb_rush_cyberfunk
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/brotato"]
+	path = worlds/brotato
+	url = https://github.com/SpenserHaddad/Brotato-ArchipelagoClient.git
+	tag = v0.18.1
+	world-path = apworld/brotato
+[submodule "worlds/build_a_jetpack"]
+	path = worlds/build_a_jetpack
+	url = https://github.com/NyanMC/build-a-jetpack.git
+	tag = 0.3.1
+	world-path = apworld
+[submodule "worlds/bumpstik"]
+	path = worlds/bumpstik
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/candybox2"]
+	path = worlds/candybox2
+	url = https://github.com/vicr123/Archipelago.git
+	tag = 20261104-1
+[submodule "worlds/cat_quest"]
+	path = worlds/cat_quest
+	url = https://github.com/Nikkilites/Archipelago-CatQuest.git
+	tag = 0.3.0-alpha
+[submodule "worlds/cccharles"]
+	path = worlds/cccharles
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/celeste"]
+	path = worlds/celeste
+	url = https://github.com/doshyw/CelesteArchipelago.git
+	tag = 0.3.0
+	asset = celeste.apworld
+[submodule "worlds/chainedechoes"]
+	path = worlds/chainedechoes
+	url = https://github.com/Samupo/ChainedEchoesAPWorld.git
+	tag = v1.1.0
+	world-path = chainedechoes
+[submodule "worlds/checksfinder"]
+	path = worlds/checksfinder
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/civ_6"]
+	path = worlds/civ_6
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/crosscode"]
+	path = worlds/crosscode
+	url = https://github.com/CodeTriangle/CCMultiworldRandomizer.git
+	tag = 0.10.3
+	asset = crosscode.apworld
+[submodule "worlds/crystal_project"]
+	path = worlds/crystal_project
+	url = https://github.com/Emerassi/CrystalProjectAPWorld.git
+	tag = CrystalProject-v0.19.0
+[submodule "worlds/ctjot"]
+	path = worlds/ctjot
+	url = https://github.com/Anguirel86/Archipelago.git
+	tag = v0.0.4
+[submodule "worlds/cuphead"]
+	path = worlds/cuphead
+	url = https://github.com/JKLeckr/Archipelago-cuphead.git
+	tag = alpha03m
+[submodule "worlds/cv64"]
+	path = worlds/cv64
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/cv_dos"]
+	path = worlds/cv_dos
+	url = https://github.com/PinkSwitch/Archipelago.git
+	tag = cvdos3.1.1
+	asset = cv_dos.apworld
+[submodule "worlds/cvcotm"]
+	path = worlds/cvcotm
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/dark_souls_2"]
+	path = worlds/dark_souls_2
+	url = https://github.com/WildBunnie/DarkSoulsII-Archipelago.git
+	tag = v0.6.0-alpha.2
+	asset = dark_souls_2.apworld
+[submodule "worlds/dark_souls_3"]
+	path = worlds/dark_souls_3
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/deltarune"]
+	path = worlds/deltarune
+	url = https://github.com/theemeraldsword85/DELTARUNEAP.git
+	tag = v2.3.2
+[submodule "worlds/diddy_kong_racing"]
+	path = worlds/diddy_kong_racing
+	url = https://github.com/zakwiz/DiddyKongRacingAP.git
+	tag = v1.1.4
+[submodule "worlds/dk64"]
+	path = worlds/dk64
+	url = https://github.com/2dos/DK64-Randomizer-Dev.git
+	tag = v2.0.11
+	asset = dk64.apworld
+[submodule "worlds/dkc"]
+	path = worlds/dkc
+	url = https://github.com/TheLX5/Archipelago.git
+	tag = dkc-v1.2.3
+[submodule "worlds/dkc2"]
+	path = worlds/dkc2
+	url = https://github.com/TheLX5/Archipelago.git
+	tag = dkc2-v3.1.5
+[submodule "worlds/dktoluca"]
+	path = worlds/dktoluca
+	url = https://github.com/TheLX5/Archipelago.git
+	tag = toluca-v1.0.4
+[submodule "worlds/dlcquest"]
+	path = worlds/dlcquest
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/dontstarvetogether"]
+	path = worlds/dontstarvetogether
+	url = https://github.com/DragonWolfLeo/Archipelago-DST.git
+	tag = dst-v1.3.3
+	world-path = worlds/dst
+[submodule "worlds/doronko_wanko"]
+	path = worlds/doronko_wanko
+	url = https://github.com/Vendily/DoronkoWankoArchipelago.git
+	tag = 0.3.2
+	world-path = worlds/doronko_wanko
+[submodule "worlds/dredge"]
+	path = worlds/dredge
+	url = https://github.com/alextric234/ArchipelagoDredge.git
+	tag = dredge_0.7.0
+	asset = dredge.apworld
+[submodule "worlds/dsr"]
+	path = worlds/dsr
+	url = https://github.com/tathxo/DSAP.git
+	tag = v0.3.2
+	world-path = apworld/dsr
+[submodule "worlds/duke3d"]
+	path = worlds/duke3d
+	url = https://github.com/randomcodegen/NBloodAP.git
+	tag = 0.0.9
+	asset = duke3d.apworld
+[submodule "worlds/dw1"]
+	path = worlds/dw1
+	url = https://github.com/ArsonAssassin/DWAP.git
+	tag = 0.5.1.0
+	asset = dw1.apworld
+[submodule "worlds/earthbound"]
+	path = worlds/earthbound
+	url = https://github.com/PinkSwitch/Archipelago.git
+	tag = earthboundap4.4rev070326
+	asset = earthbound.apworld
+[submodule "worlds/enderlilies"]
+	path = worlds/enderlilies
+	url = https://github.com/Trexounay/EnderLilies.Archipelago.git
+	tag = enderlilies-v0.8
+	asset = enderlilies.apworld
+[submodule "worlds/factorio"]
+	path = worlds/factorio
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/factorio_saws"]
+	path = worlds/factorio_saws
+	url = https://github.com/silasary/Archipelago.git
+	tag = factorio_saws-0.9.5
+[submodule "worlds/faxanadu"]
+	path = worlds/faxanadu
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/ff1"]
+	path = worlds/ff1
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/ff4fe"]
+	path = worlds/ff4fe
+	url = https://github.com/Rosalie-A/Archipelago.git
+	tag = FFIV-AP-v7
+	asset = ff4fe.apworld
+[submodule "worlds/ffmq"]
+	path = worlds/ffmq
+	url = https://github.com/Alchav/Archipelago.git
+	tag = ffmq-1.7.b5
+[submodule "worlds/ffta"]
+	path = worlds/ffta
+	url = https://github.com/spicynun/Archipelago.git
+	tag = 0.6.5
+[submodule "worlds/ffvcd"]
+	path = worlds/ffvcd
+	url = https://github.com/junglechief87/arch_ffvcd.git
+	tag = v83.3
+	world-path = ffvcd
+[submodule "worlds/flipwitch"]
+	path = worlds/flipwitch
+	url = https://github.com/Witchybun/FlipwitchAPClient.git
+	tag = 1.1.8
+	asset = flipwitch.apworld
+[submodule "worlds/fm"]
+	path = worlds/fm
+	url = https://github.com/sg4e/Archipelago.git
+	tag = v2.1.4
+[submodule "worlds/frogmonster"]
+	path = worlds/frogmonster
+	url = https://github.com/Rooby-Roo/FrogmonsterAPWorld.git
+	tag = v0.2.5
+	asset = frogmonster.apworld
+[submodule "worlds/funi_raccoon"]
+	path = worlds/funi_raccoon
+	url = https://github.com/Jeffdev-Archipelago-Implementations/Archipelago-Funi.git
+	tag = 1.8.2
+[submodule "worlds/generic"]
+	path = worlds/generic
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/getting_over_it"]
+	path = worlds/getting_over_it
+	url = https://github.com/BlastSlimey/CheckingOverIt.git
+	tag = 0.2.3
+	asset = getting_over_it.apworld
+[submodule "worlds/gl"]
+	path = worlds/gl
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/glassanimals"]
+	path = worlds/glassanimals
+	url = https://github.com/benny-dreamly/Archipelago.git
+	tag = ga-1.1.0
+[submodule "worlds/grinch"]
+	path = worlds/grinch
+	url = https://github.com/MarioSpore/Grinch-AP.git
+	tag = v1.6.7
+[submodule "worlds/gstla"]
+	path = worlds/gstla
+	url = https://github.com/cjmang/Archipelago.git
+	tag = 0.2.4-beta
+[submodule "worlds/hades"]
+	path = worlds/hades
+	url = https://github.com/NaixGames/Polycosmos.git
+	tag = 0.16.3
+	world-path = hades
+[submodule "worlds/hades2rogue"]
+	path = worlds/hades2rogue
+	url = https://github.com/BrittisH39/Hades2Archipelago.git
+	tag = v0.11.0
+	asset = Hades2Rogue.apworld
+[submodule "worlds/hcniko"]
+	path = worlds/hcniko
+	url = https://github.com/niieli/Niko-Archipelago.git
+	tag = 0.8.7
+[submodule "worlds/hitman_woa"]
+	path = worlds/hitman_woa
+	url = https://github.com/BenDipp/Archipelago.git
+	tag = 0.8.2
+[submodule "worlds/hk"]
+	path = worlds/hk
+	url = https://github.com/qwint/Archipelago.git
+	tag = 1.1.4
+[submodule "worlds/huniepop"]
+	path = worlds/huniepop
+	url = https://github.com/DotsofdarknessArchipelago/HuniePopArchipelago.git
+	tag = V3.0.2
+	world-path = APWorld/huniepop
+[submodule "worlds/huniepop2"]
+	path = worlds/huniepop2
+	url = https://github.com/DotsofdarknessArchipelago/HuniePop2Archipelago.git
+	tag = v3.1.0
+	world-path = APWorld/huniepop2
+[submodule "worlds/hylics2"]
+	path = worlds/hylics2
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/inscryption_beta"]
+	path = worlds/inscryption_beta
+	url = https://github.com/empathy-mp3/Archipelago_Inscryption.git
+	tag = v1.5.4
+	asset = inscryption_beta.apworld
+[submodule "worlds/into_the_breach"]
+	path = worlds/into_the_breach
+	url = https://github.com/Ishigh1/ITB-randomizer-for-AP.git
+	tag = v0.15.18
+	asset = into_the_breach.apworld
+[submodule "worlds/isles_of_trials"]
+	path = worlds/isles_of_trials
+	url = https://github.com/NyanMC/ap-islesoftrials.git
+	tag = 0.2.0e
+	world-path = apworld
+[submodule "worlds/jakanddaxter"]
+	path = worlds/jakanddaxter
+	url = https://github.com/ArchipelaGOAL/Archipelago.git
+	tag = v1.2.1
+	asset = jakanddaxter.apworld
+[submodule "worlds/jigsaw"]
+	path = worlds/jigsaw
+	url = https://github.com/spineraks-org/ArchipelagoJigsaw.git
+	tag = v0.10.0
+[submodule "worlds/k64"]
+	path = worlds/k64
+	url = https://github.com/Silvris/Archipelago.git
+	tag = k64_0.4.0
+[submodule "worlds/kdl3"]
+	path = worlds/kdl3
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/kh1"]
+	path = worlds/kh1
+	url = https://github.com/gaithernOrg/ArchipelagoKH1FM.git
+	tag = 0.11.0
+[submodule "worlds/kh2"]
+	path = worlds/kh2
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/kindergarten_2"]
+	path = worlds/kindergarten_2
+	url = https://github.com/agilbert1412/Archipelagarten.git
+	tag = 1.1.3
+	asset = kindergarten_2.apworld
+[submodule "worlds/ladx"]
+	path = worlds/ladx
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/ladx_beta"]
+	path = worlds/ladx_beta
+	url = https://github.com/threeandthreee/Archipelago.git
+	tag = 14.0.3
+[submodule "worlds/landstalker"]
+	path = worlds/landstalker
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/lego_star_wars_tcs"]
+	path = worlds/lego_star_wars_tcs
+	url = https://github.com/Mysteryem/Archipelago-TCS.git
+	tag = v2.0.1
+	world-path = lego_star_wars_tcs
+[submodule "worlds/lethal_company"]
+	path = worlds/lethal_company
+	url = https://github.com/T0r1nn/APLC.git
+	tag = v0.8.0
+	world-path = APLC_apworld/lethal_company
+[submodule "worlds/lingo"]
+	path = worlds/lingo
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/lufia2ac"]
+	path = worlds/lufia2ac
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/luigismansion"]
+	path = worlds/luigismansion
+	url = https://github.com/BootsinSoots/Archipelago.git
+	tag = V0.6.4
+[submodule "worlds/lunacid"]
+	path = worlds/lunacid
+	url = https://github.com/Witchybun/LunacidAPClient.git
+	tag = 1.1.2
+	asset = lunacid.apworld
+[submodule "worlds/madou"]
+	path = worlds/madou
+	url = https://github.com/Witchybun/Archipelago.git
+	tag = MadouMonogatari107
+[submodule "worlds/mario_kart_double_dash"]
+	path = worlds/mario_kart_double_dash
+	url = https://github.com/aXu-AP/archipelago-double-dash.git
+	tag = v1.0.1
+	asset = mario_kart_double_dash.apworld
+[submodule "worlds/marioland2"]
+	path = worlds/marioland2
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/megamix"]
+	path = worlds/megamix
+	url = https://github.com/Cynichill/DivaAPworld.git
+	tag = 1.5.4
+[submodule "worlds/melee"]
+	path = worlds/melee
+	url = https://github.com/PinkSwitch/Archipelago.git
+	tag = meleeap2.0.1
+	asset = melee.apworld
+[submodule "worlds/meritous"]
+	path = worlds/meritous
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/messenger"]
+	path = worlds/messenger
+	url = https://github.com/Jouramie/TheMessengerRandomizerModAP.git
+	tag = v0.16.1-beta
+	asset = messenger.apworld
+[submodule "worlds/metroidfusion"]
+	path = worlds/metroidfusion
+	url = https://github.com/StalledStorm/ArchipelagoMine.git
+	tag = v1.23.2
+[submodule "worlds/metroidprime"]
+	path = worlds/metroidprime
+	url = https://github.com/UltiNaruto/MetroidAPrime.git
+	tag = v0.5.4-h1
+	asset = metroidprime.apworld
+[submodule "worlds/minecraft"]
+	path = worlds/minecraft
+	url = https://github.com/jacobmix/Minecraft_AP_Randomizer.git
+	tag = 0.1.7_hotfix
+	world-path = apworld/minecraft
+[submodule "worlds/mk64"]
+	path = worlds/mk64
+	url = https://github.com/Edsploration/MK64-Archipelago.git
+	tag = mk64/0.2.7
+	asset = mk64.apworld
+[submodule "worlds/mlss"]
+	path = worlds/mlss
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/mm2"]
+	path = worlds/mm2
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/mm3"]
+	path = worlds/mm3
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/mm_recomp"]
+	path = worlds/mm_recomp
+	url = https://github.com/RecompRando/MMRecompRando.git
+	tag = v0.9.5a
+	asset = mm_recomp.apworld
+[submodule "worlds/mmbn3"]
+	path = worlds/mmbn3
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/mmx3"]
+	path = worlds/mmx3
+	url = https://github.com/TheLX5/Archipelago.git
+	tag = mmx3-v1.5.2
+[submodule "worlds/mmzero3"]
+	path = worlds/mmzero3
+	url = https://github.com/brodieberger/MMZero3Archipelago.git
+	tag = v0.5.0
+[submodule "worlds/momodoramoonlitfarewell"]
+	path = worlds/momodoramoonlitfarewell
+	url = https://github.com/alditoOt/Momodora-Moonlit-Farewell-Randomizer.git
+	tag = AP-v1.8.1
+	world-path = momodoramoonlitfarewell
+[submodule "worlds/monster_sanctuary"]
+	path = worlds/monster_sanctuary
+	url = https://github.com/Gtaray/archipelago-monstersanctuary.git
+	tag = v1.3.7-hotfix1
+	asset = monster_sanctuary.apworld
+[submodule "worlds/musedash"]
+	path = worlds/musedash
+	url = https://github.com/DeamonHunter/ArchipelagoMuseDash.git
+	tag = v1.5.39
+	asset = musedash.apworld
+[submodule "worlds/mzm"]
+	path = worlds/mzm
+	url = https://github.com/lilDavid/Archipelago-Metroid-Zero-Mission.git
+	tag = 0.5.3
+	asset = mzm.apworld
+[submodule "worlds/nine_sols"]
+	path = worlds/nine_sols
+	url = https://github.com/IxrecsRandomizers/NineSolsArchipelagoRandomizer.git
+	tag = 0.7.3
+	asset = nine_sols.apworld
+[submodule "worlds/noita"]
+	path = worlds/noita
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/oot"]
+	path = worlds/oot
+	url = https://github.com/TreZc0/OoTR-APWorld.git
+	tag = v9.1.0-release13
+[submodule "worlds/openrct2"]
+	path = worlds/openrct2
+	url = https://github.com/Crazycolbster/rollercoaster-tycoon-randomizer.git
+	tag = v0.1.22.1-beta
+	asset = openrct2.apworld
+[submodule "worlds/ori_wotw"]
+	path = worlds/ori_wotw
+	url = https://github.com/Satisha10/APwotw_release.git
+	tag = v0.6.5
+	asset = ori_wotw.apworld
+[submodule "worlds/oribf"]
+	path = worlds/oribf
+	url = https://github.com/c-ostic/Archipelago.git
+	tag = v0.4.2
+[submodule "worlds/osrs"]
+	path = worlds/osrs
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/osu"]
+	path = worlds/osu
+	url = https://github.com/lilymnky-F/Archipelago-Osu.git
+	tag = v1.3.2
+[submodule "worlds/outer_wilds"]
+	path = worlds/outer_wilds
+	url = https://github.com/IxrecsRandomizers/OuterWildsArchipelagoRandomizer.git
+	tag = v1.4.3
+	asset = outer_wilds.apworld
+[submodule "worlds/overcooked2"]
+	path = worlds/overcooked2
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/paint"]
+	path = worlds/paint
+	url = https://github.com/MarioManTAW/jspaint.git
+	tag = v0.6.2
+	asset = paint.apworld
+[submodule "worlds/papermario"]
+	path = worlds/papermario
+	url = https://github.com/icebound777/PMR_APWorld.git
+	tag = 0.7.1
+[submodule "worlds/peak"]
+	path = worlds/peak
+	url = https://github.com/Mickemoose/peak-archipelago.git
+	tag = 0.6.2
+	asset = peak.apworld
+[submodule "worlds/peggle_deluxe"]
+	path = worlds/peggle_deluxe
+	url = https://github.com/SerpentAI/Archipelago.git
+	tag = peggle-deluxe-v2.2.1
+	asset = peggle_deluxe.apworld
+[submodule "worlds/peggle_nights"]
+	path = worlds/peggle_nights
+	url = https://github.com/SerpentAI/Archipelago.git
+	tag = peggle-nights-v2.0.0
+[submodule "worlds/phoa"]
+	path = worlds/phoa
+	url = https://github.com/Amphyros/Phoenotopia-Awakening-AP-client.git
+	tag = v0.4.2
+	asset = phoa.apworld
+[submodule "worlds/pikuniku"]
+	path = worlds/pikuniku
+	url = https://github.com/Jeffdev-Archipelago-Implementations/Archipelago-Piku.git
+	tag = 0.3.1
+[submodule "worlds/pinball_fx3"]
+	path = worlds/pinball_fx3
+	url = https://github.com/SerpentAI/Archipelago.git
+	tag = pinballfx3-v1.3.0
+[submodule "worlds/placidplasticducksim"]
+	path = worlds/placidplasticducksim
+	url = https://github.com/SWCreeperKing/PPDSArchipelago.git
+	tag = v0.3.2
+	asset = placidplasticducksim.apworld
+[submodule "worlds/pmd_eos"]
+	path = worlds/pmd_eos
+	url = https://github.com/CrypticMonkey33/ArchipelagoExplorersOfSky.git
+	tag = v0.3.2
+[submodule "worlds/poe"]
+	path = worlds/poe
+	url = https://github.com/stubobis1/Archipelago.git
+	tag = 2.2.1
+[submodule "worlds/pokemon_crystal"]
+	path = worlds/pokemon_crystal
+	url = https://github.com/gerbiljames/Archipelago-Crystal.git
+	tag = 6.0.7
+[submodule "worlds/pokemon_emerald"]
+	path = worlds/pokemon_emerald
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/pokemon_frlg"]
+	path = worlds/pokemon_frlg
+	url = https://github.com/vyneras/Archipelago.git
+	tag = 1.1.5
+[submodule "worlds/pokemon_rb"]
+	path = worlds/pokemon_rb
+	url = https://github.com/Alchav/Archipelago.git
+	tag = pokemon-rb-v6-b6
+[submodule "worlds/pokemon_snap"]
+	path = worlds/pokemon_snap
+	url = https://github.com/nielrenned/PokemonSnap_Archipelago.git
+	tag = v0.10.0
+[submodule "worlds/portal2"]
+	path = worlds/portal2
+	url = https://github.com/GlassToadstool/Portal2ArchipelagoMod.git
+	tag = 0.8.2
+	asset = portal2.apworld
+[submodule "worlds/powerwashsimulator"]
+	path = worlds/powerwashsimulator
+	url = https://github.com/SWCreeperKing/PowerwashSimAP.git
+	tag = v0.5.14
+	asset = powerwashsimulator.apworld
+[submodule "worlds/pseudoregalia"]
+	path = worlds/pseudoregalia
+	url = https://github.com/pseudoregalia-modding/pseudoregalia-archipelago.git
+	tag = 0.11.0
+	world-path = AP_Randomizer/apworld
+[submodule "worlds/quake"]
+	path = worlds/quake
+	url = https://github.com/randomcodegen/ironwail_ap.git
+	tag = 1.2.3
+	asset = quake.apworld
+[submodule "worlds/rabi_ribi"]
+	path = worlds/rabi_ribi
+	url = https://github.com/tdkollins/Archipelago-Rabi-Ribi.git
+	tag = 1.5.3
+[submodule "worlds/rac2"]
+	path = worlds/rac2
+	url = https://github.com/jacobmix/APRac2.git
+	tag = v0.6.4.5
+[submodule "worlds/rac3"]
+	path = worlds/rac3
+	url = https://github.com/Taoshix/Archipelago-RaC3.git
+	tag = v0.7.5
+[submodule "worlds/rac_odd_couple"]
+	path = worlds/rac_odd_couple
+	url = https://github.com/Panguu/Archipelago-RaCSM.git
+	tag = rac-odd-couple/v0.0.3
+[submodule "worlds/rac_size_matters"]
+	path = worlds/rac_size_matters
+	url = https://github.com/Panguu/Archipelago-RaCSM.git
+	tag = rac_size_matters-v0.6.0
+	asset = rac_size_matters.apworld
+[submodule "worlds/raft"]
+	path = worlds/raft
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/refunct"]
+	path = worlds/refunct
+	url = https://github.com/spinerak/refunct-tas-archipelago.git
+	tag = v1.8.0f
+	asset = refunct.apworld
+[submodule "worlds/residentevil2remake"]
+	path = worlds/residentevil2remake
+	url = https://github.com/FuzzyGamesOn/RE2R_AP_World.git
+	tag = 0.3.5
+	world-path = residentevil2remake
+[submodule "worlds/residentevil3remake"]
+	path = worlds/residentevil3remake
+	url = https://github.com/TheRealSolidusSnake/RE3R_AP_World.git
+	tag = 0.2.7.5
+	asset = residentevil3remake.apworld
+[submodule "worlds/rimworld"]
+	path = worlds/rimworld
+	url = https://github.com/PhantomOfAres/ArchipelagoRimworld.git
+	tag = v1.0.0-release
+[submodule "worlds/rogue_legacy"]
+	path = worlds/rogue_legacy
+	url = https://github.com/thephar/RogueLegacyRandomizer.git
+	tag = 1.0.0-alpha6
+	asset = rogue_legacy.apworld
+[submodule "worlds/ror1"]
+	path = worlds/ror1
+	url = https://github.com/studkid/RoR_Archipelago.git
+	tag = v0.6.2
+	asset = ror1.apworld
+[submodule "worlds/ror2"]
+	path = worlds/ror2
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/rotn"]
+	path = worlds/rotn
+	url = https://github.com/studkid/RiftArchipelago.git
+	tag = 1.1.0
+	asset = rotn.apworld
+[submodule "worlds/sadx"]
+	path = worlds/sadx
+	url = https://github.com/ClassicSpeed/sadx-classic-randomizer.git
+	tag = v1.2.2b
+	asset = sadx.apworld
+[submodule "worlds/satisfactory"]
+	path = worlds/satisfactory
+	url = https://github.com/Jarno458/SatisfactoryArchipelagoMod.git
+	tag = world-v2.3.1-ut-fix
+	asset = satisfactory.apworld
+[submodule "worlds/saving_princess"]
+	path = worlds/saving_princess
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/sc2"]
+	path = worlds/sc2
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/schedule_i"]
+	path = worlds/schedule_i
+	url = https://github.com/MacH8s/Narcopelago.git
+	tag = v3.6.4
+	world-path = worlds/Schedule_I
+[submodule "worlds/shapez"]
+	path = worlds/shapez
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/shivers"]
+	path = worlds/shivers
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/shorthike"]
+	path = worlds/shorthike
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/silksong"]
+	path = worlds/silksong
+	url = https://github.com/Batatvideogames/silksong-archipelago-randomizer.git
+	tag = v0.5.5
+	world-path = APWorld/silksong
+[submodule "worlds/simpsonshitnrun"]
+	path = worlds/simpsonshitnrun
+	url = https://github.com/nmize1/Archipelago.git
+	tag = v0.5.5-b
+	asset = simpsonshitnrun.apworld
+[submodule "worlds/sims4"]
+	path = worlds/sims4
+	url = https://github.com/Simsipelago/Archipelago.git
+	tag = 2.0.1
+[submodule "worlds/skul"]
+	path = worlds/skul
+	url = https://github.com/Jeffdev-Archipelago-Implementations/Archipelago-Skul.git
+	tag = 1.0.2
+[submodule "worlds/slime_rancher"]
+	path = worlds/slime_rancher
+	url = https://github.com/SWCreeperKing/Slimipelago.git
+	tag = v0.3.2.1
+	asset = slime_rancher.apworld
+[submodule "worlds/sly1"]
+	path = worlds/sly1
+	url = https://github.com/hoppel16/ArchipelagoBranchSly1.git
+	tag = v0.3.5-alpha
+[submodule "worlds/sm"]
+	path = worlds/sm
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/sm64ex"]
+	path = worlds/sm64ex
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/sm64hacks"]
+	path = worlds/sm64hacks
+	url = https://github.com/DNVIC/archipelago-sm64hacks.git
+	tag = v1.1.16
+[submodule "worlds/sm_map_rando"]
+	path = worlds/sm_map_rando
+	url = https://github.com/lordlou/Archipelago.git
+	tag = v0.119.4
+	asset = sm_map_rando.apworld
+[submodule "worlds/smo"]
+	path = worlds/smo
+	url = https://github.com/AdalynBlack/SuperMarioOdysseyArchipelago.git
+	tag = v1.7.7
+	world-path = World/smo
+[submodule "worlds/sms"]
+	path = worlds/sms
+	url = https://github.com/Joshark/archipelago-sms.git
+	tag = 0.6.5
+[submodule "worlds/smz3"]
+	path = worlds/smz3
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/soe"]
+	path = worlds/soe
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/sonic_heroes"]
+	path = worlds/sonic_heroes
+	url = https://github.com/EthicalLogic-Archipelago-Org/SonicHeroesArchipelago.git
+	tag = 2.2.0
+	asset = sonic_heroes.apworld
+[submodule "worlds/sotn"]
+	path = worlds/sotn
+	url = https://github.com/fdelduque/Archipelago.git
+	tag = b08161
+[submodule "worlds/spire"]
+	path = worlds/spire
+	url = https://github.com/cjmang/StS-AP-World.git
+	tag = 2.3.5
+[submodule "worlds/spyro3"]
+	path = worlds/spyro3
+	url = https://github.com/Uroogla/S3AP.git
+	tag = 1.4.0
+	asset = spyro3.apworld
+[submodule "worlds/srb2"]
+	path = worlds/srb2
+	url = https://github.com/GraymonDgt/SRB2Archipelago.git
+	tag = v1.7.3
+	asset = srb2.apworld
+[submodule "worlds/ss"]
+	path = worlds/ss
+	url = https://github.com/Battlecats59/SS_APWorld.git
+	tag = v0.5.6
+[submodule "worlds/star_fox_64"]
+	path = worlds/star_fox_64
+	url = https://github.com/Auztin/AP-Star-Fox-64.git
+	tag = v0.4.1
+	world-path = ap
+[submodule "worlds/stardew_valley"]
+	path = worlds/stardew_valley
+	url = https://github.com/agilbert1412/StardewArchipelago.git
+	tag = 8.1.17
+	asset = stardew_valley.apworld
+[submodule "worlds/subnautica"]
+	path = worlds/subnautica
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/swr"]
+	path = worlds/swr
+	url = https://github.com/wcolding/SWR_AP_Client.git
+	tag = v0.8.0
+	asset = swr.apworld
+[submodule "worlds/taylorswift"]
+	path = worlds/taylorswift
+	url = https://github.com/benny-dreamly/Archipelago.git
+	tag = ts-1.3.0
+[submodule "worlds/tboir"]
+	path = worlds/tboir
+	url = https://github.com/NaveTK/Archipelago.git
+	tag = v0.4.3
+[submodule "worlds/terraria"]
+	path = worlds/terraria
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/tetrisattack"]
+	path = worlds/tetrisattack
+	url = https://github.com/AgStarRay/TetrisAttackAP.git
+	tag = 0.4.3
+	world-path = tetrisattack
+[submodule "worlds/timespinner"]
+	path = worlds/timespinner
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/tloz"]
+	path = worlds/tloz
+	url = https://github.com/t3hf1gm3nt/Archipelago.git
+	tag = TLOZ-V2
+[submodule "worlds/tloz_ooa"]
+	path = worlds/tloz_ooa
+	url = https://github.com/josephanimate2021/ArchipelagoOoA.git
+	tag = v2.0.1
+[submodule "worlds/tloz_oos"]
+	path = worlds/tloz_oos
+	url = https://github.com/Ishigh1/Oracle-of-Seasons-apworld.git
+	tag = oos-26.2.3
+[submodule "worlds/tloz_ph"]
+	path = worlds/tloz_ph
+	url = https://github.com/carrotinator/Archipelago.git
+	tag = ph-v0.10.3
+[submodule "worlds/tloz_st"]
+	path = worlds/tloz_st
+	url = https://github.com/DayKat/spirit-tracks.git
+	tag = st-v0.8.4
+[submodule "worlds/tmc"]
+	path = worlds/tmc
+	url = https://github.com/eternalcode0/Archipelago.git
+	tag = v0.3.1
+[submodule "worlds/tracker"]
+	path = worlds/tracker
+	url = https://github.com/FarisTheAncient/Archipelago.git
+	tag = Tracker_v0.3.9
+[submodule "worlds/tracker_addons"]
+	path = worlds/tracker_addons
+	url = https://github.com/FarisTheAncient/Archipelago.git
+	tag = Tracker_Addons_v0.1.4
+[submodule "worlds/trackmania"]
+	path = worlds/trackmania
+	url = https://github.com/SerialBoxes/ArchipelagoTrackmania.git
+	tag = v1.3.2
+[submodule "worlds/ttyd"]
+	path = worlds/ttyd
+	url = https://github.com/jamesbrq/ArchipelagoTTYD.git
+	tag = v0.15.0
+	asset = ttyd.apworld
+[submodule "worlds/tunic"]
+	path = worlds/tunic
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/twilight_princess"]
+	path = worlds/twilight_princess
+	url = https://github.com/WritingHusky/Twilight_Princess_apworld.git
+	tag = v0.4.1
+[submodule "worlds/tww"]
+	path = worlds/tww
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/tyrian"]
+	path = worlds/tyrian
+	url = https://github.com/KScl/TyrianArchipelago.git
+	tag = v1.0.5
+	asset = tyrian.apworld
+[submodule "worlds/ucg"]
+	path = worlds/ucg
+	url = https://github.com/Jeffdev-Archipelago-Implementations/Archipelago-UCG.git
+	tag = 1.4.1
+[submodule "worlds/ufo50"]
+	path = worlds/ufo50
+	url = https://github.com/UFO-50-Archipelago/Archipelago.git
+	tag = 0.4.0
+[submodule "worlds/ultrakill"]
+	path = worlds/ultrakill
+	url = https://github.com/TRPG0/ArchipelagoULTRAKILL.git
+	tag = 3.5.6
+	world-path = apworld
+[submodule "worlds/undertale_beta"]
+	path = worlds/undertale_beta
+	url = https://github.com/jonloveslegos/Archipelago.git
+	tag = undertale-beta-2.0.0-3.2-fix
+[submodule "worlds/v6"]
+	path = worlds/v6
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/vampire_survivors"]
+	path = worlds/vampire_survivors
+	url = https://github.com/SWCreeperKing/ArchipelagoSurvivors.git
+	tag = v0.3.5.1
+	asset = vampire_survivors.apworld
+[submodule "worlds/waffles"]
+	path = worlds/waffles
+	url = https://github.com/TheLX5/Archipelago.git
+	tag = waffles-v1.3.11
+[submodule "worlds/wargroove"]
+	path = worlds/wargroove
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/wargroove2"]
+	path = worlds/wargroove2
+	url = https://github.com/FlySniper/Archipelago.git
+	tag = wargroove2-1.1.14
+[submodule "worlds/wario_ware_inc"]
+	path = worlds/wario_ware_inc
+	url = https://github.com/TheLX5/Archipelago.git
+	tag = wariowareinc-v1.1.2
+[submodule "worlds/witness"]
+	path = worlds/witness
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/wl"]
+	path = worlds/wl
+	url = https://github.com/randomcodegen/Archipelago.git
+	tag = 1.3.0
+	asset = wl.apworld
+[submodule "worlds/wl4"]
+	path = worlds/wl4
+	url = https://github.com/lilDavid/Archipelago-Wario-Land-4.git
+	tag = 3.5.1
+	asset = wl4.apworld
+[submodule "worlds/wordipelago"]
+	path = worlds/wordipelago
+	url = https://github.com/ProfDeCube/Archipelago.git
+	tag = wordipelago-1.1.0
+[submodule "worlds/xenobladex"]
+	path = worlds/xenobladex
+	url = https://github.com/MaragonMH/Archipelago.git
+	tag = XenoX0.3.3
+[submodule "worlds/yachtdice"]
+	path = worlds/yachtdice
+	url = https://github.com/spinerak/ArchipelagoYachtDice.git
+	tag = v2.3.3
+	asset = yachtdice.apworld
+[submodule "worlds/yellowtaxi"]
+	path = worlds/yellowtaxi
+	url = https://github.com/soopercool101/Archipelago.git
+	tag = YTGV.v0.8.1
+[submodule "worlds/yoshisisland"]
+	path = worlds/yoshisisland
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/yugioh06"]
+	path = worlds/yugioh06
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/yugiohddm"]
+	path = worlds/yugiohddm
+	url = https://github.com/JustinMarshall98/Archipelago---YuGiOh-Dungeon-Dice-Monsters-GBA-.git
+	tag = v0.3.4
+[submodule "worlds/zelda2"]
+	path = worlds/zelda2
+	url = https://github.com/PinkSwitch/Archipelago.git
+	tag = Zelda2ap1.1
+	asset = zelda2.apworld
+[submodule "worlds/zillion"]
+	path = worlds/zillion
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
+[submodule "worlds/zork_grand_inquisitor"]
+	path = worlds/zork_grand_inquisitor
+	url = https://github.com/SerpentAI/Archipelago.git
+	tag = zgi-v3.0.0

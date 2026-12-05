@@ -1,2 +1,0 @@
-orjson>=3.9.10
-requests
