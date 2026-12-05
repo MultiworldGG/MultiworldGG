@@ -386,39 +386,6 @@ def eval_rb_criterion(criterion: Any, options: NineSolsGameOptions) -> Rule:
     raise ValueError("Unable to evaluate rule criterion: " + json.dumps(criterion))
 
 
-def eval_rule(state: CollectionState, p: int, options: NineSolsGameOptions, rule: list[Any]) -> bool:
-    return all(eval_criterion(state, p, options, criterion) for criterion in rule)
-
-
-def eval_criterion(state: CollectionState, p: int, options: NineSolsGameOptions, criterion: Any) -> bool:
-    if isinstance(criterion, list):
-        return all(eval_criterion(state, p, options, sub_criterion) for sub_criterion in criterion)
-
-    if isinstance(criterion, dict):
-        # we can ignore "option" criteria here, because those should have been "pre-eval"ed already
-        key, value = next(iter(criterion.items()))
-        if (key == "item" or key == "item_group") and isinstance(value, str):
-            count = 1
-            if "count" in criterion:
-                count = criterion["count"]
-            if "count_option" in criterion:
-                count = getattr(options, criterion["count_option"]).value
-
-            if key == "item_group":
-                return state.has_group(value, p, count)
-            return state.has(value, p, count)
-        elif key == "count":
-            raise ValueError("Apparently dict iteration can hit 'count' first?: " + json.dumps(criterion))
-        elif key == "anyOf" and isinstance(value, list):
-            return any(eval_criterion(state, p, options, sub_criterion) for sub_criterion in value)
-        elif key == "location" and isinstance(value, str):
-            return state.can_reach(value, "Location", p)
-        elif key == "region" and isinstance(value, str):
-            return state.can_reach(value, "Region", p)
-
-    raise ValueError("Unable to evaluate rule criterion: " + json.dumps(criterion))
-
-
 def pre_eval_option_criteria_in_rule(options: NineSolsGameOptions, rule: list[Any]) -> list[Any]:
     return [pre_eval_option_criterion(options, c) for c in rule]
 
@@ -436,32 +403,3 @@ def pre_eval_option_criterion(options: NineSolsGameOptions, criterion: Any) -> A
             return criterion
 
     raise ValueError("Unable to pre-evaluate rule criterion: " + json.dumps(criterion))
-
-
-# Per AP docs:
-# "When using state.can_reach within an entrance access condition,
-# you must also use multiworld.register_indirect_condition."
-# And to call register_indirect_condition, we need to know what regions a rule is referencing.
-# Figuring out the regions referenced by a rule ends up being very similar to evaluating that rule.
-def regions_referenced_by_rule(rule: list[Any]) -> list[str]:
-    return [region for criterion in rule for region in regions_referenced_by_criterion(criterion)]
-
-
-def regions_referenced_by_criterion(criterion: Any) -> list[str]:
-    # see eval_criterion comments
-    if isinstance(criterion, list):
-        return [region for sub_criterion in criterion for region in regions_referenced_by_criterion(sub_criterion)]
-
-    if isinstance(criterion, dict):
-        # we can ignore "option" criteria here, because those should have been "pre-eval"ed already
-        key, value = next(iter(criterion.items()))
-        if key == "item" or key == "item_group" or key == "count":
-            return []
-        elif key == "anyOf":
-            return [region for sub_criterion in value for region in regions_referenced_by_criterion(sub_criterion)]
-        elif key == "location":
-            return [location_data_table[value].region]
-        elif key == "region":
-            return [value]
-
-    raise ValueError("Invalid rule criterion: " + json.dumps(criterion))

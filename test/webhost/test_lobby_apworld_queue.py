@@ -26,12 +26,20 @@ from WebHostLib.models import (
 from . import TestBase
 
 
-def _make_apworld_bytes(game_name: str, world_version: str = "1.2.3", package_name: str | None = None) -> bytes:
+def _make_apworld_bytes(
+    game_name: str,
+    world_version: str = "1.2.3",
+    package_name: str | None = None,
+    *,
+    manifest_at_root: bool = False,
+) -> bytes:
     payload = io.BytesIO()
     with zipfile.ZipFile(payload, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        manifest_path = f"{package_name}/archipelago.json" if package_name else "archipelago.json"
+        manifest_path = "archipelago.json"
         if package_name:
             zf.writestr(f"{package_name}/__init__.py", "")
+            if not manifest_at_root:
+                manifest_path = f"{package_name}/{manifest_path}"
         zf.writestr(manifest_path, json.dumps({"game": game_name, "world_version": world_version}))
     return payload.getvalue()
 
@@ -167,7 +175,7 @@ class TestLobbyApworldQueue(TestBase):
     def test_host_preview_requires_confirmation_before_impacting_apply(self) -> None:
         ids = self._create_open_lobby()
         lobby_suuid = to_url(ids["lobby_id"])
-        apworld_bytes = _make_apworld_bytes("GameX", "2.0.0")
+        apworld_bytes = _make_apworld_bytes("GameX", "2.0.0", "gamex")
 
         preview = self._preview(self.host_client, lobby_suuid, ids["host_yaml_id"], apworld_bytes)
         self.assertEqual(preview.status_code, 200, preview.get_data(as_text=True))
@@ -215,7 +223,7 @@ class TestLobbyApworldQueue(TestBase):
     def test_apply_mode_accepts_preview_token_without_second_file_upload(self) -> None:
         ids = self._create_open_lobby()
         lobby_suuid = to_url(ids["lobby_id"])
-        apworld_bytes = _make_apworld_bytes("GameX", "2.0.0")
+        apworld_bytes = _make_apworld_bytes("GameX", "2.0.0", "gamex", manifest_at_root=True)
 
         preview = self._preview(self.host_client, lobby_suuid, ids["host_yaml_id"], apworld_bytes)
         self.assertEqual(preview.status_code, 200, preview.get_data(as_text=True))

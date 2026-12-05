@@ -18,6 +18,7 @@ from .TTYDPatcher import dolphin
 from NetUtils import SlotType
 
 from . import Ghosts
+from .dol_symbols import dol_addr
 
 
 def _client_read_string(addr: int, length: int) -> str:
@@ -36,9 +37,22 @@ def _client_ROOM() -> int:
 
 
 
-MARIO_PTR_ADDR = 0x8041E900
+MARIO_PTR_ADDR = dol_addr("mario:mp")
 
-ANIM_WP_ADDR = 0x803D9470
+
+# MarioWork fields from 0x190 on: US and Europe have 4 more bytes there (jumpStartSpeed) than Japan
+MARIO_OFS_190 = 0
+
+
+def resolve_addresses() -> None:
+    """The main.dol addresses for the running game's version (TTYDClient sets it from the disc id)."""
+    global MARIO_PTR_ADDR, ANIM_WP_ADDR, MARIO_OFS_190
+    MARIO_PTR_ADDR = dol_addr("mario:mp")
+    ANIM_WP_ADDR = dol_addr("animdrv:work")
+    from .dol_symbols import current_version
+    MARIO_OFS_190 = -4 if current_version() == "G8MJ01" else 0
+
+ANIM_WP_ADDR = dol_addr("animdrv:work")
 ANIM_POSE_STRIDE = 0x170
 ANIM_POSE_FRAME_OFFSET = 0x20
 
@@ -139,6 +153,13 @@ def _read_self_state(ctx) -> dict | None:
 
         (color_raw,) = struct.unpack_from(">b", buf, 0x3D)  # marioGetColor byte; -1 sentinel
         color_index = color_raw if 0 <= color_raw <= 3 else 0
+        # Our hat/pants colours (APSettings 0x74 hat RGB, 0x77 pants RGB, 0x7A flags): drawn on our ghost
+        try:
+            mario_colors = list(dolphin.read_bytes(0x80003294, 7))
+        except Exception:
+            mario_colors = [0] * 7
+        if not (mario_colors[6] & 3):
+            mario_colors = []
 
         (base_x,  base_y,  base_z)  = struct.unpack_from(">fff", buf, 0x8C)
         (ofs1_x,  ofs1_y,  ofs1_z)  = struct.unpack_from(">fff", buf, 0x98)
@@ -146,8 +167,8 @@ def _read_self_state(ctx) -> dict | None:
         x = base_x + ofs1_x + ofs2_x
         y = base_y + ofs1_y + ofs2_y
         z = base_z + ofs1_z + ofs2_z
-        (camera_angle,) = struct.unpack_from(">f", buf, 0x19C)
-        (rot_y,) = struct.unpack_from(">f", buf, 0x1AC)
+        (camera_angle,) = struct.unpack_from(">f", buf, 0x19C + MARIO_OFS_190)
+        (rot_y,) = struct.unpack_from(">f", buf, 0x1AC + MARIO_OFS_190)
 
         (rot_x,) = struct.unpack_from(">f", buf, 0xBC)
         (rot_z,) = struct.unpack_from(">f", buf, 0xC4)
@@ -186,18 +207,18 @@ def _read_self_state(ctx) -> dict | None:
 
         paper_local_time = -1.0
         if motion_id == 0x13 and paper_anim == "P_H_1A":
-            (spin_charge,) = struct.unpack_from(">f", buf, 0x2C8)
+            (spin_charge,) = struct.unpack_from(">f", buf, 0x2C8 + MARIO_OFS_190)
             paper_local_time = spin_charge / 6.0
         elif motion_id == 0x14 and anim_name == "M_W_6":
 
-            (mp_2d3,) = struct.unpack_from(">b", buf, 0x2D3)
+            (mp_2d3,) = struct.unpack_from(">b", buf, 0x2D3 + MARIO_OFS_190)
             paper_local_time = float(mp_2d3)
         elif anim_name == "M_B_3" or paper_anim == "PM_B_1":
             # Vivian Veil: the engine scrubs the paper pose (mp+0x240)
             # playhead every frame for both sink and rise. Read that
             # pose's live frame position directly so receivers match
             # exactly, instead of reconstructing it from phase bytes.
-            (paper_pose_id,) = struct.unpack_from(">i", buf, 0x240)
+            (paper_pose_id,) = struct.unpack_from(">i", buf, 0x240 + MARIO_OFS_190)
             pf = _read_pose_frame(paper_pose_id)
             if pf is not None:
                 paper_local_time = pf
@@ -230,6 +251,7 @@ def _read_self_state(ctx) -> dict | None:
         "motion_timer": motion_timer,
         "motion_id": motion_id,
         "color_index": color_index,
+        "mario_colors": mario_colors,
         "camera_angle": camera_angle,
         "paper_agb": paper_agb,
         "paper_anim": paper_anim,
@@ -540,6 +562,7 @@ def _vlink_discrete(ctx, state: dict, team_id: int, active_loops: list, sfx_even
         "flags3": int(state.get("flags3", 0)),
         "motion_id": int(state.get("motion_id", 0)),
         "color_index": int(state.get("color_index", 0)),
+        "mario_colors": list(state.get("mario_colors") or []),
         "motion_timer": int(state.get("motion_timer", 0)),
         "camera_angle": round(float(state.get("camera_angle", 0.0)), 2),
         "rot_pivot_x": round(float(state.get("rot_pivot_x", 0.0)), 2),
@@ -569,6 +592,7 @@ def _vlink_discrete_signature(d: dict) -> tuple:
         d.get("flags1", 0), d.get("flags2", 0), d.get("flags3", 0),
         d.get("motion_id", 0),
         d.get("color_index", 0),
+        tuple(d.get("mario_colors") or ()),
         d.get("scale_x", 1.0), d.get("scale_y", 1.0), d.get("scale_z", 1.0),
         d.get("stretch_y", 1.0),
         d.get("rot_pivot_x", 0.0), d.get("rot_pivot_y", 0.0), d.get("rot_pivot_z", 0.0),

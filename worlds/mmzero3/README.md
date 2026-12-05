@@ -9,15 +9,16 @@ There's a PopTracker pack for this world made by ambibii. [Get it here!](https:/
 </div>
 
 ## General Information (IMPORTANT)
-- **Locations:** All 180 secret disks, stage clears, an A+ rank clear in each of the 15 stages, the nine armor chips, both sub tanks, Cerveau's Recoil Rod and Shield Boomerang, and eleven miniboss fights. Optionally 10 extra life pickups, 82 itemsanity items, and a configurable number of shop slots.
-- **Item pool:** 180 secret disks, the four weapons as progressive upgrade unlocks, nine armor chips, twelve EX Skills, two sub tanks, fifteen stage access items and two Story Progress items. E-Crystals are filler.
+- **Locations:** All 180 secret disks, stage clears, an A+ rank clear in each of the 15 stages, the nine armor chips, both sub tanks, Cerveau's Recoil Rod and Shield Boomerang, and eleven miniboss fights. Optionally 10 extra life pickups, 82 itemsanity items, a configurable number of shop slots, and the legacy stages' checks.
+- **Item pool:** 180 secret disks, four weapons as progressive upgrade unlocks, nine armor chips, twelve EX Skills, two sub tanks, fifteen stage access items and two Story Progress items. E-Crystal pickups and optional traps are filler.
 - There's a modified mission select screen, which allows you to select from any level as long as you have its access item.
   - Boss portraits are in groups of four like in vanilla, but now you can tab between the pages with left and right on the d-pad (the shoulder buttons work too).
-  - Hovering a level tells you its name, how many of its disks you have found, whether it's LOCKED / OPEN / CLEARED, as well as your best rank on that stage if it has been cleared.
-  - Picking a level you have already beaten asks you how you want to run it. EXPLORE is the vanilla revisit for picking up disks you missed. RETRY MISSION plays the level as a real mission again, so the boss is back and you get another attempt at the A rank check.
-- To beat the game, clear the Abandoned Research Laboratory. It won't open until you have cleared every other stage AND you are holding a configurable number of secret disks (default: 120)
+  - Hovering a level tells you how many of its secret disks, items, 1-UPs, and bosses you have found, as well as your best rank achieved.
+  - Picking a level you have already beaten asks you how you want to replay it. EXPLORE is the vanilla revisit for picking up disks you missed. RETRY MISSION plays the level as a regular mission again, so the boss is back and you get another attempt at the A rank check.
+- To beat the game, clear the Abandoned Research Laboratory. It won't open until you have cleared a configurable percent of the other stages (default: all) AND you are holding a configurable percent of the secret disks (default: 67%, which is 120)
 - Later NPC conversations, and the checks attached to them, are gated behind the two Story Progress items.
 - EX Skills are awarded based on your score on the level you just completed, rather than on your average score going into that level. (Yes, that's how they worked in the vanilla game). Your global rank score is calculated based on your average of all of your highest scores on completed levels.
+- `legacy_stages` adds all stages from Mega Man Zero 2, as well as the Chain Rod. Can either shuffle the stages into the Zero 3 stages, or add them all on top. Requires a Zero 2 USA ROM to generate.
 
 ## Weapon Progression
 
@@ -33,14 +34,21 @@ The upgrade progress is shown in game as stars in the pause menu, like in Zero 1
 | Z-Saber | weapon, 2nd slash, 3rd slash, charged slash, damage (+1, +2, +3) |
 | Recoil Rod | weapon, charged rod,  damage (+1, +2, +3) |
 | Shield Boomerang | weapon, charged throw,  damage (+1, +2, +3) |
+| Chain Rod (with `legacy_stages`) | weapon, charged spin, damage (+1, +2, +3) |
 
 Note: Anything you list in `starting_weapons`  begins at step 1. You will still have to collect the progressive items in order to upgrade it.
 
+## Legacy Stages
+With `legacy_stages` on, your seed also gets all sixteen stages from Mega Man Zero 2, along with the Chain Rod as a fifth weapon and Zero 2's forms as locations. `all` adds them on top of Zero 3's for 32 stages, and `shuffle` swaps some of them in for Zero 3's stages.
+
+Requires a Mega Man Zero 2 US ROM in order to pull the necessary data.
+
+The enemy randomizer, randomized palettes and itemsanity are not implemented in the Zero 2 stages yet.
+
 ## Cerveau Shop
-Cerveau now has a shop, visit it by pressing L or R on his secret disk analysis screen. Items are purchasable by using e-Crystals. Prices and amount of items are configurable using YAML options.
+Cerveau now has a shop, visit it by pressing L or R on his secret disk analysis screen. Items are purchasable by using e-Crystals. Press SELECT on an unbought item to send a hint for it. Prices and amount of items are configurable using YAML options.
 
 ## Quality of Life Stuff
-- The pause menu shows you how many secret disks are required to collect in order to unlock the final stage.
 - All skippable cutscenes are skippable by default.
 - You can leave any level at any time.
 - Pressing SELECT during gameplay does one thing of your choosing. By default it swaps sub weapons, configurable by an option.
@@ -51,23 +59,25 @@ Cerveau now has a shop, visit it by pressing L or R on his secret disk analysis 
 
 ## Options
 - `required_secret_disks`:  
-  How many disks you need to be holding before the final stage will open (In addition to clearing every other level). Default is 120, max is 180.
+  The percentage of the 180 secret disks you need to be holding before the final stage will open. Default is 67%, which is 120 disks.
+
+- `required_stage_clears`:\
+  The percentage of the other stages you need to clear before the final stage will open. Default is 100%.
 
 - `final_stage_rank`:  
-  The rank every other stage's best clear must reach before the final stage opens. Default is F, which means any clear will do. `none` drops the clears entirely: the final stage opens as soon as you hold the required secret disks.
+  The rank you must get on clearing a stage in order to count toward opening the final stage. Default is F, which means any clear will count.
+
+- `ex_skill_rank`:\
+  The rank you must get on clearing a stage in order to send that stage's EX Skill check (the "A+ Rank Clear" locations). Default is A, matching vanilla. Set to F to get the check on any clear. The fusion elf that increases your rank works to unlock that check on one stage too!
 
 - `starting_weapons`:  
   Which of the four you begin with. To give all, use `starting_weapons: ['Buster', 'Z-Saber', 'Recoil Rod', 'Shield Boomerang']` 
 
-- `ex_skill_rank`:  
-  The rank a stage clear needs to send that stage's EX Skill check (the "A+ Rank Clear" locations). Default is A, matching vanilla. Set to F to get the check on any clear. The fusion elf that increases your rank works to unlock that check on one stage per fuse.
-
 - `extra_life_sanity`:  
-  The game's ten static 1-UPs become location checks. Unchecked ones display in game with the Archipelago logo.
+  The game's static 1-UP pickups become location checks.
 
 - `itemsanity`:  
-  The game's 82 static life capsules and E-Crystals become location checks. Unchecked ones
-  display in game with the Archipelago logo.
+  The game's 82 static life capsules and E-Crystals become location checks.
 
 - `select_button`:  
   The select button's functionality. Choose between Cycling the sub weapon (default), the main weapon, the head, body or foot chip, or use the fullest subtank.
@@ -80,13 +90,22 @@ Cerveau now has a shop, visit it by pressing L or R on his secret disk analysis 
 
   - Vanilla: Unmodified Vanilla.
   - No Penalty: Fusing an elf does not affect rank.
-  - Auto: Every passive elf received via disk is automatically opened and applied. Does not affect rank. Gives the game a nice sense of progresion, but makes it a lot easier.
+  - Auto: Every passive elf received via disk is automatically opened and applied. Does not affect rank. Gives the game a nice sense of progression, but makes it a lot easier.
 
 - `infinite_lives`:  
   Infinite Lives.
 
+- `attack_mode_b`:\
+  Start a new game with the attack mode set to Type B instead of Type A. Saves you several seconds at the start of a run.
+
+- `double_tap_dash`:\
+  Disable to remove double tapping to dash, leaving you to only dash with the dash button. On by default, as in the vanilla game.
+
+- `air_spin_slash`:\
+  Changes how the spinning slash from cyber elf Malthas (Disk 066) is performed: holding up while air slashing (vanilla), every air slash as in Zero 1 and 2, or pressing attack again during an air slash as in ZX.
+
 - `randomize_enemies`:  
-    Randomize each enemy spawn location. Also includes the spawning of mettaur and Battle Network 3 enemies!
+    Randomize each enemy spawn location. Also includes the spawning of mettaurs and Battle Network enemies!
     If an enemy is randomized into a position where the occupant in the vanilla game would have more health, then multiple enemies would be set to spawn there.
     So expect a lot of chaos!
     WARNING: VERY EARLY WORK IN PROGRESS. DO NOT TAKE INTO BIG MULTIWORLDS! See the "Known bugs" part of the readme for more information!
@@ -112,7 +131,13 @@ Cerveau now has a shop, visit it by pressing L or R on his secret disk analysis 
   Every stage is drawn in a randomly chosen color scheme.
 
 - `shop_slots` / `shop_price_scale`:  
-  How many slots Cerveau's shop has (default 16, max 48) and how expensive they are, as a percentage.
+  How many slots Cerveau's shop has (default 30, max 90) and how expensive they are, as a percentage.
+
+- `legacy_stages`:\
+  Adds Mega Man Zero 2's sixteen stages: `all` to add them on top of Zero 3's for 32 stages total, or `shuffle` to shuffle them around with Zero 3's instead. Requires a Zero 2 ROM in your Archipelago folder.
+
+- `legacy_shuffle_count`:\
+  ONLY WHEN `shuffle` is selected for legacy_stages! How many of Zero 3's 15 stages are replaced. Set to 0 for `coin_flip` for a 50/50 chance each. NOTE: Zero 2 stages have fewer locations than Zero 3 stages, so shuffling stages can cause generation failures due to the lack of locations. If this were to happen, the world will automatically add slots to Cerveau's shop until the world can generate. Enable Extra-Life Sanity or Itemsanity for more locations if desired.
 
 - `start_inventory_from_pool`:  
   Starting inventory but the items don't appear in the pool.
@@ -126,8 +151,8 @@ Items and locations are sorted into groups. Try using `!hint`.
 
 | locations | |
 | --- | --- |
-| per stage | `Resistance Base` (all three mission sets), `Aegis Volcano Base`, `Sunken Library`, and so on |
-| by type | `Secret Disks`, `Stage Clears`, `Chips`, `A+ Rank Clears`, `Subtanks`, `Weapons`, `1-UPs`, `Minibosses`, `Itemsanity`, `Shop` |
+| per stage | `Resistance Base` (all three mission sets), `Aegis Volcano Base`, `Sunken Library`, `Sand Wilderness`, and so on |
+| by type | `Secret Disks`, `Stage Clears`, `Chips`, `A+ Rank Clears`, `Subtanks`, `Weapons`, `1-UPs`, `Minibosses`, `Refights`, `Itemsanity`, `Shop`, `Cyber Elves`, `Forms` |
 
 | items | |
 | --- | --- |
@@ -141,14 +166,14 @@ For example: `!hint Stage Access` or `!missing Sub Arcadia`.
   - Some enemies intentionally have fewer animation frames. Mostly death animations and kill gibs were cut. 
     - Most of the Pantheons were the hardest hit, with the Lamports also being heavily affected.
     - These will be updated later, once engine changes are made.
-  - Missile Factory: the enemies that spawn onconveyor belt sometimes don't appear. They sometimes fall through the floor to other rooms.
+  - Missile Factory: the enemies that spawn on conveyor belts sometimes don't appear. They sometimes fall through the floor to other rooms.
   - Petatrias can act strangely when spawned on certain walls.
   - Twilight Desert: after the boss, some flying enemies spawn far too high up to hit.
   - Giant Elevator: on some seeds the top-left item is very hard to reach, because the jump needs an enemy there. 
     - This item is a pain in the ass in the normal game too. I'll probably just add some kind of block there.
   - Abandoned Research Laboratory: the last part of the level lacks enemies. I don't know why yet.
   - Oceanic Highway Ruins: an enemy near the start can look scrambled during the opening cutscene with Childre.
-- The item popup only shows one at a time, skipping multiple if they arrive at the same time, or if you received them during a cutscene.
+- The Zero 2 levels are also an early work in progress. Many of the bugs are undocumented right now. But expect a lot of small graphic issues, minor gameplay differences, or slight incorrect randomization logic. If you find anything big or gamebreaking, please feel free to report these issues on the discord.
   
 ## Planned Features.
 - A weapon wheel on SELECT for swapping chips and weapons without opening the menu. Right now you can only select one at once.
@@ -157,7 +182,7 @@ For example: `!hint Stage Access` or `!missing Sub Arcadia`.
 - Something to do with the minigames.
 
 ---
-If you have any questions, feel free to contact me on Discord: Stingrays110, though I'd prefer if you kept it to the Zero channel on the Archipelago Discord.
+Report bugs on [GitHub](https://github.com/brodieberger/MMZero3Archipelago/issues).
 
 And if you'd like to see the source code for the ROM, [check it out here!](https://github.com/brodieberger/rmz3/tree/ap). 
 

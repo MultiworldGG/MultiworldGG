@@ -906,7 +906,7 @@ def set_rules(world: "PokemonCrystalWorld") -> None:
         set_rule(get_entrance("REGION_ROUTE_36_NATIONAL_PARK_GATE -> REGION_NATIONAL_PARK"), Has("Bicycle"))
         set_rule(get_entrance("REGION_ROUTE_36_NATIONAL_PARK_GATE -> REGION_NATIONAL_PARK:CONTEST"), Has("Bicycle"))
 
-    if world.options.randomize_phone_call_items and world.options.randomize_pokemon_requests:
+    if world.options.randomize_phone_call_items and world.options.randomize_pokemon_requests.shuffles_items:
         set_rule(get_location("National Park - Nugget from Beverly"),
                  world.logic.can_phone_call() & HasRequestSlot(5) & Has(world.logic.pokedex))
 
@@ -968,7 +968,7 @@ def set_rules(world: "PokemonCrystalWorld") -> None:
         set_rule(get_location("Route 38 - Thunderstone from Dana"), world.logic.can_phone_call())
 
     # Route 39
-    if world.options.randomize_phone_call_items and world.options.randomize_pokemon_requests:
+    if world.options.randomize_phone_call_items and world.options.randomize_pokemon_requests.shuffles_items:
         set_rule(get_location("Route 39 - Nugget from Derek"),
                  world.logic.can_phone_call() & HasRequestSlot(6) & Has(world.logic.pokedex))
 
@@ -1186,7 +1186,7 @@ def set_rules(world: "PokemonCrystalWorld") -> None:
 
     set_rule(get_location("Route 43 - TM36 from Guard in Gate"), Has("EVENT_CLEARED_ROCKET_HIDEOUT"))
 
-    if world.options.randomize_phone_call_items and world.options.randomize_pokemon_requests:
+    if world.options.randomize_phone_call_items and world.options.randomize_pokemon_requests.shuffles_items:
         set_rule(get_location("Route 43 - Pink Bow from Tiffany"),
                  world.logic.can_phone_call() & HasRequestSlot(7) & Has(world.logic.pokedex))
 
@@ -1203,7 +1203,7 @@ def set_rules(world: "PokemonCrystalWorld") -> None:
     set_rule(get_entrance("REGION_LAKE_OF_RAGE:HIDDEN_POWER_HOUSE -> REGION_LAKE_OF_RAGE:CUT"), CanUseHM(CanUseHM.CUT))
     set_rule(get_entrance("REGION_LAKE_OF_RAGE:CUT -> REGION_LAKE_OF_RAGE:HIDDEN_POWER_HOUSE"), CanUseHM(CanUseHM.CUT))
 
-    if world.options.randomize_pokemon_requests:
+    if world.options.randomize_pokemon_requests.shuffles_items:
         set_rule(get_location("Lake of Rage - Magikarp Prize"),
                  Has("MAGIKARP") & Has("EVENT_CLEARED_ROCKET_HIDEOUT") & Has(world.logic.pokedex))
 
@@ -1636,7 +1636,7 @@ def set_rules(world: "PokemonCrystalWorld") -> None:
         if lock_kanto_gyms:
             set_rule(get_entrance("REGION_ROUTE_20:SEAFOAM -> REGION_SEAFOAM_GYM"), kanto_gyms_access)
 
-        if world.options.randomize_pokemon_requests:
+        if world.options.randomize_pokemon_requests.shuffles_items:
             bills_grandpa_locations = (
                 "Bill's House - Everstone from Bill's Grandpa",
                 "Bill's House - Leaf Stone from Bill's Grandpa",

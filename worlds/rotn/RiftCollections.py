@@ -4,15 +4,20 @@ from typing import Dict, List, Set
 from copy import deepcopy
 from collections import ChainMap
 from BaseClasses import logging
+from math import ceil
 import traceback
 
 class RotNCollections:
     DIAMOND_NAME: str = "Diamond"
     DIAMOND_CODE: int = 1
+    HEALTH_NAME: str = "Max Health Increase"
+    HEALTH_CODE: int = 20
     logger = logging.getLogger("RotN")
 
     # Current ID reservations
-    # 1 - 59 Diamonds + filler/traps
+    # 1 - 19 Diamonds + filler/traps
+    # 20 Prog Health
+    # 30 - 49 Traps
     # 50 - 999 Rhythm Rifts (Supports max 474 Songs)
     # 1050 - 1999 Remix Rifts
     # 2000 - 2099 Minigames
@@ -20,42 +25,42 @@ class RotNCollections:
 
     SONG_DATA: Dict[str, SongData] = {
         # Base
-        "Disco Disaster": SongData(50, "TrackName_DiscoDisaster", "Dove", 1, 4, 9, 19),
-        "Elusional": SongData(51, "TrackName_Elusional", "Dove", 1, 6, 10, 18),
-        "Visualize Yourself": SongData(52, "TrackName_VisualizeYourself", "Dove", 2, 6, 12, 21),
-        "Spookhouse Pop": SongData(53, "TrackName_SpookhousePop", "Dove", 3, 7, 14, 24),
-        "Om and On": SongData(54, "TrackName_OmAndOn", "Dove", 3, 7, 14, 24),
-        "Morning Dove": SongData(55, "TrackName_MorningDove", "Dove", 3, 6, 13, 25),
-        "Heph's Mess": SongData(56, "TrackName_HephsMess", "Heph & Merlin", 2, 5, 15, 24),
-        "Amalgamaniac": SongData(57, "TrackName_Amalgamaniac", "Heph & Merlin", 4, 6, 13, 23),
-        "Hang Ten Heph": SongData(58, "TrackName_HangTenHeph", "Heph & Merlin", 4, 8, 15, 23),
-        "Count Funkula": SongData(59, "TrackName_CountFunkula", "Heph & Merlin", 4, 9, 17, 24),
-        "Overthinker": SongData(60, "TrackName_Overthinker", "Heph & Merlin", 3, 8, 14, 27),
-        "Cryp2que": SongData(61, "TrackName_Cryp2que", "Nocturna", 3, 11, 15, 25),
-        "Nocturning": SongData(62, "TrackName_Nocturning", "Nocturna", 3, 9, 14, 21),
-        "Glass Cages (feat. Sarah Hubbard)": SongData(63, "TrackName_GlassCages", "Nocturna", 5, 9, 14, 24),
-        "Hallow Queen": SongData(64, "TrackName_HallowQueen", "Nocturna", 4, 11, 15, 17),
-        "Progenitor": SongData(65, "TrackName_Progenitor", "Nocturna", 2, 10, 15, 28),
-        "Matriarch": SongData(66, "TrackName_Matriarch", "Nocturna", 6, 11, 17, 23),
-        "Under the Thunder": SongData(67, "TrackName_Thunder", "Suzu", 3, 12, 16, 27),
-        "Eldritch House": SongData(68, "TrackName_EldritchHouse", "Suzu", 5, 10, 13, 24),
-        "RAVEVENGE (feat. Aram Zero)": SongData(69, "TrackName_RAVEvenge", "Suzu", 6, 10, 13, 26),
-        "Rift Within": SongData(70, "TrackName_RiftWithin", "Suzu", 4, 10, 15, 25),
-        "Suzu's Quest": SongData(71, "TrackName_SuzusQuest", "Suzu", 5, 11, 16, 20),
-        "Necropolis": SongData(72, "TrackName_Necropolis", "Suzu", 4, 11, 16, 19),
-        "Baboosh": SongData(73, "TrackName_Baboosh", "Necrodancer", 6, 12, 17, 27),
-        "Necro Sonatica": SongData(74, "TrackName_NecroSonatica", "Necrodancer", 7, 15, 18, 28),
-        "She Banned": SongData(75, "TrackName_SheBanned", "Boss Tracks", 4, 11, 17, 20),
-        "King's Ruse": SongData(76, "TrackName_KingsRuse", "Boss Tracks", 4, 10, 13, 26),
-        "What's in the Box": SongData(77, "TrackName_WhatsInTheBox", "Boss Tracks", 4, 12, 18, 27),
-        "Brave the Harvester": SongData(78, "TrackName_BravetheHarvester", "Boss Tracks", 4, 12, 18, 27),
-        "Final Fugue": SongData(79, "TrackName_FinalFugue", "Boss Tracks", 7, 13, 19, 26),
-        "Twombtorial": SongData(80, "TrackName_Twombtorial", "Boss Tracks", 4, 12, 19, 26),
-        "Portamello": SongData(81, "TrackName_Portamello", "Boss Tracks", 4, 9, 16, 19),
+        "Disco Disaster": SongData(50, "Disco Disaster", "Dove", 1, 4, 9, 19),
+        "Elusional": SongData(51, "Elusional", "Dove", 1, 6, 10, 18),
+        "Visualize Yourself": SongData(52, "Visualize Yourself", "Dove", 2, 6, 12, 21),
+        "Spookhouse Pop": SongData(53, "Spookhouse Pop", "Dove", 3, 7, 14, 24),
+        "Om and On": SongData(54, "Om and On", "Dove", 3, 7, 14, 24),
+        "Morning Dove": SongData(55, "Morning Dove", "Dove", 3, 6, 13, 25),
+        "Heph's Mess": SongData(56, "Heph's Mess", "Heph & Merlin", 2, 5, 15, 24),
+        "Amalgamaniac": SongData(57, "Amalgamaniac", "Heph & Merlin", 4, 6, 13, 23),
+        "Hang Ten Heph": SongData(58, "Hang Ten Heph", "Heph & Merlin", 4, 8, 15, 23),
+        "Count Funkula": SongData(59, "Count Funkula", "Heph & Merlin", 4, 9, 17, 24),
+        "Overthinker": SongData(60, "Overthinker", "Heph & Merlin", 3, 8, 14, 27),
+        "Cryp2que": SongData(61, "Cryp2que", "Nocturna", 3, 11, 15, 25),
+        "Nocturning": SongData(62, "Nocturning", "Nocturna", 3, 9, 14, 21),
+        "Glass Cages (feat. Sarah Hubbard)": SongData(63, "Glass Cages (feat. Sarah Hubbard)", "Nocturna", 5, 9, 14, 24),
+        "Hallow Queen": SongData(64, "Hallow Queen", "Nocturna", 4, 11, 15, 17),
+        "Progenitor": SongData(65, "Progenitor", "Nocturna", 2, 10, 15, 28),
+        "Matriarch": SongData(66, "Matriarch", "Nocturna", 6, 11, 17, 23),
+        "Under the Thunder": SongData(67, "Under the Thunder", "Suzu", 3, 12, 16, 27),
+        "Eldritch House": SongData(68, "Eldritch House", "Suzu", 5, 10, 13, 24),
+        "RAVEVENGE (feat. Aram Zero)": SongData(69, "RAVEVENGE (feat. Aram Zero)", "Suzu", 6, 10, 13, 26),
+        "Rift Within": SongData(70, "Rift Within", "Suzu", 4, 10, 15, 25),
+        "Suzu's Quest": SongData(71, "Suzu's Quest", "Suzu", 5, 11, 16, 20),
+        "Necropolis": SongData(72, "Necropolis", "Suzu", 4, 11, 16, 19),
+        "Baboosh": SongData(73, "Baboosh", "Necrodancer", 6, 12, 17, 27),
+        "Necro Sonatica": SongData(74, "Necro Sonatica", "Necrodancer", 7, 15, 18, 28),
+        "She Banned": SongData(75, "She Banned", "Boss Tracks", 4, 11, 17, 20),
+        "King's Ruse": SongData(76, "King's Ruse", "Boss Tracks", 4, 10, 13, 26),
+        "What's in the Box": SongData(77, "What's in the Box", "Boss Tracks", 4, 12, 18, 27),
+        "Brave the Harvester": SongData(78, "Brave the Harvester", "Boss Tracks", 4, 12, 18, 27),
+        "Final Fugue": SongData(79, "Final Fugue", "Boss Tracks", 7, 13, 19, 26),
+        "Twombtorial": SongData(80, "Twombtorial", "Boss Tracks", 4, 12, 19, 26),
+        "Portamello": SongData(81, "Portamello", "Boss Tracks", 4, 9, 16, 19),
         #Meat Boy
-        "Slugger's Refrain": SongData(82, "TrackName_DLC_Apricot01", "MeatBoy", 6, 13, 20, 28),
-        "Got Danged": SongData(83, "TrackName_DLC_Apricot02", "MeatBoy", 7, 12, 20, 27),
-        "Bootus Bleez": SongData(84, "TrackName_DLC_Apricot03", "MeatBoy", 5, 11, 19, 27),
+        "Slugger's Refrain": SongData(82, "Slugger's Refrain", "MeatBoy", 6, 13, 20, 28),
+        "Got Danged": SongData(83, "Got Danged", "MeatBoy", 7, 12, 20, 27),
+        "Bootus Bleez": SongData(84, "Bootus Bleez", "MeatBoy", 5, 11, 19, 27),
         #Celeste
         "Resurrections (dannyBstyle Remix)": SongData(85, "TrackName_DLC_Banana01", "Celeste", 5, 12, 17, 24),
         "Scattered and Lost": SongData(86, "Scattered and Lost", "Celeste", 4, 8, 16, 25),
@@ -157,14 +162,20 @@ class RotNCollections:
         "Hello Builder": SongData(164, "Hello Builder", "Hatsune Miku 2", 7, 14, 20, 27),
         "Wonder Style": SongData(165, "Wonder Style", "Hatsune Miku 2", 5, 11, 16, 25),
         "My One and Oni": SongData(166, "My One and Oni", "Hatsune Miku 2", 6, 11, 17, 23),
-        #Conga
-        "Konga Conga Kappa": SongData(167, "Konga Conga Kappa", "Crypt of the Necrodancer", 3, 11, 16, 24, False),
-        #Mystery Skulls
-        "Freaking Out": SongData(168, "Freaking Out", "Mystery Skulls", 4, 10, 18, 24, False),
-        "Hellbent (feat. Snowblood)": SongData(169, "Hellbent (feat. Snowblood)", "Mystery Skulls", 4, 10, 16, 23, False),
-        "Ghost": SongData(170, "Ghost", "Mystery Skulls", 3, 9, 16, 25, False),
-        "The Future": SongData(171, "The Future", "Mystery Skulls", 4, 9, 17, 24, False),
-        "When I'm with You": SongData(172, "When I'm with You", "Mystery Skulls", 4, 9, 15, 22, False),
+        # Conga
+        "Konga Conga Kappa": SongData(167, "Konga Conga Kappa", "Crypt of the Necrodancer", 3, 11, 16, 24),
+        # Mystery Skulls
+        "Freaking Out": SongData(168, "Freaking Out", "Mystery Skulls", 4, 10, 18, 24),
+        "Hellbent (feat. Snowblood)": SongData(169, "Hellbent (feat. Snowblood)", "Mystery Skulls", 4, 10, 16, 23),
+        "Ghost": SongData(170, "Ghost", "Mystery Skulls", 3, 9, 16, 25),
+        "The Future": SongData(171, "The Future", "Mystery Skulls", 4, 9, 17, 24),
+        "When I'm with You": SongData(172, "When I'm with You", "Mystery Skulls", 4, 9, 15, 22),
+        # Hololive 2
+        "I I I": SongData(182, "I I I", "Hololive 2", 4, 10, 17, 25),
+        "もぐもぐYUMMY！": SongData(183, "もぐもぐYUMMY！", "Hololive 2", 4, 9, 14, 22),
+        "The Grim Reaper is a Live-Streamer": SongData(184, "The Grim Reaper is a Live-Streamer", "Hololive 2", 5, 11, 20, 26),
+        "POP-TALK": SongData(185, "POP-TALK", "Hololive 2", 6, 12, 17, 23),
+        "PSYCHO": SongData(186, "PSYCHO", "Hololive 2", 5, 13, 19, 27),
     }
 
     EXTRA_DATA: Dict[str, ExtraSongData] = {
@@ -194,6 +205,7 @@ class RotNCollections:
         "Ultra Creepy",
         "The Girl Who Glitched (Ai.Mi's Theme)",
         "My One and Oni",
+        "PSYCHO",
     ]
 
     FREE_PACKS: List[str] = [
@@ -229,6 +241,7 @@ class RotNCollections:
         "Omega Strikers",
         "Hatsune Miku 2",
         "Mystery Skulls",
+        "Hololive 2",
     ]
 
     DLC_SONGS: List[str] = []
@@ -246,7 +259,7 @@ class RotNCollections:
         "Cheese": 3,
         "Chicken": 4,
         "Ham": 5,
-        "Vibe Charge": 6,
+        # "Vibe Charge": 6,
     }
 
     filler_weights: Dict[str, int] = {
@@ -254,16 +267,35 @@ class RotNCollections:
         "Cheese": 7,
         "Chicken": 4,
         "Ham": 1,
-        "Vibe Charge": 5,
+        # "Vibe Charge": 5,
     }
 
-    item_names_to_id: ChainMap = ChainMap({}, filler_items)
+    trap_items: Dict[str, int] = {
+        "Mystery Trap": 30,
+        "Gloom Trap": 31,
+        "Nightmare Trap": 32,
+        "Coda Trap": 33,
+        "Glass Trap": 34,
+        "Upscroll Trap": 35,
+    }
+
+    trap_weights: Dict[str, int] = {
+        "Mystery Trap": 3,
+        "Gloom Trap": 5,
+        "Nightmare Trap": 6,
+        "Coda Trap": 0,
+        "Glass Trap": 0,
+        "Upscroll Trap": 1,
+    }
+
+    item_names_to_id: ChainMap = ChainMap({}, filler_items, trap_items)
     location_names_to_id: ChainMap = ChainMap(song_locations)
 
     modId_to_name: Dict[str, str] = {}
 
     def __init__(self) -> None:
         self.item_names_to_id[self.DIAMOND_NAME] = self.DIAMOND_CODE
+        self.item_names_to_id[self.HEALTH_NAME] = self.HEALTH_CODE
 
         mod_data = extractModDataToJson()
 
@@ -276,7 +308,7 @@ class RotNCollections:
             for slot_index, data_dict in enumerate(mod_data):
                 for song_name, dict_data in data_dict.items():
                     try:
-                        data = SongData(int(dict_data["code"]), dict_data["song_id"], dict_data["DLC"], int(dict_data["diff_easy"]) if dict_data["diff_easy"] else None, int(dict_data["diff_medium"]) if dict_data["diff_medium"] else  None, 
+                        data = SongData(int(dict_data["code"]), song_name, dict_data["DLC"], int(dict_data["diff_easy"]) if dict_data["diff_easy"] else None, int(dict_data["diff_medium"]) if dict_data["diff_medium"] else  None,
                                         int(dict_data["diff_hard"]) if dict_data["diff_hard"] else  None, int(dict_data["diff_impossible"]) if dict_data["diff_impossible"] else  None, "Custom")
                         if not isinstance(song_name, str) or not isinstance(data, SongData):
                             self.logger.warning(f"Skipping {song_name}")
@@ -354,6 +386,10 @@ class RotNCollections:
             self.song_locations[f"{name} (Hard)-1"] = location_id_index + 5
             location_id_index += 6
 
+    lowest_diff = 60
+    highest_diff = 1
+    int_dict: Dict[int, List[str]]= {}
+
     def getSongsWithSettings(self, options, diff_lower: int, diff_higher:int, mod_data: Dict) -> List[str]:
         dlc_songs = options.dlc_songs
         filtered_list = []
@@ -384,21 +420,46 @@ class RotNCollections:
                 continue
 
             if data.diff_easy != None and "Easy" in options.difficulty_option and diff_lower <= data.diff_easy <= diff_higher:
+                if data.diff_easy not in self.int_dict.keys():
+                    self.int_dict[data.diff_easy] = []
+
+                self.int_dict[data.diff_easy].append(key)
+                self.lowest_diff = min(self.lowest_diff, data.diff_easy)
+                self.highest_diff = max(self.highest_diff, data.diff_easy)
                 filtered_list.append(key)
                 continue
 
             if data.diff_medium != None and "Medium" in options.difficulty_option and diff_lower <= data.diff_medium <= diff_higher:
+                if data.diff_medium not in self.int_dict.keys():
+                    self.int_dict[data.diff_medium] = []
+
+                self.int_dict[data.diff_medium].append(key)
+                self.lowest_diff = min(self.lowest_diff, data.diff_medium)
+                self.highest_diff = max(self.highest_diff, data.diff_medium)
                 filtered_list.append(key)
                 continue
 
             if data.diff_hard != None and "Hard" in options.difficulty_option and diff_lower <= data.diff_hard <= diff_higher:
+                if data.diff_hard not in self.int_dict.keys():
+                    self.int_dict[data.diff_hard] = []
+
+                self.int_dict[data.diff_hard].append(key)
+                self.lowest_diff = min(self.lowest_diff, data.diff_hard)
+                self.highest_diff = max(self.highest_diff, data.diff_hard)
                 filtered_list.append(key)
                 continue
 
             if data.diff_impossible != None and "Impossible" in options.difficulty_option and diff_lower <= data.diff_impossible <= diff_higher:
+                if data.diff_impossible not in self.int_dict.keys():
+                    self.int_dict[data.diff_impossible] = []
+
+                self.int_dict[data.diff_impossible].append(key)
+                self.lowest_diff = min(self.lowest_diff, data.diff_impossible)
+                self.highest_diff = max(self.highest_diff, data.diff_impossible)
                 filtered_list.append(key)
                 continue
 
+        self.int_dict = {key: value for key, value in sorted(self.int_dict.items(), key=lambda item: item[0])}
         return filtered_list
     
     def songMatchesDlcFilter(self, song: SongData, dlc_songs: Set[str]) -> bool:
@@ -413,7 +474,67 @@ class RotNCollections:
 
         return False
 
+    def getSongIntensity(self, options, song: str) -> int:
+        diffs = options.difficulty_option
+        min_diff = min(options.min_intensity.value, options.max_intensity.value)
+        max_diff = max(options.min_intensity.value, options.max_intensity.value)
+        data = self.song_items[song]
+
+        if data.DLC == "Minigame" or data.DLC == "Boss":
+            return 1
+
+        if data.diff_easy != None and "Easy" in diffs and min_diff <= data.diff_easy <= max_diff:
+            return data.diff_easy
+
+        if data.diff_medium != None and "Medium" in diffs and min_diff <= data.diff_medium <= max_diff:
+            return data.diff_medium
+
+        if data.diff_hard != None and "Hard" in diffs and min_diff <= data.diff_hard <= max_diff:
+            return data.diff_hard
+
+        if data.diff_impossible != None and "Impossible" in diffs and min_diff <= data.diff_impossible <= max_diff:
+            return data.diff_impossible
+
+    def getSphereOneSongs(self, options, song_list: List[str]) -> List[str]:
+        if options.starting_health.value >= 10 or not options.require_health.value: return song_list
+
+        sphere_one_songs = []
+
+        for intensity, songs in self.int_dict.items():
+            for song in songs:
+                sphere_one_songs.append(song)
+            self.lowest_diff = intensity + 1
+
+            if len(sphere_one_songs) > options.starting_song_count + 5:
+                break
+
+        return sphere_one_songs
+
+    def getHealthRule(self, options, song) -> int:
+        if options.starting_health.value >= 10 or options.starting_health.value == options.max_health.value or not options.require_health.value: return 0
+
+        starting_health = options.starting_health.value
+        max_health = options.max_health.value
+        health_items = max_health - starting_health
+        diff_range = self.highest_diff - self.lowest_diff
+        intensity = self.getSongIntensity(options, song)
+
+        if intensity < self.lowest_diff:
+            return 0
+
+        if intensity < self.lowest_diff + ceil(diff_range * .25):
+            return ceil(health_items * .25)
+
+        if intensity < self.lowest_diff + ceil(diff_range * .50):
+                    return ceil(health_items * .50)
+
+        if intensity < self.lowest_diff + ceil(diff_range * .75):
+                    return ceil(health_items * .75)
+
+        return health_items
+
     groups = {
+        "Song Item": [],
         "Rhythm Rift": [],
         "Remix Rift": [],
         "Minigame": [],
@@ -441,6 +562,7 @@ class RotNCollections:
         newGroup = deepcopy(self.groups)
         
         for name, data in self.song_items.items():
+            newGroup["Song Item"].append(name)
             if data.type == "Rift":
                 newGroup["Rhythm Rift"].append(name)
             elif data.type == "Remix":

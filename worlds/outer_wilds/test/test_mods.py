@@ -1,4 +1,5 @@
 from .bases import OuterWildsTestBase
+from ..options import OuterWildsGameOptions
 
 
 class TestHN1(OuterWildsTestBase):
@@ -244,21 +245,21 @@ class RegressionTestACAndWarpRando(OuterWildsTestBase):
 
 class TestSongOfTheUniverseMinContentZeroFriends(OuterWildsTestBase):
     options = {
-        "song_of_the_universe": 1,
+        "goal": "song_of_the_universe",
         "required_friends": 0,
     }
 
 
-class TestSongOfTheUniverseMinContentMaxFriends(OuterWildsTestBase):
+class TestSongOfTheUniverseMinContentOneFriend(OuterWildsTestBase):
     options = {
-        "song_of_the_universe": 1,
+        "goal": "song_of_the_universe",
         "required_friends": 1,
     }
 
 
-class TestSongOfTheUniverseMaxContentMaxFriends(OuterWildsTestBase):
+class TestSongOfTheUniverseMaxContentTenFriends(OuterWildsTestBase):
     options = {
-        "song_of_the_universe": 1,
+        "goal": "song_of_the_universe",
         "required_friends": 10,
         "enable_eote_dlc": 1,
         "enable_hn1_mod": 1,
@@ -270,3 +271,34 @@ class TestSongOfTheUniverseMaxContentMaxFriends(OuterWildsTestBase):
         "enable_eh_mod": 1,
         "enable_hs_mod": 1,
     }
+
+
+class TestSongOfTheUniverseMinContentMaxFriends(OuterWildsTestBase):
+    options = {
+        "goal": "song_of_the_universe",
+        "required_friends": "max",
+    }
+
+    def test_friend_count(self):
+        assert isinstance(self.world.options, OuterWildsGameOptions)
+        self.assertEqual(self.world.options.required_friends.value, 1)
+
+
+class TestSongOfTheUniverseMaxContentMaxFriends(OuterWildsTestBase):
+    options = {
+        "goal": "song_of_the_universe",
+        "required_friends": "max",
+        "enable_eote_dlc": 1,
+        "enable_hn1_mod": 1,
+        "enable_outsider_mod": 1,
+        "enable_ac_mod": 1,
+        "enable_hn2_mod": 1,
+        "enable_fq_mod": 1,
+        "enable_fc_mod": 1,
+        "enable_eh_mod": 1,
+        "enable_hs_mod": 1,
+    }
+
+    def test_friend_count(self):
+        assert isinstance(self.world.options, OuterWildsGameOptions)
+        self.assertEqual(self.world.options.required_friends.value, 10)

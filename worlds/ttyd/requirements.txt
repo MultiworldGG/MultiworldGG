@@ -1,1 +1,1 @@
-gclib[speedups] @ git+https://github.com/LagoLunatic/gclib.git@abae309e05a8de4c2642e903611e65b4b124e1ce
+gclib[speedups] @ git+https://github.com/LagoLunatic/gclib.git@dff7278b54d4b7c94ddb4dfbe3251203f098b3cb

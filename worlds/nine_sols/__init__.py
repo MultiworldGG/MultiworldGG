@@ -172,9 +172,12 @@ class NineSolsWorld(World):
     def connect_entrances(self) -> None:
         if self.er_pairings: # UT regen: we need to "plando" the pairings from slot_data
             vanilla_one_ways: dict[str, str] = {} # portal_name to one_way_target_name
+            special_arrival_regions: dict[str, str] = {} # portal_name to arrival_region
             for c in connections_data:
                 if "one_way_target_name" in c:
                     vanilla_one_ways[c["portal_name"]] = c["one_way_target_name"]
+                if "arrival_region" in c:
+                    special_arrival_regions[c["portal_name"]] = c["arrival_region"]
 
             two_way_portal_to_entrance: dict[str, Entrance] = {}
             departure_only_portal_to_ap_entrance: dict[str, Entrance] = {}
@@ -197,7 +200,11 @@ class NineSolsWorld(World):
                 if pairing[0] in two_way_portal_to_entrance:
                     assert pairing[1] in two_way_portal_to_entrance, f"two-way portal {pairing[0]} mapped to one-way portal {pairing[1]}"
                     entrance = two_way_portal_to_entrance[pairing[0]]
-                    connected_region = two_way_portal_to_entrance[pairing[1]].parent_region
+                    arrival_portal = pairing[1]
+                    if arrival_portal in special_arrival_regions:
+                        connected_region = self.get_region(special_arrival_regions[arrival_portal])
+                    else:
+                        connected_region = two_way_portal_to_entrance[pairing[1]].parent_region
                 else:
                     assert pairing[1] in arrival_only_portal_to_ap_region, f"entrance {pairing[1]} not found in arrival_only_portal_to_ap_region"
                     entrance = departure_only_portal_to_ap_entrance[pairing[0]]

@@ -1,22 +1,23 @@
 from BaseClasses import Tutorial, Region, Item, ItemClassification, logging
-from Options import Optional, Option
 from worlds.AutoWorld import WebWorld, World
 from typing import List, ClassVar, Type
 from math import floor
 import typing
+from copy import deepcopy
 from Options import PerGameCommonOptions, OptionError
 
-from .options import RotNOptions, rotn_option_groups
+from .options import RotNOptions, rotn_option_groups, GoalCondition
 from .RiftCollections import RotNCollections
 from .items import RotNSongItem, RotNFixedItem
 from .locations import RotNLocation
 from .datagen import getPlayerSpecificIds
+from rule_builder.rules import HasGroupUnique, Has, OptionFilter
 
 class RotNWeb(WebWorld):
     theme = "stone"
     tutorials = [Tutorial(
         "Multiworld Setup Guide",
-        "A guide to setting up Rift of the Necrodancer AP/MultiworldGG mod",
+        "A guide to setting up the Rift of the Necrodancer mod for MultiworldGG.",
         "English",
         "setup_en.md",
         "setup/en",
@@ -41,7 +42,6 @@ class RotNWorld(World):
 
     rift_collection = RotNCollections()
     filler_item_names = list(rift_collection.filler_items.keys())
-    filler_item_weights = list(rift_collection.filler_weights.values())
 
     item_name_to_id = {name: code for name, code in rift_collection.item_names_to_id.items()}
     location_name_to_id = {name: code for name, code in rift_collection.location_names_to_id.items()}
@@ -54,6 +54,8 @@ class RotNWorld(World):
     victory_song_name: str = ""
     victory_song_type: int = 0
     location_count: int
+    song_diff_order = []
+    glitches_item_name = "Skip Health"
 
     ut_can_gen_without_yaml = True
 
@@ -67,23 +69,27 @@ class RotNWorld(World):
         logger = logging.getLogger("RotN")
         # Universal Tracker Support
         re_gen_passthrough = getattr(self.multiworld, "re_gen_passthrough", {})
+        final_song_list = []
         if re_gen_passthrough and self.game in re_gen_passthrough:
             slot_data: dict[str, any] = re_gen_passthrough[self.game]
 
             if "finalSongIDs" in slot_data:
                 final = slot_data.get("finalSongIDs", [])
-                self.included_songs = [key for key, song in self.rift_collection.song_items.items() if song.song_id in final]
+                self.included_songs = list(final)
                 self.location_count = len(self.included_songs) * 2
 
-            slot_options: dict[str, any] = slot_data.get("options", {})
+            self.options.goal_condition.value = slot_data.get("goalCondition")
+            self.options.duplicate_song_percentage.value = 0
+            self.options.starting_health.value = slot_data.get('startingHealth')
+            self.options.max_health.value = slot_data.get('maxHealth')
+            self.options.require_health.value = slot_data.get('requireHealth')
+            self.options.difficulty_option.value = slot_data.get('difficulty')
+            intensity_range = slot_data.get('intensity')
+            self.rift_collection.lowest_diff = intensity_range[0]
+            self.rift_collection.highest_diff = intensity_range[1]
 
-            for key, value in slot_options.items():
-                opt: Optional[Option] = getattr(self.options, key, None)
-                if opt is not None:
-                    # You can also set .value directly but that won't work if you have OptionSets
-                    setattr(self.options, key, opt.from_any(value))
             return
-        
+
         if len(self.options.difficulty_option.value) == 0:
             self.options.difficulty_option.value = self.options.difficulty_option.default
             logger.warning(f"\nWarning: {self.player_name} has no difficulties selected in difficulty_option.  They should fix their yaml.\nResetting to default value to continue gen.")
@@ -100,6 +106,7 @@ class RotNWorld(World):
         while True:
             available_song_keys = self.rift_collection.getSongsWithSettings(self.options, min_diff, max_diff, self.player_mod_data)
             available_song_keys = self.handle_plando(available_song_keys)
+            self.song_diff_order = deepcopy(available_song_keys)
 
             if len(available_song_keys) > 0:
                 # Find the proposed goal songs and add them to a new list
@@ -181,9 +188,14 @@ class RotNWorld(World):
 
         # Next, make sure the starting songs are fulfilled
         if len(self.starting_songs) < starting_song_count:
+            sphere_one_songs = self.rift_collection.getSphereOneSongs(self.options, available_song_keys)
+            self.random.shuffle(sphere_one_songs)
             for _ in range(len(self.starting_songs), starting_song_count):
-                if len(available_song_keys) > 0:
-                    self.starting_songs.append(available_song_keys.pop())
+                if len(sphere_one_songs) > 0:
+                    song_name = sphere_one_songs.pop()
+                    self.starting_songs.append(song_name)
+                    if song_name in available_song_keys:
+                        available_song_keys.remove(song_name)
                 else:
                     self.starting_songs.append(self.included_songs.pop())
 
@@ -200,17 +212,29 @@ class RotNWorld(World):
         if name == self.rift_collection.DIAMOND_NAME:
             return RotNFixedItem(name, ItemClassification.progression_skip_balancing,
                                  self.rift_collection.DIAMOND_CODE, self.player)
+
+        if name == self.rift_collection.HEALTH_NAME:
+            return RotNFixedItem(name, ItemClassification.progression_skip_balancing,
+                                 self.rift_collection.HEALTH_CODE, self.player)
+
+        if name == self.glitches_item_name:
+            return RotNFixedItem(name, ItemClassification.progression_skip_balancing,
+                                 None, self.player)
         
         filler = self.rift_collection.filler_items.get(name)
         if filler:
             return RotNFixedItem(name, ItemClassification.filler, filler, self.player)
+
+        trap = self.rift_collection.trap_items.get(name)
+        if trap:
+            return RotNFixedItem(name, ItemClassification.trap, trap, self.player)
         
         song = self.rift_collection.song_items[name]
         self.final_song_ids.add(song.song_id)
         return RotNSongItem(name, self.player, song)
     
     def get_filler_item_name(self):
-        return self.random.choices(self.filler_item_names, self.filler_item_weights)[0]
+        return self.random.choices([filler for filler in self.options.filler_weights.keys()], [weight for weight in self.options.filler_weights.values()], k=1)[0]
     
     def create_items(self) -> None:
         song_keys_in_pool = self.included_songs.copy()
@@ -221,6 +245,11 @@ class RotNWorld(World):
         # First add all goal song tokens
         for _ in range(0, item_count):
             self.multiworld.itempool.append(self.create_item(self.rift_collection.DIAMOND_NAME))
+
+        # Add Health Increases
+        health_count = self.options.max_health - self.options.starting_health
+        for _ in range(0, health_count):
+            self.multiworld.itempool.append(self.create_item(self.rift_collection.HEALTH_NAME))
 
         # Then add 1 copy of every song
         item_count += len(self.included_songs)
@@ -253,6 +282,13 @@ class RotNWorld(World):
             item.classification = ItemClassification.useful
             self.multiworld.itempool.append(item)
 
+        # Trap fill
+        trapWeights = self.options.trap_weights
+        traps = self.random.choices([trap for trap in trapWeights.keys()], [weight for weight in trapWeights.values()],
+                                    k = round(items_left * (self.options.trap_percentage.value / 100)))
+        for trap in traps:
+            self.multiworld.itempool.append(self.create_item(trap))
+
         # Fill remaining filler
         for _ in range(0, items_left):
             self.multiworld.itempool.append(self.create_item(self.get_filler_item_name()))
@@ -275,19 +311,38 @@ class RotNWorld(World):
 
         # Adds 2 item locations per song/album to the menu region.
         for name in all_selected_locations:
+            health_items = 0
+
+            # Ensures starting songs are sphere 1
+            if name not in self.starting_songs:
+                health_items = self.rift_collection.getHealthRule(self.options, name)
+
             for j in range(2):
                 loc = RotNLocation(self.player, f"{name}-{j}", self.rift_collection.song_locations[f"{name}-{j}"], menu_region)
-                loc.access_rule = lambda state, item=name: state.has(item, self.player)
+                self.set_rule(loc, Has(name) & (Has(self.rift_collection.HEALTH_NAME, health_items) | Has(self.glitches_item_name)))
                 menu_region.locations.append(loc)
 
     def set_rules(self) -> None:
-        self.multiworld.completion_condition[self.player] = lambda state: \
-            state.has(self.rift_collection.DIAMOND_NAME, self.player, self.get_diamond_win_count())
+        diamondRule = Has(self.rift_collection.DIAMOND_NAME, self.get_diamond_win_count()) | [OptionFilter(GoalCondition, GoalCondition.option_song_clears)]
+        songRule = HasGroupUnique("Song Item", self.get_song_clear_count()) | [OptionFilter(GoalCondition, GoalCondition.option_diamonds)]
+        healthRule = Has(self.rift_collection.HEALTH_NAME, self.get_health_count())
+        self.set_completion_rule(diamondRule & songRule & (healthRule | Has(self.glitches_item_name)))
+
+    def create_event(self, name: str) -> Item:
+        return RotNFixedItem(name, ItemClassification.progression, None, self.player)
+
+    def get_health_count(self) -> int:
+        return self.options.max_health - self.options.starting_health
                       
     def get_diamond_count(self) -> int:
+        if(self.options.goal_condition == GoalCondition.option_song_clears):
+            return 0
+
+        health_count = self.get_health_count()
         multiplier = self.options.diamond_count_percentage.value / 100.0
         song_count = len(self.starting_songs) + len(self.included_songs)
-        return max(1, floor(song_count * multiplier))
+        return max(1, floor((song_count - health_count) * multiplier))
+
     
     def get_diamond_win_count(self) -> int:
         re_gen_passthrough = getattr(self.multiworld, "re_gen_passthrough", {})
@@ -297,10 +352,22 @@ class RotNWorld(World):
         multiplier = self.options.diamond_win_percentage.value / 100.0
         diamond_count = self.get_diamond_count()
         return max(1, floor(diamond_count * multiplier))
+
+    def get_song_clear_count(self) -> int:
+        re_gen_passthrough = getattr(self.multiworld, "re_gen_passthrough", {})
+        if re_gen_passthrough and self.game in re_gen_passthrough:
+            return re_gen_passthrough[self.game].get("songClearCount")
+
+        multiplier = self.options.song_clear_percentage / 100.0
+        song_count = self.location_count / 2
+        return max(1, floor(song_count * multiplier))
     
     def write_spoiler_header(self, spoiler_handle: typing.TextIO):
         spoiler_handle.write(f"Selected Goal Song:              {self.victory_song_name}\n")
-        spoiler_handle.write(f"Diamonds Needed for Goal:        {self.get_diamond_win_count()}\n")
+        if(self.options.goal_condition != GoalCondition.option_song_clears):
+            spoiler_handle.write(f"Diamonds Needed for Goal:        {self.get_diamond_win_count()}\n")
+        if(self.options.goal_condition != GoalCondition.option_diamonds):
+            spoiler_handle.write(f"Song Clears Needed for Goal:     {self.get_song_clear_count()}\n")
     
     @staticmethod
     def interpret_slot_data(slot_data: dict[str, any]) -> dict[str, any]:
@@ -311,16 +378,21 @@ class RotNWorld(World):
             "victoryLocation": self.victory_song_name,
             "victoryType": self.victory_song_type,
             "diamondWinCount": self.get_diamond_win_count(),
+            "songClearCount": self.get_song_clear_count(),
+            "goalCondition": self.options.goal_condition.value,
+            "startingHealth": self.options.starting_health.value,
+            "maxHealth": self.options.max_health.value,
+            "requireHealth": self.options.require_health.value,
             "gradeNeeded": self.options.grade_needed.value,
             "fullComboNeeded": self.options.full_combo_needed.value,
             "remixes": self.options.include_remix.value,
             "minigameMode": self.options.include_minigames.value,
             "bossMode": self.options.include_boss_battle.value,
             "finalSongIDs": self.final_song_ids,
+            "difficulty": list(self.options.difficulty_option),
+            "intensity": [self.rift_collection.lowest_diff, self.rift_collection.highest_diff],
+            "worldVersion": self.world_version,
             "modData": {pack: [[song[0], song[1]] for song in songs if song[1] in self.final_song_ids]
                         for pack, songs in self.player_mod_data.items()},
             "modRemap": self.player_mod_remap,
-
-            # Might not be able to trim this slot data out as most of this info is already in slot data already
-            "options": self.options.as_dict("duplicate_song_percentage", "diamond_count_percentage", "diamond_win_percentage")
         }

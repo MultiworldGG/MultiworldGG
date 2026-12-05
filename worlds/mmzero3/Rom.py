@@ -1,5 +1,7 @@
+import hashlib
 import json
 import os
+import pkgutil
 from typing import List, TYPE_CHECKING
 
 import settings
@@ -10,7 +12,11 @@ from worlds.Files import APPatchExtension, APProcedurePatch, APTokenMixin, APTok
 
 from .data import Data
 from .randomizers import EnemyRando, Palettes
-from .Locations import shop_location_names
+from .Items import legacy_stage_names
+from .Locations import location_data_table, location_name_groups, shop_location_names, stage_names
+
+# Zero 2 Data locations to copy from player's ROM.
+LEGACY = json.loads(pkgutil.get_data(__package__, "data/legacy.json"))
 
 if TYPE_CHECKING:
     from . import MMZero3World
@@ -28,6 +34,58 @@ def get_base_rom_bytes() -> bytes:
         return infile.read()
 
 
+def get_zero2_rom_bytes() -> bytes:
+    file_name = get_settings().MMZero3_settings["zero2_rom_file"]
+    if not os.path.exists(file_name):
+        file_name = Utils.user_path(file_name)
+    if not os.path.exists(file_name):
+        raise FileNotFoundError(
+            "This seed has the legacy stages, which are built from your own Mega Man Zero 2 (USA) "
+            f"ROM: set MMZero3_settings.zero2_rom_file in host.yaml (looked for {file_name})")
+    with open(file_name, "rb") as infile:
+        data = infile.read()
+    if hashlib.md5(data).hexdigest() != LEGACY["zero2_md5"]:
+        raise Exception(f"{file_name} is not Mega Man Zero 2 (USA): its md5 does not match")
+    return data
+
+
+def lz77(data: bytes, at: int) -> bytes:
+    """GBA LZ77 compression."""
+    size = int.from_bytes(data[at + 1:at + 4], "little")
+    out = bytearray()
+    i = at + 4
+    while len(out) < size:
+        flags = data[i]
+        i += 1
+        for bit in range(8):
+            if len(out) >= size:
+                break
+            if flags & (0x80 >> bit):
+                b0, b1 = data[i], data[i + 1]
+                i += 2
+                disp = (((b0 & 0xF) << 8) | b1) + 1
+                for _ in range((b0 >> 4) + 3):
+                    out.append(out[-disp])
+            else:
+                out.append(data[i])
+                i += 1
+    return bytes(out[:size])
+
+
+def decompress_art(data: bytes, src: int, stored: int) -> bytes:
+    """Zero 2"""
+    out = bytearray()
+    p = src
+    while p < src + stored:
+        head = int.from_bytes(data[p:p + 4], "little")
+        if head == 0:
+            break
+        n = head & 0xFFFFFF
+        out += lz77(data, p + 4) if head & 0x80000000 else data[p + 4:p + n]
+        p += n
+    return bytes(out)
+
+
 class MMZero3ProcedurePatch(APProcedurePatch, APTokenMixin):
     game = "Mega Man Zero 3"
     hash = "aa1d5eeffcd5e4577db9ee6d9b1100f9"
@@ -37,6 +95,7 @@ class MMZero3ProcedurePatch(APProcedurePatch, APTokenMixin):
     procedure = [
         ("apply_bsdiff4", ["basepatch.bsdiff4"]),
         ("apply_tokens", ["token_data.bin"]),
+        ("fill_legacy_stages", []),
         ("recolor_palettes", ["palettes.json"]),
         ("recolor_enemies", ["enemies.json"]),
     ]
@@ -110,6 +169,29 @@ class MMZero3PatchExtensions(APPatchExtension):
         for offset, (size, preset) in by_offset.items():
             rom[offset:offset + size] = Palettes.recolor(rom[offset:offset + size],
                                                           Palettes.PRESETS[preset])
+        return bytes(rom)
+
+    @staticmethod
+    def fill_legacy_stages(caller: APProcedurePatch, rom: bytes) -> bytes:
+        """
+        Art, stage layout bytes, and sound effects from Zero 2 ROM.
+        Also handles compressed assets.
+        """
+        at, _ = Data.SEED_CONFIG_FIELDS["legacyStages"]
+        if not rom[Data.SEED_CONFIG_ROM_OFFSET + at]:
+            return rom
+        zero2 = get_zero2_rom_bytes()
+        art = [decompress_art(zero2, int(src, 16), stored) for src, stored in LEGACY["compressed_art"]]
+        rom = bytearray(rom)
+        for offset, src, size in LEGACY["zero2_copies"]:
+            offset, src = int(offset, 16), int(src, 16)
+            rom[offset:offset + size] = zero2[src:src + size]
+        for offset, i, src, size in LEGACY["art_copies"]:
+            offset, src = int(offset, 16), int(src, 16)
+            rom[offset:offset + size] = art[i][src:src + size]
+        for offset, data in LEGACY["new_bytes"]:
+            offset, data = int(offset, 16), bytes.fromhex(data)
+            rom[offset:offset + len(data)] = data
         return bytes(rom)
 
     @staticmethod
@@ -190,6 +272,41 @@ def shop_item_records(world: "MMZero3World") -> bytes:
     return bytes(out)
 
 
+# The results screen's four slots, by location group
+TALLY_GROUPS = {
+    "Secret Disks": Data.AP_TALLY_DISK,
+    "Cyber Elves": Data.AP_TALLY_DISK,
+    "Itemsanity": Data.AP_TALLY_ITEM,
+    "Subtanks": Data.AP_TALLY_ITEM,
+    "1-UPs": Data.AP_TALLY_LIFE,
+    "Stage Clears": Data.AP_TALLY_BOSS,
+    "Minibosses": Data.AP_TALLY_BOSS,
+    "Refights": Data.AP_TALLY_BOSS,
+}
+
+
+def tally_stage(region: str):
+    """Which stage's results screen counts this region's checks."""
+    if region in stage_names:
+        return stage_names.index(region)
+    if region == "Abandoned Research Laboratory":
+        return len(stage_names)
+    if region in legacy_stage_names:
+        return Data.AP_TALLY_LEGACY + legacy_stage_names.index(region)
+    return None
+
+
+def tally_table(world: "MMZero3World") -> bytes:
+    """gApTally: stage and results screen."""
+    table = bytearray([Data.AP_TALLY_NONE]) * Data.TALLY_COUNT
+    for location in world.multiworld.get_locations(world.player):
+        stage = tally_stage(location_data_table[location.name].region)
+        kind = next((k for group, k in TALLY_GROUPS.items() if location.name in location_name_groups[group]), None)
+        if location.address is not None and stage is not None and kind is not None:
+            table[location.address] = (kind << Data.AP_TALLY_KIND_SHIFT) | stage
+    return bytes(table)
+
+
 def write_tokens(world: "MMZero3World", patch: MMZero3ProcedurePatch) -> None:
     """Write this seed's settings over ApSeedConfig in the ROM.
 
@@ -206,20 +323,36 @@ def write_tokens(world: "MMZero3World", patch: MMZero3ProcedurePatch) -> None:
         u8  infiniteLives;
         u8  finalStageRank;
         u8  enemyDiskMarkers;
-        u8  unused[3];
+        u8  legacyStages;
+        u8  attackMode;
+        u8  randomEnemies;
+        u8  doubleTapDash;
+        u8  airSpinSlash;
+        u8  slotImport[15];
+        u8  requiredStages;
+        u16 totalChecks;
+        u8  playerName[64];
     };
 
-    Theres also gApShopPrices, one u16 per shop slot: 
-    what that slot costs, or 0 for a slot this seed does not stock
+    slotImport is the legacy stage in each Zero 3 stage's slot.
 
-    And gApShopItems, one record a slot saying what is in it.
+    Theres also gApShopPrices, one u16 for each shop slot:
+    Represents the price of that slot, or 0 for a slot this seed does not let you purchase from.
+
+    And gApShopItems, one record for each shop slot, saying what is in it.
+
+    And gApTally, the results screen's count of each stage's checks.
+
+    The rest are just other options. Should be self explanatory.
     """
     starting_weapons = 0
     for name in world.starting_weapons:
         starting_weapons |= 1 << WEAPON_BITS[name]
 
     values = {
-        "requiredDisks": world.options.required_secret_disks.value,
+        "requiredDisks": world.required_disk_count,
+        "requiredStages": world.required_stage_count,
+        "totalChecks": sum(1 for location in world.multiworld.get_locations(world.player) if location.address is not None),
         "startingWeapons": starting_weapons,
         "exSkillRank": world.options.ex_skill_rank.value,
         "itemsanity": 1 if world.options.itemsanity.value else 0,
@@ -231,12 +364,22 @@ def write_tokens(world: "MMZero3World", patch: MMZero3ProcedurePatch) -> None:
         "infiniteLives": 1 if world.options.infinite_lives.value else 0,
         "finalStageRank": world.options.final_stage_rank.value,
         "enemyDiskMarkers": 1 if world.options.enemy_disk_markers.value else 0,
-        "unused": 0,
+        "legacyStages": world.options.legacy_stages.value,
+        "attackMode": 1 if world.options.attack_mode_b.value else 0,
+        "doubleTapDash": 1 if world.options.double_tap_dash.value else 0,
+        "airSpinSlash": world.options.air_spin_slash.value,
+        "randomEnemies": 1 if world.enemies else 0,
+        "playerName": world.player_name.encode("utf-8").ljust(Data.SEED_CONFIG_FIELDS["playerName"][1], b"\0"),
+        "slotImport": bytes(legacy_stage_names.index(stage) if stage in legacy_stage_names else Data.AP_SLOT_OWN
+                            for stage in world.slot_stages),
     }
 
     seed_config = bytearray(Data.SEED_CONFIG_SIZE)
     for name, (offset, size) in Data.SEED_CONFIG_FIELDS.items():
-        seed_config[offset:offset + size] = values[name].to_bytes(size, "little")
+        value = values[name]
+        if isinstance(value, int):
+            value = value.to_bytes(size, "little")
+        seed_config[offset:offset + size] = value
 
     patch.write_token(APTokenTypes.WRITE, Data.SEED_CONFIG_ROM_OFFSET, bytes(seed_config))
 
@@ -250,6 +393,7 @@ def write_tokens(world: "MMZero3World", patch: MMZero3ProcedurePatch) -> None:
     patch.write_token(APTokenTypes.WRITE, Data.SHOP_PRICES_ROM_OFFSET, bytes(prices))
 
     patch.write_token(APTokenTypes.WRITE, Data.SHOP_ITEMS_ROM_OFFSET, shop_item_records(world))
+    patch.write_token(APTokenTypes.WRITE, Data.TALLY_ROM_OFFSET, tally_table(world))
 
     if world.enemies:
         for offset, data in EnemyRando.writes(world.enemies):
@@ -269,4 +413,12 @@ class MMZero3Settings(settings.Group):
         copy_to = "Mega Man Zero 3 (USA).gba"
         md5s = [MMZero3ProcedurePatch.hash]
 
+    class Zero2RomFile(settings.UserFilePath):
+        """File name of your Mega Man Zero 2 (USA) ROM, for seeds with the legacy stages"""
+        required = False
+        description = "Mega Man Zero 2 (USA) ROM File"
+        copy_to = "Mega Man Zero 2 (USA).gba"
+        md5s = [LEGACY["zero2_md5"]]
+
     rom_file: RomFile = RomFile(RomFile.copy_to)
+    zero2_rom_file: Zero2RomFile = Zero2RomFile(Zero2RomFile.copy_to)

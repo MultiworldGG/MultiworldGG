@@ -1,15 +1,23 @@
 # Changelog
 
-## 0.7.0
+## 0.7.1
 
 ### Bugfixes/Corrections
+
+* Item receiving
+  * Fix issue where getting sent multiple `Magical Seeds` at the same time would result in only receiving the first one.
+  * Fix issue where using `send` or `getitem` commands to get more copies of a multi-key item (like `Fortress Key`, `Ruins Key`, `Magical Seed` etc.) than exist in the game would result in permanent error messages on the client side.
+
+## 0.7.0
+
+### Bugfixes/Corrections (0.7.0)
 
 * Shop prices
   * Fix `Coin Bag` items, which give 10 coins, being sold for anywhere from 10 to 30 coins. Now they always cost exactly 10 coins.
 * Item check flags
   * Fix `Boo's Mansion - BM Super Boots Room In Big Chest` triggering as checked when opening the chest itself. The check is intended to only trigger once the boo ring minigame has concluded.
 
-### Other
+### Other (0.7.0)
 
 * New `Paper Mario Client`
   * Implements the [emu_loader](https://github.com/Killklli/EmuLoader/) library into a new custom client, which allows this apworld to support many different emulators now.

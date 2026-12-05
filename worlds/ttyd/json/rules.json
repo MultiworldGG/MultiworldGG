@@ -2571,13 +2571,34 @@
     "has": "Flurrie"
   },
   "Twilight Trail Dark Woods First Room: Earth Quake": {
-    "has": "Flurrie"
+    "and": [
+      {
+        "has": "Flurrie"
+      },
+      {
+        "has": "Paper Mode"
+      }
+    ]
   },
   "Twilight Trail Dark Woods Second Room: Hammer Throw": {
-    "has": "Flurrie"
+    "and": [
+      {
+        "has": "Flurrie"
+      },
+      {
+        "has": "Paper Mode"
+      }
+    ]
   },
   "Twilight Trail Dark Woods Third Room: 10 Coins": {
-    "has": "Flurrie"
+    "and": [
+      {
+        "has": "Flurrie"
+      },
+      {
+        "has": "Paper Mode"
+      }
+    ]
   },
   "Twilight Trail Dark Woods Third Room: Shine Sprite": {
     "and": [
@@ -2586,6 +2607,9 @@
       },
       {
         "function": "super_boots"
+      },
+      {
+        "has": "Paper Mode"
       }
     ]
   },
@@ -2596,6 +2620,9 @@
       },
       {
         "function": "super_boots"
+      },
+      {
+        "has": "Paper Mode"
       }
     ]
   },
@@ -2606,6 +2633,9 @@
       },
       {
         "function": "super_boots"
+      },
+      {
+        "has": "Paper Mode"
       }
     ]
   },

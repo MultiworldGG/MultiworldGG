@@ -11,8 +11,15 @@ class LocationData:
     offset: typing.List[int] = []
     vanilla_item: int = 0x0
     tags: typing.List[str] = []
+    # Per offset: the word the unpatched file must hold there (the vanilla item id), or None (not checked).
+    # Written with the offsets by ttyd-decomp ap/tools/item_anchors.py resolve.
+    expect: typing.List[int | None] = []
+    # Per offset, when they're in more than one file (an item script both RELs of a split area link, the Excess
+    # Express 30 Coins' second offset in pik.rel): the file. Empty: all in rel.
+    files: typing.List[Rels] = []
 
-    def __init__(self, name: str, id: int | None, rel: Rels, offsets: typing.List[str]=None, vanilla_item: int=0x0, tags=None):
+    def __init__(self, name: str, id: int | None, rel: Rels, offsets: typing.List[str]=None, vanilla_item: int=0x0,
+                 tags=None, expect: typing.List[str | None] = None, files: typing.List[str] | None = None):
         if tags is None:
             tags = []
         self.name = name
@@ -21,6 +28,8 @@ class LocationData:
         self.offset = [int(offset, 16) for offset in offsets]
         self.vanilla_item = vanilla_item
         self.tags = tags
+        self.expect = [int(e, 16) if e is not None else None for e in (expect or [None] * len(self.offset))]
+        self.files = [Rels(f) for f in files] if files else []
 
 
 

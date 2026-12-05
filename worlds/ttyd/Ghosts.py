@@ -7,19 +7,19 @@ from CommonClient import logger
 GHOST_MAGIC  = 0x47484F53
 # Must match mod::ghosts::kVersion (GhostPeers.h); the mod rejects the whole
 # peer block on any mismatch.
-VERSION      = 2
+VERSION      = 4  # 3: PeerSlot +8 bytes, the peer's hat/pants colours; 4: 24 peers (was 32)
 
 APSETTINGS_ADDR             = 0x80003220
 APSETTINGS_GHOST_STATE_PTR  = APSETTINGS_ADDR + 0x3C  # mod::ghosts::GhostState *
 
 
-# Peer block (SharedBlock): 16-byte header + 32 PeerSlots.
+# Peer block (SharedBlock): 16-byte header + 24 PeerSlots.
 GS_OFF_PEER_BLOCK = 0x0000
 
-MAX_PEERS    = 32
-PEER_SIZE    = 212  # v26: +12 for activeLoops[6] uint16 + activeLoopCount byte + alignment
+MAX_PEERS    = 24  # the ghost cap (the game's animation heap is sized for 24)
+PEER_SIZE    = 220  # v3: +8 for the peer's hat RGB, pants RGB, colour flags, pad
 HEADER_SIZE  = 16
-BLOCK_SIZE   = HEADER_SIZE + MAX_PEERS * PEER_SIZE   # 6800
+BLOCK_SIZE   = HEADER_SIZE + MAX_PEERS * PEER_SIZE   # 5296
 
 # Hit/team scratch (compact section after peerBlock).
 GS_OFF_PENDING_HIT          = GS_OFF_PEER_BLOCK + BLOCK_SIZE       # 0x0C90
@@ -118,7 +118,7 @@ TEAM_LABELS = {
     TEAM_YELLOW: "Yellow",
 }
 
-_PEER_FMT   = ">B 15s 16s ffff BBBB I I H B B B bbb f 16s 32s 16s ff fff fff f H 2x f B B B B HBBHBBHBBHBB HHHHHH"
+_PEER_FMT   = ">B 15s 16s ffff BBBB I I H B B B bbb f 16s 32s 16s ff fff fff f H 2x f B B B B HBBHBBHBBHBB HHHHHH BBB BBB B x"  # v3: hat RGB, pants RGB, colour flags (1 hat, 2 pants)
 _HEADER_FMT = ">IIII"
 
 assert struct.calcsize(_PEER_FMT)   == PEER_SIZE,   f"peer fmt size {struct.calcsize(_PEER_FMT)} != {PEER_SIZE}"
@@ -235,6 +235,11 @@ def pack_peer_block(peers: dict) -> bytes:
                 active_loops.append(0)
             active_loop_count = min(len(active_loops_in), ACTIVE_LOOPS_PER_PEER)
 
+            # v3: the peer's own colours (mario_hat_color/mario_pants_color): hat RGB, pants RGB, flags
+            colors = list(peer.get("mario_colors") or [])[:7]
+            colors = [max(0, min(255, int(c))) for c in colors] + [0] * (7 - len(colors))
+            colors[6] &= 3
+
             buf += struct.pack(
                 _PEER_FMT,
                 1,
@@ -280,6 +285,7 @@ def pack_peer_block(peers: dict) -> bytes:
                 sfx_packed[9],  sfx_packed[10], sfx_packed[11],
                 active_loops[0], active_loops[1], active_loops[2],
                 active_loops[3], active_loops[4], active_loops[5],
+                *colors,
             )
             written += 1
         except (ValueError, struct.error, TypeError) as e:

@@ -1220,13 +1220,13 @@ def get_location_rules(player, world):
             lambda state: can_swim(state, player, world),
         "Salmon Creek Forest - Apple On Second Rock Cluster Near Building Submerged In Ocean 3":
             lambda state: can_swim(state, player, world),
-        "Salmon Creek Forest - Apple on Second Rock Cluster Near Front Of Train 1":
+        "Salmon Creek Forest - Apple On Second Rock Cluster Near Front Of Train 1":
             lambda state: can_swim(state, player, world),
-        "Salmon Creek Forest - Apple on Second Rock Cluster Near Front Of Train 2":
+        "Salmon Creek Forest - Apple On Second Rock Cluster Near Front Of Train 2":
             lambda state: can_swim(state, player, world),
-        "Salmon Creek Forest - Apple on Second Rock Cluster Near Front Of Train 3":
+        "Salmon Creek Forest - Apple On Second Rock Cluster Near Front Of Train 3":
             lambda state: can_swim(state, player, world),
-        "Salmon Creek Forest - Apple on Second Rock Cluster Near Front Of Train 4":
+        "Salmon Creek Forest - Apple On Second Rock Cluster Near Front Of Train 4":
             lambda state: can_swim(state, player, world),
         "Salmon Creek Forest - Bug On Second Rock Cluster Near Submerged Building In Ocean":
             lambda state: can_swim(state, player, world),

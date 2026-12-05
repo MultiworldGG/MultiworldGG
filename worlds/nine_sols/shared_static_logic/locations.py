@@ -1434,7 +1434,7 @@ locations_data = [
     # Grotto of Scriptures (West)
     {
         "address": 3201, "name": "GoS (West): Above Elevator",
-        "region": "GoS (West) - Lower Right Exits", "requires": [
+        "region": "GoS (West) - Lower Right Elevator", "requires": [
             { "item": "Cloud Leap" } # from the upper portal
         ],
         "ls_requires": [

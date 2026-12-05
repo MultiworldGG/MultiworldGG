@@ -4,6 +4,7 @@ import pkgutil
 import struct
 
 import bsdiff4
+import hashlib
 import random
 import time
 
@@ -11,10 +12,11 @@ from typing import TYPE_CHECKING, Dict, Tuple, Iterable
 from BaseClasses import Location, ItemClassification
 from worlds.Files import APProcedurePatch, APTokenMixin, APPatchExtension, AutoPatchExtensionRegister
 from .Items import items_by_id, ItemData
-from .Locations import locationName_to_data, location_table, location_id_to_name
-from .Data import Rels, shop_items, item_prices, rel_filepaths, location_to_unit, shop_names, SEED_OBFUSCATION_KEY
+from .Locations import LocationData, locationName_to_data, location_table, location_id_to_name
+from .dol_symbols import dol_addr, dol_file_offset, VERSIONS, CLIENT_TABLE_OFFSET, client_table
+from .Data import Rels, NEW_RELS, shop_items, item_prices, location_to_unit, shop_names, SEED_OBFUSCATION_KEY
 from .TTYDPatcher import TTYDPatcher
-from .Options import EnemyFormations, EnemyRandomizer
+from .Options import EnemyFormations, EnemyRandomizer, parse_mario_color
 
 if TYPE_CHECKING:
     from . import TTYDWorld
@@ -42,8 +44,129 @@ def _is_infinitely_repurchasable(rom_id: int, limit_mode: int, progression) -> b
     return False
 
 
+# main.dol rebuilt from the decomp with the mod linked in (ttyd-decomp, configure.py --ap-mod). Its layout
+# is free: game code and data move (look them up through dol_symbols.json, dol_offset below); only the
+# .init section, where the settings block and the fixed seed writes live, keeps its vanilla offsets.
+# The disc's main.dol SHA-1 -> its release (dol_symbols.VERSIONS: each one's data directory)
+DOL_SOURCE_SHA1 = {
+    "bc62d5e4674d139fd50d6c05694b34f955e37039": "G8ME01",  # US
+    "2957cb9264311e7ea81f655620784e0b1ed7a97c": "G8MP01",  # Europe
+    "cf559d97fef1b3efb8788126250aee88f0491410": "G8MJ01",  # Japan
+}
+VERSION_NAMES = {"G8ME01": "USA", "G8MP01": "Europe", "G8MJ01": "Japan"}
+UNIT_PACK_COUNT = 150  # data/units/pack000.rel.bsdiff4 .. pack149.rel.bsdiff4 (ttyd-decomp ship.py; EU's and JP's too)
+
+
+def cost_seed_bytes(seed: int, player: int) -> bytes:
+    """The 4 bytes at main.dol 0x244 (APSettings musicSeed) the mod seeds its badge BP / badge FP / partner FP cost
+    randomizers and the music randomizer from: a hash of the seed and slot, so every patch of one seed gets the same
+    costs. The website's browser patcher (static/js/ttyd_patch.js) computes the same bytes from options.json; it used
+    to write random bytes, so players patching the same seed got different costs."""
+    return hashlib.sha256(f"{seed}:{player}".encode("ascii")).digest()[:4]
+
+
+def dol_offset(caller: "TTYDProcedurePatch", key: str, offset: int = 0) -> int:
+    """File offset in the (patched) main.dol of a symbol plus offset (dol_symbols.py), in the disc's version."""
+    return dol_file_offset(caller.patcher.dol.data, dol_addr(key, offset, caller.game_version))
+
+
+def disc_paths(caller: "TTYDProcedurePatch", prefix: str) -> list:
+    """The disc's file paths under prefix (e.g. "files/msg/")."""
+    return [p for p in caller.patcher.iso.files_by_path if p.startswith(prefix)]
+
+
+def jp_desc(desc: bytes) -> bytes:
+    """desc.txt (written at generation in English, UTF-8) for the Japanese release: "<player>'s <item>" becomes
+    "<player>の <item>", TTYD's own items get their Japanese names (data/jp_item_names.json), and characters the
+    JP font can't draw (data/jp_font_chars.json) become "?"; encoded in cp932."""
+    import re
+    names = json.loads(pkgutil.get_data(__name__, "data/jp_item_names.json").decode("utf-8"))
+    drawable = set(json.loads(pkgutil.get_data(__name__, "data/jp_font_chars.json").decode("utf-8")))
+    nul = b"\x00"
+    parts = desc.rstrip(nul).split(nul)
+    out = bytearray()
+    for i in range(0, len(parts) - 1, 2):
+        key, text = parts[i], parts[i + 1].decode("utf-8", "replace")
+        m = re.fullmatch(r"(.*)'s\n(<col [0-9a-fA-F]+>)(.*)(</col>)", text, re.S)
+        if m:
+            text = m.group(1) + "の\n" + m.group(2) + names.get(m.group(3), m.group(3)) + m.group(4)
+        # tags (<col ...>) are the message parser's commands, not drawn: only the text between them is checked
+        text = "".join(piece if piece.startswith("<") else
+                       "".join(ch if ch in drawable or ch == "\n" else "?" for ch in piece)
+                       for piece in re.split(r"(<[^>]*>)", text))
+        out += key + nul + text.encode("cp932", "replace") + nul
+    out += nul
+    return bytes(out)
+
+
+def msg_folders(caller: "TTYDProcedurePatch") -> list:
+    """The message folders on the disc (files/msg/<folder>/global.txt)."""
+    return sorted({p.split("/")[2] for p in disc_paths(caller, "files/msg/")
+                   if p.count("/") == 3 and p.endswith("/global.txt")})
+
+
+def version_data(caller: "TTYDProcedurePatch", name: str) -> bytes:
+    """A file of the disc's version's data (data/ for US, data/<id>/ for the others)."""
+    return pkgutil.get_data(__name__, f"{VERSIONS[caller.game_version]}/{name}")
+
+
+def tpl_append_images(target: bytes, source: bytes, first: int) -> bytes:
+    """target (a TPL) with source's images from index first on appended (their headers and data copied; CMPR /
+    direct-colour images without palettes, as the tracker markers are). Used for each language's win.tpl on discs
+    with several: the markers are added to US's by data/win.bsdiff4, the others get the same images."""
+    def entries(tpl):
+        count, table = struct.unpack_from(">II", tpl, 4)
+        return [struct.unpack_from(">II", tpl, table + 8 * i) for i in range(count)]
+    tgt, src = entries(target), entries(source)
+    if len(tgt) != first:
+        raise Exception(f"win.tpl has {len(tgt)} images, expected {first}")
+    out = bytearray(target)
+    while len(out) % 32:
+        out.append(0)
+    new = []
+    for img_off, pal_off in src[first:]:
+        if pal_off:
+            raise Exception("tpl_append_images: palette images aren't supported")
+        height, width, fmt, data_off = struct.unpack_from(">HHII", source, img_off)
+        header = bytearray(source[img_off:img_off + 0x24])
+        # the image's data runs to the next image's data or header (whichever follows it), else to the file's end
+        later = sorted(o for e in src for o in (e[0], struct.unpack_from(">I", source, e[0] + 8)[0]) if o > data_off)
+        end = later[0] if later else len(source)
+        data = source[data_off:end]
+        while len(out) % 32:
+            out.append(0)
+        new_data = len(out)
+        out += data
+        while len(out) % 32:
+            out.append(0)
+        new_header = len(out)
+        struct.pack_into(">I", header, 8, new_data)
+        out += header
+        new.append((new_header, 0))
+    # the image table, rebuilt at the end with the new entries
+    while len(out) % 32:
+        out.append(0)
+    table = len(out)
+    for img_off, pal_off in tgt + new:
+        out += struct.pack(">II", img_off, pal_off)
+    struct.pack_into(">II", out, 4, len(tgt) + len(new), table)
+    return bytes(out)
+
+
 class TTYDPatchExtension(APPatchExtension):
     game = "Paper Mario: The Thousand-Year Door"
+
+    @staticmethod
+    def patch_dol(caller: "TTYDProcedurePatch") -> None:
+        caller.patcher.dol.data.seek(0)
+        original = caller.patcher.dol.data.read()
+        version = DOL_SOURCE_SHA1.get(hashlib.sha1(original).hexdigest())
+        if version is None:
+            raise Exception("sys/main.dol is not an original Paper Mario: The Thousand-Year Door file; "
+                            f"patch a clean {' or '.join(VERSION_NAMES.values())} image.")
+        caller.game_version = version  # every later step uses this version's data
+        patch = version_data(caller, "main.dol.bsdiff4")
+        caller.patcher.dol.data = io.BytesIO(bsdiff4.patch(original, patch))
 
     @staticmethod
     def patch_mod(caller: "TTYDProcedurePatch") -> None:
@@ -58,8 +181,8 @@ class TTYDPatchExtension(APPatchExtension):
         # 3 = received-item mailbox entries carry feed/classification bits
         # (rom id bits 0-8, sender-name ring slot bits 9-12, announce bit 13,
         # AP classification bits 14-15; names ring at RAM 0x80004700).
-        caller.patcher.dol.data.seek(0x1F8)
-        caller.patcher.dol.data.write((3).to_bytes(4, "big"))
+        # (protocol 3 at 0x1F8, apEnabled and the yoshiName pointer are in the build: ttyd-decomp
+        # __exception.s, the mod's block in the TRK vector table)
         caller.patcher.dol.data.seek(0x1FF)
         caller.patcher.dol.data.write(name_length.to_bytes(1, "big"))
         caller.patcher.dol.data.seek(0x200)
@@ -75,10 +198,6 @@ class TTYDPatchExtension(APPatchExtension):
         caller.patcher.dol.data.write(seed_options.get("starting_partner", 1).to_bytes(1, "big"))
         caller.patcher.dol.data.seek(0x222)
         caller.patcher.dol.data.write(seed_options.get("yoshi_color", 0).to_bytes(1, "big"))
-        caller.patcher.dol.data.seek(0x223)
-        caller.patcher.dol.data.write((1).to_bytes(1, "big"))
-        caller.patcher.dol.data.seek(0x224)
-        caller.patcher.dol.data.write((0x80003260).to_bytes(4, "big"))
         caller.patcher.dol.data.seek(0x229)
         caller.patcher.dol.data.write(seed_options.get("palace_skip", 0).to_bytes(1, "big"))
         caller.patcher.dol.data.seek(0x22A)
@@ -117,7 +236,7 @@ class TTYDPatchExtension(APPatchExtension):
         caller.patcher.dol.data.seek(0x243)
         caller.patcher.dol.data.write(seed_options.get("first_attack", 0).to_bytes(1, "big"))
         caller.patcher.dol.data.seek(0x244)
-        caller.patcher.dol.data.write(random.randbytes(4))
+        caller.patcher.dol.data.write(cost_seed_bytes(seed_options["seed"], seed_options["player"]))
         caller.patcher.dol.data.seek(0x248)
         caller.patcher.dol.data.write(seed_options.get("goal_stars", 7).to_bytes(1, "big"))
         caller.patcher.dol.data.seek(0x249)
@@ -148,9 +267,6 @@ class TTYDPatchExtension(APPatchExtension):
         caller.patcher.dol.data.write(seed_options.get("boss_randomizer", 0).to_bytes(1, "big"))
         caller.patcher.dol.data.seek(0x280)
         caller.patcher.dol.data.write(seed_options.get("boss_stat_scaling", 0).to_bytes(1, "big"))
-        console = bool(seed_options.get("console_mode", 0))
-        caller.patcher.dol.data.seek(0x281)
-        caller.patcher.dol.data.write((1 if console else 0).to_bytes(1, "big"))
         caller.patcher.dol.data.seek(0x282)
         caller.patcher.dol.data.write(seed_options.get("moon_speed", 0).to_bytes(1, "big"))
         caller.patcher.dol.data.seek(0x283)
@@ -181,63 +297,38 @@ class TTYDPatchExtension(APPatchExtension):
         caller.patcher.dol.data.write(seed_options.get("panel_hints", 0).to_bytes(1, "big"))
         caller.patcher.dol.data.seek(0x290)
         caller.patcher.dol.data.write(seed_options.get("experience_multiplier", 1).to_bytes(2, "big"))
+        # Mario's hat and pants colours (APSettings 0x74 hat RGB, 0x77 pants RGB, 0x7A flags: 1 hat, 2 pants)
+        hat, pants = seed_options.get("mario_hat_color"), seed_options.get("mario_pants_color")
+        caller.patcher.dol.data.seek(0x294)
+        caller.patcher.dol.data.write(bytes(hat or (0, 0, 0)) + bytes(pants or (0, 0, 0))
+                                      + bytes(((1 if hat else 0) | (2 if pants else 0),)))
+        # APSettings 0x7C-0x80 (appended after the colours): tattle keeps the turn, no coins dropped after fleeing,
+        # Bump/First Attack in the Pit, Tube Mode without Paper Mode, faster Mario
+        caller.patcher.dol.data.seek(0x29C)
+        caller.patcher.dol.data.write(bytes((seed_options.get("tattle_keeps_turn", 0),
+                                             seed_options.get("keep_coins_when_fleeing", 0),
+                                             seed_options.get("pit_bump_attack", 0),
+                                             seed_options.get("tube_without_paper", 0),
+                                             seed_options.get("faster_mario", 0))))
+        # After APSettings (0x84 bytes from 0x220): the client's main.dol symbols as this build placed them, so a
+        # client from another apworld build still finds them on this disc (dol_symbols.client_table)
+        caller.patcher.dol.data.seek(CLIENT_TABLE_OFFSET)
+        caller.patcher.dol.data.write(client_table(caller.game_version))
         caller.patcher.dol.data.seek(0x260)
-        caller.patcher.dol.data.write(seed_options.get("yoshi_name", "Yoshi").encode("utf-8")[0:8] + b"\x00")
-        caller.patcher.dol.data.seek(0xEB6B6)
+        caller.patcher.dol.data.write(yoshi_name_bytes(seed_options.get("yoshi_name", "Yoshi"), caller.game_version)
+                                      + b"\x00")
+        caller.patcher.dol.data.seek(0x292)  # APSettings.startingCoins (stg0_00_init reads it)
         caller.patcher.dol.data.write(int.to_bytes(seed_options.get("starting_coins", 100), 2, "big"))
-        caller.patcher.dol.data.seek(0x1888)
-        caller.patcher.dol.data.write(pkgutil.get_data(__name__, "data/US.bin"))
-        caller.patcher.dol.data.seek(0x6CE38)
-        caller.patcher.dol.data.write(int.to_bytes(0x4BF94A50, 4, "big"))
-        caller.patcher.dol.data.seek(0x3C25FC)
-        caller.patcher.dol.data.write(int.to_bytes(0x1D4C, 4, "big"))
-        caller.patcher.dol.data.seek(0x3C2604)
-        caller.patcher.dol.data.write(int.to_bytes(0xEBC, 4, "big"))
-        if not console:
-            caller.patcher.dol.data.seek(0x3C25FC)
-            caller.patcher.dol.data.write(int.to_bytes(0x33F4, 4, "big"))
-            caller.patcher.dol.data.seek(0x3C2604)
-            caller.patcher.dol.data.write(int.to_bytes(0x1178, 4, "big"))
-            caller.patcher.dol.data.seek(0x297FB4)
-            caller.patcher.dol.data.write(int.to_bytes(0x48000014, 4, "big"))
-            caller.patcher.dol.data.seek(0x297E74)
-            caller.patcher.dol.data.write(int.to_bytes(0x38A503FF, 4, "big"))
-            caller.patcher.dol.data.seek(0x2D368)
-            caller.patcher.dol.data.write(int.to_bytes(0x3C008200, 4, "big"))
-            caller.patcher.dol.data.write(int.to_bytes(0x901E0000, 4, "big"))
-            caller.patcher.dol.data.write(int.to_bytes(0x3C0083F0, 4, "big"))
-            caller.patcher.dol.data.write(int.to_bytes(0x901D0000, 4, "big"))
-            caller.patcher.dol.data.write(int.to_bytes(0x48000034, 4, "big"))
-            caller.patcher.dol.data.seek(0xDC7C)
-            caller.patcher.dol.data.write(int.to_bytes(0x3C800001, 4, "big"))
-            caller.patcher.dol.data.seek(0xDC90)
-            caller.patcher.dol.data.write(int.to_bytes(0x38804000, 4, "big"))
-            caller.patcher.dol.data.seek(0xDCA4)
-            caller.patcher.dol.data.write(int.to_bytes(0x3CA00001, 4, "big"))
-            caller.patcher.dol.data.seek(0xDCB4)
-            caller.patcher.dol.data.write(int.to_bytes(0x38A04000, 4, "big"))
-            caller.patcher.dol.data.seek(0x3E814)
-            caller.patcher.dol.data.write(int.to_bytes(0x3860FFFF, 4, "big"))
-            caller.patcher.dol.data.seek(0x3E818)
-            caller.patcher.dol.data.write(int.to_bytes(0x4800042C, 4, "big"))
-            caller.patcher.dol.data.seek(0x3F884)
-            caller.patcher.dol.data.write(int.to_bytes(0x38C00200, 4, "big"))
-            for _off in (0x3EF48, 0x3EFF8, 0x3F068, 0x3F118, 0x3F188, 0x3F238,
-                         0x3F2A8, 0x3F358, 0x3F3C4, 0x3F474, 0x3F4EC, 0x3F59C,
-                         0x3F60C, 0x3F6BC, 0x3F72C, 0x3F7DC, 0x3FD74, 0x3FE24):
-                caller.patcher.dol.data.seek(_off)
-                caller.patcher.dol.data.write(int.to_bytes(0x3C040040, 4, "big"))
-            caller.patcher.dol.data.seek(0x3FB18)
-            caller.patcher.dol.data.write(int.to_bytes(0x3C050040, 4, "big"))
-            for _off in (0x3F9B4, 0x3FB30, 0x3FE7C):
-                caller.patcher.dol.data.seek(_off)
-                caller.patcher.dol.data.write(int.to_bytes(0x3C800040, 4, "big"))
+        # No REL loader (US.bin at 0x1888 + branch at 0x6CE38) any more: the mod is part of main.dol
+        # and marioStInit calls it directly (patch_dol).
+        # Heap sizes: the decomp's size_table (memory.c, AP_MOD), for the console's 24 MB. Dolphin runs
+        # with its memory override off (TTYDClient applies the game settings).
         # Keep every AP-priced shop item's SELL price under its shop buy price
         # (vanilla dishes sell for up to 150, and consumables/badges can be
         # infinitely repurchasable depending on shop_purchase_limit). Same curve
         # the badges use in vanilla: sell = buy // 2 — and never RAISE a vanilla
         # sell price, so cheap items keep their vanilla values.
-        item_table_offset = 0x30D8A8  # dol file offset of itemDataTable (RAM 0x803108A8), 339 x 0x28
+        item_table_offset = dol_offset(caller, "itemDataTable")  # itemDataTable, 339 x 0x28
         rom_buy_prices = {}
         for ap_id, buy_price in item_prices.items():
             data = items_by_id.get(ap_id)
@@ -255,12 +346,30 @@ class TTYDPatchExtension(APPatchExtension):
                 caller.patcher.dol.data.seek(sell_offset)
                 caller.patcher.dol.data.write(new_sell.to_bytes(2, "big"))
         caller.patcher.iso.add_new_directory("files/mod")
-        caller.patcher.iso.add_new_directory("files/mod/subrels")
-        for file in [file for file in rel_filepaths if file != "mod"]:
-            caller.patcher.iso.add_new_file(f"files/mod/subrels/{file}.rel", io.BytesIO(pkgutil.get_data(__name__, f"data/{file}.rel")))
-        caller.patcher.iso.add_new_file("files/mod/mod.rel", io.BytesIO(pkgutil.get_data(__name__, f"data/mod.rel")))
-        caller.patcher.iso.add_new_file("files/mod/custom.rel", io.BytesIO(pkgutil.get_data(__name__, f"data/custom.rel")))
-        caller.patcher.iso.add_new_file("files/mod/custom2.rel", io.BytesIO(pkgutil.get_data(__name__, f"data/custom2.rel")))
+        # The mod is in main.dol and its changes to each area are built into the area RELs
+        # (data/rel_patches); the unit packs below are the only RELs it loads itself.
+        # Battle units: one small REL per unit family (and per area variant), built from the decomp
+        # (ttyd-decomp ap/tools/unit_packs.py). Every battle's units come from them: the area RELs no
+        # longer carry their own. The mod loads a battle's packs when it starts and frees them after.
+        # Each pack ships as a bsdiff4 patch against the disc REL of its area (data/units/index.json:
+        # pack -> {"base": <area>, "sha1": <that disc REL's SHA-1>}), rebuilt here from the player's disc.
+        caller.patcher.iso.add_new_directory("files/mod/units")
+        unit_index = json.loads(version_data(caller, "units/index.json"))
+        bases = {}
+        for index in range(UNIT_PACK_COUNT):
+            name = f"pack{index:03d}.rel"
+            entry = unit_index[name]
+            base = entry["base"]
+            if base not in bases:  # read_file_data reads the disc itself, not the patched RELs
+                stream = caller.patcher.iso.read_file_data(f"files/rel/{base}.rel")
+                stream.seek(0)
+                bases[base] = stream.read()
+                if hashlib.sha1(bases[base]).hexdigest() != entry["sha1"]:
+                    raise Exception(f"files/rel/{base}.rel is not the original "
+                                    f"{VERSION_NAMES[caller.game_version]} file; patch a clean Paper Mario: "
+                                    f"The Thousand-Year Door ({VERSION_NAMES[caller.game_version]}) image.")
+            pack = bsdiff4.patch(bases[base], version_data(caller, f"units/{name}.bsdiff4"))
+            caller.patcher.iso.add_new_file(f"files/mod/units/{name}", io.BytesIO(pack))
         caller.patcher.iso.add_new_file("files/mod/enemies.bin", io.BytesIO(caller.get_file("enemies.bin")))
         caller.patcher.iso.add_new_file("files/mod/bosses.bin", io.BytesIO(caller.get_file("bosses.bin")))
         caller.patcher.iso.add_new_file("files/mod/tracker.bin", io.BytesIO(caller.get_file("tracker.bin")))
@@ -268,24 +377,41 @@ class TTYDPatchExtension(APPatchExtension):
             # msgLoad reads these off disc with 32-byte DVD granularity.
             return data + b'\x00' * (-len(data) % 32)
 
-        caller.patcher.iso.add_new_file("files/msg/US/mod.txt",
-                                        io.BytesIO(pad32(pkgutil.get_data(__name__, f"data/mod.txt"))))
-        caller.patcher.iso.add_new_file("files/msg/US/desc.txt", io.BytesIO(pad32(caller.get_file("desc.txt"))))
+        # every language's message folder (US: msg/US; Europe: msg/US, DE, FR, SP, IT): the game reads the mod's
+        # tables from the folder of the language it's set to. English text in each until there are translations
+        if caller.game_version == "G8MJ01":
+            # Japan: one flat msg/ folder, the Japanese text (data/mod_jp.txt, cp932) and the descriptions converted
+            caller.patcher.iso.add_new_file("files/msg/mod.txt",
+                                            io.BytesIO(pad32(pkgutil.get_data(__name__, "data/mod_jp.txt"))))
+            caller.patcher.iso.add_new_file("files/msg/desc.txt",
+                                            io.BytesIO(pad32(jp_desc(caller.get_file("desc.txt")))))
+        else:
+            mod_txt = pad32(pkgutil.get_data(__name__, f"data/mod.txt"))
+            desc_txt = pad32(caller.get_file("desc.txt"))
+            for folder in msg_folders(caller):
+                caller.patcher.iso.add_new_file(f"files/msg/{folder}/mod.txt", io.BytesIO(mod_txt))
+                caller.patcher.iso.add_new_file(f"files/msg/{folder}/desc.txt", io.BytesIO(desc_txt))
 
 
 
     @staticmethod
     def close_iso(caller: "TTYDProcedurePatch") -> None:
         for rel in caller.patcher.rels.keys():
-            caller.patcher.iso.changed_files[get_rel_path(rel)] = caller.patcher.rels[rel]
+            if rel in NEW_RELS:
+                caller.patcher.iso.add_new_file(get_rel_path(rel), caller.patcher.rels[rel])
+            else:
+                caller.patcher.iso.changed_files[get_rel_path(rel)] = caller.patcher.rels[rel]
         caller.patcher.iso.changed_files["sys/main.dol"] = caller.patcher.dol.data
         for _,_ in caller.patcher.iso.export_disc_to_iso_with_changed_files(caller.file_path):
             continue
 
     @staticmethod
     def patch_icon(caller: "TTYDProcedurePatch") -> None:
-        icon_patch = pkgutil.get_data(__name__, f"data/icon.bsdiff4")
-        bin_patch = pkgutil.get_data(__name__, f"data/icon_bin.bsdiff4")
+        # Japan's icon files have fewer icons than US's (and Europe's, the same files) and its disc has only w/jp/win.tpl:
+        # data/G8MJ01 has its own patches (the same AP icons and tracker markers appended)
+        own = caller.game_version == "G8MJ01"
+        icon_patch = version_data(caller, "icon.bsdiff4") if own else pkgutil.get_data(__name__, "data/icon.bsdiff4")
+        bin_patch = version_data(caller, "icon_bin.bsdiff4") if own else pkgutil.get_data(__name__, "data/icon_bin.bsdiff4")
         icon_file = caller.patcher.iso.read_file_data("files/icon.tpl")
         bin_file = caller.patcher.iso.read_file_data("files/icon.bin")
         icon_file.seek(0)
@@ -301,18 +427,86 @@ class TTYDPatchExtension(APPatchExtension):
 
         # win.tpl: append tracker map-marker recolors (193 blink-red, 194 node-red,
         # 195 blink-green, 196 node-green). The mod's mapGX patches index these.
+        if own:
+            win_file = caller.patcher.iso.read_file_data("files/w/jp/win.tpl")
+            win_file.seek(0)
+            caller.patcher.iso.changed_files["files/w/jp/win.tpl"] = io.BytesIO(
+                bsdiff4.patch(win_file.read(), version_data(caller, "win.bsdiff4")))
+            return
         win_patch = pkgutil.get_data(__name__, f"data/win.bsdiff4")
         win_file = caller.patcher.iso.read_file_data("files/w/us/win.tpl")
         win_file.seek(0)
-        patched_win_data = bsdiff4.patch(win_file.read(), win_patch)
+        vanilla_us = win_file.read()
+        patched_win_data = bsdiff4.patch(vanilla_us, win_patch)
         caller.patcher.iso.changed_files["files/w/us/win.tpl"] = io.BytesIO(patched_win_data)
+        # the other languages' win.tpl (Europe: w/fr, ge, it, sp, jp): the same marker images appended to their own
+        first = struct.unpack_from(">I", vanilla_us, 4)[0]
+        for path in disc_paths(caller, "files/w/"):
+            if path.endswith("/win.tpl") and path != "files/w/us/win.tpl":
+                lang = caller.patcher.iso.read_file_data(path)
+                lang.seek(0)
+                caller.patcher.iso.changed_files[path] = io.BytesIO(
+                    tpl_append_images(lang.read(), patched_win_data, first))
 
+
+    # Area RELs rebuilt from the decomp (ttyd-decomp, branch ap-mod; the subrels' script patches are
+    # ported into the area sources) ship as bsdiff4 patches against the disc's files;
+    # json/locations.json holds the item offsets of the rebuilt RELs, so this runs before
+    # patch_items. data/rel_patches/index.json: area -> SHA-1 of the original US file the patch
+    # applies to; a REL the build adds (NEW_RELS, an area split in two) maps to {"base": <disc
+    # REL it's patched from>, "sha1": ...} and is added to the ISO.
+    @staticmethod
+    def patch_rels(caller: "TTYDProcedurePatch") -> None:
+        index = json.loads(version_data(caller, "rel_patches/index.json"))
+        originals = {}
+        for rel, stream in caller.patcher.rels.items():
+            stream.seek(0)
+            originals[rel.value] = stream.read()
+        known = {r.value for r in Rels}
+        for name, entry in index.items():
+            base = entry["base"] if isinstance(entry, dict) else name
+            vanilla_sha1 = entry["sha1"] if isinstance(entry, dict) else entry
+            if base not in originals:  # a disc REL Rels doesn't list (Europe's dig, qiz, tst)
+                stream = caller.patcher.iso.read_file_data(f"files/rel/{base}.rel")
+                stream.seek(0)
+                originals[base] = stream.read()
+            original = originals[base]
+            if hashlib.sha1(original).hexdigest() != vanilla_sha1:
+                raise Exception(f"files/rel/{base}.rel is not the original {VERSION_NAMES[caller.game_version]} file; "
+                                f"patch a clean Paper Mario: The Thousand-Year Door ({VERSION_NAMES[caller.game_version]}) "
+                                f"image.")
+            patched = io.BytesIO(bsdiff4.patch(original, version_data(caller, f"rel_patches/{name}.rel.bsdiff4")))
+            if name in known:
+                caller.patcher.rels[Rels(name)] = patched
+            else:  # every REL addresses the rebuilt main.dol: these must be the rebuilt ones too
+                caller.patcher.iso.changed_files[f"files/rel/{name}.rel"] = patched
 
     @staticmethod
     def patch_items(caller: "TTYDProcedurePatch") -> None:
         from CommonClient import logger
         locations: Dict[str, Tuple] = json.loads(caller.get_file(f"locations.json").decode("utf-8"))
         seed_options = json.loads(caller.get_file("options.json").decode("utf-8"))
+        written = set()
+        # the disc's version's item offsets (names, ids and logic are every version's)
+        locationName_to_data = version_locations(caller.game_version)
+
+        def write_item(rel: Rels, data: LocationData, index: int, offset: int, rom_id: int) -> None:
+            # The offsets come from the build (ttyd-decomp ap/tools/item_anchors.py), with the word the
+            # unpatched file holds there: a mismatch means json/locations.json and data/rel_patches are
+            # from different builds, and writing would corrupt a script, so stop instead.
+            stream = caller.patcher.rels[rel]
+            expect = data.expect[index] if index < len(data.expect) else None
+            if expect is not None and (rel, offset) not in written:
+                stream.seek(offset)
+                found = int.from_bytes(stream.read(4), "big")
+                if found != expect:
+                    raise Exception(f"{data.name}: {get_rel_path(rel)} holds 0x{found:08X} at 0x{offset:X}, not the "
+                                    f"expected 0x{expect:08X}; json/locations.json does not match data/rel_patches "
+                                    f"(regenerate it with ttyd-decomp ap/tools/item_anchors.py resolve)")
+            written.add((rel, offset))
+            stream.seek(offset)
+            stream.write(rom_id.to_bytes(4, "big"))
+
         for location_name, (item_id, player, shop_price) in locations.items():
             data = locationName_to_data.get(location_name, None)
             if data is None:
@@ -346,18 +540,17 @@ class TTYDPatchExtension(APPatchExtension):
                         caller.patcher.dol.data.write(rom_id.to_bytes(2, "big"))
                 else:
                     for i, offset in enumerate(data.offset):
-                        if "30 Coins" in data.name and i == 1:
-                            caller.patcher.rels[Rels.pik].seek(offset)
-                            caller.patcher.rels[Rels.pik].write(rom_id.to_bytes(4, "big"))
-                            continue
-                        caller.patcher.rels[data.rel].seek(offset)
-                        caller.patcher.rels[data.rel].write(rom_id.to_bytes(4, "big"))
+                        # each offset in its own file (locations.json "files"), else all in data.rel
+                        rel = data.files[i] if data.files else data.rel
+                        if not data.files and "30 Coins" in data.name and i == 1:
+                            rel = Rels.pik
+                        write_item(rel, data, i, offset, rom_id)
                         if data.id in shop_items:
-                            caller.patcher.rels[data.rel].seek(offset + 4)
+                            caller.patcher.rels[rel].seek(offset + 4)
                             if rom_id == 0x71:
-                                caller.patcher.rels[data.rel].write(int.to_bytes(20, 4, "big"))
+                                caller.patcher.rels[rel].write(int.to_bytes(20, 4, "big"))
                             else:
-                                caller.patcher.rels[data.rel].write(int.to_bytes(shop_price, 4, "big"))
+                                caller.patcher.rels[rel].write(int.to_bytes(shop_price, 4, "big"))
 
         try:
             fallback_locations: Dict[str, int] = json.loads(caller.get_file("fallback_locations.json").decode("utf-8"))
@@ -376,9 +569,30 @@ class TTYDPatchExtension(APPatchExtension):
                     caller.patcher.dol.data.seek(data.offset[0])
                     caller.patcher.dol.data.write(rom_id.to_bytes(2, "big"))
             else:
-                for offset in data.offset:
-                    caller.patcher.rels[data.rel].seek(offset)
-                    caller.patcher.rels[data.rel].write(rom_id.to_bytes(4, "big"))
+                for i, offset in enumerate(data.offset):
+                    rel = data.files[i] if data.files else (Rels.pik if "30 Coins" in data.name and i == 1 else data.rel)
+                    write_item(rel, data, i, offset, rom_id)
+
+_VERSION_LOCATIONS: Dict[str, Dict[str, LocationData]] = {}
+
+
+def version_locations(version: str) -> Dict[str, LocationData]:
+    """Location name -> LocationData with version's offsets (json/locations.json for US,
+    json/locations_<id>.json for the others). The locations with no file offsets (json/tattles.json, whose items
+    go to the table at main.dol 0xB00, and the Shadow Queen) are the same on every release and come from the
+    shared table; without them EU and JP got no tattle items at all."""
+    shared = globals()["locationName_to_data"]
+    if version == "G8ME01":
+        return shared
+    if version not in _VERSION_LOCATIONS:
+        raw = json.loads(pkgutil.get_data(__name__, f"json/locations_{version}.json").decode("utf-8"))
+        table = {d["name"]: LocationData(**d) for d in raw}
+        for name, data in shared.items():
+            if name not in table and not data.offset:
+                table[name] = data
+        _VERSION_LOCATIONS[version] = table
+    return _VERSION_LOCATIONS[version]
+
 
 def get_rel_path(rel: Rels):
     return f'files/rel/{rel.value}.rel'
@@ -391,10 +605,13 @@ class TTYDProcedurePatch(APProcedurePatch, APTokenMixin):
     result_file_ending = ".iso"
     file_path: str = ""
     patcher: "TTYDPatcher"
+    game_version: str = "G8ME01"  # the disc's release, set by patch_dol from its main.dol (not "version": the container's)
 
     procedure = [
+        ("patch_dol", []),
         ("patch_mod", []),
         ("patch_icon", []),
+        ("patch_rels", []),
         ("patch_items", []),
         ("close_iso", [])
     ]
@@ -439,6 +656,8 @@ def write_files(world: "TTYDWorld", patch: TTYDProcedurePatch) -> None:
         "player_name": world.multiworld.player_name[world.player],
         "yoshi_name": world.options.yoshi_name.value,
         "yoshi_color": world.options.yoshi_color.value,
+        "mario_hat_color": parse_mario_color(world.options.mario_hat_color.value, world.random),
+        "mario_pants_color": parse_mario_color(world.options.mario_pants_color.value, world.random),
         "starting_partner": world.options.starting_partner.value,
         "palace_stars": world.options.palace_stars.value,
         "goal_stars": world.options.goal_stars.value,
@@ -459,7 +678,8 @@ def write_files(world: "TTYDWorld", patch: TTYDProcedurePatch) -> None:
         "mirror_mode": world.options.mirror_mode.value,
         "succeed_conditions": world.options.succeed_conditions.value,
         "cutscene_skip": world.options.cutscene_skip.value,
-        "experience_multiplier": world.options.experience_multiplier.value,
+        # Patch-file key kept as-is so existing patches and the browser patcher still read it
+        "experience_multiplier": world.options.experience_percentage.value,
         "starting_level": world.options.starting_level.value,
         "first_attack": world.options.first_attack.value,
         "music": world.options.music_settings.value,
@@ -483,10 +703,14 @@ def write_files(world: "TTYDWorld", patch: TTYDProcedurePatch) -> None:
         "badge_bp": world.options.badge_bp.value,
         "badge_fp": world.options.badge_fp.value,
         "partner_fp": world.options.partner_fp.value,
-        "console_mode": world.options.console_mode.value,
         "remote_items": world.options.remote_items.value,
         "moon_speed": world.options.moon_speed.value,
         "troubles": world.options.troublesanity.value,
+        "tattle_keeps_turn": world.options.tattle_keeps_turn.value,
+        "keep_coins_when_fleeing": world.options.keep_coins_when_fleeing.value,
+        "pit_bump_attack": world.options.pit_bump_attack.value,
+        "tube_without_paper": world.options.tube_without_paper.value,
+        "faster_mario": world.options.faster_mario.value,
     }
 
     buffer = io.BytesIO()
@@ -588,6 +812,55 @@ def locations_to_dict(locations: Iterable[Location]) -> Dict[str, Tuple]:
         else:
             result[location.name] = (0, 0, 0)
     return result
+
+# Yoshi's name is drawn with the game's message font, so a '<' starts a message command: one with no closing '>'
+# (a "<3") makes msgGetCommand return NULL and FontGetMessageWidth crash on the party menu. The font has no '<' or
+# '>' glyphs anyway. The name lives in a 16-byte pouch field (pouchSetYoshiName's strcpy).
+YOSHI_NAME_MAX_CHARS = 8
+YOSHI_NAME_MAX_BYTES = 15
+# US/EU font (papermarioset_US/EU.bfn, CP-1252 positions): ASCII without '<' '>', and the accented letters and
+# punctuation it draws as CP-1252 does. Its symbols sit on other CP-1252 slots: 0xD0 heart, 0xD8 note, 0xDE star.
+_YOSHI_LATIN = set(" !\"#$%&'()*+,-./0123456789:;=?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"
+                   "‚„Œ‘’“”œ¡«»¿ÀÁÂÄÇÈÉÊËÌÍÎÏÑÒÓÔÖ×ÙÚÛÜßàáâäçèéêëìíîïñòóôöùúûü")
+_YOSHI_LATIN_SYMBOLS = {"heart": b"\xD0", "note": b"\xD8", "star": b"\xDE"}
+# JP font (papermarioset_JPN.bfn, Shift-JIS): no heart, so a heart becomes its note
+_YOSHI_JP_SYMBOLS = {"heart": "♪".encode("shift_jis"), "note": "♪".encode("shift_jis"),
+                     "star": "☆".encode("shift_jis")}
+_YOSHI_JP_KANA = set(chr(c) for c in list(range(0x3041, 0x3094)) + list(range(0x30A1, 0x30F5)) + [0x30FC]) \
+    - set("ゎゐゑヮヰヱ")
+_YOSHI_SYMBOL_CHARS = {"♥": "heart", "♡": "heart", "❤": "heart", "💕": "heart", "💖": "heart", "💗": "heart",
+                       "♪": "note", "♫": "note", "☆": "star", "★": "star"}
+
+
+def yoshi_name_bytes(name: str, game_version: str) -> bytes:
+    """Yoshi's name as the game's font draws it (without the terminator): "<3" and heart characters become the
+    font's heart, characters it can't draw are dropped, and an empty result falls back to "Yoshi"."""
+    jp = game_version == "G8MJ01"
+    symbols = _YOSHI_JP_SYMBOLS if jp else _YOSHI_LATIN_SYMBOLS
+    out = []
+    i = 0
+    while i < len(name):
+        if name.startswith("<3", i):
+            out.append(symbols["heart"])
+            i += 2
+            continue
+        ch = name[i]
+        i += 1
+        if ch in _YOSHI_SYMBOL_CHARS:
+            out.append(symbols[_YOSHI_SYMBOL_CHARS[ch]])
+        elif jp and (ch.isascii() and ch in _YOSHI_LATIN or ch in _YOSHI_JP_KANA):
+            out.append(ch.encode("shift_jis"))
+        elif not jp and ch in _YOSHI_LATIN:
+            out.append(ch.encode("cp1252"))
+    result = b""
+    for chars, piece in enumerate(out):
+        if chars >= YOSHI_NAME_MAX_CHARS or len(result) + len(piece) > YOSHI_NAME_MAX_BYTES:
+            break
+        result += piece
+    if not result.strip(b" "):
+        return b"Yoshi"
+    return result
+
 
 def sanitize_string(input_string) -> str:
     input_string = input_string.replace('\\', '\\\\') # Use the built in heart symbol and make sure escape sequences don't happen

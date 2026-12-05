@@ -7,7 +7,7 @@ import worlds._bizhawk as bizhawk
 from worlds._bizhawk.client import BizHawkClient
 
 from .data import Data
-from .Items import item_table, progressive_weapon_names, weapon_chains, weapon_names
+from .Items import item_table, progressive_weapon_names, rom_weapon_names, weapon_chains
 from .Locations import location_data_table
 
 if TYPE_CHECKING:
@@ -37,7 +37,7 @@ FINAL_STAGE_LOCATION = location_data_table["Complete Abandoned Research Laborato
 STORY_PROGRESS_ITEM_CODE = item_table["Story Progress"]
 PROGRESSIVE_WEAPONS = {
     item_table[progressive]: (index, len(weapon_chains[weapon]))
-    for index, (weapon, progressive) in enumerate(zip(weapon_names, progressive_weapon_names))
+    for index, (weapon, progressive) in enumerate(zip(rom_weapon_names, progressive_weapon_names))
 }
 
 
@@ -65,7 +65,7 @@ class MMZero3Client(BizHawkClient):
         # DeathLink
         self.death_link = False
         self.pending_death_link = False
-        self.death_count_seen = None    # last gAp.deathCount; None until the mailbox is live
+        self.death_count_seen = None    # last gAp.deathCount read
 
     async def validate_rom(self, ctx: "BizHawkClientContext") -> bool:
         try:
@@ -79,6 +79,11 @@ class MMZero3Client(BizHawkClient):
         ctx.items_handling = 0b111
         ctx.want_slot_data = True
         return True
+
+    async def set_auth(self, ctx: "BizHawkClientContext") -> None:
+        offset, size = Data.SEED_CONFIG_FIELDS["playerName"]
+        name = (await bizhawk.read(ctx.bizhawk_ctx, [(Data.SEED_CONFIG_ROM_OFFSET + offset, size, "ROM")]))[0]
+        ctx.auth = name.rstrip(b"\0").decode("utf-8") or None
 
     async def game_watcher(self, ctx: "BizHawkClientContext") -> None:
         """If you are searching through the code to understand how it works, I would start here!
@@ -127,13 +132,13 @@ class MMZero3Client(BizHawkClient):
             (Data.DISKS_OWNED, 2, WRAM),
             (Data.DEATH_COUNT, 2, WRAM),
             (Data.CAN_ACCEPT_ITEMS, 1, WRAM),
-            (Data.SHOP_SEEN, Data.SHOP_SEEN_COUNT, WRAM),
+            (Data.SHOP_HINTED, Data.SHOP_HINTED_COUNT, WRAM),
             (Data.STAGE_ID, 2, WRAM),
             (Data.STAGE_AREA, 1, WRAM),
         ])
 
         (ready, version, inbox_write_index, inbox_read_index,
-         items_applied, disks_owned, death_count, can_accept_items, shop_seen, stage, area) = mailbox_bytes
+         items_applied, disks_owned, death_count, can_accept_items, shop_hinted, stage, area) = mailbox_bytes
 
         if int.from_bytes(ready, "little") != Data.AP_READY:
             return None
@@ -165,23 +170,20 @@ class MMZero3Client(BizHawkClient):
             "disks_owned": int.from_bytes(disks_owned, "little"),
             "death_count": int.from_bytes(death_count, "little"),
             "can_accept_items": can_accept_items[0] != 0,
-            "shop_seen": shop_seen,
+            "shop_hinted": shop_hinted,
             "stage": int.from_bytes(stage, "little"),
             "area": area[0],
         }
 
     async def handle_checked_locations(self, ctx: "BizHawkClientContext") -> None:
-        """Forward every newly set bit of gAp.checkedLocations to the server.
-
-        Game -> client only: one bit per location ID, set by the ROM and never cleared.
-        """
+        """Send newly checked locations (gAp.checkedLocations) to the server."""
         checked_bits = (await bizhawk.read(ctx.bizhawk_ctx, [
             (Data.CHECKED_LOCATIONS, Data.CHECKED_LOCATIONS_COUNT, WRAM),
         ]))[0]
 
         newly_checked_locations = []
         for location_id in range(len(checked_bits) * 8):
-            # 8 locations per byte: >> 3 picks the byte, & 7 the bit inside it. Each bit is one location found in theg ame.
+            # 8 locations in one byte: >> 3 selects byte, & 7 the bit. Each bit is one location found in theg ame.
             if not checked_bits[location_id >> 3] & (1 << (location_id & 7)):
                 continue
             if location_id in self.locations_reported:
@@ -214,7 +216,7 @@ class MMZero3Client(BizHawkClient):
         if self.starting_weapons is None:
             return
 
-        # Both are positions in the 16-slot ring buffer, not counts of items.
+        # Indexes into the ring buffer
         next_slot_to_write = mailbox["inbox_write_index"]
         next_slot_the_game_will_read = mailbox["inbox_read_index"]
 
@@ -222,10 +224,9 @@ class MMZero3Client(BizHawkClient):
         if items_sitting_in_inbox < 0:
             items_sitting_in_inbox += Data.ITEM_INBOX_COUNT
 
-        # The client keeps no counter of its own; it reads its position back out of the game.
         items_the_game_already_has = mailbox["items_applied"] + items_sitting_in_inbox
 
-        # One slot is always left free, so equal indices can only mean empty.
+        # One slot needs to be free, for deciding if it is empty.
         free_inbox_slots = Data.ITEM_INBOX_COUNT - 1 - items_sitting_in_inbox
 
         first_item_to_send = items_the_game_already_has
@@ -269,7 +270,7 @@ class MMZero3Client(BizHawkClient):
             weapon_index, max_level = PROGRESSIVE_WEAPONS[ap_item_code]
             level = self.copies_received(ctx, item_index)
 
-            if weapon_names[weapon_index] in self.starting_weapons:
+            if rom_weapon_names[weapon_index] in self.starting_weapons:
                 level += 1
 
             if level > max_level:
@@ -352,22 +353,23 @@ class MMZero3Client(BizHawkClient):
 
     async def handle_shop_hints(self, ctx: "BizHawkClientContext", mailbox: Dict[str, Any]) -> None:
         """
-        Hint every shop slot the player has looked at.
+        Hint the shop slots the player pressed SELECT on.
         WIP the shop only has one set of items unlocked from the start, this will be updated later.
         """
-        seen = mailbox["shop_seen"]
-        looked_at = [Data.AP_SHOP_LOCATION_FIRST + slot for slot in range(len(seen) * 8)
-                     if seen[slot >> 3] & (1 << (slot & 7))]
-        new_hints = [location for location in looked_at
+        asked = mailbox["shop_hinted"]
+        hinted = [Data.AP_SHOP_LOCATION_FIRST + slot for slot in range(len(asked) * 8)
+                  if asked[slot >> 3] & (1 << (slot & 7))]
+        new_hints = [location for location in hinted
                      if location in ctx.missing_locations and location not in self.shop_hinted]
         if new_hints:
             self.shop_hinted.update(new_hints)
             await ctx.send_msgs([{"cmd": "LocationScouts", "locations": new_hints, "create_as_hint": 2}])
 
     async def handle_collected_pickups(self, ctx: "BizHawkClientContext") -> None:
-        """Keep the game's RAM synced with the locations the server says are checked.
+        """
+        Keep the game's RAM synced with the locations the server says are checked.
 
-        Stops pickups from respawning
+        Stops pickups from respawning, among other things.
         """
         collected_disks, taken_byte = await bizhawk.read(ctx.bizhawk_ctx, [
             (SAVE_DISK_ADDR, Data.AP_DISK_BYTES, WRAM),

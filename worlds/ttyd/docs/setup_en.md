@@ -1,32 +1,47 @@
-# Setup Guide for Paper Mario: The Thousand-Year Door Archipelago
+# Setup Guide for Paper Mario: The Thousand-Year Door MultiworldGG
 
 ## Required Software
 
 - Dolphin Emulator: [Dolphin Emulator Releases](https://dolphin-emu.org/download/?ref=btn)
 - MultiworldGG: [Latest releases](https://github.com/MultiworldGG/MultiworldGG/releases)
-- Not needed with MWGG: TTYD APWorld: [Latest releases](https://github.com/jamesbrq/ArchipelagoTTYD/releases)
-- A US copy of Paper Mario: The Thousand-Year Door in .iso format. (EU and JP versions are not supported at this time)
+- If you use Archipelago, TTYD APWorld: [Latest releases](https://github.com/jamesbrq/ArchipelagoTTYD/releases)
+- A copy of Paper Mario: The Thousand-Year Door in .iso format: the US, European or Japanese release
 	- This can not be a .ciso or .nkit.iso (or nkit.rvz) file as the data will not be structured properly
+
+### About the Japanese release
+
+The original Japanese release of the game is known to be much buggier and less polished than the US and European
+releases, which came out later and fixed many of its problems. The randomizer fixes the crashes and softlocks that
+affect it, gives it the US cooking recipes (so the cooking logic is the same on every version), and brings over some of
+the US quality-of-life changes, such as the badge and recipe log counters and the equipped-badge marker when selling
+badges. Other differences from the Japanese release remain, including its vanilla glitches. If you want the smoothest
+experience, play the US or European release.
 
 ## Installing the APWorld
 
-Place the TTYD apworld in the `custom_worlds` folder of your Archipelago installation. You will only need one copy of this file, specifically in `custom_worlds`.
+MultiworldGG includes the world. If you use Archipelago, place the TTYD APWorld in your Archipelago installation's `custom_worlds` folder.
 
 ## Dolphin Configuration
 
 ## Settings
 
-- In Game Config > General, make sure Enable Cheats is unchecked
-- In Game Config > General, make sure Enable Dual Core is unchecked
-- In Game Config > Graphics, set your Backend to either OpenGL or Vulkan (Direct3D can often cause errors that may lead to crashes)
-- In Game Config > Advanced, make sure that Enable Emulated CPU Clock Override is unchecked
+- In Config > General, make sure Enable Cheats is unchecked
+- In Config > General, make sure Enable Dual Core is unchecked
+- In Config > Graphics, set your Backend to either OpenGL or Vulkan (Direct3D can often cause errors that may lead to crashes)
+- In Config > Advanced, make sure that Enable Emulated CPU Clock Override is unchecked
+- In Config > Advanced, make sure 'Enable Emulated Memory Size Override' is unchecked.
+- In Config > Advanced, make sure Enable MMU is checked.
 
-# Note
+If the MultiworldGG client cannot apply the settings automatically, open Game Config → Editor and add this to the User Config for your ROM's game ID (`G8ME01` for US, `G8MP01` for Europe or `G8MJ01` for Japan):
 
-The MultiworldGG client will automatically configure Dolphin for you, you do not need to set these manually. But if you want to do it manually, here are the settings you need to change.
-
-- In Game Config > Advanced, check 'Enable Emulated Memory Size Override' and set 'MEM1' to 64 MB. This is required for the mod's expanded memory usage. The MultiworldGG client enables this for you automatically every time it launches.
-- In Game Config > Advanced, make sure Enable MMU is checked. This is required, the game will not boot correctly without it. The MultiworldGG client enables this for you automatically every time it launches.
+```ini
+[Core]
+EnableCheats = False
+CPUThread = False
+OverclockEnable = False
+MMU = True
+RAMOverrideEnable = False
+```
 
 ## Configuring your YAML file
 
@@ -38,7 +53,7 @@ an experience customized for their taste, and different players in the same mult
 
 ### Where do I get a YAML file?
 
-Once you've installed the apworld, you can generate a yaml using the `Generate Template Options` button in the MultiworldGGLauncher. 
+You can generate a yaml using the `Generate Template Options` button in the MultiworldGGLauncher.
 It can be found in `Players/Templates` after you have done so. The name of the file will be `Paper Mario: The Thousand-Year Door.yaml`
 
 If the `.yaml` file is missing in your `Players/Templates` folder, then please go through the apworld installation steps again,

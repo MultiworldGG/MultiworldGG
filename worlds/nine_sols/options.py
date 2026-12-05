@@ -253,7 +253,7 @@ class PreventAnnoyingRunbacks(DefaultOnToggle):
     annoyingly long runbacks because you can't open the shortcuts yet.
 
 	Two fights are currently affected by this option:
-	- Ji's boss fight and the 3 locations behind it will logically require Mystic Nymph: Scout Mode,
+	- Ji's boss fight and the 3 locations behind it will logically require Mystic Nymph: Scout Mode (unless randomize_entrances: true),
 	because nymph can open the shortcut from Grotto (West)'s root node to his boss arena
 	- The location "Central Hall: Turrets and Double Axe Robot Room" will logically require Mystic Nymph: Scout Mode,
 	because nymph can open the door to the left side of Central Hall

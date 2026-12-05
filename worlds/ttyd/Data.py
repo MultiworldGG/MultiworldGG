@@ -19,6 +19,7 @@ class Rels(Enum):
     end = "end"
     gon = "gon"
     gor = "gor"
+    gor2 = "gor2"
     gra = "gra"
     hei = "hei"
     hom = "hom"
@@ -28,6 +29,7 @@ class Rels(Enum):
     las = "las"
     moo = "moo"
     mri = "mri"
+    mri2 = "mri2"
     muj = "muj"
     nok = "nok"
     pik = "pik"
@@ -36,40 +38,15 @@ class Rels(Enum):
     tik = "tik"
     tou = "tou"
     tou2 = "tou2"
+    tou3 = "tou3"
     usu = "usu"
     win = "win"
     yuu = "yuu"
 
-rel_filepaths = [
-    "aaa",
-    "aji",
-    "bom",
-    "dou",
-    "eki",
-    "end",
-    "gon",
-    "gor",
-    "gra",
-    "hei",
-    "hom",
-    "init",
-    "jin",
-    "jon",
-    "kpa",
-    "las",
-    "mod",
-    "moo",
-    "mri",
-    "muj",
-    "nok",
-    "pik",
-    "rsh",
-    "tik",
-    "tou",
-    "tou2",
-    "usu",
-    "win",
-]
+# RELs the build adds that aren't on the disc (an area split in two, ttyd-decomp ap/rel_splits.json):
+# each ships as a bsdiff4 patch against the disc file it's made from, and is added to the ISO.
+NEW_RELS = {Rels.gor2: Rels.gor, Rels.mri2: Rels.mri, Rels.tou3: Rels.tou}
+
 
 class GSWType(Enum):
     GSW = 0

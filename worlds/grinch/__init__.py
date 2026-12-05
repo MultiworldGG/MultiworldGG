@@ -16,7 +16,7 @@ from .GrinchOptions import GrinchOptions, GrinchWeb
 
 class GrinchWorld(World):
     """
-    The Grinch is a 2000 platform video game loosely based on the film How the Grinch Stole Christmas. As the Grinch, 
+    The Grinch is a 2000 platform video game loosely based on the film How the Grinch Stole Christmas. As the Grinch,
     the player can jump, ground pound, and use his smelly breath to guide his way through various obstacles in the game.
     """
     game: ClassVar[str] = "The Grinch"

@@ -20,7 +20,8 @@ from .Options import Piecesanity, TTYDOptions, YoshiColor, StartingPartner, PitI
 from .Items import TTYDItem, itemList, item_table, ItemData, items_by_id
 from .Regions import create_regions, connect_regions, get_regions_dict, register_indirect_connections
 from .Rom import TTYDProcedurePatch, write_files
-from .Rules import set_rules, get_tattle_rules_dict, set_tattle_rules, get_random_enemy_tattle_rules_dict
+from .Rules import set_rules, get_tattle_rules_dict, set_tattle_rules, get_random_enemy_tattle_rules_dict, \
+    get_location_chapter_dependencies
 from worlds.LauncherComponents import Component, SuffixIdentifier, Type, components, launch_subprocess
 
 
@@ -46,7 +47,7 @@ class TTYDWebWorld(WebWorld):
     tutorials = [
         Tutorial(
             tutorial_name='Setup Guide',
-            description='A guide to setting up Paper Mario: The Thousand-Year Door for Archipelago.',
+            description='A guide to setting up Paper Mario: The Thousand-Year Door for MultiworldGG.',
             language='English',
             file_name='setup_en.md',
             link='setup/en',
@@ -66,7 +67,7 @@ class TTYDSettings(Group):
     class RomFile(UserFilePath):
         """File name of the TTYD US iso"""
         copy_to = "Paper Mario - The Thousand-Year Door (USA).iso"
-        description = "US TTYD .iso File"
+        description = "TTYD .iso File (USA, Europe or Japan)"
 
     dolphin_path: DolphinPath = DolphinPath(None)
     rom_file: RomFile = RomFile(RomFile.copy_to)
@@ -174,6 +175,7 @@ class TTYDWorld(World):
                 self.required_chapters.append(chapters.pop(self.multiworld.random.randint(0, len(chapters) - 1)))
         else:
             star_names = self.options.required_stars.value
+            self.multiworld.random.shuffle(star_names)
             self.required_chapters = [chapter for name in star_names for chapter, star in stars.items() if star == name][:self.options.goal_stars.value]
             if len(self.required_chapters) < self.options.goal_stars.value:
                 remaining_chapters = [i for i in range(1, 8) if i not in self.required_chapters]
@@ -377,6 +379,8 @@ class TTYDWorld(World):
                              if "trouble" not in location.tags and "cooking" not in location.tags]
                 locations = [location for location in locations if location.item is None]
                 self.limited_chapter_locations[chapter][tag].update(locations)
+        if self.limited_chapters:
+            self.limit_misc_chapter_locations()
         if 5 in self.limited_chapters and self.options.limit_chapter_logic:
             self.lock_item_remove_from_pool("Rogueport Westside: Train Ticket", self.get_filler_item_name())
         if not self.options.keysanity:
@@ -391,6 +395,20 @@ class TTYDWorld(World):
                 self.limited_chapter_locations[i][chapter_keysanity_tags[i]].update(locations)
         if self.options.tattlesanity:
             self.limit_tattle_locations()
+
+    def limit_misc_chapter_locations(self) -> None:
+        # The area-tag pass above misses troubles/recipes that sit outside a limited chapter's areas
+        # but still need it (Zess T. in Rogueport needs the Ruby Star, Frankie needs ch5's Wedding
+        # Ring, two-ingredient recipes need the Cookbook after ch4)
+        rules = json.loads(pkgutil.get_data(__name__, "json/rules.json").decode("utf-8"))
+        limited = set(self.limited_chapters)
+        for location_data in get_locations_by_tags(["trouble", "cooking"]):
+            if location_data.name in self.disabled_locations:
+                continue
+            if get_location_chapter_dependencies(location_data.name, rules) & limited:
+                location = self.get_location(location_data.name)
+                if location.item is None:
+                    self.limited_misc_locations.add(location)
 
     def limit_tattle_locations(self) -> None:
         # Existing pit-exclusive logic unchanged
@@ -666,7 +684,8 @@ class TTYDWorld(World):
             locations = [locations]
         for location in locations:
             if location.name not in self.disabled_locations:
-                self.lock_item(location.name, items_by_id[location.vanilla_item].item_name)
+                item = self.create_item(items_by_id[location.vanilla_item].item_name)
+                self.get_location(location.name).place_locked_item(item)
 
     def lock_vanilla_items_remove_from_pool(self, locations: LocationData | List[LocationData]) -> None:
         if isinstance(locations, LocationData):
@@ -675,19 +694,26 @@ class TTYDWorld(World):
             if location.name not in self.disabled_locations:
                 if self.get_location(location.name).locked:
                     continue
-                self.lock_item_remove_from_pool(location.name, items_by_id[location.vanilla_item].item_name)
+                self.locked_item_frequencies[
+                    items_by_id[location.vanilla_item].item_name] = self.locked_item_frequencies.get(
+                    items_by_id[location.vanilla_item].item_name, 0) + 1
+                item = self.create_item(items_by_id[location.vanilla_item].item_name)
+                self.get_location(location.name).place_locked_item(item)
 
     def lock_filler_items_remove_from_pool(self, locations: LocationData | List[LocationData]) -> None:
         if isinstance(locations, LocationData):
             locations = [locations]
         for location in locations:
             if location.name not in self.disabled_locations:
-                self.lock_item_remove_from_pool(location.name, self.get_filler_item_name())
+                filler_item_name = self.get_filler_item_name()
+                self.locked_item_frequencies[filler_item_name] = self.locked_item_frequencies.get(filler_item_name,                                                                             0) + 1
+                item = self.create_item(filler_item_name)
+                self.get_location(location.name).place_locked_item(item)
 
     def lock_item_remove_from_pool(self, location: str, item_name: str):
         if location not in self.disabled_locations:
-            self.lock_item(location, item_name)
             self.locked_item_frequencies[item_name] = self.locked_item_frequencies.get(item_name, 0) + 1
+            self.get_location(location).place_locked_item(self.create_item(item_name))
 
     def disable_remove_from_pool(self, locations: LocationData | List[LocationData],
                                  *, keep_in_logic: bool = False) -> None:

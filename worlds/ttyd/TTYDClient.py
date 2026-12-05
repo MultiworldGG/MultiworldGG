@@ -12,17 +12,13 @@ import re
 import settings
 import Patch
 import Utils
-
-try:
-    from Utils import instance_name as apname
-except ImportError:
-    apname = "Archipelago"
-    
 from CommonClient import ClientCommandProcessor, get_base_parser, gui_enabled, logger, server_loop
 from NetUtils import NetworkItem, ClientStatus
 from . import Ghosts
 from .Data import location_gsw_info, location_to_unit, GSWType, INGREDIENT_UNLOCK_FLAGS, SEED_OBFUSCATION_KEY
 from .Items import items_by_id
+from .dol_symbols import (dol_addr, set_version, current_version, VERSIONS, set_disc_table, disc_table_in_use,
+                          CLIENT_TABLE_OFFSET, CLIENT_TABLE_SIZE)
 
 from .ttyd_runtime import (
     _on_ghost_disconnect,
@@ -33,8 +29,10 @@ from .ttyd_runtime import (
     ttyd_ghost_sync_task,
 )
 
+apname = getattr(Utils, "instance_name", None) or "Archipelago"
 
-RECEIVED_INDEX = 0x803DB890         # mod protocol >= 1
+
+RECEIVED_INDEX = dol_addr("marioSt", 0xC78)  # mod protocol >= 1 (vanilla layout: 0x803DB890)
 RECEIVED_INDEX_LEGACY = 0x803DB860  # ISOs patched before the index move (pre-protocol)
 RECEIVED_ITEM_ARRAY = 0x80001000
 RECEIVED_LENGTH = 0x80000FFC
@@ -42,10 +40,10 @@ MOD_PROTOCOL = 0x800031F8  # u32 written by Rom.py at patch time; 0 on old ISOs
 SEED = 0x80003210
 # GSW 1696: dirty-reason bitmask (see mod OWR.cpp / verification.py). The mod also sets
 # 0x08/0x10 itself whenever the flag ring or item array delivers anything.
-RUN_DIRTY_FLAG = 0x803DB190 + 1696
+RUN_DIRTY_FLAG = dol_addr("marioSt", 0x578) + 1696
 DIRTY_DEBUG_COMMAND = 0x08
 DIRTY_ITEM_REPLAY = 0x10
-GP_BASE = 0x803DAC18
+GP_BASE = dol_addr("marioSt")
 GSWF_BASE = 0x178
 GSW0 = 0x174
 GSW_BASE = 0x578
@@ -60,9 +58,21 @@ EVER_OBTAINED_COUNTERS = {
     46: 1804,   # Palace Key
     73: 1805,   # Wedding Ring
 }
-ROOM = 0x803DF728
+ROOM = dol_addr("psnd", 0x40)
 GAME_ID_ADDRESS = 0x80000000
-EXPECTED_GAME_ID = b"G8ME01"
+# The supported releases' disc ids (dol_symbols.VERSIONS): the running game's picks the symbol table
+SUPPORTED_GAME_IDS = {gid.encode(): gid for gid in VERSIONS}
+
+
+def _resolve_addresses() -> None:
+    """The main.dol addresses for the running game's version (set_version); ttyd_runtime's too."""
+    global RECEIVED_INDEX, RUN_DIRTY_FLAG, GP_BASE, ROOM
+    RECEIVED_INDEX = dol_addr("marioSt", 0xC78)
+    RUN_DIRTY_FLAG = dol_addr("marioSt", 0x578) + 1696
+    GP_BASE = dol_addr("marioSt")
+    ROOM = dol_addr("psnd", 0x40)
+    from . import ttyd_runtime
+    ttyd_runtime.resolve_addresses()
 
 RECV_FLAG_RING = 0x80004600
 SENDER_NAME_RING = 0x80004700  # protocol 3: 16 slots x 16 bytes, sender names for the item feed
@@ -91,11 +101,30 @@ except ModuleNotFoundError:
     from CommonClient import CommonContext as cmmCtx
     tracker_loaded = False
 
+_warned_no_disc_table = False
+
+
 def validate_connection() -> bool:
     """Verify DME is hooked to TTYD by checking the GameCube disc Game ID in memory."""
     try:
         game_id = dolphin.read_bytes(GAME_ID_ADDRESS, 6)
-        return game_id == EXPECTED_GAME_ID
+        version = SUPPORTED_GAME_IDS.get(game_id)
+        if version is None:
+            return False
+        changed = version != current_version()  # a release other than the last one: its addresses
+        if changed:
+            set_version(version)
+        # The disc's own symbol table (written by the apworld that patched it): main.dol's layout moves with every
+        # build, so this install's table only fits discs it patched itself
+        raw = dolphin.read_bytes(0x80003000 + CLIENT_TABLE_OFFSET, CLIENT_TABLE_SIZE)  # file offset -> RAM
+        if set_disc_table(raw) or changed:
+            _resolve_addresses()
+        global _warned_no_disc_table
+        if not disc_table_in_use() and not _warned_no_disc_table:
+            _warned_no_disc_table = True
+            logger.warning("This disc was patched by an older apworld than the client's. If the client reports "
+                           "errors reading the game, patch the disc again with this apworld.")
+        return True
     except Exception:
         return False
 
@@ -330,6 +359,16 @@ class TTYDContext(cmmCtx):
 
     _ghost_addrs: typing.Optional[dict] = None
 
+    patch_server_address: typing.Optional[str] = None
+
+    @property
+    def suggested_address(self) -> str:
+        if self.server_address:
+            return self.server_address
+        if self.patch_server_address:
+            return self.patch_server_address
+        return super().suggested_address
+
     def __init__(self, server_address, password):
         super().__init__(server_address, password)
         self.items_handling = 0b101
@@ -398,7 +437,7 @@ class TTYDContext(cmmCtx):
             return TTYDManager
         class TrackerManager(super().make_gui()):
             logging_pairs = [("Client", "Archipelago")]
-            base_title = f"{apname} TTYD Client with UT {UT_VERSION}"
+            base_title = f"{apname} TTYD Client with {UT_VERSION}"
         return TrackerManager
 
     async def receive_items(self):
@@ -602,71 +641,70 @@ def _dolphin_sys_gamesettings_dir(dolphin_path: str) -> str:
 
 
 
-def _apply_dolphin_game_settings(dolphin_path: str, console_mode: typing.Optional[bool] = None) -> None:
+def _apply_dolphin_game_settings(dolphin_path: str) -> None:
     import os
 
-    # console mode = real 24MB MEM1 + ARAM paging (override OFF); resident = 64MB (override ON)
-    if console_mode:
-        ram_override = "False"
-        mem1_size = "25165824"  # 0x01800000 = 24 MB (default; ignored while override off)
-    else:
-        ram_override = "True"
-        mem1_size = "67108864"  # 0x04000000 = 64 MB
+    # the console's own 24 MB of main RAM: Dolphin's memory override off (the game's heaps are sized for it,
+    # ttyd-decomp memory.c)
+    ram_override = "False"
+    mem1_size = "25165824"  # 0x01800000 = 24 MB (the default; ignored while the override is off)
 
+    # MMU: not needed to run the game, but with it Dolphin raises DSI exceptions on bad pointers, so a crash shows
+    # the game's own crash screen (registers, stack trace) for bug reports instead of a Dolphin panic
     core_settings = {
         "MMU": "True",
         "RAMOverrideEnable": ram_override,
         "MEM1Size": mem1_size,
     }
     try:
-        ini_path = os.path.join(_dolphin_sys_gamesettings_dir(dolphin_path), "G8ME01.ini")
-        os.makedirs(os.path.dirname(ini_path), exist_ok=True)
+        for game_id in VERSIONS:  # every supported release's GameSettings file
+            ini_path = os.path.join(_dolphin_sys_gamesettings_dir(dolphin_path), f"{game_id}.ini")
+            os.makedirs(os.path.dirname(ini_path), exist_ok=True)
 
-        lines = []
-        if os.path.isfile(ini_path):
-            with open(ini_path, "r", encoding="utf-8") as f:
-                lines = f.read().splitlines()
+            lines = []
+            if os.path.isfile(ini_path):
+                with open(ini_path, "r", encoding="utf-8") as f:
+                    lines = f.read().splitlines()
 
-        core_start = -1
-        core_end = -1   # index of the line after [Core]'s last entry
-        key_idx = {}    # lower-cased [Core] key -> line index
-        current = None
-        for idx, line in enumerate(lines):
-            s = line.strip()
-            if s.startswith("[") and s.endswith("]"):
-                if current == "core":
-                    core_end = idx
-                current = s[1:-1].strip().lower()
-                if current == "core":
-                    core_start = idx
-            elif current == "core" and "=" in s:
-                key_idx[s.split("=", 1)[0].strip().lower()] = idx
-        if core_start != -1 and core_end == -1:
-            core_end = len(lines)
+            core_start = -1
+            core_end = -1   # index of the line after [Core]'s last entry
+            key_idx = {}    # lower-cased [Core] key -> line index
+            current = None
+            for idx, line in enumerate(lines):
+                s = line.strip()
+                if s.startswith("[") and s.endswith("]"):
+                    if current == "core":
+                        core_end = idx
+                    current = s[1:-1].strip().lower()
+                    if current == "core":
+                        core_start = idx
+                elif current == "core" and "=" in s:
+                    key_idx[s.split("=", 1)[0].strip().lower()] = idx
+            if core_start != -1 and core_end == -1:
+                core_end = len(lines)
 
-        if core_start == -1:
-            if lines and lines[-1].strip():
-                lines.append("")
-            lines.append("[Core]")
-            for k, v in core_settings.items():
-                lines.append(f"{k} = {v}")
-        else:
-            for k, v in core_settings.items():
-                existing = key_idx.get(k.lower(), -1)
-                if existing != -1:
-                    lines[existing] = f"{k} = {v}"
-                else:
-                    lines.insert(core_end, f"{k} = {v}")
-                    core_end += 1
+            if core_start == -1:
+                if lines and lines[-1].strip():
+                    lines.append("")
+                lines.append("[Core]")
+                for k, v in core_settings.items():
+                    lines.append(f"{k} = {v}")
+            else:
+                for k, v in core_settings.items():
+                    existing = key_idx.get(k.lower(), -1)
+                    if existing != -1:
+                        lines[existing] = f"{k} = {v}"
+                    else:
+                        lines.insert(core_end, f"{k} = {v}")
+                        core_end += 1
 
-        with open(ini_path, "w", encoding="utf-8") as f:
-            f.write("\n".join(lines) + "\n")
-        mode_desc = "24MB, override off" if console_mode else "64MB MEM1 override"
-        logger.info(f"Applied G8ME01 Dolphin settings (MMU + {mode_desc}) in {ini_path}")
+            with open(ini_path, "w", encoding="utf-8") as f:
+                f.write("\n".join(lines) + "\n")
+            logger.info(f"Applied {game_id} Dolphin settings (MMU, 24 MB: memory override off) in {ini_path}")
     except Exception:
-        logger.warning("Could not auto-apply Dolphin game settings (MMU + 64MB MEM1 "
-                       "override). Set them manually: right-click the game in Dolphin > "
-                       "Properties > Advanced (Enable MMU, and the memory size override).",
+        logger.warning("Could not auto-apply Dolphin game settings (MMU, memory override off). "
+                       "Set them manually: right-click the game in Dolphin > Properties > Advanced "
+                       "(Enable MMU, and turn the memory size override off).",
                        exc_info=True)
 
 
@@ -722,20 +760,6 @@ def _patch_world_version(patch_file: str):
         with zipfile.ZipFile(patch_file) as zf:
             with zf.open("options.json") as f:
                 return json.loads(f.read().decode("utf-8")).get("world_version")
-    except Exception:
-        return None
-
-
-def _patch_console_mode(patch_file: str):
-    """console_mode flag baked into the patch's options.json at generation.
-    The .apttyd is a zip archive; read the member directly without patching.
-    Returns True/False, or None if it can't be determined."""
-    import zipfile
-    import json
-    try:
-        with zipfile.ZipFile(patch_file) as zf:
-            with zf.open("options.json") as f:
-                return bool(json.loads(f.read().decode("utf-8")).get("console_mode", 0))
     except Exception:
         return None
 
@@ -883,14 +907,17 @@ def trigger_death(ctx):
 
 def launch(*args):
     async def main(args):
-        console_mode = _patch_console_mode(args.patch_file) if args.patch_file else None
         try:
-            _apply_dolphin_game_settings(settings.get_settings().ttyd_options.dolphin_path, console_mode)
+            _apply_dolphin_game_settings(settings.get_settings().ttyd_options.dolphin_path)
         except Exception:
             pass
+        patch_server = None
         if args.patch_file:
-            await asyncio.create_task(_patch_and_run_game(args.patch_file))
+            metadata = await _patch_and_run_game(args.patch_file)
+            if metadata and metadata.get("server"):
+                patch_server = metadata["server"]
         ctx = TTYDContext(args.connect, args.password)
+        ctx.patch_server_address = patch_server
         ctx.patch_world_version = None
         ctx.patch_provided = bool(args.patch_file)
         if args.patch_file:

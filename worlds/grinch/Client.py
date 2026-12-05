@@ -784,14 +784,13 @@ class GrinchClient(BizHawkClient):
             # Update the previous map we were on to be the current map.
             self.last_map_location = ingame_map_id
 
-        curr_region_data = ALL_REGIONS_INFO[await self.get_current_region()]
-
-        death_cutscene: int = int.from_bytes((await bizhawk.read(ctx.bizhawk_ctx,
-        [(curr_region_data.map_table_addr + DEATHLINK_CHECK_OFFSET,
-                                                                      1, "MainRAM")]))[0], "little")
+        # curr_region_data = ALL_REGIONS_INFO[await self.get_current_region()]
+        # death_cutscene: int = int.from_bytes((await bizhawk.read(ctx.bizhawk_ctx,
+        # [(curr_region_data.map_table_addr + DEATHLINK_CHECK_OFFSET,
+        #                                                               1, "MainRAM")]))[0], "little")
 
         # Add failsafe for goal region to ensure it is able to trigger goal
-        if await self.loading_state(ctx) and not ingame_map_id == 0x3E and not self.is_grinch_dead and death_cutscene != 2:
+        if await self.loading_state(ctx) and not ingame_map_id == 0x3E and not self.is_grinch_dead: # and death_cutscene != 2:
             if not self.cutscene_goo_log:
                 # print("Currently in cutscene or goo")
                 self.cutscene_goo_log = True

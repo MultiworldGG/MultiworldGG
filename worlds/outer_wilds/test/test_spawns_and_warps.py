@@ -78,6 +78,13 @@ class TestStrangerSpawnSLMEKI(OuterWildsTestBase):
     }
 
 
+class TestVanillaSpawnAnyEKI(OuterWildsTestBase):
+    options = {
+        "spawn": Spawn.option_vanilla,
+        "early_key_item": EarlyKeyItem.option_any,
+    }
+
+
 class TestRandomNonVanillaSpawn(OuterWildsTestBase):
     options = {
         "spawn": Spawn.option_random_non_vanilla,

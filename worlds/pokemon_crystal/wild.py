@@ -176,7 +176,7 @@ def randomize_wild_pokemon(world: "PokemonCrystalWorld"):
 
             should_place.extend(get_priority_dexsanity(world))
 
-        if world.options.randomize_pokemon_requests:
+        if world.options.randomize_pokemon_requests.shuffles_items:
             must_place.append("MAGIKARP")
 
         if world.options.randomize_pokemon_requests == RandomizePokemonRequests.option_items:

@@ -75,7 +75,7 @@ app.config["PONY"] = {
     'filename': os.path.abspath('ap.db3'),
     'create_db': True
 }
-app.config["MAX_ROLL"] = 20
+app.config["MAX_ROLL"] = 50
 app.config["CACHE_TYPE"] = "SimpleCache"
 app.config["CACHE_DEFAULT_TIMEOUT"] = 300  # 5 minutes default
 app.config["CACHE_KEY_PREFIX"] = "multiworld_"

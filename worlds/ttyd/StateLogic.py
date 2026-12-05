@@ -23,7 +23,10 @@ def ultra_boots(state, player):
 
 
 def tube_curse(state, player):
-    return state.has("Paper Mode", player) and state.has("Tube Mode", player)
+    # Tube Mode is entered from Paper Mode, unless the tube_without_paper setting lets Mario roll up without it
+    if not state.has("Tube Mode", player):
+        return False
+    return bool(state.multiworld.worlds[player].options.tube_without_paper) or state.has("Paper Mode", player)
 
 
 def petal_left(state, player):

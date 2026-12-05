@@ -64,7 +64,7 @@ def create_locations(world: "PokemonCrystalWorld", regions: dict[str, Region]) -
         exclude.add("VanillaClairOff")
     else:
         exclude.add("VanillaClairOn")
-    if not world.options.randomize_pokemon_requests:
+    if not world.options.randomize_pokemon_requests.shuffles_items:
         exclude.add("BillsGrandpa")
         exclude.add("PokemonRequest")
     if not world.options.johto_trainersanity and not world.options.kanto_trainersanity:
@@ -227,7 +227,7 @@ def create_locations(world: "PokemonCrystalWorld", regions: dict[str, Region]) -
     if world.options.rematchsanity:
         rewards_base = data.rom_addresses["AP_RematchTrainerRewards"]
         johto_only = bool(world.options.johto_only)
-        pokemon_requests = bool(world.options.randomize_pokemon_requests)
+        pokemon_requests = world.options.randomize_pokemon_requests.shuffles_items
         for label, ap_id, trainer, idx in all_rematch_locations():
             gate = trainer.tier_gates[idx]
             # KANTO-tier rematches are unreachable in a johto-only seed

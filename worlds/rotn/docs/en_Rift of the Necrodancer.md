@@ -1,5 +1,10 @@
 # Rift of the Necrodancer
 
+## Where is the options page?
+
+The [player options page for this game](../player-options) contains all the options you
+need to configure and export a config file.
+
 ## What Does Randomization do to this Game?
 - You will be given a number of starting songs. The number of which depends on your options.
 - Completing any song will give you 2 rewards.

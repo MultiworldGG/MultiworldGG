@@ -12,15 +12,25 @@ access item for. Secret disks, weapons, armor chips, EX skills and sub tanks are
 Clearing a stage always brings you back to the Resistance Base, and you can leave any stage at any time.
 
 The mission select screen shows the boss portraits in pages of four, like in vanilla. Use left and right on the d-pad
-(or the shoulder buttons) to switch pages. Hovering a stage shows its name, how many of its secret disks you have found,
-whether it is LOCKED, OPEN or CLEARED, and your best rank on it. Picking a stage you have already cleared gives you two
-choices: EXPLORE is the vanilla revisit for picking up disks you missed, and RETRY MISSION plays the stage as a real
-mission again, with the boss included, for another try at the A+ rank check.
+(or the shoulder buttons) to switch pages. Hovering over a stage shows its missing checks, including secret disks, items, 1-UPs, bosses and best rank.
+After clearing a stage, choose Explore to revisit it or Retry Mission to fight the boss again and attempt the A+ rank check.
 
 ## What is the goal?
 
-Clear the Abandoned Research Laboratory and defeat Omega. The stage only opens once you have cleared every other stage and are holding enough
-secret disks, (120 by default).
+Clear the Abandoned Research Laboratory and defeat Omega. The stage opens when you meet the conditions in your options. By default, you must collect 120 secret disks and clear every stage.
+
+## Legacy stages
+
+`legacy_stages` adds stages from Mega Man Zero 2. With `all`, all sixteen are added onto Zero 3's, for a total of 32 accessible stages. With `shuffle`, the seed keeps 16 stages: Zero 2 stages take the place of some of Zero 3's (how many is `legacy_shuffle_count`), and a stage in a slot that gave an armor chip still gives that chip when cleared.
+
+Zero 2's stages have fewer checks than Zero 3's, so a shuffled seed can have more items than locations, which will cause a generation to fail. In that case, Cerveau's shop gets extra slots until the world can generate. `itemsanity` and `extra_life_sanity` can add locations to help as well.
+
+This option also adds the Chain Rod as a fifth weapon, with the five `Progressive Chain Rod` items.
+You need your own Mega Man Zero 2 (USA) ROM to patch a seed with legacy stages. See the setup guide.
+
+Zero 2's forms are also locations: Energy, Erase, Defense, Rise, Power, Active and X are earned through their vanilla game challenges. Proto Form is earned by clearing Yggdrasil.
+
+Enemy Randomizer, Stage Palette Randomizer and Itemsanity are not currently supported for these stages.
 
 ## What items and locations get shuffled?
 
@@ -32,9 +42,10 @@ Locations:
 - Both sub tanks
 - Cerveau's Recoil Rod and Shield Boomerang
 - Eleven miniboss fights
-- Optionally, the ten 1-UPs placed in stages (`extra_life_sanity`, on by default)
+- Optionally, the 1-UPs placed in stages, ten in Zero 3's and 21 in Zero 2's (`extra_life_sanity`, on by default)
 - Optionally, the 82 life capsules and E-Crystals placed in stages (`itemsanity`)
 - Optionally, the slots in Cerveau's shop (`shop_slots`)
+- Optionally, the legacy stages' locations (`legacy_stages`, see above)
 
 Items:
 - 180 secret disks
@@ -42,7 +53,7 @@ Items:
 - Nine armor chips
 - Twelve EX skills
 - Two sub tanks
-- Fifteen stage access items
+- Fifteen stage access items, and an added sixteen with `legacy_stages`
 - Two Story Progress items
 - E-Crystals as filler, and traps if `trap_percentage` is enabled.
 
@@ -75,6 +86,7 @@ This works a lot like the weapon level system from Zero 1 and 2, with your progr
 | Z-Saber | weapon, 2nd slash, 3rd slash, charged slash, damage +1, +2, +3 |
 | Recoil Rod | weapon, charged rod, damage +1, +2, +3 |
 | Shield Boomerang | weapon, charged throw, damage +1, +2, +3 |
+| Chain Rod (with `legacy_stages`) | weapon, charged spin, damage +1, +2, +3 |
 
 ## What other changes are made to the game?
 
@@ -96,7 +108,7 @@ These work with `!hint`, for example `!hint Stage Access` or `!missing Sub Arcad
 | Locations | |
 | --- | --- |
 | Per stage | `Resistance Base` (all three mission sets), `Aegis Volcano Base`, `Sunken Library`, and so on |
-| By type | `Secret Disks`, `Stage Clears`, `Chips`, `A+ Rank Clears`, `Subtanks`, `Weapons`, `1-UPs`, `Minibosses`, `Itemsanity`, `Shop` |
+| By type | `Secret Disks`, `Stage Clears`, `Chips`, `A+ Rank Clears`, `Subtanks`, `Weapons`, `1-UPs`, `Minibosses`, `Refights`, `Itemsanity`, `Shop`, `Cyber Elves`, `Forms` |
 
 | Items | |
 | --- | --- |

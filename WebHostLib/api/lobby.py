@@ -26,7 +26,7 @@ from WebHostLib.models import (
 from WebHostLib import app, limiter
 
 APWORLD_MAX_SIZE = 60 * 1024 * 1024  # 60 MB - leaves headroom under 64 MB global limit
-LOBBY_LOCAL_GENERATION_YAML_LIMIT = 25
+LOBBY_LOCAL_GENERATION_YAML_LIMIT = 50
 AUXILIARY_APWORLD_LIMIT = 5
 META_YAML_MAX_SIZE = 1024 * 1024
 YAML_PLAYER_NAME_MAX_LENGTH = 16
@@ -530,10 +530,10 @@ def _parse_apworld_upload(apworld_data: bytes, original_filename: str = "") -> t
 
     with zipfile.ZipFile(io.BytesIO(apworld_data)) as apzip:
         names = apzip.namelist()
-        manifest_path = next(
-            (n for n in names if n == "archipelago.json" or n.endswith("/archipelago.json")),
-            None,
-        )
+        # Match the APWorld loader's precedence when both manifest layouts are present.
+        manifest_path: str | None = "archipelago.json"
+        if manifest_path not in names:
+            manifest_path = next((name for name in names if name.endswith("/archipelago.json")), None)
         if not manifest_path:
             if os.path.basename(original_filename).lower().startswith("manual_"):
                 game_py_path = next(

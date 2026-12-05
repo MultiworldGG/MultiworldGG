@@ -522,7 +522,7 @@
                 "name": "LYR_BOTTOM_PORTAL", "sections": [{ "name": "LYR_BOTTOM_PORTAL" }],
                 "map_locations": [
                     { "map": "world_map", "x": 1071, "y": 307 },
-                    { "map": "lake_yaochi_ruins", "x": 188, "y": 62 }
+                    { "map": "lake_yaochi_ruins", "x": 278, "y": 59 }
                 ]
             },
             {

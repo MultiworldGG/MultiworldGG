@@ -11,7 +11,7 @@ from ..wild import get_logically_available_wilds
 class WildMagikarpPlacementTest(PokemonCrystalTestBase):
     options = {
         "randomize_wilds": "completely_random",
-        "randomize_pokemon_requests": "pokemon",
+        "randomize_pokemon_requests": "items_and_pokemon",
     }
 
     def test_magikarp_in_logical_wilds(self):
@@ -22,7 +22,7 @@ class WildMagikarpPlacementTest(PokemonCrystalTestBase):
 class WildMagikarpBlocklistedTest(PokemonCrystalTestBase):
     options = {
         "randomize_wilds": "completely_random",
-        "randomize_pokemon_requests": "pokemon",
+        "randomize_pokemon_requests": "items_and_pokemon",
         "wild_encounter_blocklist": ["Magikarp"],
     }
 
@@ -45,7 +45,7 @@ class WildDittoPlacementTest(PokemonCrystalTestBase):
 class WildCatchEmAllWithBlocklistTest(PokemonCrystalTestBase):
     options = {
         "randomize_wilds": "catch_em_all",
-        "randomize_pokemon_requests": "pokemon",
+        "randomize_pokemon_requests": "items_and_pokemon",
         "wild_encounter_blocklist": ["Magikarp", "_Water"],
     }
 
@@ -58,7 +58,7 @@ class WildCatchEmAllWithBlocklistTest(PokemonCrystalTestBase):
 class WildMustPlaceNotOverwrittenTest(PokemonCrystalTestBase):
     options = {
         "randomize_wilds": "completely_random",
-        "randomize_pokemon_requests": "pokemon",
+        "randomize_pokemon_requests": "items_and_pokemon",
         "breeding_methods_required": "with_ditto",
         "wild_encounter_blocklist": ["Magikarp"],
     }

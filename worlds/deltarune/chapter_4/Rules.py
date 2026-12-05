@@ -27,6 +27,7 @@ from worlds.deltarune.Rules import (
     can_recruit_winglade,
     can_recruit_organikk,
     can_lost_chapter4,
+    nohit_easy_logic,
     speedrun_glitch_logic,
     annoying_farming_logic,
 )
@@ -59,6 +60,11 @@ def set_rules(world: "DeltaruneWorld"):
     world.set_rule(  # You can get this by doing dark sanctuary skip, so it's glitched
         world.get_location(locations[LocationIDs.ch4_dark_sanctuary_jackenstein_gift]),
         have_kris | (speedrun_glitch_logic & Has(items[ItemIDs.claimbclaws]))
+    )
+
+    world.set_rule(
+        world.get_location(locations[LocationIDs.ch4_third_sanctuary_annoying_dog]),
+        (have_kris | nohit_easy_logic)
     )
 
     world.set_rule(world.get_location(locations[LocationIDs.ch4_dark_sanctuary_climbing_tutorial_chest]), have_kris)

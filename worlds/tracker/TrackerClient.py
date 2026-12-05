@@ -10,6 +10,11 @@ from typing import Union, TYPE_CHECKING
 
 from BaseClasses import CollectionState, Location, LocationProgressType, Entrance
 from Utils import __version__, async_start, open_filename, persistent_load, persistent_store
+
+try:
+    from Utils import instance_name as apname
+except ImportError:
+    apname = "Archipelago"
 import Utils
 from worlds import AutoWorld
 from . import ItemLayoutSection, TrackerWorld, UTMapTabData, CurrentTrackerState, UT_VERSION
@@ -17,11 +22,6 @@ from .TrackerCore import TrackerCore
 from collections import Counter, defaultdict
 from MultiServer import mark_raw
 from NetUtils import NetworkItem, JSONMessagePart
-
-try:
-    from Utils import instance_name as apname
-except ImportError:
-    apname = "Archipelago"
 
 try:
     from Utils import gui_enabled
@@ -370,8 +370,6 @@ class TrackerGameContext(CommonContext):
     glitches_callback: Callable[[list[str]], bool] | None = None
     gen_error = None
     output_format = "Both"
-    hide_excluded = False
-    use_split = True
     re_gen_passthrough = None
     local_items: list[NetworkItem] = []
     waiting_on_entrances = False
@@ -504,6 +502,11 @@ class TrackerGameContext(CommonContext):
                         status = "passed"
                     else:
                         status = "passable"
+                elif updateTracker_ret.glitches_state and temp_entrance.can_reach(updateTracker_ret.glitches_state):
+                    if temp_entrance.connected_region:
+                        status = "glitched_passed"
+                    else:
+                        status = "glitched_passable"
                 else:
                     status = "impassable"
                 for coord in relevent_coords:
@@ -513,11 +516,18 @@ class TrackerGameContext(CommonContext):
                 relevent_coords = self.ldeferred_dict.get(loc.name,[])
                 if not relevent_coords:
                     continue
+                if not loc.parent_region:
+                    continue #Should never be here?
                 if loc.parent_region.can_reach(updateTracker_ret.state):
                     if loc.can_reach(updateTracker_ret.state):
                         status = "passed"
                     else:
                         status = "passable"
+                elif updateTracker_ret.glitches_state and loc.parent_region.can_reach(updateTracker_ret.glitches_state):
+                    if loc.can_reach(updateTracker_ret.glitches_state):
+                        status = "glitched_passed"
+                    else:
+                        status = "glitched_passable"
                 else:
                     status = "impassable"
                 for coord in relevent_coords:
@@ -773,9 +783,9 @@ class TrackerGameContext(CommonContext):
         current_world = self.tracker_core.get_current_world()
         assert current_world
         hidden_locations = getattr(current_world, "ut_map_page_hidden_locations", {})
-        current_hidden_locs:list[str] = hidden_locations.get(m["name"], [])
-        if self.hide_excluded:
-            current_hidden_locs.extend([loc.name for loc in current_world.get_locations() if loc.address is not None and loc.progress_type == LocationProgressType.EXCLUDED])
+        current_hidden_locs:list[int] = hidden_locations.get(m["name"], [])
+        if self.tracker_core.hide_excluded:
+            current_hidden_locs.extend([loc.address for loc in current_world.get_locations() if loc.address is not None and loc.progress_type == LocationProgressType.EXCLUDED])
         while temp_locs:
             temp_loc = temp_locs.pop()
             if "map_locations" in temp_loc:
@@ -885,7 +895,7 @@ class TrackerGameContext(CommonContext):
                     logger.error("Mixing of entrance and event names, map will refuse to load")
                     return
         self.coord_dict, self.deferred_dict, self.ldeferred_dict = self.map_page_coords_func(coords, dcoords, dlcoords,
-                                                                                             self.use_split, self.ui.loc_size)
+                                                                                             self.tracker_core.use_split, self.ui.loc_size)
         if self.tracker_world.location_setting_key:
             self.update_location_icon_coords()
 
@@ -1011,8 +1021,11 @@ class TrackerGameContext(CommonContext):
                 self._tooltip.markup = True
 
             def on_enter(self):
+                from kivy.clock import Clock
                 self._tooltip.text = self.get_text()
-                self.display_tooltip()
+                if getattr(self._tooltip,"parent",None):
+                    self.remove_tooltip()
+                Clock.schedule_once(self.display_tooltip,0)
 
             def on_leave(self):
                 self.animation_tooltip_dismiss()
@@ -1032,8 +1045,10 @@ class TrackerGameContext(CommonContext):
                 return super().on_mouse_pos(window, pos)
 
             def to_window(self, x, y):
-                if self.border_point:
+                if getattr(self,"border_point",None):
                     return self.border_point
+                elif getattr(self,"enter_point",None):
+                    return self.enter_point
                 else:
                     return self.tracker_page.to_window(x,y)
 
@@ -1071,10 +1086,16 @@ class TrackerGameContext(CommonContext):
                 path = any(status == "path" for status in entranceDict.values())
                 passable = any(status == "passable" for status in entranceDict.values())
                 impassable = any(status == "impassable" for status in entranceDict.values())
+                g_passable = any(status == "glitched_passable" for status in entranceDict.values())
+                g_impassable = any(status == "glitched_passed" for status in entranceDict.values())
                 if path:
                     self.color = "#"+get_ut_color("hinted") #This shouldn't happen for locations, but entrances will have them
                 elif passable:
                     self.color = "#"+get_ut_color("in_logic")
+                elif g_passable:
+                    self.color = "#"+get_ut_color("hinted_glitched")
+                elif g_impassable:
+                    self.color = "#"+get_ut_color("glitched")
                 elif impassable:
                     self.color = "#"+get_ut_color("out_of_logic")
                 else:
@@ -1092,6 +1113,10 @@ class TrackerGameContext(CommonContext):
                         color = get_ut_color("collected_light")
                     elif status == "passable":
                         color = get_ut_color("in_logic")
+                    elif status == "glitched_passable":
+                        color = get_ut_color("hinted_glitched")
+                    elif status == "glitched_passed":
+                        color = get_ut_color("glitched")
                     poptracker_entrance_mapping: dict[str, str] | None = ctx.tracker_world.poptracker_entrance_mapping
                     if poptracker_entrance_mapping:
                         try:
@@ -1224,7 +1249,10 @@ class TrackerGameContext(CommonContext):
                 return self.grid.to_widget(x,y)
 
             def on_enter(self):
-                self.display_tooltip()
+                from kivy.clock import Clock
+                if getattr(self._tooltip,"parent",None):
+                    self.remove_tooltip()
+                Clock.schedule_once(self.display_tooltip,0)
 
             def on_leave(self):
                 self.animation_tooltip_dismiss()
@@ -1606,8 +1634,8 @@ class TrackerGameContext(CommonContext):
             else:
                 if test:
                     map_tab = test.pop()
-                    map_tab.content.parent = None
                     self.remove_client_tab(map_tab)
+                    map_tab.content.parent.remove_widget(map_tab.content)
 
         manager.apply_property(show_map=BooleanProperty(True))
         manager.fbind("show_map",set_map_tab)
@@ -1622,8 +1650,8 @@ class TrackerGameContext(CommonContext):
             else:
                 if test:
                     item_tab = test.pop()
-                    item_tab.content.parent = None
                     self.remove_client_tab(item_tab)
+                    item_tab.content.parent.remove_widget(item_tab.content)
 
         manager.apply_property(show_items=BooleanProperty(True))
         manager.fbind("show_items",set_item_tab)
@@ -1668,7 +1696,7 @@ class TrackerGameContext(CommonContext):
             enable_map = BooleanProperty(False)
             current_map = StringProperty("")
             auto_tab = BooleanProperty(True)
-            base_title = f"Tracker {UT_VERSION}{' Addons ' if UT_ADDONS_VERSION else ' '}{UT_ADDONS_VERSION if UT_ADDONS_VERSION else '' } for AP version"  # core appends ap version so this works
+            base_title = f"Tracker {UT_VERSION}{' Addons ' if UT_ADDONS_VERSION else ' '}{UT_ADDONS_VERSION if UT_ADDONS_VERSION else '' } for {apname} version"  # core appends ap version so this works
 
             def build(self):
                 class TrackerHintLabel(HintLabel):
@@ -1819,7 +1847,6 @@ class TrackerGameContext(CommonContext):
 
     def run_generator(self):
         self.tracker_core.run_generator(None, None)
-        self.use_split = self.tracker_core.use_split #fancy hack
 
     def on_package(self, cmd: str, args: dict):
         try:
@@ -2057,21 +2084,26 @@ class TrackerGameContext(CommonContext):
 
 def load_json(pack, path):
     import pkgutil
-    import json
-    return json.loads(pkgutil.get_data(pack, path).decode('utf-8-sig'))
+    from io import StringIO
+    from .jsonc import parse
+    data = pkgutil.get_data(pack, path)
+    if data is None:
+        raise FileNotFoundError(f"{path} didn't give me data")
+    return parse(StringIO(data.decode('utf-8-sig'),newline=None).read(),name=path)
 
 
 def load_json_zip(pack, path):
-    import json
+    from .jsonc import parse
     import zipfile
+    from io import StringIO
     with zipfile.ZipFile(pack) as parentFile:
         with parentFile.open(path) as childFile:
-            return json.loads(childFile.read().decode('utf-8-sig'))
+            return parse(StringIO(childFile.read().decode('utf-8-sig'),newline=None).read(), name=path)
 
 def explain_more(ctx: TrackerGameContext, argument: str):
     if ctx.tracker_core.player_id is None or ctx.tracker_core.multiworld is None:
         logger.error("Player YAML not installed of Generator failed")
-        ctx.set_page(f"Check Player YAMLs for error; Tracker {UT_VERSION} for AP version {__version__}")
+        ctx.set_page(f"Check Player YAMLs for error; Tracker {UT_VERSION} for {apname} version {__version__}")
         return
     current_world = ctx.tracker_core.get_current_world()
     assert current_world
@@ -2138,6 +2170,9 @@ def explain(ctx: TrackerGameContext, dest_name: str):
             return
         location = ctx.tracker_core.multiworld.get_location(dest_name, ctx.tracker_core.player_id)
         if hasattr(location.access_rule,"explain_json"):
+            if tracker_struct.glitches_state and location.can_reach(tracker_struct.glitches_state) and not location.can_reach(state):
+                state = tracker_struct.glitches_state
+                ctx.print_json([{"type":"text","text":"using "},{"type":"color","color":"yellow","text":"Glitches:"}])
             ctx.print_json(location.access_rule.explain_json(state))
         elif location.access_rule is Location.access_rule:
             logger.info("Location has a default access rule")
@@ -2146,9 +2181,15 @@ def explain(ctx: TrackerGameContext, dest_name: str):
         parent_region = location.parent_region
     elif dest_name in region_names:
         parent_region = ctx.tracker_core.multiworld.get_region(dest_name,ctx.tracker_core.player_id)
+        if tracker_struct.glitches_state and parent_region.can_reach(tracker_struct.glitches_state) and not parent_region.can_reach(state):
+            state = tracker_struct.glitches_state
+            ctx.print_json([{"type":"text","text":"using "},{"type":"color","color":"yellow","text":"Glitches:"}])
     elif dest_name in entrance_names:
         location = ctx.tracker_core.multiworld.get_entrance(dest_name, ctx.tracker_core.player_id)
         if hasattr(location.access_rule,"explain_json"):
+            if tracker_struct.glitches_state and location.can_reach(tracker_struct.glitches_state) and not location.can_reach(state):
+                state = tracker_struct.glitches_state
+                ctx.print_json([{"type":"text","text":"using "},{"type":"color","color":"yellow","text":"Glitches:"}])
             ctx.print_json(location.access_rule.explain_json(state))
         elif location.access_rule is Entrance.access_rule:
             logger.info("Entrance has a default access rule")
@@ -2174,7 +2215,7 @@ def explain(ctx: TrackerGameContext, dest_name: str):
 def get_logical_path(ctx: TrackerGameContext, dest_name: str):
     if ctx.tracker_core.player_id is None or ctx.tracker_core.multiworld is None:
         logger.error("Player YAML not installed or Generator failed")
-        ctx.set_page(f"Check Player YAMLs for error; Tracker {UT_VERSION} for AP version {__version__}")
+        ctx.set_page(f"Check Player YAMLs for error; Tracker {UT_VERSION} for {apname} version {__version__}")
         return
     if not ctx.ui:
         logger.error("No UI, i'm not converting this back to prints, sorry")

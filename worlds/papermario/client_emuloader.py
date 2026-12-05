@@ -16,6 +16,7 @@ from NetUtils import (
 import Patch
 from settings import get_settings
 import Utils
+
 apname = Utils.instance_name if Utils.instance_name else "Archipelago"
 
 # run archipelago's module update to fetch emu_loader via requirements.txt
@@ -145,7 +146,7 @@ class PaperMarioContext(CommonContext):
         class PaperMarioManager(GameManager):
             ctx: PaperMarioContext
             logging_pairs = [("Client", "Archipelago")]
-            base_title = f"Paper Mario Client (0.7.0) for {apname}"
+            base_title = f"Paper Mario Client (0.7.1) for {apname}"
 
             def build(self):
                 return super().build()

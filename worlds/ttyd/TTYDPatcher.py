@@ -7,7 +7,7 @@ import zipfile
 
 from typing import Dict, List, Optional
 from settings import get_settings
-from .Data import Rels
+from .Data import Rels, NEW_RELS
 
 
 def _find_apworld_path() -> Optional[str]:
@@ -196,7 +196,7 @@ class TTYDPatcher:
         self.dol = DOL()
         self.dol.read(self.iso.read_file_data("sys/main.dol"))
         for rel in Rels:
-            if rel == Rels.dol:
+            if rel == Rels.dol or rel in NEW_RELS:  # NEW_RELS: made by patch_rels, not on the disc
                 continue
             path = get_rel_path(rel)
             self.rels[rel] = self.iso.read_file_data(path)

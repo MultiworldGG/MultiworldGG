@@ -43,6 +43,27 @@ region_data_table: Dict[str, MMZero3RegionData] = {
 
         # Final Level
         "Abandoned Research Laboratory",
+
+        # Zero 2's forms, can be earned in any stage when a zero 2 stage exists in the seed.
+        "Zero 2 Forms",
+
+        # Legacy stages, with legacy_stages option:
+        "Sand Wilderness",
+        "Computer Zone",
+        "Train",
+        "Power Room",
+        "Forest of Dysis",
+        "Residential Area",
+        "Bombardment Aircraft",
+        "Forest of Notus",
+        "Computer Zone 2",
+        "Crystal Cave",
+        "Shuttle Factory",
+        "Neo Arcadia Temple",
+        "Temple of Flame",
+        "Temple of Ice",
+        "Temple of Wind",
+        "Yggdrasil",
     ]),
 
     "Resistance Base 1": MMZero3RegionData(),
@@ -76,4 +97,23 @@ region_data_table: Dict[str, MMZero3RegionData] = {
 
     # Final stage
     "Abandoned Research Laboratory": MMZero3RegionData(),
+
+    "Zero 2 Forms": MMZero3RegionData(),
+
+    "Sand Wilderness": MMZero3RegionData(),
+    "Computer Zone": MMZero3RegionData(),
+    "Train": MMZero3RegionData(),
+    "Power Room": MMZero3RegionData(),
+    "Forest of Dysis": MMZero3RegionData(),
+    "Residential Area": MMZero3RegionData(),
+    "Bombardment Aircraft": MMZero3RegionData(),
+    "Forest of Notus": MMZero3RegionData(),
+    "Computer Zone 2": MMZero3RegionData(),
+    "Crystal Cave": MMZero3RegionData(),
+    "Shuttle Factory": MMZero3RegionData(),
+    "Neo Arcadia Temple": MMZero3RegionData(),
+    "Temple of Flame": MMZero3RegionData(),
+    "Temple of Ice": MMZero3RegionData(),
+    "Temple of Wind": MMZero3RegionData(),
+    "Yggdrasil": MMZero3RegionData(),
 }

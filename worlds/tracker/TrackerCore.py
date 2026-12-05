@@ -13,6 +13,11 @@ from . import TrackerWorld, UTMapTabData, CurrentTrackerState, UT_VERSION, Defer
 import sys
 from Utils import __version__, output_path, open_filename
 
+try:
+    from Utils import instance_name as apname
+except ImportError:
+    apname = "Archipelago"
+
 from Generate import main as GMain, mystery_argparse
 from worlds.generic.Rules import exclusion_rules
 from argparse import Namespace
@@ -441,7 +446,7 @@ class TrackerCore():
             return CurrentTrackerState.init_empty_state() #Return nop
         if self.player_id is None or self.multiworld is None:
             self.logger.error("Player YAML not installed or Generator failed")
-            error_label: str = f"Check Player YAMLs for error; Tracker {UT_VERSION} for AP version {__version__}"
+            error_label: str = f"Check Player YAMLs for error; Tracker {UT_VERSION} for {apname} version {__version__}"
             self.set_page(TrackerLogLine(error_label, "", TrackerLogLineGroup.UT_STATUS))
             return CurrentTrackerState.init_empty_state()
 
@@ -585,12 +590,12 @@ class TrackerCore():
         return CurrentTrackerState(all_items, prog_items, glitches_callback_list, events, event_locations, callback_list, regions, unconnected_entrances, readable_locations, hinted_locations, state, glitches_state)
 
     def write_empty_yaml(self, game, player_name, tempdir):
-        import json
         import os
+        import yaml
         path = os.path.join(tempdir, f'yamlless_yaml.yaml')
         yaml_out = {"name":player_name,"game":game,game:{}}
         with open(path, 'w',encoding="utf-8") as f:
-            f.write(json.dumps(yaml_out))
+            f.write(yaml.safe_dump(yaml_out))
 
     def initalize_tracker_core(self,connected_cls:type[AutoWorld.World],raw_slot_data):
         if getattr(connected_cls, "disable_ut", False):

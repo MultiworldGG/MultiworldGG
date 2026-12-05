@@ -1,0 +1,43 @@
+{
+  "aaa": "f5b44ff83064e9bf61c4122c3715a68161da8ad0",
+  "aji": "ce37fe134c24261fe870a9ef4389040ca6ea5bc8",
+  "bom": "dbf15e225a5421f331801a0c7a10f5d68316ef94",
+  "dmo": "4338a674a7073765d3b4a966d3efdd80e5a8fa27",
+  "dou": "2bb25ac6dce0fefe34a8233a960b8da7456ced11",
+  "eki": "a7e46734754529f5bc405ea12a5b2481fa8636b0",
+  "end": "627a4744b7b20c534d10443c07dce6cc6567ddea",
+  "gon": "e17361b42bb4bc5a9d62c355975b773b98018368",
+  "gor": "23b6de1981b4790548b7767d823bcea7e10e9765",
+  "gra": "a6c1de813d9e3a2b8d03a47b2b5417c3cd8cb427",
+  "hei": "8c4278b5d815e5aed9c1f36c7e18b6922e6126ee",
+  "hom": "c32a360fc1badbf73905c4cdf8828531395f103d",
+  "jin": "b6527aa781ec807a6e7f81893bd6863909986e77",
+  "jon": "5000fab55292914fe8999e36ab9ee23c882f4c87",
+  "kpa": "ed7b01c390f0f1d559463c31a4e0f7da2d994435",
+  "las": "b31c87418da3cdb214809610679619d9487f8191",
+  "moo": "6c64a522d758dc65b7d650de37ae9560dc68842b",
+  "mri": "fcb0bf6ec7be87ba959864c740203ef89184c15c",
+  "muj": "fb12a2618040ebe3310184fed3dc0db3f6fcb54c",
+  "nok": "70a09f6f09772654391a86d41d2f3a47a8ec8060",
+  "pik": "f64f2fab00c5cbdb2d32d87cdde0a96ef08495dc",
+  "rsh": "dacc04c6d778813e5ce42db0ad1111c48894c0a1",
+  "sys": "0bacf3f0ddf7642615a8e5c3cf33940bb5ab71ca",
+  "tik": "2721d98eff7db5a138afeefd312b70a60ec76a9e",
+  "tou": "a6a696bf83c86647972e3181470dbe10e7fd8275",
+  "tou2": "bdb6a495734abaa1754de28db3c3dfb26459789f",
+  "usu": "f7735563935f73dc34a2a591422ee36981a724a9",
+  "win": "27e8bd9b2286c73c1cf2555521b52b4c9e0fba49",
+  "yuu": "d1631fd60d0064d773098f46eeb787ddcff3aec6",
+  "gor2": {
+    "base": "gor",
+    "sha1": "23b6de1981b4790548b7767d823bcea7e10e9765"
+  },
+  "mri2": {
+    "base": "mri",
+    "sha1": "fcb0bf6ec7be87ba959864c740203ef89184c15c"
+  },
+  "tou3": {
+    "base": "tou",
+    "sha1": "a6a696bf83c86647972e3181470dbe10e7fd8275"
+  }
+}

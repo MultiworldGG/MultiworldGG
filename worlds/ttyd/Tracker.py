@@ -219,6 +219,11 @@ class TrackerCompiler:
         self.locations = [loc for loc in all_locations]
         self.loc_idx = {loc.name: i for i, loc in enumerate(self.locations)}
 
+        # StateLogic functions as this seed's options make them (StateLogic.tube_curse reads tube_without_paper)
+        self.statelogic = dict(STATELOGIC)
+        if world.options.tube_without_paper:
+            self.statelogic["tube_curse"] = {"has": "Tube Mode"}
+
         self.rule_pool = bytearray()
         self.rule_cache: dict = {}
         self.string_pool = bytearray()
@@ -277,7 +282,7 @@ class TrackerCompiler:
                 idxs = [self.loc_idx[n] for n in star_locations if n in self.loc_idx]
                 return struct.pack(">BBB", 0x07, len(idxs), int(count)) + b"".join(
                     struct.pack(">H", i) for i in idxs)
-            return self.compile_expr(STATELOGIC[name])
+            return self.compile_expr(self.statelogic[name])
         if "can_reach" in r:
             return struct.pack(">BH", 0x05, self.loc_idx[r["can_reach"]])
         if "reach_region" in r:

@@ -1,4 +1,4 @@
-from Options import Toggle, Range, Choice, ItemSet, OptionSet, PerGameCommonOptions, OptionGroup, FreeText, Visibility
+from Options import Toggle, Range, Choice, ItemSet, OptionSet, PerGameCommonOptions, OptionGroup, FreeText, Visibility, OptionCounter, DefaultOnToggle
 from dataclasses import dataclass
 from .RiftCollections import RotNCollections
 
@@ -8,7 +8,8 @@ class DLCMusicPacks(OptionSet):
     Both individual songs and dlc pack names work.
 
     Current DLC Pack Groups: ["All", "Celeste", "Pizza Tower", "Hatsune Miku", "Hololive", "Everhood", "Monstercat", "Shovel Knight", 
-                              "Friday Night Funkin'", "VA-11 HALL-A", "Undertale", "Volume 2", "K/DA", "Omega Strikers", "Hatsune Miku 2"]
+                              "Friday Night Funkin'", "VA-11 HALL-A", "Undertale", "Volume 2", "K/DA", "Omega Strikers", "Hatsune Miku 2",
+                              "Mystery Skulls", "Hololive 2"]
     """
     display_name = "DLC Packs"
     valid_keys = [dlc for dlc in RotNCollections.DLC]
@@ -37,7 +38,7 @@ class DuplicateSongPercentage(Range):
     """
     range_start = 0
     range_end = 100
-    default = 100
+    default = 20
     display_name = "Duplicate Song Percentage"
 
 class IncludeRemixMode(Toggle):
@@ -95,6 +96,34 @@ class MaxIntensity(Range):
     default = 40
     display_name = "Maximum Intensity"
 
+class StartingHealth(Range):
+    """
+    Sets starting max health [1-10].
+    Only applicable to Rhythm/Remix Rifts
+    """
+    range_start = 1
+    range_end = 10
+    default = 10
+    display_name = "Starting Health"
+
+class MaxHealth(Range):
+    """
+    Sets maximum possible health to achieve from Max Health Increasing items.
+    Does nothing if equal to starting health.
+    """
+    range_start = 1
+    range_end = 20
+    default = 10
+    display_name = "Maximum Health"
+
+class RequireHealth(DefaultOnToggle):
+    """
+    Makes health upgrades required for harder songs.
+    Intensity rating is based on the lowest intensity chart within your selected intensity ranges and difficulty choices.
+    Only applicable to Rhythm/Remix Rifts
+    """
+    display_name = "Require Health"
+
 class GradeNeeded(Choice):
     """
     Minimum Grade required on song completion to send a check
@@ -113,21 +142,46 @@ class FullComboNeeded(Toggle):
     Requires a full combo on song completion to send a check
     """
     display_name = "Full Combo Needed"
-    default = False
+
+class GoalCondition(Choice):
+    """
+    Sets requirements needed to unlock your goal song.
+    Diamonds: Adds diamond items to the pool, goal song is unlocked once a certain percentage of them are obtained.
+    Song Clears: Complete a set percentage of your total songs.  (Note: this is based on location clears, not recomended if playing with !collect enabled)
+    """
+    display_name = "Goal Song Unlock Condition"
+    option_diamonds = 0
+    option_song_clears = 1
+    option_both = 2
 
 class DiamondCountPercentage(Range):
-    """Percentage of filler item to be replaced with diamonds."""
+    """
+    Percentage of filler item to be replaced with diamonds.
+    Ignored if Goal Song Unlock Condition is set to `song_clears`
+    """
     range_start = 50
     range_end = 100
     default = 80
-    display_name = "Diamond Percentage"
+    display_name = "Total Diamond Percentage"
 
 class DiamondWinPercentage(Range):
-    """The percentage of diamonds in the item pool that are needed to unlock the winning song."""
+    """
+    The percentage of diamonds in the item pool that are needed to unlock the goal song.
+    Ignored if Goal Song Unlock Condition is set to `song_clears`
+    """
     range_start = 50
     range_end = 100
     default = 80
-    display_name = "Diamonds Needed to Win"
+    display_name = "Diamond Goal Percentage"
+
+class SongClearPercentage(Range):
+    """
+    The percentage of song clears needed to unlock the goal song
+    Ignored if Goal Song Unlock Condition is set to `diamonds`"""
+    range_start = 50
+    range_end = 100
+    default = 80
+    display_name = "Song Clear Percentage"
 
 class IncludeSongsPercentage(Range):
     """
@@ -175,12 +229,41 @@ class ModData(FreeText):
     If this is an issue, exclude them instead
     """
     default = ''
-    visibility = Visibility.template
+    visibility = Visibility.simple_ui | Visibility.template | Visibility.complex_ui
+
+class FillerPool(OptionCounter):
+    """
+    Set weight distribution for filler items.
+    """
+    display_name = "Filler Weight"
+    valid_keys = RotNCollections.filler_weights.keys()
+    min = 0
+    default = RotNCollections.filler_weights
+
+class TrapPercentage(Range):
+    """
+    Set percentange of filler pool to be replaced with traps.
+    """
+    display_name = "Trap Percentage"
+    range_start = 0
+    range_end = 100
+    default = 0
+
+class TrapPool(OptionCounter):
+    """
+    Set weight distribution for trap items.
+    """
+    display_name = "Trap Weight"
+    valid_keys = RotNCollections.trap_weights.keys()
+    min = 0
+    default = RotNCollections.trap_weights
 
 rotn_option_groups = [
     OptionGroup("Game Length Settings", [
+        GoalCondition,
         DiamondCountPercentage,
         DiamondWinPercentage,
+        SongClearPercentage,
         StartingSongs,
         AdditionalSongs,
         DuplicateSongPercentage,
@@ -197,6 +280,9 @@ rotn_option_groups = [
         ModData,
     ]),
     OptionGroup("Difficulty Filtering Settings", [
+        StartingHealth,
+        MaxHealth,
+        RequireHealth,
         DifficultyOption,
         MinIntensity,
         MaxIntensity,
@@ -204,7 +290,12 @@ rotn_option_groups = [
     OptionGroup("Difficulty Modifiers", [
         GradeNeeded,
         FullComboNeeded,
-    ])
+    ]),
+    OptionGroup("Item Pool", [
+        FillerPool,
+        TrapPercentage,
+        TrapPool,
+    ]),
 ]
 
 @dataclass
@@ -219,6 +310,9 @@ class RotNOptions(PerGameCommonOptions):
     difficulty_option: DifficultyOption
     min_intensity: MinIntensity
     max_intensity: MaxIntensity
+    starting_health: StartingHealth
+    max_health: MaxHealth
+    require_health: RequireHealth
     grade_needed: GradeNeeded
     full_combo_needed: FullComboNeeded
     diamond_count_percentage: DiamondCountPercentage
@@ -228,3 +322,8 @@ class RotNOptions(PerGameCommonOptions):
     exclude_songs: ExcludeSongs
     goal_song_pool: GoalSongPool
     rotn_mod_data: ModData
+    filler_weights: FillerPool
+    trap_percentage: TrapPercentage
+    trap_weights: TrapPool
+    goal_condition: GoalCondition
+    song_clear_percentage: SongClearPercentage

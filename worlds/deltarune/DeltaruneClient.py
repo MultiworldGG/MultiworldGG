@@ -19,7 +19,9 @@ from MultiServer import mark_raw, Context, Client, Endpoint
 from Utils import async_start, logging
 from worlds.deltarune.LinuxProxy import encode, proxy, proxy_loop
 
-ap_world_version = "v2.3.1+hotfix1"
+apname = getattr(Utils, "instance_name", None) or "Archipelago"
+
+ap_world_version = "v2.3.2"
 deltarune_mod_github = "https://github.com/Tenebrosful/DeltaruneAP-mod/releases"
 
 DEBUG = True
@@ -104,7 +106,7 @@ class DeltaruneCommandProcessor(ClientCommandProcessor):
             self.ctx.patch_game()
             self.output("Patched.")
 
-    async def _cmd_linux_proxy(self):
+    async def _cmd_proxy(self):
         """Use this to create a proxy between Archipelago Server and your game"""
         self.ctx.proxy = websockets.serve(
             functools.partial(proxy, ctx=self.ctx),
@@ -351,7 +353,7 @@ class DeltaruneContext(SuperContext):
 
     def make_gui(self):
         ui = super().make_gui()
-        ui.base_title = "Archipelago DELTARUNE Client " + ap_world_version + " - AP version"
+        ui.base_title = f"{apname} DELTARUNE Client {ap_world_version} - {apname} version"
         ui.logging_pairs = [("Client", "Archipelago")]
         return ui
 

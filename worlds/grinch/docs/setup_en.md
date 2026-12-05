@@ -6,7 +6,7 @@ BizHawk support.
 - Legally obtained NTSC Bin ROM file, probably named something like `Grinch, The (USA) (En,Fr,Es).bin`. 
 The game's CUE file should also work alongside the BIN file if you have troubles opening the BIN file.
 - [BizHawk](https://tasvideos.org/BizHawk/ReleaseHistory) Versions between 2.9.1 & 2.11 will allow you to play the game. Any version below 2.9.1 may not work.
-- IF you want to use AP: The latest `grinch.apworld` file. You can find this on the [Releases page](https://github.com/MarioSpore/Grinch-AP/releases/latest). Put this in your `Archipelago/custom_worlds` folder.
+- If you use Archipelago: The latest `grinch.apworld` file. You can find this on the [Releases page](https://github.com/MarioSpore/Grinch-AP/releases/latest). Put this in your `Archipelago/custom_worlds` folder.
 - PSX BIOS Firmware bin file, which is required to run the game through Bizhawk. The file you need should be
 named something like `SCPH-5501.BIN`. Though, any other BIOS version should work fine
 if Bizhawk detects the version indicates either a star symbol or a green checkmark.
@@ -32,8 +32,8 @@ runs fine by itself, you may skip this step.
 
 ## Generating a Game
 
-1. Create your options file (YAML). After installing the `grinch.apworld` file, you can generate a template within the MultiworldGG Launcher by clicking `Generate Template Settings`.
-2. Follow the general Archipelago instructions for [generating a game](/tutorial/Archipelago/setup/en#generating-a-game).
+1. Create your options file (YAML). You can generate a template within the MultiworldGG Launcher by clicking `Generate Template Settings`.
+2. Follow the general MultiworldGG instructions for [generating a game](/tutorial/Archipelago/setup/en#generating-a-game).
 3. Open `MultiworldGGLauncher.exe`
 4. Select "BizHawk Client" in the right-side column. On your first time opening BizHawk Client, you will also be asked to
 locate `EmuHawk.exe` in your BizHawk install.

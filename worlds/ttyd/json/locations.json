@@ -4,11 +4,14 @@
     "id": 78780000,
     "rel": "gor",
     "offsets": [
-      "0x2C624"
+      "0x1ACE8"
     ],
     "vanilla_item": 77772092,
     "tags": [
       "rogueport"
+    ],
+    "expect": [
+      "0x00000127"
     ]
   },
   {
@@ -16,12 +19,15 @@
     "id": 78780001,
     "rel": "gor",
     "offsets": [
-      "0x2F460"
+      "0x1DE20"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "rogueport",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -29,12 +35,15 @@
     "id": 78780706,
     "rel": "gor",
     "offsets": [
-      "0x2F49C"
+      "0x1DE5C"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "rogueport",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -42,11 +51,14 @@
     "id": 78780002,
     "rel": "gor",
     "offsets": [
-      "0x37F88"
+      "0x2593C"
     ],
     "vanilla_item": 77772078,
     "tags": [
       "rogueport"
+    ],
+    "expect": [
+      "0x0000001B"
     ]
   },
   {
@@ -54,11 +66,14 @@
     "id": 78780004,
     "rel": "gor",
     "offsets": [
-      "0x3222C"
+      "0x20918"
     ],
     "vanilla_item": 77772124,
     "tags": [
       "rogueport"
+    ],
+    "expect": [
+      "0x00000045"
     ]
   },
   {
@@ -66,13 +81,17 @@
     "id": 78780003,
     "rel": "gor",
     "offsets": [
-      "0x36C74",
-      "0x36CA4"
+      "0x2483C",
+      "0x2486C"
     ],
     "vanilla_item": 77772059,
     "tags": [
       "rogueport",
       "shop"
+    ],
+    "expect": [
+      "0x00000084",
+      "0x00000084"
     ]
   },
   {
@@ -80,13 +99,17 @@
     "id": 78780019,
     "rel": "gor",
     "offsets": [
-      "0x36C84",
-      "0x36CB4"
+      "0x2484C",
+      "0x2487C"
     ],
     "vanilla_item": 77772068,
     "tags": [
       "rogueport",
       "shop"
+    ],
+    "expect": [
+      "0x000000A2",
+      "0x000000A2"
     ]
   },
   {
@@ -94,13 +117,17 @@
     "id": 78780023,
     "rel": "gor",
     "offsets": [
-      "0x36C64",
-      "0x36C94"
+      "0x2482C",
+      "0x2485C"
     ],
     "vanilla_item": 77772088,
     "tags": [
       "rogueport",
       "shop"
+    ],
+    "expect": [
+      "0x0000009A",
+      "0x0000009A"
     ]
   },
   {
@@ -108,13 +135,17 @@
     "id": 78780030,
     "rel": "gor",
     "offsets": [
-      "0x36C5C",
-      "0x36C8C"
+      "0x24824",
+      "0x24854"
     ],
     "vanilla_item": 77772120,
     "tags": [
       "rogueport",
       "shop"
+    ],
+    "expect": [
+      "0x00000094",
+      "0x00000033"
     ]
   },
   {
@@ -122,13 +153,17 @@
     "id": 78780041,
     "rel": "gor",
     "offsets": [
-      "0x36C7C",
-      "0x36CAC"
+      "0x24844",
+      "0x24874"
     ],
     "vanilla_item": 77772169,
     "tags": [
       "rogueport",
       "shop"
+    ],
+    "expect": [
+      "0x0000008A",
+      "0x0000008A"
     ]
   },
   {
@@ -136,12 +171,15 @@
     "id": 78780045,
     "rel": "gor",
     "offsets": [
-      "0x3C554"
+      "0x29EF8"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "rogueport",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -149,12 +187,15 @@
     "id": 78780046,
     "rel": "gor",
     "offsets": [
-      "0x3C578"
+      "0x29F1C"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "rogueport",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -162,12 +203,15 @@
     "id": 78780047,
     "rel": "gor",
     "offsets": [
-      "0x3C58C"
+      "0x29F30"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "rogueport",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -175,12 +219,15 @@
     "id": 78780048,
     "rel": "gor",
     "offsets": [
-      "0x3C5B4"
+      "0x29F58"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "rogueport",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -188,12 +235,15 @@
     "id": 78780049,
     "rel": "gor",
     "offsets": [
-      "0x3C5DC"
+      "0x29F80"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "rogueport",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -201,13 +251,17 @@
     "id": 78780053,
     "rel": "gor",
     "offsets": [
-      "0x36C6C",
-      "0x36C9C"
+      "0x24834",
+      "0x24864"
     ],
     "vanilla_item": 77772193,
     "tags": [
       "rogueport",
       "shop"
+    ],
+    "expect": [
+      "0x00000099",
+      "0x00000099"
     ]
   },
   {
@@ -215,332 +269,410 @@
     "id": 78780055,
     "rel": "gor",
     "offsets": [
-      "0x39344"
+      "0x26CE8"
     ],
     "vanilla_item": 77772190,
     "tags": [
       "rogueport"
+    ],
+    "expect": [
+      "0x0000000B"
     ]
   },
   {
     "name": "Rogueport Eastside: Power Smash",
     "id": 78780060,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x49BF0"
+      "0x222B4"
     ],
     "vanilla_item": 77772147,
     "tags": [
       "rogueport"
+    ],
+    "expect": [
+      "0x000000F7"
     ]
   },
   {
     "name": "Rogueport Eastside: Double Dip",
     "id": 78780061,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x4CE58"
+      "0x2551C"
     ],
     "vanilla_item": 77772046,
     "tags": [
       "rogueport"
+    ],
+    "expect": [
+      "0x000000FE"
     ]
   },
   {
     "name": "Rogueport Eastside: Shine Sprite 1",
     "id": 78780062,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x4D76C"
+      "0x25D9C"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "rogueport",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
     "name": "Rogueport Eastside: Shine Sprite 2",
     "id": 78780708,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x4D7B4"
+      "0x25DE4"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "rogueport",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
     "name": "Rogueport Eastside: Shine Sprite 3",
     "id": 78780707,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x4D790"
+      "0x25DC0"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "rogueport",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
     "name": "Rogueport Eastside: Star Piece 1",
     "id": 78780064,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x4D7CC"
+      "0x25DFC"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "rogueport",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
     "name": "Rogueport Eastside: Star Piece 2",
     "id": 78780065,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x4D700"
+      "0x25D30"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "rogueport",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
     "name": "Rogueport Eastside: Star Piece 3",
     "id": 78780066,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x4D7F4"
+      "0x25E24"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "rogueport",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
     "name": "Rogueport Eastside: Star Piece 4",
     "id": 78780067,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x4D81C"
+      "0x25E4C"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "rogueport",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
     "name": "Rogueport Eastside: Star Piece 5",
     "id": 78780068,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x4D724"
+      "0x25D54"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "rogueport",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
     "name": "Rogueport Westside: Blimp Ticket",
     "id": 78780069,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x4E0E4"
+      "0x266A4"
     ],
     "vanilla_item": 77772013,
     "tags": [
       "rogueport_westside"
+    ],
+    "expect": [
+      "0x00000034"
     ]
   },
   {
     "name": "Rogueport Westside: Train Ticket",
     "id": 78780070,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x506C4"
+      "0x28C84"
     ],
     "vanilla_item": 77772199,
     "tags": [
       "rogueport_westside",
       "chapter_5"
+    ],
+    "expect": [
+      "0x00000035"
     ]
   },
   {
     "name": "Rogueport Westside Shop: Dizzy Dial",
     "id": 78780072,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x57B90"
+      "0x2FDD0"
     ],
     "vanilla_item": 77772045,
     "tags": [
       "rogueport_westside",
       "shop"
+    ],
+    "expect": [
+      "0x0000008D"
     ]
   },
   {
     "name": "Rogueport Westside Shop: Dried Shroom",
     "id": 78780073,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x57B80"
+      "0x2FDC0"
     ],
     "vanilla_item": 77772049,
     "tags": [
       "rogueport_westside",
       "shop"
+    ],
+    "expect": [
+      "0x00000098"
     ]
   },
   {
     "name": "Rogueport Westside Shop: Life Shroom",
     "id": 78780080,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x57B88"
+      "0x2FDC8"
     ],
     "vanilla_item": 77772108,
     "tags": [
       "rogueport_westside",
       "shop"
+    ],
+    "expect": [
+      "0x00000097"
     ]
   },
   {
     "name": "Rogueport Westside: Lottery",
     "id": 78780082,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x59E18"
+      "0x31B34"
     ],
     "vanilla_item": 77772120,
     "tags": [
       "rogueport_westside"
+    ],
+    "expect": [
+      "0x00000094"
     ]
   },
   {
     "name": "Rogueport Westside: Shine Sprite 1",
     "id": 78780089,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x5A68C"
+      "0x32ADC"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "rogueport_westside",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
     "name": "Rogueport Westside: Shine Sprite 2",
     "id": 78780090,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x5A668"
+      "0x32AB8"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "rogueport_westside",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
     "name": "Rogueport Westside: Star Piece 1",
     "id": 78780091,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x5A5C0"
+      "0x32A10"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "rogueport_westside",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
     "name": "Rogueport Westside: Star Piece 2",
     "id": 78780092,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x5A5E8"
+      "0x32A38"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "rogueport_westside",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
     "name": "Rogueport Westside: Star Piece 3",
     "id": 78780093,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x5A610"
+      "0x32A60"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "rogueport_westside",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
     "name": "Rogueport Westside: Star Piece 4",
     "id": 78780094,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x5A648"
+      "0x32A98"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "rogueport_westside",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
     "name": "Rogueport Westside Shop: Super Shroom",
     "id": 78780096,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x57B70"
+      "0x2FDB0"
     ],
     "vanilla_item": 77772191,
     "tags": [
       "rogueport_westside",
       "shop"
+    ],
+    "expect": [
+      "0x00000095"
     ]
   },
   {
     "name": "Rogueport Westside Shop: Thunder Bolt",
     "id": 78780098,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x57B98"
+      "0x2FDD8"
     ],
     "vanilla_item": 77772195,
     "tags": [
       "rogueport_westside",
       "shop"
+    ],
+    "expect": [
+      "0x00000080"
     ]
   },
   {
     "name": "Rogueport Westside Shop: Volt Shroom",
     "id": 78780102,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x57B78"
+      "0x2FDB8"
     ],
     "vanilla_item": 77772209,
     "tags": [
       "rogueport_westside",
       "shop"
+    ],
+    "expect": [
+      "0x00000087"
     ]
   },
   {
@@ -548,13 +680,16 @@
     "id": 78780103,
     "rel": "gor",
     "offsets": [
-      "0x60480"
+      "0x31C28"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "rogueport_westside",
       "chapter_3",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -562,12 +697,15 @@
     "id": 78780104,
     "rel": "gor",
     "offsets": [
-      "0x6046C"
+      "0x31C14"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "rogueport_westside",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -575,12 +713,15 @@
     "id": 78780127,
     "rel": "tik",
     "offsets": [
-      "0x13570"
+      "0x11594"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "sewers",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -588,12 +729,15 @@
     "id": 78780132,
     "rel": "tik",
     "offsets": [
-      "0x14CC8"
+      "0x12CF0"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "sewers",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -601,11 +745,14 @@
     "id": 78780705,
     "rel": "tik",
     "offsets": [
-      "0x14A40"
+      "0x12A68"
     ],
     "vanilla_item": 77772043,
     "tags": [
       "sewers"
+    ],
+    "expect": [
+      "0x00000113"
     ]
   },
   {
@@ -613,12 +760,15 @@
     "id": 78780133,
     "rel": "tik",
     "offsets": [
-      "0x16674"
+      "0x1469C"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "sewers",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -626,11 +776,14 @@
     "id": 78780134,
     "rel": "tik",
     "offsets": [
-      "0x17DC8"
+      "0x15DF0"
     ],
     "vanilla_item": 77772040,
     "tags": [
       "sewers"
+    ],
+    "expect": [
+      "0x00000114"
     ]
   },
   {
@@ -638,12 +791,15 @@
     "id": 78780135,
     "rel": "tik",
     "offsets": [
-      "0x17E00"
+      "0x15E28"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "boggly_woods",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -651,11 +807,14 @@
     "id": 78780136,
     "rel": "tik",
     "offsets": [
-      "0x18AA8"
+      "0x16AC4"
     ],
     "vanilla_item": 77772008,
     "tags": [
       "sewers"
+    ],
+    "expect": [
+      "0x00000021"
     ]
   },
   {
@@ -663,11 +822,14 @@
     "id": 78780137,
     "rel": "tik",
     "offsets": [
-      "0x18830"
+      "0x1684C"
     ],
     "vanilla_item": 77772085,
     "tags": [
       "sewers"
+    ],
+    "expect": [
+      "0x00000125"
     ]
   },
   {
@@ -675,11 +837,14 @@
     "id": 78780138,
     "rel": "tik",
     "offsets": [
-      "0x18B74"
+      "0x16B90"
     ],
     "vanilla_item": 77772148,
     "tags": [
       "sewers"
+    ],
+    "expect": [
+      "0x0000012D"
     ]
   },
   {
@@ -687,12 +852,15 @@
     "id": 78780139,
     "rel": "tik",
     "offsets": [
-      "0x18B90"
+      "0x16BAC"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "sewers",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -700,12 +868,15 @@
     "id": 78780140,
     "rel": "tik",
     "offsets": [
-      "0x1F01C"
+      "0x1CF7C"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "sewers",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -713,12 +884,15 @@
     "id": 78780141,
     "rel": "tik",
     "offsets": [
-      "0x1F0B4"
+      "0x1D014"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "sewers",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -726,12 +900,15 @@
     "id": 78780704,
     "rel": "tik",
     "offsets": [
-      "0x212AC"
+      "0x1F33C"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "sewers",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -739,11 +916,14 @@
     "id": 78780147,
     "rel": "tik",
     "offsets": [
-      "0x2BAC8"
+      "0x25FA4"
     ],
     "vanilla_item": 77772059,
     "tags": [
       "sewers"
+    ],
+    "expect": [
+      "0x00000094"
     ]
   },
   {
@@ -751,11 +931,14 @@
     "id": 78780148,
     "rel": "tik",
     "offsets": [
-      "0x2BAF0"
+      "0x25FCC"
     ],
     "vanilla_item": 77772120,
     "tags": [
       "sewers"
+    ],
+    "expect": [
+      "0x00000084"
     ]
   },
   {
@@ -763,12 +946,15 @@
     "id": 78780149,
     "rel": "tik",
     "offsets": [
-      "0x2C22C"
+      "0x2672C"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "sewers",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -776,11 +962,14 @@
     "id": 78780150,
     "rel": "tik",
     "offsets": [
-      "0x2C7DC"
+      "0x26CDC"
     ],
     "vanilla_item": 77772066,
     "tags": [
       "sewers_westside"
+    ],
+    "expect": [
+      "0x00000118"
     ]
   },
   {
@@ -788,11 +977,14 @@
     "id": 78780153,
     "rel": "tik",
     "offsets": [
-      "0x2D65C"
+      "0x27B8C"
     ],
     "vanilla_item": 77772137,
     "tags": [
       "sewers"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -800,12 +992,15 @@
     "id": 78780154,
     "rel": "tik",
     "offsets": [
-      "0x2DAC8"
+      "0x27CF8"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "sewers",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -813,11 +1008,14 @@
     "id": 78780159,
     "rel": "tik",
     "offsets": [
-      "0x2B5F4"
+      "0x25AC4"
     ],
     "vanilla_item": 77772174,
     "tags": [
       "sewers"
+    ],
+    "expect": [
+      "0x0000011C"
     ]
   },
   {
@@ -825,12 +1023,15 @@
     "id": 78780110,
     "rel": "tik",
     "offsets": [
-      "0xDDB8"
+      "0xB7B0"
     ],
     "vanilla_item": 77772072,
     "tags": [
       "sewers_westside",
       "shop"
+    ],
+    "expect": [
+      "0x0000007E"
     ]
   },
   {
@@ -838,12 +1039,15 @@
     "id": 78780111,
     "rel": "tik",
     "offsets": [
-      "0xDDC0"
+      "0xB7B8"
     ],
     "vanilla_item": 77772073,
     "tags": [
       "sewers_westside",
       "shop"
+    ],
+    "expect": [
+      "0x0000007F"
     ]
   },
   {
@@ -851,12 +1055,15 @@
     "id": 78780112,
     "rel": "tik",
     "offsets": [
-      "0xDDA0"
+      "0xB798"
     ],
     "vanilla_item": 77772079,
     "tags": [
       "sewers_westside",
       "shop"
+    ],
+    "expect": [
+      "0x0000009E"
     ]
   },
   {
@@ -864,12 +1071,15 @@
     "id": 78780118,
     "rel": "tik",
     "offsets": [
-      "0xDDB0"
+      "0xB7A8"
     ],
     "vanilla_item": 77772101,
     "tags": [
       "sewers_westside",
       "shop"
+    ],
+    "expect": [
+      "0x0000009C"
     ]
   },
   {
@@ -877,12 +1087,15 @@
     "id": 78780124,
     "rel": "tik",
     "offsets": [
-      "0x134E4"
+      "0x11508"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "sewers_westside",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -890,12 +1103,15 @@
     "id": 78780125,
     "rel": "tik",
     "offsets": [
-      "0xDD98"
+      "0xB790"
     ],
     "vanilla_item": 77772171,
     "tags": [
       "sewers_westside",
       "shop"
+    ],
+    "expect": [
+      "0x0000009D"
     ]
   },
   {
@@ -903,11 +1119,14 @@
     "id": 78780126,
     "rel": "tik",
     "offsets": [
-      "0x132A0"
+      "0x112C4"
     ],
     "vanilla_item": 77772172,
     "tags": [
       "sewers_westside"
+    ],
+    "expect": [
+      "0x000000F6"
     ]
   },
   {
@@ -915,12 +1134,15 @@
     "id": 78780128,
     "rel": "tik",
     "offsets": [
-      "0x13598"
+      "0x115BC"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "sewers_westside",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -928,12 +1150,15 @@
     "id": 78780129,
     "rel": "tik",
     "offsets": [
-      "0x13534"
+      "0x11558"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "sewers_westside",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -941,12 +1166,15 @@
     "id": 78780130,
     "rel": "tik",
     "offsets": [
-      "0x13548"
+      "0x1156C"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "sewers_westside",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -954,12 +1182,15 @@
     "id": 78780131,
     "rel": "tik",
     "offsets": [
-      "0xDDA8"
+      "0xB7A0"
     ],
     "vanilla_item": 77772204,
     "tags": [
       "sewers_westside",
       "shop"
+    ],
+    "expect": [
+      "0x00000096"
     ]
   },
   {
@@ -967,12 +1198,15 @@
     "id": 78780144,
     "rel": "tik",
     "offsets": [
-      "0x20474"
+      "0x1E4F8"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "sewers_westside",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -980,12 +1214,15 @@
     "id": 78780146,
     "rel": "tik",
     "offsets": [
-      "0x2048C"
+      "0x1E510"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "sewers_westside",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -993,11 +1230,14 @@
     "id": 78780151,
     "rel": "tik",
     "offsets": [
-      "0x2CDA8"
+      "0x272D4"
     ],
     "vanilla_item": 77772079,
     "tags": [
       "sewers_westside_ground"
+    ],
+    "expect": [
+      "0x0000009D"
     ]
   },
   {
@@ -1005,11 +1245,14 @@
     "id": 78780152,
     "rel": "tik",
     "offsets": [
-      "0x2CDD0"
+      "0x272FC"
     ],
     "vanilla_item": 77772171,
     "tags": [
       "sewers_westside_ground"
+    ],
+    "expect": [
+      "0x0000009E"
     ]
   },
   {
@@ -1017,11 +1260,14 @@
     "id": 78780155,
     "rel": "tik",
     "offsets": [
-      "0x2DD20"
+      "0x27F50"
     ],
     "vanilla_item": 77772042,
     "tags": [
       "sewers_westside_ground"
+    ],
+    "expect": [
+      "0x00000112"
     ]
   },
   {
@@ -1029,12 +1275,15 @@
     "id": 78780156,
     "rel": "tik",
     "offsets": [
-      "0x2DD54"
+      "0x27F84"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "sewers_westside_ground",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -1042,12 +1291,15 @@
     "id": 78780157,
     "rel": "tik",
     "offsets": [
-      "0x2DD78"
+      "0x27FA8"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "sewers_westside_ground",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -1055,12 +1307,15 @@
     "id": 78780158,
     "rel": "tik",
     "offsets": [
-      "0x2DD9C"
+      "0x27FCC"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "sewers_westside_ground",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -1068,11 +1323,14 @@
     "id": 78780143,
     "rel": "tik",
     "offsets": [
-      "0x20320"
+      "0x1E3A4"
     ],
     "vanilla_item": 77772063,
     "tags": [
       "sewers_westside_ground"
+    ],
+    "expect": [
+      "0x0000011A"
     ]
   },
   {
@@ -1080,12 +1338,15 @@
     "id": 78780145,
     "rel": "tik",
     "offsets": [
-      "0x204C4"
+      "0x1E548"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "sewers_westside_ground",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -1093,12 +1354,15 @@
     "id": 78780161,
     "rel": "hei",
     "offsets": [
-      "0xEE68"
+      "0xBA5C"
     ],
     "vanilla_item": 77772059,
     "tags": [
       "petal_right",
       "chapter_1"
+    ],
+    "expect": [
+      "0x00000084"
     ]
   },
   {
@@ -1106,12 +1370,15 @@
     "id": 78780162,
     "rel": "hei",
     "offsets": [
-      "0xCC98"
+      "0x9870"
     ],
     "vanilla_item": 77772121,
     "tags": [
       "petal_right",
       "chapter_1"
+    ],
+    "expect": [
+      "0x000000A3"
     ]
   },
   {
@@ -1119,13 +1386,16 @@
     "id": 78780185,
     "rel": "hei",
     "offsets": [
-      "0xD2E4"
+      "0x9F4C"
     ],
     "vanilla_item": 77772104,
     "tags": [
       "petal_right",
       "chapter_1",
       "partner"
+    ],
+    "expect": [
+      "0x00000190"
     ]
   },
   {
@@ -1133,12 +1403,15 @@
     "id": 78780163,
     "rel": "hei",
     "offsets": [
-      "0xF184"
+      "0xBD7C"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "petal_right",
       "chapter_1"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -1146,13 +1419,16 @@
     "id": 78780164,
     "rel": "hei",
     "offsets": [
-      "0xF294"
+      "0xBE8C"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "petal_right",
       "chapter_1",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -1160,12 +1436,15 @@
     "id": 78780165,
     "rel": "hei",
     "offsets": [
-      "0xF468"
+      "0xC060"
     ],
     "vanilla_item": 77772139,
     "tags": [
       "petal_right",
       "chapter_1"
+    ],
+    "expect": [
+      "0x0000008B"
     ]
   },
   {
@@ -1173,12 +1452,15 @@
     "id": 78780166,
     "rel": "hei",
     "offsets": [
-      "0x1012C"
+      "0xCD24"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "petal_right",
       "chapter_1"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -1186,12 +1468,15 @@
     "id": 78780167,
     "rel": "hei",
     "offsets": [
-      "0x101DC"
+      "0xCDD4"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "petal_right",
       "chapter_1"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -1199,12 +1484,15 @@
     "id": 78780800,
     "rel": "hei",
     "offsets": [
-      "0x1022C"
+      "0xCE24"
     ],
     "vanilla_item": 77772139,
     "tags": [
       "petal_right",
       "chapter_1"
+    ],
+    "expect": [
+      "0x0000008B"
     ]
   },
   {
@@ -1212,12 +1500,15 @@
     "id": 78780801,
     "rel": "hei",
     "offsets": [
-      "0x10F14"
+      "0xDB0C"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "petal_right",
       "chapter_1"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -1225,12 +1516,15 @@
     "id": 78780802,
     "rel": "hei",
     "offsets": [
-      "0x11098"
+      "0xDC90"
     ],
     "vanilla_item": 77772059,
     "tags": [
       "petal_right",
       "chapter_1"
+    ],
+    "expect": [
+      "0x00000084"
     ]
   },
   {
@@ -1238,12 +1532,15 @@
     "id": 78780803,
     "rel": "hei",
     "offsets": [
-      "0x110B4"
+      "0xDCAC"
     ],
     "vanilla_item": 77772099,
     "tags": [
       "petal_right",
       "chapter_1"
+    ],
+    "expect": [
+      "0x000000A4"
     ]
   },
   {
@@ -1251,12 +1548,15 @@
     "id": 78780169,
     "rel": "hei",
     "offsets": [
-      "0x134FC"
+      "0x100F4"
     ],
     "vanilla_item": 77772117,
     "tags": [
       "petal_right",
       "chapter_1"
+    ],
+    "expect": [
+      "0x0000003D"
     ]
   },
   {
@@ -1264,12 +1564,15 @@
     "id": 78780170,
     "rel": "hei",
     "offsets": [
-      "0x13FD4"
+      "0x10BCC"
     ],
     "vanilla_item": 77772119,
     "tags": [
       "petal_right",
       "chapter_1"
+    ],
+    "expect": [
+      "0x000000F1"
     ]
   },
   {
@@ -1277,12 +1580,15 @@
     "id": 78780171,
     "rel": "hei",
     "offsets": [
-      "0x14660"
+      "0x11258"
     ],
     "vanilla_item": 77772186,
     "tags": [
       "petal_right",
       "chapter_1"
+    ],
+    "expect": [
+      "0x0000003E"
     ]
   },
   {
@@ -1290,13 +1596,16 @@
     "id": 78780172,
     "rel": "nok",
     "offsets": [
-      "0x3C24"
+      "0x3D74"
     ],
     "vanilla_item": 77772038,
     "tags": [
       "petal_right",
       "chapter_1",
       "shop"
+    ],
+    "expect": [
+      "0x0000008F"
     ]
   },
   {
@@ -1304,13 +1613,16 @@
     "id": 78780173,
     "rel": "nok",
     "offsets": [
-      "0x3C14"
+      "0x3D64"
     ],
     "vanilla_item": 77772059,
     "tags": [
       "petal_right",
       "chapter_1",
       "shop"
+    ],
+    "expect": [
+      "0x00000084"
     ]
   },
   {
@@ -1318,13 +1630,16 @@
     "id": 78780174,
     "rel": "nok",
     "offsets": [
-      "0x3C34"
+      "0x3D84"
     ],
     "vanilla_item": 77772088,
     "tags": [
       "petal_right",
       "chapter_1",
       "shop"
+    ],
+    "expect": [
+      "0x0000009A"
     ]
   },
   {
@@ -1332,13 +1647,16 @@
     "id": 78780175,
     "rel": "nok",
     "offsets": [
-      "0x3C2C"
+      "0x3D7C"
     ],
     "vanilla_item": 77772118,
     "tags": [
       "petal_right",
       "chapter_1",
       "shop"
+    ],
+    "expect": [
+      "0x00000093"
     ]
   },
   {
@@ -1346,13 +1664,16 @@
     "id": 78780176,
     "rel": "nok",
     "offsets": [
-      "0x3C3C"
+      "0x3D8C"
     ],
     "vanilla_item": 77772120,
     "tags": [
       "petal_right",
       "chapter_1",
       "shop"
+    ],
+    "expect": [
+      "0x00000094"
     ]
   },
   {
@@ -1360,13 +1681,16 @@
     "id": 78780177,
     "rel": "nok",
     "offsets": [
-      "0x3C1C"
+      "0x3D6C"
     ],
     "vanilla_item": 77772139,
     "tags": [
       "petal_right",
       "chapter_1",
       "shop"
+    ],
+    "expect": [
+      "0x0000008B"
     ]
   },
   {
@@ -1374,13 +1698,16 @@
     "id": 78780178,
     "rel": "nok",
     "offsets": [
-      "0x58C0"
+      "0x5A10"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "petal_right",
       "chapter_1",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -1388,12 +1715,15 @@
     "id": 78780179,
     "rel": "nok",
     "offsets": [
-      "0x9758"
+      "0x9A68"
     ],
     "vanilla_item": 77772114,
     "tags": [
       "petal_right",
       "chapter_1"
+    ],
+    "expect": [
+      "0x0000010B"
     ]
   },
   {
@@ -1401,13 +1731,16 @@
     "id": 78780180,
     "rel": "nok",
     "offsets": [
-      "0x9744"
+      "0x9A54"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "petal_right",
       "chapter_1",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -1415,15 +1748,21 @@
     "id": 78780181,
     "rel": "nok",
     "offsets": [
-      "0x93B8",
-      "0x941C",
-      "0x9480",
-      "0x978C"
+      "0x96C8",
+      "0x972C",
+      "0x9790",
+      "0x9A9C"
     ],
     "vanilla_item": 77772201,
     "tags": [
       "petal_right",
       "chapter_1"
+    ],
+    "expect": [
+      "0x000000AE",
+      "0x000000AE",
+      "0x000000AE",
+      "0x000000AE"
     ]
   },
   {
@@ -1431,12 +1770,15 @@
     "id": 78780182,
     "rel": "hei",
     "offsets": [
-      "0xC980"
+      "0x9558"
     ],
     "vanilla_item": 77772120,
     "tags": [
       "petal_left",
       "chapter_1"
+    ],
+    "expect": [
+      "0x00000094"
     ]
   },
   {
@@ -1444,12 +1786,15 @@
     "id": 78780183,
     "rel": "hei",
     "offsets": [
-      "0xBE8C"
+      "0x8A64"
     ],
     "vanilla_item": 77772120,
     "tags": [
       "petal_left",
       "chapter_1"
+    ],
+    "expect": [
+      "0x00000094"
     ]
   },
   {
@@ -1457,13 +1802,16 @@
     "id": 78780184,
     "rel": "hei",
     "offsets": [
-      "0xBE3C"
+      "0x8A14"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "petal_left",
       "chapter_1",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -1471,12 +1819,15 @@
     "id": 78780186,
     "rel": "hei",
     "offsets": [
-      "0xCCE8"
+      "0x98C0"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "petal_left",
       "chapter_1"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -1484,12 +1835,15 @@
     "id": 78780160,
     "rel": "hei",
     "offsets": [
-      "0xCC48"
+      "0x9820"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "petal_left",
       "chapter_1"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -1497,13 +1851,16 @@
     "id": 78780187,
     "rel": "hei",
     "offsets": [
-      "0xEE84"
+      "0xBA78"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "petal_left",
       "chapter_1",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -1511,12 +1868,15 @@
     "id": 78780188,
     "rel": "hei",
     "offsets": [
-      "0x14A94"
+      "0x1168C"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "petal_left",
       "chapter_1"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -1524,12 +1884,15 @@
     "id": 78780189,
     "rel": "hei",
     "offsets": [
-      "0x149D0"
+      "0x115C8"
     ],
     "vanilla_item": 77772031,
     "tags": [
       "petal_left",
       "chapter_1"
+    ],
+    "expect": [
+      "0x0000012B"
     ]
   },
   {
@@ -1537,12 +1900,15 @@
     "id": 78780190,
     "rel": "hei",
     "offsets": [
-      "0x14A5C"
+      "0x11654"
     ],
     "vanilla_item": 77772084,
     "tags": [
       "petal_left",
       "chapter_1"
+    ],
+    "expect": [
+      "0x00000124"
     ]
   },
   {
@@ -1550,13 +1916,17 @@
     "id": 78780191,
     "rel": "hei",
     "offsets": [
-      "0x148D4",
-      "0x1492C"
+      "0x114CC",
+      "0x11524"
     ],
     "vanilla_item": 77772089,
     "tags": [
       "petal_left",
       "chapter_1"
+    ],
+    "expect": [
+      "0x000000AF",
+      "0x000000AF"
     ]
   },
   {
@@ -1564,12 +1934,15 @@
     "id": 78780192,
     "rel": "gon",
     "offsets": [
-      "0x8850"
+      "0x6C78"
     ],
     "vanilla_item": 77772094,
     "tags": [
       "hooktails_castle",
       "chapter_1"
+    ],
+    "expect": [
+      "0x00000116"
     ]
   },
   {
@@ -1577,12 +1950,15 @@
     "id": 78780193,
     "rel": "gon",
     "offsets": [
-      "0x8F40"
+      "0x7368"
     ],
     "vanilla_item": 77772140,
     "tags": [
       "hooktails_castle",
       "chapter_1"
+    ],
+    "expect": [
+      "0x000000F2"
     ]
   },
   {
@@ -1590,12 +1966,15 @@
     "id": 78780194,
     "rel": "gon",
     "offsets": [
-      "0xA158"
+      "0x8580"
     ],
     "vanilla_item": 77772025,
     "tags": [
       "hooktails_castle",
       "chapter_1"
+    ],
+    "expect": [
+      "0x0000000C"
     ]
   },
   {
@@ -1603,13 +1982,16 @@
     "id": 78780195,
     "rel": "gon",
     "offsets": [
-      "0xA468"
+      "0x8890"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "hooktails_castle",
       "chapter_1",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -1617,12 +1999,15 @@
     "id": 78780196,
     "rel": "gon",
     "offsets": [
-      "0xCC8C"
+      "0xB0B4"
     ],
     "vanilla_item": 77772025,
     "tags": [
       "hooktails_castle",
       "chapter_1"
+    ],
+    "expect": [
+      "0x0000000D"
     ]
   },
   {
@@ -1630,13 +2015,16 @@
     "id": 78780197,
     "rel": "gon",
     "offsets": [
-      "0xCDFC"
+      "0xB224"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "hooktails_castle",
       "chapter_1",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -1644,13 +2032,16 @@
     "id": 78780198,
     "rel": "gon",
     "offsets": [
-      "0xCCB8"
+      "0xB0E0"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "hooktails_castle",
       "chapter_1",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -1658,13 +2049,16 @@
     "id": 78780199,
     "rel": "gon",
     "offsets": [
-      "0xCCE0"
+      "0xB108"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "hooktails_castle",
       "chapter_1",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -1672,12 +2066,15 @@
     "id": 78780200,
     "rel": "gon",
     "offsets": [
-      "0xE718"
+      "0xCB40"
     ],
     "vanilla_item": 77772025,
     "tags": [
       "hooktails_castle",
       "chapter_1"
+    ],
+    "expect": [
+      "0x0000000E"
     ]
   },
   {
@@ -1685,12 +2082,15 @@
     "id": 78780201,
     "rel": "gon",
     "offsets": [
-      "0xE76C"
+      "0xCB94"
     ],
     "vanilla_item": 77772107,
     "tags": [
       "hooktails_castle",
       "chapter_1"
+    ],
+    "expect": [
+      "0x00000111"
     ]
   },
   {
@@ -1698,13 +2098,16 @@
     "id": 78780202,
     "rel": "gon",
     "offsets": [
-      "0xE860"
+      "0xCC88"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "hooktails_castle",
       "chapter_1",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -1712,13 +2115,16 @@
     "id": 78780203,
     "rel": "gon",
     "offsets": [
-      "0xE744"
+      "0xCB6C"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "hooktails_castle",
       "chapter_1",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -1726,12 +2132,15 @@
     "id": 78780204,
     "rel": "gon",
     "offsets": [
-      "0xF504"
+      "0xD92C"
     ],
     "vanilla_item": 77772132,
     "tags": [
       "hooktails_castle",
       "chapter_1"
+    ],
+    "expect": [
+      "0x00000007"
     ]
   },
   {
@@ -1739,12 +2148,15 @@
     "id": 78780205,
     "rel": "gon",
     "offsets": [
-      "0xFD5C"
+      "0xDE9C"
     ],
     "vanilla_item": 77772005,
     "tags": [
       "hooktails_castle",
       "chapter_1"
+    ],
+    "expect": [
+      "0x0000013B"
     ]
   },
   {
@@ -1752,12 +2164,15 @@
     "id": 78780206,
     "rel": "gon",
     "offsets": [
-      "0x1026C"
+      "0xE3AC"
     ],
     "vanilla_item": 77772009,
     "tags": [
       "hooktails_castle",
       "chapter_1"
+    ],
+    "expect": [
+      "0x00000022"
     ]
   },
   {
@@ -1765,12 +2180,15 @@
     "id": 78780207,
     "rel": "gon",
     "offsets": [
-      "0x11C00"
+      "0xFD40"
     ],
     "vanilla_item": 77772108,
     "tags": [
       "hooktails_castle",
       "chapter_1"
+    ],
+    "expect": [
+      "0x00000097"
     ]
   },
   {
@@ -1778,13 +2196,16 @@
     "id": 78780208,
     "rel": "gon",
     "offsets": [
-      "0x129AC"
+      "0x10AEC"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "hooktails_castle",
       "chapter_1",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -1792,12 +2213,15 @@
     "id": 78780209,
     "rel": "gon",
     "offsets": [
-      "0x144CC"
+      "0x12714"
     ],
     "vanilla_item": 77772044,
     "tags": [
       "hooktails_castle",
       "star"
+    ],
+    "expect": [
+      "0x00000072"
     ]
   },
   {
@@ -1805,12 +2229,15 @@
     "id": 78780210,
     "rel": "gon",
     "offsets": [
-      "0x157D8"
+      "0x13A20"
     ],
     "vanilla_item": 77772025,
     "tags": [
       "hooktails_castle",
       "chapter_1"
+    ],
+    "expect": [
+      "0x0000000F"
     ]
   },
   {
@@ -1818,12 +2245,15 @@
     "id": 78780211,
     "rel": "gon",
     "offsets": [
-      "0x158F4"
+      "0x13B3C"
     ],
     "vanilla_item": 77772088,
     "tags": [
       "hooktails_castle",
       "chapter_1"
+    ],
+    "expect": [
+      "0x0000009A"
     ]
   },
   {
@@ -1831,12 +2261,15 @@
     "id": 78780212,
     "rel": "gon",
     "offsets": [
-      "0x1586C"
+      "0x13AB4"
     ],
     "vanilla_item": 77772120,
     "tags": [
       "hooktails_castle",
       "chapter_1"
+    ],
+    "expect": [
+      "0x00000094"
     ]
   },
   {
@@ -1844,13 +2277,16 @@
     "id": 78780213,
     "rel": "gon",
     "offsets": [
-      "0x15A98"
+      "0x13CE0"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "hooktails_castle",
       "chapter_1",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -1858,12 +2294,15 @@
     "id": 78780214,
     "rel": "gon",
     "offsets": [
-      "0x261D8"
+      "0x15D80"
     ],
     "vanilla_item": 77772206,
     "tags": [
       "hooktails_castle",
       "chapter_1"
+    ],
+    "expect": [
+      "0x0000006C"
     ]
   },
   {
@@ -1871,14 +2310,19 @@
     "id": 78780215,
     "rel": "win",
     "offsets": [
-      "0x6D04",
-      "0x8C0C",
-      "0x98A0"
+      "0x522C",
+      "0x718C",
+      "0x7E10"
     ],
     "vanilla_item": 77772123,
     "tags": [
       "boggly_woods",
       "chapter_2"
+    ],
+    "expect": [
+      "0x0000003F",
+      "0x0000003F",
+      "0x0000003F"
     ]
   },
   {
@@ -1886,12 +2330,15 @@
     "id": 78780216,
     "rel": "win",
     "offsets": [
-      "0x98CC"
+      "0x7E3C"
     ],
     "vanilla_item": 77772088,
     "tags": [
       "boggly_woods",
       "chapter_2"
+    ],
+    "expect": [
+      "0x0000009A"
     ]
   },
   {
@@ -1899,12 +2346,15 @@
     "id": 78780217,
     "rel": "win",
     "offsets": [
-      "0x9318"
+      "0x7898"
     ],
     "vanilla_item": 77772169,
     "tags": [
       "boggly_woods",
       "chapter_2"
+    ],
+    "expect": [
+      "0x0000008A"
     ]
   },
   {
@@ -1912,12 +2362,15 @@
     "id": 78780218,
     "rel": "win",
     "offsets": [
-      "0xA518"
+      "0x8A88"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "boggly_woods",
       "chapter_2"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -1925,12 +2378,15 @@
     "id": 78780219,
     "rel": "win",
     "offsets": [
-      "0xA64C"
+      "0x8BBC"
     ],
     "vanilla_item": 77772099,
     "tags": [
       "boggly_woods",
       "chapter_2"
+    ],
+    "expect": [
+      "0x000000A4"
     ]
   },
   {
@@ -1938,12 +2394,15 @@
     "id": 78780220,
     "rel": "win",
     "offsets": [
-      "0xAD64"
+      "0x92D4"
     ],
     "vanilla_item": 77772127,
     "tags": [
       "boggly_woods",
       "chapter_2"
+    ],
+    "expect": [
+      "0x0000010F"
     ]
   },
   {
@@ -1951,12 +2410,15 @@
     "id": 78780221,
     "rel": "win",
     "offsets": [
-      "0xAD8C"
+      "0x92FC"
     ],
     "vanilla_item": 77772151,
     "tags": [
       "boggly_woods",
       "chapter_2"
+    ],
+    "expect": [
+      "0x000000F8"
     ]
   },
   {
@@ -1964,13 +2426,16 @@
     "id": 78780222,
     "rel": "win",
     "offsets": [
-      "0xAD40"
+      "0x92B0"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "boggly_woods",
       "chapter_2",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -1978,13 +2443,16 @@
     "id": 78780223,
     "rel": "win",
     "offsets": [
-      "0xADA8"
+      "0x9318"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "boggly_woods",
       "chapter_2",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -1992,13 +2460,16 @@
     "id": 78780224,
     "rel": "win",
     "offsets": [
-      "0xB5E0"
+      "0x9B50"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "boggly_woods",
       "chapter_2",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -2006,13 +2477,16 @@
     "id": 78780225,
     "rel": "win",
     "offsets": [
-      "0xB768"
+      "0x9CD8"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "boggly_woods",
       "chapter_2",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -2020,12 +2494,15 @@
     "id": 78780226,
     "rel": "win",
     "offsets": [
-      "0xB740"
+      "0x9CB0"
     ],
     "vanilla_item": 77772209,
     "tags": [
       "boggly_woods",
       "chapter_2"
+    ],
+    "expect": [
+      "0x00000087"
     ]
   },
   {
@@ -2033,13 +2510,16 @@
     "id": 78780227,
     "rel": "win",
     "offsets": [
-      "0xDFC4"
+      "0xC624"
     ],
     "vanilla_item": 77772064,
     "tags": [
       "boggly_woods",
       "chapter_2",
       "partner"
+    ],
+    "expect": [
+      "0x00000005"
     ]
   },
   {
@@ -2047,13 +2527,16 @@
     "id": 78780228,
     "rel": "win",
     "offsets": [
-      "0x10128"
+      "0xE6C8"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "boggly_woods",
       "chapter_2",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -2061,38 +2544,47 @@
     "id": 78780229,
     "rel": "win",
     "offsets": [
-      "0xFE78"
+      "0xE418"
     ],
     "vanilla_item": 77772188,
     "tags": [
       "boggly_woods",
       "chapter_2"
+    ],
+    "expect": [
+      "0x00000103"
     ]
   },
   {
     "name": "Boggly Woods Outside Great Tree: FP Plus",
     "id": 78780230,
-    "rel": "mri",
+    "rel": "mri2",
     "offsets": [
-      "0x2CBA0"
+      "0x27664"
     ],
     "vanilla_item": 77772066,
     "tags": [
       "boggly_woods",
       "chapter_2"
+    ],
+    "expect": [
+      "0x00000118"
     ]
   },
   {
     "name": "Great Tree Entrance: Coin",
     "id": 78780231,
-    "rel": "mri",
+    "rel": "mri2",
     "offsets": [
-      "0x36668"
+      "0x313B0"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "great_tree",
       "chapter_2"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -2100,40 +2592,56 @@
     "id": 78780232,
     "rel": "mri",
     "offsets": [
-      "0x35714",
-      "0x362F0",
-      "0x49008"
+      "0x3045C",
+      "0x31038",
+      "0x2C9E0"
     ],
     "vanilla_item": 77772055,
     "tags": [
       "great_tree",
       "star"
+    ],
+    "expect": [
+      "0x00000073",
+      "0x00000073",
+      "0x00000073"
+    ],
+    "files": [
+      "mri2",
+      "mri2",
+      "mri"
     ]
   },
   {
     "name": "Great Tree Entrance: Mystic Egg",
     "id": 78780233,
-    "rel": "mri",
+    "rel": "mri2",
     "offsets": [
-      "0x2E474"
+      "0x291BC"
     ],
     "vanilla_item": 77772122,
     "tags": [
       "great_tree",
       "chapter_2"
+    ],
+    "expect": [
+      "0x000000A8"
     ]
   },
   {
     "name": "Great Tree Entrance: Puni Orb",
     "id": 78780234,
-    "rel": "mri",
+    "rel": "mri2",
     "offsets": [
-      "0x326BC"
+      "0x2D404"
     ],
     "vanilla_item": 77772150,
     "tags": [
       "great_tree",
       "chapter_2"
+    ],
+    "expect": [
+      "0x00000040"
     ]
   },
   {
@@ -2141,13 +2649,16 @@
     "id": 78780235,
     "rel": "mri",
     "offsets": [
-      "0x38998"
+      "0x1FD70"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "great_tree",
       "chapter_2",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -2155,13 +2666,16 @@
     "id": 78780236,
     "rel": "mri",
     "offsets": [
-      "0x3C840"
+      "0x23178"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "great_tree",
       "chapter_2",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -2169,12 +2683,15 @@
     "id": 78780237,
     "rel": "mri",
     "offsets": [
-      "0x3DFF0"
+      "0x24948"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "great_tree",
       "chapter_2"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -2182,12 +2699,15 @@
     "id": 78780238,
     "rel": "mri",
     "offsets": [
-      "0x3CC58"
+      "0x235B0"
     ],
     "vanilla_item": 77772120,
     "tags": [
       "great_tree",
       "chapter_2"
+    ],
+    "expect": [
+      "0x00000094"
     ]
   },
   {
@@ -2195,13 +2715,17 @@
     "id": 78780239,
     "rel": "mri",
     "offsets": [
-      "0x3E378",
-      "0x3DA14"
+      "0x24CC0",
+      "0x2436C"
     ],
     "vanilla_item": 77772154,
     "tags": [
       "great_tree",
       "chapter_2"
+    ],
+    "expect": [
+      "0x00000010",
+      "0x00000010"
     ]
   },
   {
@@ -2209,12 +2733,15 @@
     "id": 78780240,
     "rel": "mri",
     "offsets": [
-      "0x3E098"
+      "0x249F0"
     ],
     "vanilla_item": 77772204,
     "tags": [
       "great_tree",
       "chapter_2"
+    ],
+    "expect": [
+      "0x00000096"
     ]
   },
   {
@@ -2222,13 +2749,16 @@
     "id": 78780241,
     "rel": "mri",
     "offsets": [
-      "0x3F890"
+      "0x261D8"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "great_tree",
       "chapter_2",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -2236,12 +2766,15 @@
     "id": 78780242,
     "rel": "mri",
     "offsets": [
-      "0x3E954"
+      "0x2529C"
     ],
     "vanilla_item": 77772196,
     "tags": [
       "great_tree",
       "chapter_2"
+    ],
+    "expect": [
+      "0x00000081"
     ]
   },
   {
@@ -2249,12 +2782,15 @@
     "id": 78780243,
     "rel": "mri",
     "offsets": [
-      "0x40E84"
+      "0x277CC"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "great_tree",
       "chapter_2"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -2262,12 +2798,15 @@
     "id": 78780244,
     "rel": "mri",
     "offsets": [
-      "0x40E5C"
+      "0x277A4"
     ],
     "vanilla_item": 77772041,
     "tags": [
       "great_tree",
       "chapter_2"
+    ],
+    "expect": [
+      "0x00000115"
     ]
   },
   {
@@ -2275,13 +2814,16 @@
     "id": 78780245,
     "rel": "mri",
     "offsets": [
-      "0x40360"
+      "0x26CA8"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "great_tree",
       "chapter_2",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -2289,13 +2831,16 @@
     "id": 78780246,
     "rel": "mri",
     "offsets": [
-      "0x40FC8"
+      "0x27910"
     ],
     "vanilla_item": 77772088,
     "tags": [
       "great_tree",
       "chapter_2",
       "shop"
+    ],
+    "expect": [
+      "0x0000009A"
     ]
   },
   {
@@ -2303,13 +2848,16 @@
     "id": 78780247,
     "rel": "mri",
     "offsets": [
-      "0x40FA8"
+      "0x278F0"
     ],
     "vanilla_item": 77772091,
     "tags": [
       "great_tree",
       "chapter_2",
       "shop"
+    ],
+    "expect": [
+      "0x00000090"
     ]
   },
   {
@@ -2317,13 +2865,16 @@
     "id": 78780248,
     "rel": "mri",
     "offsets": [
-      "0x40FB0"
+      "0x278F8"
     ],
     "vanilla_item": 77772098,
     "tags": [
       "great_tree",
       "chapter_2",
       "shop"
+    ],
+    "expect": [
+      "0x00000083"
     ]
   },
   {
@@ -2331,13 +2882,16 @@
     "id": 78780249,
     "rel": "mri",
     "offsets": [
-      "0x40FC0"
+      "0x27908"
     ],
     "vanilla_item": 77772115,
     "tags": [
       "great_tree",
       "chapter_2",
       "shop"
+    ],
+    "expect": [
+      "0x00000092"
     ]
   },
   {
@@ -2345,13 +2899,16 @@
     "id": 78780250,
     "rel": "mri",
     "offsets": [
-      "0x40FD0"
+      "0x27918"
     ],
     "vanilla_item": 77772120,
     "tags": [
       "great_tree",
       "chapter_2",
       "shop"
+    ],
+    "expect": [
+      "0x00000094"
     ]
   },
   {
@@ -2359,66 +2916,81 @@
     "id": 78780251,
     "rel": "mri",
     "offsets": [
-      "0x40FB8"
+      "0x27900"
     ],
     "vanilla_item": 77772121,
     "tags": [
       "great_tree",
       "chapter_2",
       "shop"
+    ],
+    "expect": [
+      "0x000000A3"
     ]
   },
   {
     "name": "Great Tree Blue Key Room: Blue Key",
     "id": 78780252,
-    "rel": "mri",
+    "rel": "mri2",
     "offsets": [
-      "0x44258"
+      "0x353C0"
     ],
     "vanilla_item": 77772014,
     "tags": [
       "great_tree",
       "chapter_2"
+    ],
+    "expect": [
+      "0x00000011"
     ]
   },
   {
     "name": "Great Tree Blue Key Room: Charge",
     "id": 78780253,
-    "rel": "mri",
+    "rel": "mri2",
     "offsets": [
-      "0x44788"
+      "0x358C8"
     ],
     "vanilla_item": 77772027,
     "tags": [
       "great_tree",
       "chapter_2"
+    ],
+    "expect": [
+      "0x00000100"
     ]
   },
   {
     "name": "Great Tree Blue Key Room: Shine Sprite",
     "id": 78780254,
-    "rel": "mri",
+    "rel": "mri2",
     "offsets": [
-      "0x447BC"
+      "0x358FC"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "great_tree",
       "chapter_2",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
     "name": "Great Tree Super Boots Room: Super Boots",
     "id": 78780255,
-    "rel": "mri",
+    "rel": "mri2",
     "offsets": [
-      "0x44928"
+      "0x35A68"
     ],
     "vanilla_item": 77772202,
     "tags": [
       "great_tree",
       "chapter_2"
+    ],
+    "expect": [
+      "0x00000007"
     ]
   },
   {
@@ -2426,12 +2998,15 @@
     "id": 78780256,
     "rel": "mri",
     "offsets": [
-      "0x4674C"
+      "0x2A124"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "great_tree",
       "chapter_2"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -2439,13 +3014,16 @@
     "id": 78780257,
     "rel": "mri",
     "offsets": [
-      "0x46A50"
+      "0x2A428"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "great_tree",
       "chapter_2",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -2453,12 +3031,15 @@
     "id": 78780258,
     "rel": "mri",
     "offsets": [
-      "0x47AB4"
+      "0x2B48C"
     ],
     "vanilla_item": 77772120,
     "tags": [
       "great_tree",
       "chapter_2"
+    ],
+    "expect": [
+      "0x00000094"
     ]
   },
   {
@@ -2466,13 +3047,16 @@
     "id": 78780259,
     "rel": "mri",
     "offsets": [
-      "0x4A83C"
+      "0x2E214"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "great_tree",
       "chapter_2",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -2480,12 +3064,15 @@
     "id": 78780260,
     "rel": "mri",
     "offsets": [
-      "0x4B9BC"
+      "0x2F394"
     ],
     "vanilla_item": 77772045,
     "tags": [
       "great_tree",
       "chapter_2"
+    ],
+    "expect": [
+      "0x0000008D"
     ]
   },
   {
@@ -2493,13 +3080,16 @@
     "id": 78780261,
     "rel": "mri",
     "offsets": [
-      "0x4BA18"
+      "0x2F3F0"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "great_tree",
       "chapter_2",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -2507,12 +3097,15 @@
     "id": 78780262,
     "rel": "mri",
     "offsets": [
-      "0x4B56C"
+      "0x2EF44"
     ],
     "vanilla_item": 77772166,
     "tags": [
       "great_tree",
       "chapter_2"
+    ],
+    "expect": [
+      "0x000000F4"
     ]
   },
   {
@@ -2520,13 +3113,16 @@
     "id": 78780263,
     "rel": "mri",
     "offsets": [
-      "0x5DF0C"
+      "0x34C90"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "great_tree",
       "chapter_2",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -2534,12 +3130,15 @@
     "id": 78780264,
     "rel": "mri",
     "offsets": [
-      "0x5E614"
+      "0x3539C"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "great_tree",
       "chapter_2"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -2547,13 +3146,16 @@
     "id": 78780265,
     "rel": "mri",
     "offsets": [
-      "0x5EC00"
+      "0x35988"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "great_tree",
       "chapter_2",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -2561,258 +3163,315 @@
     "id": 78780266,
     "rel": "mri",
     "offsets": [
-      "0x5E1E8"
+      "0x34F70"
     ],
     "vanilla_item": 77772144,
     "tags": [
       "great_tree",
       "chapter_2"
+    ],
+    "expect": [
+      "0x0000008E"
     ]
   },
   {
     "name": "Glitzville Main Square: Coin",
     "id": 78780267,
-    "rel": "tou",
+    "rel": "tou3",
     "offsets": [
-      "0x219F8"
+      "0x216D8"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "glitzville",
       "chapter_3"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
     "name": "Glitzville Main Square Shop: Earth Quake",
     "id": 78780268,
-    "rel": "tou",
+    "rel": "tou3",
     "offsets": [
-      "0x1AED4"
+      "0x1AC1C"
     ],
     "vanilla_item": 77772051,
     "tags": [
       "glitzville",
       "chapter_3",
       "shop"
+    ],
+    "expect": [
+      "0x00000085"
     ]
   },
   {
     "name": "Glitzville Main Square: Hot Dog",
     "id": 78780269,
-    "rel": "tou",
+    "rel": "tou3",
     "offsets": [
-      "0x1B0D8"
+      "0x1AF8C"
     ],
     "vanilla_item": 77772090,
     "tags": [
       "glitzville",
       "chapter_3"
+    ],
+    "expect": [
+      "0x0000009F"
     ]
   },
   {
     "name": "Glitzville Main Square: Inn Coupon",
     "id": 78780270,
-    "rel": "tou",
+    "rel": "tou3",
     "offsets": [
-      "0x21B00"
+      "0x217E0"
     ],
     "vanilla_item": 77772099,
     "tags": [
       "glitzville",
       "chapter_3"
+    ],
+    "expect": [
+      "0x000000A4"
     ]
   },
   {
     "name": "Glitzville Main Square Shop: Point Swap",
     "id": 78780271,
-    "rel": "tou",
+    "rel": "tou3",
     "offsets": [
-      "0x1AEF4"
+      "0x1AC3C"
     ],
     "vanilla_item": 77772138,
     "tags": [
       "glitzville",
       "chapter_3",
       "shop"
+    ],
+    "expect": [
+      "0x000000A1"
     ]
   },
   {
     "name": "Glitzville Main Square: Power Plus P",
     "id": 78780272,
-    "rel": "tou",
+    "rel": "tou3",
     "offsets": [
-      "0x21928"
+      "0x21608"
     ],
     "vanilla_item": 77772143,
     "tags": [
       "glitzville",
       "chapter_3"
+    ],
+    "expect": [
+      "0x00000105"
     ]
   },
   {
     "name": "Glitzville Main Square Shop: Power Punch",
     "id": 78780273,
-    "rel": "tou",
+    "rel": "tou3",
     "offsets": [
-      "0x1AEE4"
+      "0x1AC2C"
     ],
     "vanilla_item": 77772144,
     "tags": [
       "glitzville",
       "chapter_3",
       "shop"
+    ],
+    "expect": [
+      "0x0000008E"
     ]
   },
   {
     "name": "Glitzville Main Square Shop: Repel Cape",
     "id": 78780274,
-    "rel": "tou",
+    "rel": "tou3",
     "offsets": [
-      "0x1AEEC"
+      "0x1AC34"
     ],
     "vanilla_item": 77772156,
     "tags": [
       "glitzville",
       "chapter_3",
       "shop"
+    ],
+    "expect": [
+      "0x00000088"
     ]
   },
   {
     "name": "Glitzville Main Square: Shine Sprite",
     "id": 78780275,
-    "rel": "tou",
+    "rel": "tou3",
     "offsets": [
-      "0x219D4"
+      "0x216B4"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "glitzville",
       "chapter_3",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
     "name": "Glitzville Main Square: Star Piece 1",
     "id": 78780276,
-    "rel": "tou",
+    "rel": "tou3",
     "offsets": [
-      "0x21A60"
+      "0x21740"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "glitzville",
       "chapter_3",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
     "name": "Glitzville Main Square: Star Piece 2",
     "id": 78780277,
-    "rel": "tou",
+    "rel": "tou3",
     "offsets": [
-      "0x21A88"
+      "0x21768"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "glitzville",
       "chapter_3",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
     "name": "Glitzville Main Square: Star Piece 3",
     "id": 78780278,
-    "rel": "tou",
+    "rel": "tou3",
     "offsets": [
-      "0x21AB0"
+      "0x21790"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "glitzville",
       "chapter_3",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
     "name": "Glitzville Main Square: Star Piece 4",
     "id": 78780279,
-    "rel": "tou",
+    "rel": "tou3",
     "offsets": [
-      "0x21A4C"
+      "0x2172C"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "glitzville",
       "chapter_3",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
     "name": "Glitzville Main Square: Star Piece 5",
     "id": 78780280,
-    "rel": "tou",
+    "rel": "tou3",
     "offsets": [
-      "0x21AD8"
+      "0x217B8"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "glitzville",
       "chapter_3",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
     "name": "Glitzville Main Square: Storage Key 1",
     "id": 78780281,
-    "rel": "tou",
+    "rel": "tou3",
     "offsets": [
-      "0x21CE0"
+      "0x219C0"
     ],
     "vanilla_item": 77772183,
     "tags": [
       "glitzville",
       "chapter_3"
+    ],
+    "expect": [
+      "0x00000012"
     ]
   },
   {
     "name": "Glitzville Main Square: Super Hammer",
     "id": 78780282,
-    "rel": "tou",
+    "rel": "tou3",
     "offsets": [
-      "0x1B5E0"
+      "0x1B458"
     ],
     "vanilla_item": 77772190,
     "tags": [
       "glitzville",
       "chapter_3"
+    ],
+    "expect": [
+      "0x0000000A"
     ]
   },
   {
     "name": "Glitzville Main Square Shop: Super Shroom",
     "id": 78780283,
-    "rel": "tou",
+    "rel": "tou3",
     "offsets": [
-      "0x1AEFC"
+      "0x1AC44"
     ],
     "vanilla_item": 77772191,
     "tags": [
       "glitzville",
       "chapter_3",
       "shop"
+    ],
+    "expect": [
+      "0x00000095"
     ]
   },
   {
     "name": "Glitzville Main Square Shop: Thunder Bolt",
     "id": 78780284,
-    "rel": "tou",
+    "rel": "tou3",
     "offsets": [
-      "0x1AEDC"
+      "0x1AC24"
     ],
     "vanilla_item": 77772195,
     "tags": [
       "glitzville",
       "chapter_3",
       "shop"
+    ],
+    "expect": [
+      "0x00000080"
     ]
   },
   {
@@ -2820,13 +3479,16 @@
     "id": 78780285,
     "rel": "tou",
     "offsets": [
-      "0x26F38"
+      "0x19F80"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "glitzville",
       "chapter_3",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -2834,13 +3496,17 @@
     "id": 78780286,
     "rel": "tou",
     "offsets": [
-      "0x27C20",
-      "0x26A88"
+      "0x1AC68",
+      "0x19AD0"
     ],
     "vanilla_item": 77772184,
     "tags": [
       "glitzville",
       "chapter_3"
+    ],
+    "expect": [
+      "0x00000013",
+      "0x00000013"
     ]
   },
   {
@@ -2848,12 +3514,15 @@
     "id": 78780287,
     "rel": "tou2",
     "offsets": [
-      "0x1AFD8"
+      "0x107EC"
     ],
     "vanilla_item": 77772075,
     "tags": [
       "glitzville",
       "star"
+    ],
+    "expect": [
+      "0x00000074"
     ]
   },
   {
@@ -2861,12 +3530,15 @@
     "id": 78780288,
     "rel": "tou",
     "offsets": [
-      "0x2C8B8"
+      "0x1F864"
     ],
     "vanilla_item": 77772106,
     "tags": [
       "glitzville",
       "chapter_3"
+    ],
+    "expect": [
+      "0x00000110"
     ]
   },
   {
@@ -2874,13 +3546,16 @@
     "id": 78780289,
     "rel": "tou",
     "offsets": [
-      "0x3104C"
+      "0x24834"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "glitzville",
       "chapter_3",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -2888,13 +3563,16 @@
     "id": 78780290,
     "rel": "tou",
     "offsets": [
-      "0x2DF0C"
+      "0x20E64"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "glitzville",
       "chapter_3",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -2902,12 +3580,15 @@
     "id": 78780291,
     "rel": "tou",
     "offsets": [
-      "0x33010"
+      "0x26808"
     ],
     "vanilla_item": 77772028,
     "tags": [
       "glitzville",
       "chapter_3"
+    ],
+    "expect": [
+      "0x00000101"
     ]
   },
   {
@@ -2915,12 +3596,15 @@
     "id": 78780292,
     "rel": "tou",
     "offsets": [
-      "0x32FE8"
+      "0x267E0"
     ],
     "vanilla_item": 77772095,
     "tags": [
       "glitzville",
       "chapter_3"
+    ],
+    "expect": [
+      "0x00000117"
     ]
   },
   {
@@ -2928,13 +3612,16 @@
     "id": 78780293,
     "rel": "tou",
     "offsets": [
-      "0x32F94"
+      "0x2678C"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "glitzville",
       "chapter_3",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -2942,13 +3629,16 @@
     "id": 78780294,
     "rel": "tou",
     "offsets": [
-      "0x32FBC"
+      "0x267B4"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "glitzville",
       "chapter_3",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -2956,13 +3646,24 @@
     "id": 78780295,
     "rel": "tou",
     "offsets": [
-      "0x34328",
-      "0x378D8"
+      "0x27B50",
+      "0xEFE8",
+      "0x2B100"
     ],
     "vanilla_item": 77772026,
     "tags": [
       "glitzville",
       "chapter_3"
+    ],
+    "expect": [
+      "0x00000041",
+      "0x00000041",
+      "0x00000041"
+    ],
+    "files": [
+      "tou",
+      "tou3",
+      "tou"
     ]
   },
   {
@@ -2970,12 +3671,15 @@
     "id": 78780296,
     "rel": "tou",
     "offsets": [
-      "0x3857C"
+      "0x2BD14"
     ],
     "vanilla_item": 77772098,
     "tags": [
       "glitzville",
       "chapter_3"
+    ],
+    "expect": [
+      "0x00000083"
     ]
   },
   {
@@ -2983,12 +3687,15 @@
     "id": 78780297,
     "rel": "tou",
     "offsets": [
-      "0x3DCB0"
+      "0x31820"
     ],
     "vanilla_item": 77772050,
     "tags": [
       "glitzville",
       "chapter_3"
+    ],
+    "expect": [
+      "0x00000061"
     ]
   },
   {
@@ -2996,13 +3703,22 @@
     "id": 78780298,
     "rel": "tou",
     "offsets": [
-      "0x3BE30"
+      "0x2F834",
+      "0x161F4"
     ],
     "vanilla_item": 77772213,
     "tags": [
       "glitzville",
       "chapter_3",
       "partner"
+    ],
+    "expect": [
+      "0xFFFFFFDD",
+      "0xFFFFFFDD"
+    ],
+    "files": [
+      "tou",
+      "tou3"
     ]
   },
   {
@@ -3010,13 +3726,16 @@
     "id": 78780299,
     "rel": "tou",
     "offsets": [
-      "0x3F3DC"
+      "0x32F4C"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "glitzville",
       "chapter_3",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -3024,12 +3743,15 @@
     "id": 78780300,
     "rel": "usu",
     "offsets": [
-      "0xBC7C"
+      "0xBE8C"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "twilight_town",
       "chapter_4"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -3037,12 +3759,15 @@
     "id": 78780301,
     "rel": "usu",
     "offsets": [
-      "0xAEF8"
+      "0xB108"
     ],
     "vanilla_item": 77772133,
     "tags": [
       "twilight_town",
       "chapter_4"
+    ],
+    "expect": [
+      "0x000000B0"
     ]
   },
   {
@@ -3050,13 +3775,16 @@
     "id": 78780302,
     "rel": "usu",
     "offsets": [
-      "0xBC18"
+      "0xBE28"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "twilight_town",
       "chapter_4",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -3064,13 +3792,16 @@
     "id": 78780303,
     "rel": "usu",
     "offsets": [
-      "0xF8A8"
+      "0xFAB8"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "twilight_town",
       "chapter_4",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -3078,12 +3809,15 @@
     "id": 78780304,
     "rel": "usu",
     "offsets": [
-      "0xBEC0"
+      "0xC0D0"
     ],
     "vanilla_item": 77772192,
     "tags": [
       "twilight_town",
       "chapter_4"
+    ],
+    "expect": [
+      "0x00000043"
     ]
   },
   {
@@ -3091,13 +3825,16 @@
     "id": 78780305,
     "rel": "usu",
     "offsets": [
-      "0xA16C"
+      "0xA410"
     ],
     "vanilla_item": 77772208,
     "tags": [
       "twilight_town",
       "chapter_4",
       "partner"
+    ],
+    "expect": [
+      "0x00000006"
     ]
   },
   {
@@ -3105,12 +3842,15 @@
     "id": 78780306,
     "rel": "usu",
     "offsets": [
-      "0x16D88"
+      "0x16E20"
     ],
     "vanilla_item": 77772017,
     "tags": [
       "twilight_town",
       "chapter_4"
+    ],
+    "expect": [
+      "0x00000086"
     ]
   },
   {
@@ -3118,12 +3858,15 @@
     "id": 78780307,
     "rel": "usu",
     "offsets": [
-      "0x1690C"
+      "0x169A4"
     ],
     "vanilla_item": 77772042,
     "tags": [
       "twilight_town",
       "chapter_4"
+    ],
+    "expect": [
+      "0x00000112"
     ]
   },
   {
@@ -3131,12 +3874,15 @@
     "id": 78780308,
     "rel": "usu",
     "offsets": [
-      "0x16DD8"
+      "0x16E70"
     ],
     "vanilla_item": 77772099,
     "tags": [
       "twilight_town",
       "chapter_4"
+    ],
+    "expect": [
+      "0x000000A4"
     ]
   },
   {
@@ -3144,12 +3890,15 @@
     "id": 78780309,
     "rel": "usu",
     "offsets": [
-      "0x16DB0"
+      "0x16E48"
     ],
     "vanilla_item": 77772101,
     "tags": [
       "twilight_town",
       "chapter_4"
+    ],
+    "expect": [
+      "0x0000009C"
     ]
   },
   {
@@ -3157,13 +3906,16 @@
     "id": 78780310,
     "rel": "usu",
     "offsets": [
-      "0x15C10"
+      "0x15FA8"
     ],
     "vanilla_item": 77772108,
     "tags": [
       "twilight_town",
       "chapter_4",
       "shop"
+    ],
+    "expect": [
+      "0x00000097"
     ]
   },
   {
@@ -3171,12 +3923,15 @@
     "id": 78780311,
     "rel": "usu",
     "offsets": [
-      "0x16D60"
+      "0x16DF8"
     ],
     "vanilla_item": 77772108,
     "tags": [
       "twilight_town",
       "chapter_4"
+    ],
+    "expect": [
+      "0x00000097"
     ]
   },
   {
@@ -3184,13 +3939,16 @@
     "id": 78780312,
     "rel": "usu",
     "offsets": [
-      "0x15C00"
+      "0x15F98"
     ],
     "vanilla_item": 77772112,
     "tags": [
       "twilight_town",
       "chapter_4",
       "shop"
+    ],
+    "expect": [
+      "0x0000009B"
     ]
   },
   {
@@ -3198,13 +3956,16 @@
     "id": 78780313,
     "rel": "usu",
     "offsets": [
-      "0x15BF0"
+      "0x15F88"
     ],
     "vanilla_item": 77772175,
     "tags": [
       "twilight_town",
       "chapter_4",
       "shop"
+    ],
+    "expect": [
+      "0x000000B1"
     ]
   },
   {
@@ -3212,13 +3973,16 @@
     "id": 78780314,
     "rel": "usu",
     "offsets": [
-      "0x16D38"
+      "0x16DD0"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "twilight_town",
       "chapter_4",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -3226,13 +3990,16 @@
     "id": 78780315,
     "rel": "usu",
     "offsets": [
-      "0x15BF8"
+      "0x15F90"
     ],
     "vanilla_item": 77772182,
     "tags": [
       "twilight_town",
       "chapter_4",
       "shop"
+    ],
+    "expect": [
+      "0x0000008C"
     ]
   },
   {
@@ -3240,13 +4007,16 @@
     "id": 78780316,
     "rel": "usu",
     "offsets": [
-      "0x15C08"
+      "0x15FA0"
     ],
     "vanilla_item": 77772191,
     "tags": [
       "twilight_town",
       "chapter_4",
       "shop"
+    ],
+    "expect": [
+      "0x00000095"
     ]
   },
   {
@@ -3254,13 +4024,16 @@
     "id": 78780317,
     "rel": "usu",
     "offsets": [
-      "0x15BE8"
+      "0x15F80"
     ],
     "vanilla_item": 77772196,
     "tags": [
       "twilight_town",
       "chapter_4",
       "shop"
+    ],
+    "expect": [
+      "0x00000081"
     ]
   },
   {
@@ -3268,12 +4041,15 @@
     "id": 78780318,
     "rel": "usu",
     "offsets": [
-      "0x162E8"
+      "0x16680"
     ],
     "vanilla_item": 77772200,
     "tags": [
       "twilight_town",
       "chapter_4"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -3281,12 +4057,15 @@
     "id": 78780319,
     "rel": "gra",
     "offsets": [
-      "0x4A38"
+      "0x352C"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "twilight_town",
       "chapter_4"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -3294,12 +4073,15 @@
     "id": 78780320,
     "rel": "gra",
     "offsets": [
-      "0x4A60"
+      "0x3554"
     ],
     "vanilla_item": 77772010,
     "tags": [
       "twilight_town",
       "chapter_4"
+    ],
+    "expect": [
+      "0x00000023"
     ]
   },
   {
@@ -3307,12 +4089,15 @@
     "id": 78780321,
     "rel": "gra",
     "offsets": [
-      "0x4EB4"
+      "0x39AC"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "twilight_town",
       "chapter_4"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -3320,12 +4105,15 @@
     "id": 78780322,
     "rel": "gra",
     "offsets": [
-      "0x4DEC"
+      "0x38E4"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "twilight_town",
       "chapter_4"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -3333,12 +4121,15 @@
     "id": 78780323,
     "rel": "gra",
     "offsets": [
-      "0x4E8C"
+      "0x3984"
     ],
     "vanilla_item": 77772191,
     "tags": [
       "twilight_town",
       "chapter_4"
+    ],
+    "expect": [
+      "0x00000095"
     ]
   },
   {
@@ -3346,12 +4137,15 @@
     "id": 78780324,
     "rel": "gra",
     "offsets": [
-      "0x53C8"
+      "0x3EC0"
     ],
     "vanilla_item": 77772165,
     "tags": [
       "twilight_town",
       "chapter_4"
+    ],
+    "expect": [
+      "0x00000015"
     ]
   },
   {
@@ -3359,13 +4153,16 @@
     "id": 78780325,
     "rel": "gra",
     "offsets": [
-      "0x5358"
+      "0x3E50"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "twilight_trail",
       "chapter_4",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -3373,13 +4170,16 @@
     "id": 78780326,
     "rel": "gra",
     "offsets": [
-      "0x5380"
+      "0x3E78"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "twilight_trail",
       "chapter_4",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -3387,12 +4187,15 @@
     "id": 78780327,
     "rel": "gra",
     "offsets": [
-      "0x559C"
+      "0x4094"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "twilight_trail",
       "chapter_4"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -3400,12 +4203,15 @@
     "id": 78780328,
     "rel": "gra",
     "offsets": [
-      "0x55C4"
+      "0x40BC"
     ],
     "vanilla_item": 77772051,
     "tags": [
       "twilight_trail",
       "chapter_4"
+    ],
+    "expect": [
+      "0x00000085"
     ]
   },
   {
@@ -3413,12 +4219,15 @@
     "id": 78780329,
     "rel": "gra",
     "offsets": [
-      "0x5D2C"
+      "0x4824"
     ],
     "vanilla_item": 77772081,
     "tags": [
       "twilight_trail",
       "chapter_4"
+    ],
+    "expect": [
+      "0x000000F9"
     ]
   },
   {
@@ -3426,12 +4235,15 @@
     "id": 78780330,
     "rel": "gra",
     "offsets": [
-      "0x6C74"
+      "0x576C"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "twilight_trail",
       "chapter_4"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -3439,13 +4251,16 @@
     "id": 78780331,
     "rel": "gra",
     "offsets": [
-      "0x6C9C"
+      "0x5794"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "twilight_trail",
       "chapter_4",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -3453,12 +4268,15 @@
     "id": 78780332,
     "rel": "gra",
     "offsets": [
-      "0x7D80"
+      "0x6878"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "twilight_trail",
       "chapter_4"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -3466,13 +4284,16 @@
     "id": 78780333,
     "rel": "gra",
     "offsets": [
-      "0x7C7C"
+      "0x6774"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "twilight_trail",
       "chapter_4",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -3480,12 +4301,15 @@
     "id": 78780434,
     "rel": "jin",
     "offsets": [
-      "0xD7A8"
+      "0x9F88"
     ],
     "vanilla_item": 77772111,
     "tags": [
       "creepy_steeple",
       "chapter_4"
+    ],
+    "expect": [
+      "0x00000146"
     ]
   },
   {
@@ -3493,12 +4317,15 @@
     "id": 78780435,
     "rel": "jin",
     "offsets": [
-      "0xD938"
+      "0xA118"
     ],
     "vanilla_item": 77772180,
     "tags": [
       "creepy_steeple",
       "chapter_4"
+    ],
+    "expect": [
+      "0x00000016"
     ]
   },
   {
@@ -3506,12 +4333,15 @@
     "id": 78780436,
     "rel": "jin",
     "offsets": [
-      "0xE104"
+      "0xA8E4"
     ],
     "vanilla_item": 77772077,
     "tags": [
       "creepy_steeple",
       "chapter_4"
+    ],
+    "expect": [
+      "0x000000A9"
     ]
   },
   {
@@ -3519,13 +4349,17 @@
     "id": 78780437,
     "rel": "jin",
     "offsets": [
-      "0xF5B8",
-      "0x104F8"
+      "0xBD98",
+      "0xCD00"
     ],
     "vanilla_item": 77772158,
     "tags": [
       "creepy_steeple",
       "star"
+    ],
+    "expect": [
+      "0x00000075",
+      "0x00000075"
     ]
   },
   {
@@ -3533,13 +4367,16 @@
     "id": 78780805,
     "rel": "jin",
     "offsets": [
-      "0xEC80"
+      "0xB460"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "creepy_steeple",
       "chapter_4",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -3547,12 +4384,15 @@
     "id": 78780438,
     "rel": "jin",
     "offsets": [
-      "0x11C88"
+      "0xE498"
     ],
     "vanilla_item": 77772037,
     "tags": [
       "creepy_steeple",
       "chapter_4"
+    ],
+    "expect": [
+      "0x0000003C"
     ]
   },
   {
@@ -3560,12 +4400,15 @@
     "id": 78780439,
     "rel": "jin",
     "offsets": [
-      "0x11D10"
+      "0xE520"
     ],
     "vanilla_item": 77772097,
     "tags": [
       "creepy_steeple",
       "chapter_4"
+    ],
+    "expect": [
+      "0x000000FD"
     ]
   },
   {
@@ -3573,13 +4416,16 @@
     "id": 78780440,
     "rel": "jin",
     "offsets": [
-      "0x11DD8"
+      "0xE5E8"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "creepy_steeple",
       "chapter_4",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -3587,13 +4433,16 @@
     "id": 78780441,
     "rel": "jin",
     "offsets": [
-      "0x11E40"
+      "0xE650"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "creepy_steeple",
       "chapter_4",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -3601,12 +4450,15 @@
     "id": 78780442,
     "rel": "jin",
     "offsets": [
-      "0x120A8"
+      "0xE8B8"
     ],
     "vanilla_item": 77772062,
     "tags": [
       "creepy_steeple",
       "chapter_4"
+    ],
+    "expect": [
+      "0x00000119"
     ]
   },
   {
@@ -3614,13 +4466,16 @@
     "id": 78780443,
     "rel": "jin",
     "offsets": [
-      "0x131B4"
+      "0xF9E0"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "creepy_steeple",
       "chapter_4",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -3628,14 +4483,19 @@
     "id": 78780444,
     "rel": "jin",
     "offsets": [
-      "0x12F6C",
-      "0x12F90",
-      "0x12FB4"
+      "0xF7A4",
+      "0xF7C8",
+      "0xF7EC"
     ],
     "vanilla_item": 77772204,
     "tags": [
       "creepy_steeple",
       "chapter_4"
+    ],
+    "expect": [
+      "0x00000079",
+      "0x00000079",
+      "0x00000096"
     ]
   },
   {
@@ -3643,12 +4503,15 @@
     "id": 78780445,
     "rel": "jin",
     "offsets": [
-      "0x13E38"
+      "0x10668"
     ],
     "vanilla_item": 77772118,
     "tags": [
       "creepy_steeple",
       "chapter_4"
+    ],
+    "expect": [
+      "0x00000093"
     ]
   },
   {
@@ -3656,12 +4519,15 @@
     "id": 78780446,
     "rel": "jin",
     "offsets": [
-      "0x13DB0"
+      "0x105E0"
     ],
     "vanilla_item": 77772142,
     "tags": [
       "creepy_steeple",
       "chapter_4"
+    ],
+    "expect": [
+      "0x00000104"
     ]
   },
   {
@@ -3669,13 +4535,16 @@
     "id": 78780447,
     "rel": "jin",
     "offsets": [
-      "0x14050"
+      "0x1089C"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "creepy_steeple",
       "chapter_4",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -3683,12 +4552,15 @@
     "id": 78780448,
     "rel": "jin",
     "offsets": [
-      "0x13798"
+      "0xFFC8"
     ],
     "vanilla_item": 77772180,
     "tags": [
       "creepy_steeple",
       "chapter_4"
+    ],
+    "expect": [
+      "0x00000017"
     ]
   },
   {
@@ -3696,12 +4568,15 @@
     "id": 78780449,
     "rel": "jin",
     "offsets": [
-      "0x13674"
+      "0xFEA4"
     ],
     "vanilla_item": 77772194,
     "tags": [
       "creepy_steeple",
       "chapter_4"
+    ],
+    "expect": [
+      "0x00000044"
     ]
   },
   {
@@ -3709,13 +4584,16 @@
     "id": 78780450,
     "rel": "jin",
     "offsets": [
-      "0x14244"
+      "0x10A94"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "creepy_steeple",
       "chapter_4",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -3723,12 +4601,15 @@
     "id": 78780451,
     "rel": "jin",
     "offsets": [
-      "0x14DB8"
+      "0x11608"
     ],
     "vanilla_item": 77772198,
     "tags": [
       "creepy_steeple",
       "chapter_4"
+    ],
+    "expect": [
+      "0x000000F3"
     ]
   },
   {
@@ -3736,13 +4617,16 @@
     "id": 78780452,
     "rel": "jin",
     "offsets": [
-      "0x15060"
+      "0x118B0"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "creepy_steeple",
       "chapter_4",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -3750,13 +4634,16 @@
     "id": 78780453,
     "rel": "muj",
     "offsets": [
-      "0x1E758"
+      "0x16678"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "keelhaul_key",
       "chapter_5",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -3764,12 +4651,15 @@
     "id": 78780454,
     "rel": "muj",
     "offsets": [
-      "0x160B0"
+      "0x2FD48"
     ],
     "vanilla_item": 77772212,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x000000A5"
     ]
   },
   {
@@ -3777,12 +4667,15 @@
     "id": 78780455,
     "rel": "muj",
     "offsets": [
-      "0x160C4"
+      "0x2FD4C"
     ],
     "vanilla_item": 77772212,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x000000A5"
     ]
   },
   {
@@ -3790,12 +4683,15 @@
     "id": 78780456,
     "rel": "muj",
     "offsets": [
-      "0x160D8"
+      "0x2FD50"
     ],
     "vanilla_item": 77772212,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x000000A5"
     ]
   },
   {
@@ -3803,12 +4699,15 @@
     "id": 78780457,
     "rel": "muj",
     "offsets": [
-      "0x160EC"
+      "0x2FD54"
     ],
     "vanilla_item": 77772212,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x000000A5"
     ]
   },
   {
@@ -3816,12 +4715,15 @@
     "id": 78780458,
     "rel": "muj",
     "offsets": [
-      "0x16104"
+      "0x2FD58"
     ],
     "vanilla_item": 77772212,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x000000A5"
     ]
   },
   {
@@ -3829,12 +4731,15 @@
     "id": 78780459,
     "rel": "muj",
     "offsets": [
-      "0x16118"
+      "0x2FD5C"
     ],
     "vanilla_item": 77772212,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x000000A5"
     ]
   },
   {
@@ -3842,12 +4747,15 @@
     "id": 78780460,
     "rel": "muj",
     "offsets": [
-      "0x1612C"
+      "0x2FD60"
     ],
     "vanilla_item": 77772212,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x000000A5"
     ]
   },
   {
@@ -3855,12 +4763,15 @@
     "id": 78780806,
     "rel": "muj",
     "offsets": [
-      "0x16144"
+      "0x2FD64"
     ],
     "vanilla_item": 77772212,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x000000A5"
     ]
   },
   {
@@ -3868,12 +4779,15 @@
     "id": 78780461,
     "rel": "muj",
     "offsets": [
-      "0x1FA7C"
+      "0x180E8"
     ],
     "vanilla_item": 77772030,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x00000046"
     ]
   },
   {
@@ -3881,13 +4795,16 @@
     "id": 78780462,
     "rel": "muj",
     "offsets": [
-      "0x21C20"
+      "0x19DB4"
     ],
     "vanilla_item": 77772059,
     "tags": [
       "keelhaul_key",
       "chapter_5",
       "shop"
+    ],
+    "expect": [
+      "0x00000084"
     ]
   },
   {
@@ -3895,13 +4812,16 @@
     "id": 78780463,
     "rel": "muj",
     "offsets": [
-      "0x21C30"
+      "0x19DC4"
     ],
     "vanilla_item": 77772068,
     "tags": [
       "keelhaul_key",
       "chapter_5",
       "shop"
+    ],
+    "expect": [
+      "0x000000A2"
     ]
   },
   {
@@ -3909,13 +4829,16 @@
     "id": 78780464,
     "rel": "muj",
     "offsets": [
-      "0x21C38"
+      "0x19DCC"
     ],
     "vanilla_item": 77772088,
     "tags": [
       "keelhaul_key",
       "chapter_5",
       "shop"
+    ],
+    "expect": [
+      "0x0000009A"
     ]
   },
   {
@@ -3923,13 +4846,16 @@
     "id": 78780465,
     "rel": "muj",
     "offsets": [
-      "0x21C18"
+      "0x19DAC"
     ],
     "vanilla_item": 77772098,
     "tags": [
       "keelhaul_key",
       "chapter_5",
       "shop"
+    ],
+    "expect": [
+      "0x00000083"
     ]
   },
   {
@@ -3937,13 +4863,16 @@
     "id": 78780466,
     "rel": "muj",
     "offsets": [
-      "0x21C28"
+      "0x19DBC"
     ],
     "vanilla_item": 77772169,
     "tags": [
       "keelhaul_key",
       "chapter_5",
       "shop"
+    ],
+    "expect": [
+      "0x0000008A"
     ]
   },
   {
@@ -3951,13 +4880,16 @@
     "id": 78780467,
     "rel": "muj",
     "offsets": [
-      "0x24210"
+      "0x1C3A4"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "keelhaul_key",
       "chapter_5",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -3965,13 +4897,16 @@
     "id": 78780468,
     "rel": "muj",
     "offsets": [
-      "0x24238"
+      "0x1C3CC"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "keelhaul_key",
       "chapter_5",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -3979,13 +4914,16 @@
     "id": 78780469,
     "rel": "muj",
     "offsets": [
-      "0x21C40"
+      "0x19DD4"
     ],
     "vanilla_item": 77772191,
     "tags": [
       "keelhaul_key",
       "chapter_5",
       "shop"
+    ],
+    "expect": [
+      "0x00000095"
     ]
   },
   {
@@ -3993,12 +4931,15 @@
     "id": 78780470,
     "rel": "muj",
     "offsets": [
-      "0x256D4"
+      "0x1D834"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -4006,12 +4947,15 @@
     "id": 78780471,
     "rel": "muj",
     "offsets": [
-      "0x25A54"
+      "0x1DBA8"
     ],
     "vanilla_item": 77772038,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x0000008F"
     ]
   },
   {
@@ -4019,12 +4963,15 @@
     "id": 78780472,
     "rel": "muj",
     "offsets": [
-      "0x25A2C"
+      "0x1DB80"
     ],
     "vanilla_item": 77772086,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x000000FB"
     ]
   },
   {
@@ -4032,12 +4979,15 @@
     "id": 78780473,
     "rel": "muj",
     "offsets": [
-      "0x25684"
+      "0x1D7E4"
     ],
     "vanilla_item": 77772103,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x000000AA"
     ]
   },
   {
@@ -4045,13 +4995,16 @@
     "id": 78780474,
     "rel": "muj",
     "offsets": [
-      "0x25724"
+      "0x1D884"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "keelhaul_key",
       "chapter_5",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -4059,12 +5012,15 @@
     "id": 78780475,
     "rel": "muj",
     "offsets": [
-      "0x262B4"
+      "0x1E404"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -4072,12 +5028,15 @@
     "id": 78780476,
     "rel": "muj",
     "offsets": [
-      "0x2628C"
+      "0x1E3DC"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -4085,12 +5044,15 @@
     "id": 78780477,
     "rel": "muj",
     "offsets": [
-      "0x26108"
+      "0x1E258"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -4098,12 +5060,15 @@
     "id": 78780478,
     "rel": "muj",
     "offsets": [
-      "0x26350"
+      "0x1E4A0"
     ],
     "vanilla_item": 77772101,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x0000009C"
     ]
   },
   {
@@ -4111,12 +5076,15 @@
     "id": 78780479,
     "rel": "muj",
     "offsets": [
-      "0x260B8"
+      "0x1E208"
     ],
     "vanilla_item": 77772115,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x00000092"
     ]
   },
   {
@@ -4124,13 +5092,16 @@
     "id": 78780480,
     "rel": "muj",
     "offsets": [
-      "0x26304"
+      "0x1E454"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "keelhaul_key",
       "chapter_5",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -4138,13 +5109,16 @@
     "id": 78780481,
     "rel": "muj",
     "offsets": [
-      "0x2636C"
+      "0x1E4BC"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "keelhaul_key",
       "chapter_5",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -4152,12 +5126,15 @@
     "id": 78780482,
     "rel": "muj",
     "offsets": [
-      "0x26328"
+      "0x1E478"
     ],
     "vanilla_item": 77772196,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x00000081"
     ]
   },
   {
@@ -4165,12 +5142,15 @@
     "id": 78780483,
     "rel": "muj",
     "offsets": [
-      "0x2756C"
+      "0x1F790"
     ],
     "vanilla_item": 77772033,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x000000A6"
     ]
   },
   {
@@ -4178,12 +5158,15 @@
     "id": 78780484,
     "rel": "muj",
     "offsets": [
-      "0x27768"
+      "0x1F978"
     ],
     "vanilla_item": 77772033,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x000000A6"
     ]
   },
   {
@@ -4191,12 +5174,15 @@
     "id": 78780485,
     "rel": "muj",
     "offsets": [
-      "0x278E0"
+      "0x1FAE0"
     ],
     "vanilla_item": 77772096,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x0000011B"
     ]
   },
   {
@@ -4204,12 +5190,15 @@
     "id": 78780486,
     "rel": "muj",
     "offsets": [
-      "0x27908"
+      "0x1FB08"
     ],
     "vanilla_item": 77772099,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x000000A4"
     ]
   },
   {
@@ -4217,13 +5206,16 @@
     "id": 78780487,
     "rel": "muj",
     "offsets": [
-      "0x2793C"
+      "0x1FB3C"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "keelhaul_key",
       "chapter_5",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -4231,13 +5223,16 @@
     "id": 78780488,
     "rel": "muj",
     "offsets": [
-      "0x27DFC"
+      "0x200B8"
     ],
     "vanilla_item": 77772016,
     "tags": [
       "keelhaul_key",
       "chapter_5",
       "partner"
+    ],
+    "expect": [
+      "0x0003005B"
     ]
   },
   {
@@ -4245,12 +5240,15 @@
     "id": 78780489,
     "rel": "muj",
     "offsets": [
-      "0x284CC"
+      "0x20794"
     ],
     "vanilla_item": 77772168,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x00000047"
     ]
   },
   {
@@ -4258,12 +5256,15 @@
     "id": 78780490,
     "rel": "muj",
     "offsets": [
-      "0x2AEA0"
+      "0x2315C"
     ],
     "vanilla_item": 77772175,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x000000B1"
     ]
   },
   {
@@ -4271,13 +5272,16 @@
     "id": 78780491,
     "rel": "muj",
     "offsets": [
-      "0x2B1D4"
+      "0x23490"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "keelhaul_key",
       "chapter_5",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -4285,12 +5289,15 @@
     "id": 78780492,
     "rel": "muj",
     "offsets": [
-      "0x2B144"
+      "0x23400"
     ],
     "vanilla_item": 77772211,
     "tags": [
       "keelhaul_key",
       "chapter_5"
+    ],
+    "expect": [
+      "0x00000049"
     ]
   },
   {
@@ -4298,12 +5305,15 @@
     "id": 78780493,
     "rel": "dou",
     "offsets": [
-      "0x717C"
+      "0x5614"
     ],
     "vanilla_item": 77772159,
     "tags": [
       "pirates_grotto",
       "chapter_5"
+    ],
+    "expect": [
+      "0x00000089"
     ]
   },
   {
@@ -4311,12 +5321,15 @@
     "id": 78780494,
     "rel": "dou",
     "offsets": [
-      "0x7DC8"
+      "0x6260"
     ],
     "vanilla_item": 77772071,
     "tags": [
       "pirates_grotto",
       "chapter_5"
+    ],
+    "expect": [
+      "0x00000048"
     ]
   },
   {
@@ -4324,13 +5337,16 @@
     "id": 78780495,
     "rel": "dou",
     "offsets": [
-      "0x7E24"
+      "0x62BC"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "pirates_grotto",
       "chapter_5",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -4338,13 +5354,16 @@
     "id": 78780496,
     "rel": "dou",
     "offsets": [
-      "0x7DF0"
+      "0x6288"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "pirates_grotto",
       "chapter_5",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -4352,13 +5371,16 @@
     "id": 78780497,
     "rel": "dou",
     "offsets": [
-      "0x8C84"
+      "0x711C"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "pirates_grotto",
       "chapter_5",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -4366,12 +5388,15 @@
     "id": 78780498,
     "rel": "dou",
     "offsets": [
-      "0xAA2C"
+      "0x8EC4"
     ],
     "vanilla_item": 77772080,
     "tags": [
       "pirates_grotto",
       "chapter_5"
+    ],
+    "expect": [
+      "0x00000014"
     ]
   },
   {
@@ -4379,13 +5404,16 @@
     "id": 78780499,
     "rel": "dou",
     "offsets": [
-      "0xAA9C"
+      "0x8F34"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "pirates_grotto",
       "chapter_5",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -4393,13 +5421,16 @@
     "id": 78780500,
     "rel": "dou",
     "offsets": [
-      "0xAA54"
+      "0x8EEC"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "pirates_grotto",
       "chapter_5",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -4407,12 +5438,15 @@
     "id": 78780501,
     "rel": "dou",
     "offsets": [
-      "0xB370"
+      "0x9808"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "pirates_grotto",
       "chapter_5"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -4420,12 +5454,15 @@
     "id": 78780502,
     "rel": "dou",
     "offsets": [
-      "0xB04C"
+      "0x94E4"
     ],
     "vanilla_item": 77772043,
     "tags": [
       "pirates_grotto",
       "chapter_5"
+    ],
+    "expect": [
+      "0x00000113"
     ]
   },
   {
@@ -4433,13 +5470,16 @@
     "id": 78780503,
     "rel": "dou",
     "offsets": [
-      "0xB34C"
+      "0x97E4"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "pirates_grotto",
       "chapter_5",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -4447,13 +5487,16 @@
     "id": 78780504,
     "rel": "dou",
     "offsets": [
-      "0xB598"
+      "0x9A30"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "pirates_grotto",
       "chapter_5",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -4461,13 +5504,17 @@
     "id": 78780505,
     "rel": "dou",
     "offsets": [
-      "0xC464",
-      "0xB64C"
+      "0xA4F4",
+      "0x9AE4"
     ],
     "vanilla_item": 77772011,
     "tags": [
       "pirates_grotto",
       "chapter_5"
+    ],
+    "expect": [
+      "0x00000024",
+      "0x00000024"
     ]
   },
   {
@@ -4475,12 +5522,15 @@
     "id": 78780506,
     "rel": "dou",
     "offsets": [
-      "0xBE8C"
+      "0xA318"
     ],
     "vanilla_item": 77772015,
     "tags": [
       "pirates_grotto",
       "chapter_5"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -4488,12 +5538,15 @@
     "id": 78780507,
     "rel": "dou",
     "offsets": [
-      "0xC408"
+      "0xA498"
     ],
     "vanilla_item": 77772126,
     "tags": [
       "pirates_grotto",
       "chapter_5"
+    ],
+    "expect": [
+      "0x0000010E"
     ]
   },
   {
@@ -4501,12 +5554,15 @@
     "id": 78780508,
     "rel": "dou",
     "offsets": [
-      "0xD858"
+      "0xB8E8"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "pirates_grotto",
       "chapter_5"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -4514,13 +5570,16 @@
     "id": 78780509,
     "rel": "dou",
     "offsets": [
-      "0xD834"
+      "0xB8C4"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "pirates_grotto",
       "chapter_5",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -4528,13 +5587,16 @@
     "id": 78780510,
     "rel": "dou",
     "offsets": [
-      "0xEBCC"
+      "0xCC5C"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "pirates_grotto",
       "chapter_5",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -4542,12 +5604,15 @@
     "id": 78780511,
     "rel": "muj",
     "offsets": [
-      "0x2F694"
+      "0x27954"
     ],
     "vanilla_item": 77772160,
     "tags": [
       "pirates_grotto",
       "star"
+    ],
+    "expect": [
+      "0x00000076"
     ]
   },
   {
@@ -4555,12 +5620,15 @@
     "id": 78780512,
     "rel": "rsh",
     "offsets": [
-      "0x18E48"
+      "0x16AA8"
     ],
     "vanilla_item": 77772007,
     "tags": [
       "excess_express",
       "chapter_6"
+    ],
+    "expect": [
+      "0x0000004D"
     ]
   },
   {
@@ -4568,14 +5636,18 @@
     "id": 78780513,
     "rel": "rsh",
     "offsets": [
-      "0x19330",
-      "0x19358"
+      "0x171AC",
+      "0x171D4"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "excess_express",
       "chapter_6",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D",
+      "0x0000007D"
     ]
   },
   {
@@ -4583,12 +5655,15 @@
     "id": 78780514,
     "rel": "rsh",
     "offsets": [
-      "0x1A848"
+      "0x188F8"
     ],
     "vanilla_item": 77772207,
     "tags": [
       "excess_express",
       "chapter_6"
+    ],
+    "expect": [
+      "0x00000050"
     ]
   },
   {
@@ -4596,13 +5671,21 @@
     "id": 78780515,
     "rel": "rsh",
     "offsets": [
-      "0x1A094",
-      "0x6F84"
+      "0x181FC",
+      "0x6D58"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "excess_express",
       "chapter_6"
+    ],
+    "expect": [
+      "0x00000000",
+      "0x00000000"
+    ],
+    "files": [
+      "rsh",
+      "pik"
     ]
   },
   {
@@ -4610,12 +5693,15 @@
     "id": 78780516,
     "rel": "rsh",
     "offsets": [
-      "0x1CA20"
+      "0x1ABB0"
     ],
     "vanilla_item": 77772012,
     "tags": [
       "excess_express",
       "chapter_6"
+    ],
+    "expect": [
+      "0x0000004F"
     ]
   },
   {
@@ -4623,12 +5709,15 @@
     "id": 78780517,
     "rel": "rsh",
     "offsets": [
-      "0x1DE04"
+      "0x1BF94"
     ],
     "vanilla_item": 77772018,
     "tags": [
       "excess_express",
       "chapter_6"
+    ],
+    "expect": [
+      "0x00000051"
     ]
   },
   {
@@ -4636,12 +5725,15 @@
     "id": 78780518,
     "rel": "rsh",
     "offsets": [
-      "0x1EAA4"
+      "0x1CC34"
     ],
     "vanilla_item": 77772049,
     "tags": [
       "excess_express",
       "chapter_6"
+    ],
+    "expect": [
+      "0x00000098"
     ]
   },
   {
@@ -4649,12 +5741,15 @@
     "id": 78780519,
     "rel": "rsh",
     "offsets": [
-      "0x1BD4C"
+      "0x19B5C"
     ],
     "vanilla_item": 77772069,
     "tags": [
       "excess_express",
       "chapter_6"
+    ],
+    "expect": [
+      "0x0000004A"
     ]
   },
   {
@@ -4662,12 +5757,15 @@
     "id": 78780520,
     "rel": "rsh",
     "offsets": [
-      "0x1DE4C"
+      "0x1BFDC"
     ],
     "vanilla_item": 77772074,
     "tags": [
       "excess_express",
       "chapter_6"
+    ],
+    "expect": [
+      "0x0000004B"
     ]
   },
   {
@@ -4675,12 +5773,15 @@
     "id": 78780521,
     "rel": "rsh",
     "offsets": [
-      "0x1DE94"
+      "0x1C024"
     ],
     "vanilla_item": 77772161,
     "tags": [
       "excess_express",
       "chapter_6"
+    ],
+    "expect": [
+      "0x0000004C"
     ]
   },
   {
@@ -4688,13 +5789,16 @@
     "id": 78780522,
     "rel": "rsh",
     "offsets": [
-      "0x1ED80"
+      "0x1CE90"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "excess_express",
       "chapter_6",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -4702,13 +5806,16 @@
     "id": 78780523,
     "rel": "rsh",
     "offsets": [
-      "0x1ED60"
+      "0x1CE70"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "excess_express",
       "chapter_6",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -4716,13 +5823,16 @@
     "id": 78780524,
     "rel": "rsh",
     "offsets": [
-      "0x23780"
+      "0x218EC"
     ],
     "vanilla_item": 77772017,
     "tags": [
       "excess_express",
       "chapter_6",
       "shop"
+    ],
+    "expect": [
+      "0x00000086"
     ]
   },
   {
@@ -4730,13 +5840,16 @@
     "id": 78780525,
     "rel": "rsh",
     "offsets": [
-      "0x23790"
+      "0x218FC"
     ],
     "vanilla_item": 77772112,
     "tags": [
       "excess_express",
       "chapter_6",
       "shop"
+    ],
+    "expect": [
+      "0x0000009B"
     ]
   },
   {
@@ -4744,13 +5857,16 @@
     "id": 78780526,
     "rel": "rsh",
     "offsets": [
-      "0x23778"
+      "0x218E4"
     ],
     "vanilla_item": 77772121,
     "tags": [
       "excess_express",
       "chapter_6",
       "shop"
+    ],
+    "expect": [
+      "0x000000A3"
     ]
   },
   {
@@ -4758,13 +5874,16 @@
     "id": 78780527,
     "rel": "rsh",
     "offsets": [
-      "0x212C0"
+      "0x1F1A8"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "excess_express",
       "chapter_6",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -4772,13 +5891,16 @@
     "id": 78780528,
     "rel": "rsh",
     "offsets": [
-      "0x21AA0"
+      "0x1FC9C"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "excess_express",
       "chapter_6",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -4786,13 +5908,16 @@
     "id": 78780529,
     "rel": "rsh",
     "offsets": [
-      "0x23798"
+      "0x21904"
     ],
     "vanilla_item": 77772191,
     "tags": [
       "excess_express",
       "chapter_6",
       "shop"
+    ],
+    "expect": [
+      "0x00000095"
     ]
   },
   {
@@ -4800,13 +5925,16 @@
     "id": 78780530,
     "rel": "rsh",
     "offsets": [
-      "0x23788"
+      "0x218F4"
     ],
     "vanilla_item": 77772193,
     "tags": [
       "excess_express",
       "chapter_6",
       "shop"
+    ],
+    "expect": [
+      "0x00000099"
     ]
   },
   {
@@ -4814,13 +5942,16 @@
     "id": 78780531,
     "rel": "rsh",
     "offsets": [
-      "0x23770"
+      "0x218DC"
     ],
     "vanilla_item": 77772196,
     "tags": [
       "excess_express",
       "chapter_6",
       "shop"
+    ],
+    "expect": [
+      "0x00000081"
     ]
   },
   {
@@ -4828,12 +5959,15 @@
     "id": 78780532,
     "rel": "rsh",
     "offsets": [
-      "0x26B38"
+      "0x24F64"
     ],
     "vanilla_item": 77772120,
     "tags": [
       "excess_express",
       "chapter_6"
+    ],
+    "expect": [
+      "0x00000094"
     ]
   },
   {
@@ -4841,13 +5975,16 @@
     "id": 78780533,
     "rel": "rsh",
     "offsets": [
-      "0x27AE4"
+      "0x25E38"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "excess_express",
       "chapter_6",
       "shine"
+    ],
+    "expect": [
+      "0x00000057"
     ]
   },
   {
@@ -4855,13 +5992,16 @@
     "id": 78780534,
     "rel": "rsh",
     "offsets": [
-      "0x283C0"
+      "0x26660"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "excess_express",
       "chapter_6",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -4869,12 +6009,15 @@
     "id": 78780535,
     "rel": "rsh",
     "offsets": [
-      "0x2ADAC"
+      "0x28E54"
     ],
     "vanilla_item": 77772153,
     "tags": [
       "excess_express",
       "chapter_6"
+    ],
+    "expect": [
+      "0x0000004E"
     ]
   },
   {
@@ -4888,6 +6031,9 @@
     "tags": [
       "riverside",
       "chapter_6"
+    ],
+    "expect": [
+      "0x00000018"
     ]
   },
   {
@@ -4895,13 +6041,17 @@
     "id": 78780537,
     "rel": "eki",
     "offsets": [
-      "0xCA40",
-      "0xC894"
+      "0xBD78",
+      "0xBBCC"
     ],
     "vanilla_item": 77772032,
     "tags": [
       "riverside",
       "chapter_6"
+    ],
+    "expect": [
+      "0x0000012C",
+      "0x0000012C"
     ]
   },
   {
@@ -4909,13 +6059,16 @@
     "id": 78780538,
     "rel": "eki",
     "offsets": [
-      "0xD6C8"
+      "0xCA00"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "riverside",
       "chapter_6",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -4923,12 +6076,15 @@
     "id": 78780539,
     "rel": "eki",
     "offsets": [
-      "0xD68C"
+      "0xC9C4"
     ],
     "vanilla_item": 77772179,
     "tags": [
       "riverside",
       "chapter_6"
+    ],
+    "expect": [
+      "0x00000019"
     ]
   },
   {
@@ -4936,12 +6092,15 @@
     "id": 78780540,
     "rel": "eki",
     "offsets": [
-      "0xDCA4"
+      "0xCFDC"
     ],
     "vanilla_item": 77772094,
     "tags": [
       "riverside",
       "chapter_6"
+    ],
+    "expect": [
+      "0x00000116"
     ]
   },
   {
@@ -4949,13 +6108,16 @@
     "id": 78780541,
     "rel": "eki",
     "offsets": [
-      "0xDCD8"
+      "0xD010"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "riverside",
       "chapter_6",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -4963,12 +6125,15 @@
     "id": 78780542,
     "rel": "eki",
     "offsets": [
-      "0xDD20"
+      "0xD058"
     ],
     "vanilla_item": 77772196,
     "tags": [
       "riverside",
       "chapter_6"
+    ],
+    "expect": [
+      "0x00000081"
     ]
   },
   {
@@ -4976,12 +6141,15 @@
     "id": 78780543,
     "rel": "eki",
     "offsets": [
-      "0xE628"
+      "0xD960"
     ],
     "vanilla_item": 77772049,
     "tags": [
       "riverside",
       "chapter_6"
+    ],
+    "expect": [
+      "0x00000098"
     ]
   },
   {
@@ -4989,12 +6157,15 @@
     "id": 78780544,
     "rel": "eki",
     "offsets": [
-      "0xE650"
+      "0xD988"
     ],
     "vanilla_item": 77772128,
     "tags": [
       "riverside",
       "chapter_6"
+    ],
+    "expect": [
+      "0x00000106"
     ]
   },
   {
@@ -5002,13 +6173,17 @@
     "id": 78780545,
     "rel": "eki",
     "offsets": [
-      "0xEB7C",
-      "0xEA28"
+      "0xDE9C",
+      "0xDD48"
     ],
     "vanilla_item": 77772052,
     "tags": [
       "riverside",
       "chapter_6"
+    ],
+    "expect": [
+      "0x0000001A",
+      "0x0000001A"
     ]
   },
   {
@@ -5016,12 +6191,15 @@
     "id": 78780546,
     "rel": "eki",
     "offsets": [
-      "0xE990"
+      "0xDCB0"
     ],
     "vanilla_item": 77772202,
     "tags": [
       "riverside",
       "chapter_6"
+    ],
+    "expect": [
+      "0x00000008"
     ]
   },
   {
@@ -5029,13 +6207,16 @@
     "id": 78780547,
     "rel": "eki",
     "offsets": [
-      "0xF5D4"
+      "0xE8F4"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "riverside",
       "chapter_6",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -5043,13 +6224,16 @@
     "id": 78780548,
     "rel": "pik",
     "offsets": [
-      "0x6538"
+      "0x6208"
     ],
     "vanilla_item": 77772076,
     "tags": [
       "poshley_heights",
       "chapter_6",
       "chapter_7"
+    ],
+    "expect": [
+      "0x00000052"
     ]
   },
   {
@@ -5057,12 +6241,15 @@
     "id": 78780549,
     "rel": "pik",
     "offsets": [
-      "0x7D88"
+      "0x7B34"
     ],
     "vanilla_item": 77772093,
     "tags": [
       "poshley_heights",
       "chapter_6"
+    ],
+    "expect": [
+      "0x00000128"
     ]
   },
   {
@@ -5070,13 +6257,16 @@
     "id": 78780550,
     "rel": "pik",
     "offsets": [
-      "0x81D0"
+      "0x7F7C"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "poshley_heights",
       "chapter_6",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -5084,13 +6274,16 @@
     "id": 78780551,
     "rel": "pik",
     "offsets": [
-      "0x81F8"
+      "0x7FA4"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "poshley_heights",
       "chapter_6",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -5098,13 +6291,16 @@
     "id": 78780552,
     "rel": "pik",
     "offsets": [
-      "0x8194"
+      "0x7F40"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "poshley_heights",
       "chapter_6",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -5112,13 +6308,16 @@
     "id": 78780553,
     "rel": "pik",
     "offsets": [
-      "0xB854"
+      "0xB7E0"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "poshley_heights",
       "chapter_6",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -5126,12 +6325,15 @@
     "id": 78780554,
     "rel": "pik",
     "offsets": [
-      "0xEE10"
+      "0xED50"
     ],
     "vanilla_item": 77772070,
     "tags": [
       "poshley_heights",
       "star"
+    ],
+    "expect": [
+      "0x00000077"
     ]
   },
   {
@@ -5139,12 +6341,15 @@
     "id": 78780555,
     "rel": "pik",
     "offsets": [
-      "0xEE6C"
+      "0xEDAC"
     ],
     "vanilla_item": 77772105,
     "tags": [
       "poshley_heights",
       "chapter_6"
+    ],
+    "expect": [
+      "0x00000147"
     ]
   },
   {
@@ -5152,13 +6357,16 @@
     "id": 78780556,
     "rel": "pik",
     "offsets": [
-      "0xEEA0"
+      "0xEDE0"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "poshley_heights",
       "chapter_6",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -5166,12 +6374,15 @@
     "id": 78780557,
     "rel": "pik",
     "offsets": [
-      "0x10CB4"
+      "0x10BF4"
     ],
     "vanilla_item": 77772067,
     "tags": [
       "poshley_heights",
       "chapter_6"
+    ],
+    "expect": [
+      "0x000000AB"
     ]
   },
   {
@@ -5179,12 +6390,15 @@
     "id": 78780558,
     "rel": "pik",
     "offsets": [
-      "0x115D8"
+      "0x11518"
     ],
     "vanilla_item": 77772099,
     "tags": [
       "poshley_heights",
       "chapter_6"
+    ],
+    "expect": [
+      "0x000000A4"
     ]
   },
   {
@@ -5192,12 +6406,15 @@
     "id": 78780559,
     "rel": "pik",
     "offsets": [
-      "0x10E50"
+      "0x10D90"
     ],
     "vanilla_item": 77772125,
     "tags": [
       "poshley_heights",
       "chapter_6"
+    ],
+    "expect": [
+      "0x000000DD"
     ]
   },
   {
@@ -5205,13 +6422,16 @@
     "id": 78780560,
     "rel": "pik",
     "offsets": [
-      "0x115B0"
+      "0x114F0"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "poshley_heights",
       "chapter_6",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -5219,12 +6439,15 @@
     "id": 78780561,
     "rel": "bom",
     "offsets": [
-      "0x8CB0"
+      "0x83A0"
     ],
     "vanilla_item": 77772047,
     "tags": [
       "fahr_outpost",
       "chapter_7"
+    ],
+    "expect": [
+      "0x000000FF"
     ]
   },
   {
@@ -5232,13 +6455,16 @@
     "id": 78780562,
     "rel": "bom",
     "offsets": [
-      "0x8CDC"
+      "0x83CC"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "fahr_outpost",
       "chapter_7",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -5246,13 +6472,16 @@
     "id": 78780563,
     "rel": "bom",
     "offsets": [
-      "0xDCD0"
+      "0xD3F0"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "fahr_outpost",
       "chapter_7",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -5260,13 +6489,16 @@
     "id": 78780564,
     "rel": "bom",
     "offsets": [
-      "0x1117C"
+      "0x10B14"
     ],
     "vanilla_item": 77772098,
     "tags": [
       "fahr_outpost",
       "chapter_7",
       "shop"
+    ],
+    "expect": [
+      "0x00000083"
     ]
   },
   {
@@ -5274,12 +6506,15 @@
     "id": 78780565,
     "rel": "bom",
     "offsets": [
-      "0x11F70"
+      "0x11908"
     ],
     "vanilla_item": 77772099,
     "tags": [
       "fahr_outpost",
       "chapter_7"
+    ],
+    "expect": [
+      "0x000000A4"
     ]
   },
   {
@@ -5287,13 +6522,16 @@
     "id": 78780566,
     "rel": "bom",
     "offsets": [
-      "0x11194"
+      "0x10B2C"
     ],
     "vanilla_item": 77772112,
     "tags": [
       "fahr_outpost",
       "chapter_7",
       "shop"
+    ],
+    "expect": [
+      "0x0000009B"
     ]
   },
   {
@@ -5301,13 +6539,16 @@
     "id": 78780567,
     "rel": "bom",
     "offsets": [
-      "0x11184"
+      "0x10B1C"
     ],
     "vanilla_item": 77772159,
     "tags": [
       "fahr_outpost",
       "chapter_7",
       "shop"
+    ],
+    "expect": [
+      "0x00000089"
     ]
   },
   {
@@ -5315,13 +6556,16 @@
     "id": 78780568,
     "rel": "bom",
     "offsets": [
-      "0x11F0C"
+      "0x118A4"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "fahr_outpost",
       "chapter_7",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -5329,12 +6573,15 @@
     "id": 78780569,
     "rel": "bom",
     "offsets": [
-      "0x11174"
+      "0x10B0C"
     ],
     "vanilla_item": 77772164,
     "tags": [
       "fahr_outpost",
       "shop"
+    ],
+    "expect": [
+      "0x00000082"
     ]
   },
   {
@@ -5342,12 +6589,15 @@
     "id": 78780570,
     "rel": "bom",
     "offsets": [
-      "0x11CAC"
+      "0x11644"
     ],
     "vanilla_item": 77772173,
     "tags": [
       "fahr_outpost",
       "chapter_7"
+    ],
+    "expect": [
+      "0x000000C6"
     ]
   },
   {
@@ -5355,13 +6605,16 @@
     "id": 78780571,
     "rel": "bom",
     "offsets": [
-      "0x11F34"
+      "0x118CC"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "fahr_outpost",
       "chapter_7",
       "panel"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -5369,13 +6622,16 @@
     "id": 78780572,
     "rel": "bom",
     "offsets": [
-      "0x11F48"
+      "0x118E0"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "fahr_outpost",
       "chapter_7",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -5383,13 +6639,16 @@
     "id": 78780573,
     "rel": "bom",
     "offsets": [
-      "0x1118C"
+      "0x10B24"
     ],
     "vanilla_item": 77772182,
     "tags": [
       "fahr_outpost",
       "chapter_7",
       "shop"
+    ],
+    "expect": [
+      "0x0000008C"
     ]
   },
   {
@@ -5397,13 +6656,16 @@
     "id": 78780574,
     "rel": "bom",
     "offsets": [
-      "0x1119C"
+      "0x10B34"
     ],
     "vanilla_item": 77772191,
     "tags": [
       "fahr_outpost",
       "chapter_7",
       "shop"
+    ],
+    "expect": [
+      "0x00000095"
     ]
   },
   {
@@ -5411,13 +6673,16 @@
     "id": 78780575,
     "rel": "bom",
     "offsets": [
-      "0x1264C"
+      "0x11FE4"
     ],
     "vanilla_item": 77772162,
     "tags": [
       "fahr_outpost",
       "chapter_7",
       "shine"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -5425,13 +6690,16 @@
     "id": 78780576,
     "rel": "bom",
     "offsets": [
-      "0x12664"
+      "0x11FFC"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "fahr_outpost",
       "chapter_7",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -5439,12 +6707,15 @@
     "id": 78780577,
     "rel": "bom",
     "offsets": [
-      "0x12434"
+      "0x11DCC"
     ],
     "vanilla_item": 77772095,
     "tags": [
       "fahr_outpost",
       "chapter_7"
+    ],
+    "expect": [
+      "0x00000117"
     ]
   },
   {
@@ -5452,13 +6723,16 @@
     "id": 78780578,
     "rel": "bom",
     "offsets": [
-      "0x12400"
+      "0x11D98"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "fahr_outpost",
       "chapter_7",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -5466,12 +6740,15 @@
     "id": 78780579,
     "rel": "moo",
     "offsets": [
-      "0x52B8"
+      "0x2100"
     ],
     "vanilla_item": 77772182,
     "tags": [
       "xnaut_fortress",
       "chapter_7"
+    ],
+    "expect": [
+      "0x0000008C"
     ]
   },
   {
@@ -5479,12 +6756,15 @@
     "id": 78780807,
     "rel": "moo",
     "offsets": [
-      "0x55AC"
+      "0x23F4"
     ],
     "vanilla_item": 77772209,
     "tags": [
       "xnaut_fortress",
       "chapter_7"
+    ],
+    "expect": [
+      "0x00000087"
     ]
   },
   {
@@ -5492,12 +6772,15 @@
     "id": 78780580,
     "rel": "moo",
     "offsets": [
-      "0x5C68"
+      "0x2AB0"
     ],
     "vanilla_item": 77772144,
     "tags": [
       "xnaut_fortress",
       "chapter_7"
+    ],
+    "expect": [
+      "0x0000008E"
     ]
   },
   {
@@ -5505,13 +6788,16 @@
     "id": 78780581,
     "rel": "moo",
     "offsets": [
-      "0x5B14"
+      "0x295C"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "xnaut_fortress",
       "chapter_7",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -5519,12 +6805,15 @@
     "id": 78780582,
     "rel": "moo",
     "offsets": [
-      "0x979C"
+      "0x5AAC"
     ],
     "vanilla_item": 77772159,
     "tags": [
       "xnaut_fortress",
       "chapter_7"
+    ],
+    "expect": [
+      "0x00000089"
     ]
   },
   {
@@ -5532,12 +6821,15 @@
     "id": 78780583,
     "rel": "moo",
     "offsets": [
-      "0x99F0"
+      "0x5D00"
     ],
     "vanilla_item": 77772038,
     "tags": [
       "xnaut_fortress",
       "chapter_7"
+    ],
+    "expect": [
+      "0x0000008F"
     ]
   },
   {
@@ -5545,12 +6837,15 @@
     "id": 78780584,
     "rel": "aji",
     "offsets": [
-      "0x1EC14"
+      "0x13E2C"
     ],
     "vanilla_item": 77772053,
     "tags": [
       "xnaut_fortress",
       "chapter_7"
+    ],
+    "expect": [
+      "0x0000001B"
     ]
   },
   {
@@ -5558,12 +6853,15 @@
     "id": 78780585,
     "rel": "aji",
     "offsets": [
-      "0x1F180"
+      "0x14398"
     ],
     "vanilla_item": 77772191,
     "tags": [
       "xnaut_fortress",
       "chapter_7"
+    ],
+    "expect": [
+      "0x00000095"
     ]
   },
   {
@@ -5571,12 +6869,15 @@
     "id": 78780586,
     "rel": "aji",
     "offsets": [
-      "0x21DBC"
+      "0x16FD4"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "xnaut_fortress",
       "chapter_7"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -5584,12 +6885,15 @@
     "id": 78780587,
     "rel": "aji",
     "offsets": [
-      "0x21DE4"
+      "0x16FFC"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "xnaut_fortress",
       "chapter_7"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -5597,12 +6901,15 @@
     "id": 78780588,
     "rel": "aji",
     "offsets": [
-      "0x21E0C"
+      "0x17024"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "xnaut_fortress",
       "chapter_7"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -5610,12 +6917,15 @@
     "id": 78780589,
     "rel": "aji",
     "offsets": [
-      "0x21E34"
+      "0x1704C"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "xnaut_fortress",
       "chapter_7"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -5623,12 +6933,15 @@
     "id": 78780590,
     "rel": "aji",
     "offsets": [
-      "0x21E94"
+      "0x170AC"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "xnaut_fortress",
       "chapter_7"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -5636,12 +6949,15 @@
     "id": 78780591,
     "rel": "aji",
     "offsets": [
-      "0x21EF4"
+      "0x1710C"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "xnaut_fortress",
       "chapter_7"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -5649,12 +6965,15 @@
     "id": 78780592,
     "rel": "aji",
     "offsets": [
-      "0x21E68"
+      "0x17080"
     ],
     "vanilla_item": 77772056,
     "tags": [
       "xnaut_fortress",
       "chapter_7"
+    ],
+    "expect": [
+      "0x0000011D"
     ]
   },
   {
@@ -5662,12 +6981,15 @@
     "id": 78780593,
     "rel": "aji",
     "offsets": [
-      "0x21EC8"
+      "0x170E0"
     ],
     "vanilla_item": 77772057,
     "tags": [
       "xnaut_fortress",
       "chapter_7"
+    ],
+    "expect": [
+      "0x0000011E"
     ]
   },
   {
@@ -5675,13 +6997,16 @@
     "id": 78780594,
     "rel": "aji",
     "offsets": [
-      "0x21F28"
+      "0x17140"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "xnaut_fortress",
       "chapter_7",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -5689,13 +7014,17 @@
     "id": 78780595,
     "rel": "aji",
     "offsets": [
-      "0x23DFC",
-      "0x23BAC"
+      "0x19014",
+      "0x18DC4"
     ],
     "vanilla_item": 77772054,
     "tags": [
       "xnaut_fortress",
       "chapter_7"
+    ],
+    "expect": [
+      "0x0000001C",
+      "0x0000001C"
     ]
   },
   {
@@ -5703,12 +7032,15 @@
     "id": 78780596,
     "rel": "aji",
     "offsets": [
-      "0x23FD8"
+      "0x191F0"
     ],
     "vanilla_item": 77772021,
     "tags": [
       "xnaut_fortress",
       "chapter_7"
+    ],
+    "expect": [
+      "0x0000001D"
     ]
   },
   {
@@ -5716,12 +7048,15 @@
     "id": 78780597,
     "rel": "aji",
     "offsets": [
-      "0x24338"
+      "0x19550"
     ],
     "vanilla_item": 77772169,
     "tags": [
       "xnaut_fortress",
       "chapter_7"
+    ],
+    "expect": [
+      "0x0000008A"
     ]
   },
   {
@@ -5729,12 +7064,15 @@
     "id": 78780598,
     "rel": "aji",
     "offsets": [
-      "0x299D0"
+      "0x1EBE8"
     ],
     "vanilla_item": 77772034,
     "tags": [
       "xnaut_fortress",
       "chapter_7"
+    ],
+    "expect": [
+      "0x00000055"
     ]
   },
   {
@@ -5742,13 +7080,16 @@
     "id": 78780599,
     "rel": "aji",
     "offsets": [
-      "0x29FAC"
+      "0x1F1C4"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "xnaut_fortress",
       "chapter_7",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -5756,12 +7097,15 @@
     "id": 78780600,
     "rel": "aji",
     "offsets": [
-      "0x30D60"
+      "0x26008"
     ],
     "vanilla_item": 77772022,
     "tags": [
       "xnaut_fortress",
       "chapter_7"
+    ],
+    "expect": [
+      "0x0000001F"
     ]
   },
   {
@@ -5769,12 +7113,15 @@
     "id": 78780601,
     "rel": "aji",
     "offsets": [
-      "0x31080"
+      "0x26328"
     ],
     "vanilla_item": 77772023,
     "tags": [
       "xnaut_fortress",
       "chapter_7"
+    ],
+    "expect": [
+      "0x0000001E"
     ]
   },
   {
@@ -5782,12 +7129,15 @@
     "id": 78780702,
     "rel": "aji",
     "offsets": [
-      "0x31370"
+      "0x26618"
     ],
     "vanilla_item": 77772091,
     "tags": [
       "xnaut_fortress",
       "chapter_7"
+    ],
+    "expect": [
+      "0x00000090"
     ]
   },
   {
@@ -5795,12 +7145,15 @@
     "id": 78780602,
     "rel": "aji",
     "offsets": [
-      "0x32D9C"
+      "0x28044"
     ],
     "vanilla_item": 77772024,
     "tags": [
       "xnaut_fortress",
       "chapter_7"
+    ],
+    "expect": [
+      "0x00000020"
     ]
   },
   {
@@ -5808,12 +7161,15 @@
     "id": 78780603,
     "rel": "aji",
     "offsets": [
-      "0x32F14"
+      "0x281BC"
     ],
     "vanilla_item": 77772204,
     "tags": [
       "xnaut_fortress",
       "chapter_7"
+    ],
+    "expect": [
+      "0x00000096"
     ]
   },
   {
@@ -5821,13 +7177,16 @@
     "id": 78780604,
     "rel": "aji",
     "offsets": [
-      "0x33E60"
+      "0x29108"
     ],
     "vanilla_item": 77772039,
     "tags": [
       "xnaut_fortress",
       "chapter_7",
       "star"
+    ],
+    "expect": [
+      "0x00000078"
     ]
   },
   {
@@ -5835,12 +7194,15 @@
     "id": 78780605,
     "rel": "las",
     "offsets": [
-      "0x1BF04"
+      "0xF7EC"
     ],
     "vanilla_item": 77772182,
     "tags": [
       "palace",
       "chapter_8"
+    ],
+    "expect": [
+      "0x0000008C"
     ]
   },
   {
@@ -5848,12 +7210,15 @@
     "id": 78780606,
     "rel": "las",
     "offsets": [
-      "0x1C2A4"
+      "0xFB8C"
     ],
     "vanilla_item": 77772164,
     "tags": [
       "palace",
       "chapter_8"
+    ],
+    "expect": [
+      "0x00000082"
     ]
   },
   {
@@ -5861,12 +7226,15 @@
     "id": 78780607,
     "rel": "las",
     "offsets": [
-      "0x1C970"
+      "0x10258"
     ],
     "vanilla_item": 77772002,
     "tags": [
       "palace",
       "chapter_8"
+    ],
+    "expect": [
+      "0x00000108"
     ]
   },
   {
@@ -5874,12 +7242,15 @@
     "id": 78780608,
     "rel": "las",
     "offsets": [
-      "0x1D098"
+      "0x10980"
     ],
     "vanilla_item": 77772017,
     "tags": [
       "palace",
       "chapter_8"
+    ],
+    "expect": [
+      "0x00000086"
     ]
   },
   {
@@ -5887,14 +7258,18 @@
     "id": 78780609,
     "rel": "las",
     "offsets": [
-      "0x1E45C",
-      "0x1E8F8"
+      "0x11D44",
+      "0x12170"
     ],
     "vanilla_item": 77772130,
     "tags": [
       "palace",
       "chapter_8",
       "key"
+    ],
+    "expect": [
+      "0x0000002E",
+      "0x0000002E"
     ]
   },
   {
@@ -5902,12 +7277,15 @@
     "id": 78780610,
     "rel": "las",
     "offsets": [
-      "0x1ECF4"
+      "0x125FC"
     ],
     "vanilla_item": 77772204,
     "tags": [
       "palace",
       "chapter_8"
+    ],
+    "expect": [
+      "0x00000096"
     ]
   },
   {
@@ -5915,12 +7293,15 @@
     "id": 78780611,
     "rel": "las",
     "offsets": [
-      "0x1F270"
+      "0x12B78"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "palace",
       "chapter_8"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -5928,12 +7309,15 @@
     "id": 78780612,
     "rel": "las",
     "offsets": [
-      "0x1F298"
+      "0x12BA0"
     ],
     "vanilla_item": 77772101,
     "tags": [
       "palace",
       "chapter_8"
+    ],
+    "expect": [
+      "0x0000009C"
     ]
   },
   {
@@ -5941,12 +7325,15 @@
     "id": 78780613,
     "rel": "las",
     "offsets": [
-      "0x1F2C0"
+      "0x12BC8"
     ],
     "vanilla_item": 77772129,
     "tags": [
       "palace",
       "chapter_8"
+    ],
+    "expect": [
+      "0x00000107"
     ]
   },
   {
@@ -5954,13 +7341,16 @@
     "id": 78780614,
     "rel": "las",
     "offsets": [
-      "0x251E8"
+      "0x18C40"
     ],
     "vanilla_item": 77772131,
     "tags": [
       "palace",
       "chapter_8",
       "key"
+    ],
+    "expect": [
+      "0x00000026"
     ]
   },
   {
@@ -5968,13 +7358,16 @@
     "id": 78780615,
     "rel": "las",
     "offsets": [
-      "0x25690"
+      "0x190E8"
     ],
     "vanilla_item": 77772131,
     "tags": [
       "palace",
       "chapter_8",
       "key"
+    ],
+    "expect": [
+      "0x00000027"
     ]
   },
   {
@@ -5982,13 +7375,16 @@
     "id": 78780616,
     "rel": "las",
     "offsets": [
-      "0x25AC0"
+      "0x19518"
     ],
     "vanilla_item": 77772131,
     "tags": [
       "palace",
       "chapter_8",
       "key"
+    ],
+    "expect": [
+      "0x00000028"
     ]
   },
   {
@@ -5996,13 +7392,16 @@
     "id": 78780617,
     "rel": "las",
     "offsets": [
-      "0x26008"
+      "0x19A60"
     ],
     "vanilla_item": 77772131,
     "tags": [
       "palace",
       "chapter_8",
       "key"
+    ],
+    "expect": [
+      "0x00000029"
     ]
   },
   {
@@ -6010,13 +7409,16 @@
     "id": 78780618,
     "rel": "las",
     "offsets": [
-      "0x26438"
+      "0x19E90"
     ],
     "vanilla_item": 77772131,
     "tags": [
       "palace",
       "chapter_8",
       "key"
+    ],
+    "expect": [
+      "0x0000002A"
     ]
   },
   {
@@ -6024,13 +7426,16 @@
     "id": 78780619,
     "rel": "las",
     "offsets": [
-      "0x268E0"
+      "0x1A338"
     ],
     "vanilla_item": 77772131,
     "tags": [
       "palace",
       "chapter_8",
       "key"
+    ],
+    "expect": [
+      "0x0000002B"
     ]
   },
   {
@@ -6038,13 +7443,16 @@
     "id": 78780620,
     "rel": "las",
     "offsets": [
-      "0x26F40"
+      "0x1A998"
     ],
     "vanilla_item": 77772131,
     "tags": [
       "palace",
       "chapter_8",
       "key"
+    ],
+    "expect": [
+      "0x0000002C"
     ]
   },
   {
@@ -6052,13 +7460,16 @@
     "id": 78780621,
     "rel": "las",
     "offsets": [
-      "0x27600"
+      "0x1B058"
     ],
     "vanilla_item": 77772131,
     "tags": [
       "palace",
       "chapter_8",
       "key"
+    ],
+    "expect": [
+      "0x0000002D"
     ]
   },
   {
@@ -6066,12 +7477,15 @@
     "id": 78780622,
     "rel": "las",
     "offsets": [
-      "0x2870C"
+      "0x1C164"
     ],
     "vanilla_item": 77772196,
     "tags": [
       "riddle_tower",
       "chapter_8"
+    ],
+    "expect": [
+      "0x00000081"
     ]
   },
   {
@@ -6079,12 +7493,15 @@
     "id": 78780623,
     "rel": "las",
     "offsets": [
-      "0x298D4"
+      "0x1D32C"
     ],
     "vanilla_item": 77772108,
     "tags": [
       "riddle_tower",
       "chapter_8"
+    ],
+    "expect": [
+      "0x00000097"
     ]
   },
   {
@@ -6092,12 +7509,15 @@
     "id": 78780624,
     "rel": "las",
     "offsets": [
-      "0x298AC"
+      "0x1D304"
     ],
     "vanilla_item": 77772156,
     "tags": [
       "riddle_tower",
       "chapter_8"
+    ],
+    "expect": [
+      "0x00000088"
     ]
   },
   {
@@ -6105,12 +7525,15 @@
     "id": 78780625,
     "rel": "las",
     "offsets": [
-      "0x2B678"
+      "0x1F0D0"
     ],
     "vanilla_item": 77772108,
     "tags": [
       "riddle_tower",
       "chapter_8"
+    ],
+    "expect": [
+      "0x00000097"
     ]
   },
   {
@@ -6118,13 +7541,16 @@
     "id": 78780626,
     "rel": "las",
     "offsets": [
-      "0x2B6C0"
+      "0x1F118"
     ],
     "vanilla_item": 77772130,
     "tags": [
       "riddle_tower",
       "chapter_8",
       "key"
+    ],
+    "expect": [
+      "0x0000002F"
     ]
   },
   {
@@ -6132,12 +7558,15 @@
     "id": 78780627,
     "rel": "las",
     "offsets": [
-      "0x2B488"
+      "0x1EEE0"
     ],
     "vanilla_item": 77772164,
     "tags": [
       "riddle_tower",
       "chapter_8"
+    ],
+    "expect": [
+      "0x00000082"
     ]
   },
   {
@@ -6145,12 +7574,15 @@
     "id": 78780628,
     "rel": "las",
     "offsets": [
-      "0x2C75C"
+      "0x201B4"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "riddle_tower",
       "chapter_8"
+    ],
+    "expect": [
+      "0x00000079"
     ]
   },
   {
@@ -6158,13 +7590,16 @@
     "id": 78780629,
     "rel": "las",
     "offsets": [
-      "0x2C478"
+      "0x1FED0"
     ],
     "vanilla_item": 77772130,
     "tags": [
       "riddle_tower",
       "chapter_8",
       "key"
+    ],
+    "expect": [
+      "0x00000030"
     ]
   },
   {
@@ -6172,12 +7607,15 @@
     "id": 78780630,
     "rel": "las",
     "offsets": [
-      "0x2C784"
+      "0x201DC"
     ],
     "vanilla_item": 77772138,
     "tags": [
       "riddle_tower",
       "chapter_8"
+    ],
+    "expect": [
+      "0x000000A1"
     ]
   },
   {
@@ -6185,12 +7623,15 @@
     "id": 78780631,
     "rel": "las",
     "offsets": [
-      "0x2CE68"
+      "0x208C0"
     ],
     "vanilla_item": 77772108,
     "tags": [
       "riddle_tower",
       "chapter_8"
+    ],
+    "expect": [
+      "0x00000097"
     ]
   },
   {
@@ -6198,12 +7639,15 @@
     "id": 78780632,
     "rel": "las",
     "offsets": [
-      "0x2CE90"
+      "0x208E8"
     ],
     "vanilla_item": 77772164,
     "tags": [
       "riddle_tower",
       "chapter_8"
+    ],
+    "expect": [
+      "0x00000082"
     ]
   },
   {
@@ -6211,12 +7655,15 @@
     "id": 78780633,
     "rel": "las",
     "offsets": [
-      "0x2E6B4"
+      "0x2210C"
     ],
     "vanilla_item": 77772101,
     "tags": [
       "riddle_tower",
       "chapter_8"
+    ],
+    "expect": [
+      "0x0000009C"
     ]
   },
   {
@@ -6224,13 +7671,16 @@
     "id": 78780634,
     "rel": "las",
     "offsets": [
-      "0x2D0BC"
+      "0x20B14"
     ],
     "vanilla_item": 77772176,
     "tags": [
       "palace",
       "chapter_8",
       "key"
+    ],
+    "expect": [
+      "0x00000025"
     ]
   },
   {
@@ -6238,12 +7688,15 @@
     "id": 78780635,
     "rel": "las",
     "offsets": [
-      "0x2E68C"
+      "0x220E4"
     ],
     "vanilla_item": 77772204,
     "tags": [
       "riddle_tower",
       "chapter_8"
+    ],
+    "expect": [
+      "0x00000096"
     ]
   },
   {
@@ -6251,12 +7704,15 @@
     "id": 78780636,
     "rel": "las",
     "offsets": [
-      "0x5CD4C"
+      "0x338B0"
     ],
     "vanilla_item": 77772101,
     "tags": [
       "riddle_tower",
       "chapter_8"
+    ],
+    "expect": [
+      "0x0000009C"
     ]
   },
   {
@@ -6264,12 +7720,15 @@
     "id": 78780637,
     "rel": "las",
     "offsets": [
-      "0x5CCC4"
+      "0x33828"
     ],
     "vanilla_item": 77772204,
     "tags": [
       "riddle_tower",
       "chapter_8"
+    ],
+    "expect": [
+      "0x00000096"
     ]
   },
   {
@@ -6277,12 +7736,15 @@
     "id": 78780142,
     "rel": "tik",
     "offsets": [
-      "0x1FB68"
+      "0x1DBE0"
     ],
     "vanilla_item": 77772177,
     "tags": [
       "pit",
       "star_piece"
+    ],
+    "expect": [
+      "0x0000007D"
     ]
   },
   {
@@ -6290,12 +7752,15 @@
     "id": 78780638,
     "rel": "jon",
     "offsets": [
-      "0x11320"
+      "0x4BD0"
     ],
     "vanilla_item": 77772219,
     "tags": [
       "pit",
       "pit_floor"
+    ],
+    "expect": [
+      "0x000000F5"
     ]
   },
   {
@@ -6303,12 +7768,15 @@
     "id": 78780639,
     "rel": "jon",
     "offsets": [
-      "0x11324"
+      "0x4BD4"
     ],
     "vanilla_item": 77772058,
     "tags": [
       "pit",
       "pit_floor"
+    ],
+    "expect": [
+      "0x000000FC"
     ]
   },
   {
@@ -6316,12 +7784,15 @@
     "id": 78780640,
     "rel": "jon",
     "offsets": [
-      "0x11328"
+      "0x4BD8"
     ],
     "vanilla_item": 77772214,
     "tags": [
       "pit",
       "pit_floor"
+    ],
+    "expect": [
+      "0x0000011F"
     ]
   },
   {
@@ -6329,12 +7800,15 @@
     "id": 78780641,
     "rel": "jon",
     "offsets": [
-      "0x1132C"
+      "0x4BDC"
     ],
     "vanilla_item": 77772136,
     "tags": [
       "pit",
       "pit_floor"
+    ],
+    "expect": [
+      "0x00000132"
     ]
   },
   {
@@ -6342,12 +7816,15 @@
     "id": 78780642,
     "rel": "jon",
     "offsets": [
-      "0x11330"
+      "0x4BE0"
     ],
     "vanilla_item": 77772185,
     "tags": [
       "pit",
       "pit_floor"
+    ],
+    "expect": [
+      "0x00000001"
     ]
   },
   {
@@ -6355,12 +7832,15 @@
     "id": 78780643,
     "rel": "jon",
     "offsets": [
-      "0x11334"
+      "0x4BE4"
     ],
     "vanilla_item": 77772046,
     "tags": [
       "pit",
       "pit_floor"
+    ],
+    "expect": [
+      "0x000000FE"
     ]
   },
   {
@@ -6368,12 +7848,15 @@
     "id": 78780644,
     "rel": "jon",
     "offsets": [
-      "0x11338"
+      "0x4BE8"
     ],
     "vanilla_item": 77772047,
     "tags": [
       "pit",
       "pit_floor"
+    ],
+    "expect": [
+      "0x000000FF"
     ]
   },
   {
@@ -6381,12 +7864,15 @@
     "id": 78780645,
     "rel": "jon",
     "offsets": [
-      "0x1133C"
+      "0x4BEC"
     ],
     "vanilla_item": 77772019,
     "tags": [
       "pit",
       "pit_floor"
+    ],
+    "expect": [
+      "0x00000142"
     ]
   },
   {
@@ -6394,12 +7880,15 @@
     "id": 78780646,
     "rel": "jon",
     "offsets": [
-      "0x11340"
+      "0x4BF0"
     ],
     "vanilla_item": 77772110,
     "tags": [
       "pit",
       "pit_floor"
+    ],
+    "expect": [
+      "0x0000012F"
     ]
   },
   {
@@ -6407,12 +7896,15 @@
     "id": 78780647,
     "rel": "jon",
     "offsets": [
-      "0x11344"
+      "0x4BF4"
     ],
     "vanilla_item": 77772157,
     "tags": [
       "pit",
       "pit_floor"
+    ],
+    "expect": [
+      "0x00000123"
     ]
   },
   {
@@ -6426,6 +7918,9 @@
     "tags": [
       "sewers",
       "dazzle"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6439,6 +7934,9 @@
     "tags": [
       "sewers",
       "dazzle"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6452,6 +7950,9 @@
     "tags": [
       "sewers",
       "dazzle"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6465,6 +7966,9 @@
     "tags": [
       "sewers",
       "dazzle"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6478,6 +7982,9 @@
     "tags": [
       "sewers",
       "dazzle"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6491,6 +7998,9 @@
     "tags": [
       "sewers",
       "dazzle"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6504,6 +8014,9 @@
     "tags": [
       "sewers",
       "dazzle"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6517,6 +8030,9 @@
     "tags": [
       "sewers",
       "dazzle"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6530,6 +8046,9 @@
     "tags": [
       "sewers",
       "dazzle"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6543,6 +8062,9 @@
     "tags": [
       "sewers",
       "dazzle"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6556,6 +8078,9 @@
     "tags": [
       "sewers",
       "dazzle"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6569,6 +8094,9 @@
     "tags": [
       "sewers",
       "dazzle"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6582,6 +8110,9 @@
     "tags": [
       "sewers",
       "dazzle"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6595,6 +8126,9 @@
     "tags": [
       "sewers",
       "dazzle"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6608,20 +8142,27 @@
     "tags": [
       "sewers",
       "dazzle"
+    ],
+    "expect": [
+      null
     ]
   },
   {
     "name": "Rogueport Eastside: Garf's Trouble Reward",
     "id": 78780989,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x42970",
-      "0x42AB4"
+      "0x1B880",
+      "0x1B9C4"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "rogueport",
       "trouble"
+    ],
+    "expect": [
+      "0x00000014",
+      "0x00000014"
     ]
   },
   {
@@ -6629,12 +8170,15 @@
     "id": 78780990,
     "rel": "gor",
     "offsets": [
-      "0x3C7F0"
+      "0x2A194"
     ],
     "vanilla_item": 77772231,
     "tags": [
       "rogueport",
       "trouble"
+    ],
+    "expect": [
+      "0x00000031"
     ]
   },
   {
@@ -6642,12 +8186,15 @@
     "id": 78780991,
     "rel": "gor",
     "offsets": [
-      "0x3304C"
+      "0x21154"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "rogueport",
       "trouble"
+    ],
+    "expect": [
+      "0x00000014"
     ]
   },
   {
@@ -6655,25 +8202,31 @@
     "id": 78780992,
     "rel": "gor",
     "offsets": [
-      "0x32FC4"
+      "0x210CC"
     ],
     "vanilla_item": 77772232,
     "tags": [
       "rogueport",
       "trouble"
+    ],
+    "expect": [
+      "0x0000005F"
     ]
   },
   {
     "name": "Rogueport Westside: Arfur's Trouble Reward",
     "id": 78780993,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x44054"
+      "0x1CD0C"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "rogueport",
       "trouble"
+    ],
+    "expect": [
+      "0x00000014"
     ]
   },
   {
@@ -6681,12 +8234,15 @@
     "id": 78780994,
     "rel": "gor",
     "offsets": [
-      "0x34698"
+      "0x22358"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "rogueport",
       "trouble"
+    ],
+    "expect": [
+      "0x00000014"
     ]
   },
   {
@@ -6694,12 +8250,15 @@
     "id": 78780995,
     "rel": "gor",
     "offsets": [
-      "0x33514"
+      "0x2150C"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "rogueport",
       "trouble"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -6707,12 +8266,15 @@
     "id": 78780996,
     "rel": "gor",
     "offsets": [
-      "0x22D6C"
+      "0x114FC"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "rogueport",
       "trouble"
+    ],
+    "expect": [
+      "0x0000000B"
     ]
   },
   {
@@ -6720,13 +8282,16 @@
     "id": 78780997,
     "rel": "gon",
     "offsets": [
-      "0x117F4"
+      "0xF934"
     ],
     "vanilla_item": 77772234,
     "tags": [
       "chapter_1",
       "hooktails_castle",
       "trouble"
+    ],
+    "expect": [
+      "0x0000005B"
     ]
   },
   {
@@ -6734,15 +8299,20 @@
     "id": 78780998,
     "rel": "nok",
     "offsets": [
-      "0x68CC",
-      "0x6988",
-      "0x978C"
+      "0x7088",
+      "0x7144",
+      "0x9A9C"
     ],
     "vanilla_item": 77772201,
     "tags": [
       "chapter_1",
       "petal_right",
       "trouble"
+    ],
+    "expect": [
+      "0x000000AE",
+      "0x000000AE",
+      "0x000000AE"
     ]
   },
   {
@@ -6750,41 +8320,50 @@
     "id": 78780999,
     "rel": "gor",
     "offsets": [
-      "0x3B070"
+      "0x28A14"
     ],
     "vanilla_item": 77772204,
     "tags": [
       "chapter_1",
       "rogueport",
       "trouble"
+    ],
+    "expect": [
+      "0x00000096"
     ]
   },
   {
     "name": "Great Tree Entrance: Puni Elder's Trouble Reward",
     "id": 78781000,
-    "rel": "mri",
+    "rel": "mri2",
     "offsets": [
-      "0x2DBD0"
+      "0x28B4C"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "chapter_2",
       "great_tree",
       "trouble"
+    ],
+    "expect": [
+      "0x0000003C"
     ]
   },
   {
     "name": "Rogueport Westside: Lahla's Trouble Reward",
     "id": 78781001,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x53084"
+      "0x2B2C4"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "chapter_2",
       "rogueport_westside",
       "trouble"
+    ],
+    "expect": [
+      "0x00000000"
     ]
   },
   {
@@ -6792,13 +8371,16 @@
     "id": 78781002,
     "rel": "tik",
     "offsets": [
-      "0x1F5C0"
+      "0x1D520"
     ],
     "vanilla_item": 77772236,
     "tags": [
       "chapter_2",
       "pit",
       "trouble"
+    ],
+    "expect": [
+      "0x0000005E"
     ]
   },
   {
@@ -6813,6 +8395,9 @@
       "chapter_3",
       "glitzville",
       "trouble"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6827,6 +8412,9 @@
       "chapter_3",
       "glitzville",
       "trouble"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6841,6 +8429,9 @@
       "chapter_3",
       "glitzville",
       "trouble"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6855,6 +8446,9 @@
       "chapter_3",
       "glitzville",
       "trouble"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6869,6 +8463,9 @@
       "chapter_3",
       "glitzville",
       "trouble"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6883,6 +8480,9 @@
       "chapter_3",
       "glitzville",
       "trouble"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6897,6 +8497,9 @@
       "chapter_3",
       "glitzville",
       "trouble"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6911,6 +8514,9 @@
       "chapter_3",
       "glitzville",
       "trouble"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6925,6 +8531,9 @@
       "chapter_3",
       "glitzville",
       "trouble"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6939,6 +8548,9 @@
       "chapter_3",
       "glitzville",
       "trouble"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6953,6 +8565,9 @@
       "chapter_3",
       "glitzville",
       "trouble"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6967,6 +8582,9 @@
       "chapter_3",
       "glitzville",
       "trouble"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6981,6 +8599,9 @@
       "chapter_3",
       "glitzville",
       "trouble"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -6995,6 +8616,9 @@
       "chapter_3",
       "glitzville",
       "trouble"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7009,6 +8633,9 @@
       "chapter_3",
       "glitzville",
       "trouble"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7023,6 +8650,9 @@
       "chapter_3",
       "glitzville",
       "trouble"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7037,6 +8667,9 @@
       "chapter_3",
       "glitzville",
       "trouble"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7051,6 +8684,9 @@
       "chapter_3",
       "glitzville",
       "trouble"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7065,6 +8701,9 @@
       "chapter_3",
       "glitzville",
       "trouble"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7079,6 +8718,9 @@
       "chapter_3",
       "glitzville",
       "trouble"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7086,13 +8728,16 @@
     "id": 78781023,
     "rel": "tou",
     "offsets": [
-      "0x2E434"
+      "0x2173C"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "chapter_3",
       "glitzville",
       "trouble"
+    ],
+    "expect": [
+      "0x0000001E"
     ]
   },
   {
@@ -7100,13 +8745,16 @@
     "id": 78781024,
     "rel": "tik",
     "offsets": [
-      "0x2403C"
+      "0x220CC"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "chapter_3",
       "sewers_westside",
       "trouble"
+    ],
+    "expect": [
+      "0x0000001E"
     ]
   },
   {
@@ -7114,13 +8762,16 @@
     "id": 78781025,
     "rel": "nok",
     "offsets": [
-      "0x3018"
+      "0x32B8"
     ],
     "vanilla_item": 77772224,
     "tags": [
       "chapter_3",
       "petal_right",
       "trouble"
+    ],
+    "expect": [
+      "0x000000A7"
     ]
   },
   {
@@ -7128,14 +8779,18 @@
     "id": 78781026,
     "rel": "gor",
     "offsets": [
-      "0x3B3E8",
-      "0x3B62C"
+      "0x28D8C",
+      "0x28FD0"
     ],
     "vanilla_item": 77772220,
     "tags": [
       "chapter_4",
       "rogueport",
       "trouble"
+    ],
+    "expect": [
+      "0x0000013C",
+      "0x0000013C"
     ]
   },
   {
@@ -7143,13 +8798,16 @@
     "id": 78781027,
     "rel": "gor",
     "offsets": [
-      "0x3B818"
+      "0x291BC"
     ],
     "vanilla_item": 77772222,
     "tags": [
       "chapter_4",
       "rogueport",
       "trouble"
+    ],
+    "expect": [
+      "0x00000007"
     ]
   },
   {
@@ -7157,13 +8815,16 @@
     "id": 78781028,
     "rel": "gon",
     "offsets": [
-      "0x148D4"
+      "0x12B1C"
     ],
     "vanilla_item": 77772239,
     "tags": [
       "chapter_4",
       "hooktails_castle",
       "trouble"
+    ],
+    "expect": [
+      "0x0000006E"
     ]
   },
   {
@@ -7171,13 +8832,16 @@
     "id": 78781029,
     "rel": "usu",
     "offsets": [
-      "0x71F8"
+      "0x7608"
     ],
     "vanilla_item": 77772240,
     "tags": [
       "chapter_4",
       "twilight_town",
       "trouble"
+    ],
+    "expect": [
+      "0x00000062"
     ]
   },
   {
@@ -7185,13 +8849,16 @@
     "id": 78781030,
     "rel": "usu",
     "offsets": [
-      "0x72F8"
+      "0x7708"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "chapter_4",
       "twilight_town",
       "trouble"
+    ],
+    "expect": [
+      "0x0000001E"
     ]
   },
   {
@@ -7199,42 +8866,52 @@
     "id": 78781031,
     "rel": "gor",
     "offsets": [
-      "0x3E2E4",
-      "0x3E370"
+      "0x2BCCC",
+      "0x2BD58"
     ],
     "vanilla_item": 77772225,
     "tags": [
       "chapter_4",
       "rogueport",
       "trouble"
+    ],
+    "expect": [
+      "0x000000B7",
+      "0x000000B7"
     ]
   },
   {
     "name": "Rogueport Eastside: Wedding Ring",
     "id": 78781032,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x4D0B4"
+      "0x25774"
     ],
     "vanilla_item": 77772211,
     "tags": [
       "chapter_6",
       "rogueport",
       "trouble"
+    ],
+    "expect": [
+      "0x00000049"
     ]
   },
   {
     "name": "Rogueport Westside: Frankie's Trouble Reward",
     "id": 78781033,
-    "rel": "gor",
+    "rel": "gor2",
     "offsets": [
-      "0x51980"
+      "0x29BC0"
     ],
     "vanilla_item": 77772241,
     "tags": [
       "chapter_6",
       "rogueport_westside",
       "trouble"
+    ],
+    "expect": [
+      "0x0000005D"
     ]
   },
   {
@@ -7242,15 +8919,20 @@
     "id": 78781034,
     "rel": "usu",
     "offsets": [
-      "0x118DC",
-      "0x11990",
-      "0x16EAC"
+      "0x11E60",
+      "0x11F14",
+      "0x16F44"
     ],
     "vanilla_item": 77772227,
     "tags": [
       "chapter_5",
       "twilight_town",
       "trouble"
+    ],
+    "expect": [
+      "0x000000D9",
+      "0x000000D9",
+      "0x000000D9"
     ]
   },
   {
@@ -7258,14 +8940,18 @@
     "id": 78781035,
     "rel": "dou",
     "offsets": [
-      "0xA094",
-      "0xAAC0"
+      "0x852C",
+      "0x8F58"
     ],
     "vanilla_item": 77772223,
     "tags": [
       "chapter_5",
       "pirates_grotto",
       "trouble"
+    ],
+    "expect": [
+      "0x000000DB",
+      "0x000000DB"
     ]
   },
   {
@@ -7273,13 +8959,16 @@
     "id": 78781036,
     "rel": "rsh",
     "offsets": [
-      "0x215E8"
+      "0x1F4D0"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "chapter_6",
       "excess_express",
       "trouble"
+    ],
+    "expect": [
+      "0x00000028"
     ]
   },
   {
@@ -7287,13 +8976,16 @@
     "id": 78781037,
     "rel": "pik",
     "offsets": [
-      "0x70AC"
+      "0x6E58"
     ],
     "vanilla_item": 77772242,
     "tags": [
       "chapter_6",
       "poshley_heights",
       "trouble"
+    ],
+    "expect": [
+      "0x0000005C"
     ]
   },
   {
@@ -7301,29 +8993,37 @@
     "id": 78781038,
     "rel": "tou",
     "offsets": [
-      "0x2E89C"
+      "0x21BA4"
     ],
     "vanilla_item": 77772243,
     "tags": [
       "chapter_6",
       "glitzville",
       "trouble"
+    ],
+    "expect": [
+      "0x00000063"
     ]
   },
   {
     "name": "Glitzville Main Square: Businessman's Trouble Reward",
     "id": 78781039,
-    "rel": "tou",
+    "rel": "tou3",
     "offsets": [
-      "0x1D72C",
-      "0x1D78C",
-      "0x21BCC"
+      "0x1D40C",
+      "0x1D46C",
+      "0x218AC"
     ],
     "vanilla_item": 77772226,
     "tags": [
       "chapter_6",
       "glitzville",
       "trouble"
+    ],
+    "expect": [
+      "0x000000AD",
+      "0x000000AD",
+      "0x000000AD"
     ]
   },
   {
@@ -7331,13 +9031,16 @@
     "id": 78781040,
     "rel": "pik",
     "offsets": [
-      "0x66D8"
+      "0x639C"
     ],
     "vanilla_item": 77772244,
     "tags": [
       "chapter_7",
       "poshley_heights",
       "trouble"
+    ],
+    "expect": [
+      "0x0000006D"
     ]
   },
   {
@@ -7345,13 +9048,16 @@
     "id": 78781041,
     "rel": "pik",
     "offsets": [
-      "0x67BC"
+      "0x6480"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "chapter_7",
       "poshley_heights",
       "trouble"
+    ],
+    "expect": [
+      "0x00000040"
     ]
   },
   {
@@ -7359,13 +9065,16 @@
     "id": 78781042,
     "rel": "bom",
     "offsets": [
-      "0xF740"
+      "0xF0E0"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "chapter_7",
       "fahr_outpost",
       "trouble"
+    ],
+    "expect": [
+      "0x00000014"
     ]
   },
   {
@@ -7373,15 +9082,20 @@
     "id": 78781043,
     "rel": "pik",
     "offsets": [
-      "0x8FE0",
-      "0x90C0",
-      "0xBC94"
+      "0x9158",
+      "0x9238",
+      "0xBC20"
     ],
     "vanilla_item": 77772221,
     "tags": [
       "chapter_7",
       "poshley_heights",
       "trouble"
+    ],
+    "expect": [
+      "0x000000D6",
+      "0x000000D6",
+      "0x000000D6"
     ]
   },
   {
@@ -7389,13 +9103,16 @@
     "id": 78781044,
     "rel": "win",
     "offsets": [
-      "0x9510"
+      "0x7A90"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "chapter_8",
       "boggly_woods",
       "trouble"
+    ],
+    "expect": [
+      "0x00000014"
     ]
   },
   {
@@ -7403,15 +9120,20 @@
     "id": 78781045,
     "rel": "pik",
     "offsets": [
-      "0x9750",
-      "0x983C",
-      "0x9928"
+      "0x9820",
+      "0x990C",
+      "0x99F8"
     ],
     "vanilla_item": 77772246,
     "tags": [
       "chapter_8",
       "poshley_heights",
       "trouble"
+    ],
+    "expect": [
+      "0x00000064",
+      "0x00000064",
+      "0x00000064"
     ]
   },
   {
@@ -7419,13 +9141,16 @@
     "id": 78781046,
     "rel": "pik",
     "offsets": [
-      "0x99E4"
+      "0x9AB4"
     ],
     "vanilla_item": 77772000,
     "tags": [
       "chapter_8",
       "poshley_heights",
       "trouble"
+    ],
+    "expect": [
+      "0x00000003"
     ]
   },
   {
@@ -7433,15 +9158,20 @@
     "id": 78781047,
     "rel": "bom",
     "offsets": [
-      "0xF1A4",
-      "0xF250",
-      "0x121B0"
+      "0xEB44",
+      "0xEBF0",
+      "0x11B48"
     ],
     "vanilla_item": 77772228,
     "tags": [
       "chapter_8",
       "fahr_outpost",
       "trouble"
+    ],
+    "expect": [
+      "0x000000C9",
+      "0x000000C9",
+      "0x000000C9"
     ]
   },
   {
@@ -7455,6 +9185,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7468,6 +9201,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7481,6 +9217,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7494,6 +9233,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7507,6 +9249,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7520,6 +9265,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7533,6 +9281,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7546,6 +9297,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7559,6 +9313,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7572,6 +9329,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7585,6 +9345,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7598,6 +9361,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7611,6 +9377,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7624,6 +9393,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7637,6 +9409,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7650,6 +9425,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7663,6 +9441,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7676,6 +9457,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7689,6 +9473,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7702,6 +9489,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7715,6 +9505,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7728,6 +9521,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7741,6 +9537,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7754,6 +9553,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7767,6 +9569,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7780,6 +9585,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7793,6 +9601,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7806,6 +9617,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7819,6 +9633,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7832,6 +9649,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7845,6 +9665,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7858,6 +9681,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7871,6 +9697,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7884,6 +9713,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7897,6 +9729,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7910,6 +9745,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7923,6 +9761,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7936,6 +9777,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7949,6 +9793,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7962,6 +9809,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7975,6 +9825,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -7988,6 +9841,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -8001,6 +9857,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -8014,6 +9873,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -8027,6 +9889,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -8040,6 +9905,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -8053,6 +9921,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -8066,6 +9937,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -8079,6 +9953,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -8092,6 +9969,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -8105,6 +9985,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -8118,6 +10001,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -8131,6 +10017,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -8144,6 +10033,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -8157,6 +10049,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -8170,6 +10065,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   },
   {
@@ -8183,6 +10081,9 @@
     "tags": [
       "rogueport_westside",
       "cooking"
+    ],
+    "expect": [
+      null
     ]
   }
 ]

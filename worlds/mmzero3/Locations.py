@@ -1,4 +1,4 @@
-from typing import Callable, Dict, List, NamedTuple, Optional, Set, TYPE_CHECKING
+from typing import Callable, Container, Dict, List, NamedTuple, Optional, Set, TYPE_CHECKING
 
 from BaseClasses import Location
 
@@ -33,6 +33,12 @@ def extra_life_sanity_on(world: "MMZero3World") -> bool:
 
 def itemsanity_on(world: "MMZero3World") -> bool:
     return world.options.itemsanity.value
+
+def legacy_stages_on(world: "MMZero3World") -> bool:
+    return world.options.legacy_stages.value
+
+def legacy_extra_life_sanity_on(world: "MMZero3World") -> bool:
+    return world.options.legacy_stages.value and world.options.extra_life_sanity.value
 
 location_data_table: Dict[str, MMZero3LocationData] = {
 
@@ -414,12 +420,194 @@ location_data_table: Dict[str, MMZero3LocationData] = {
 
     "Sub Arcadia E-Crystal: Pit Near Start": MMZero3LocationData(region="Sub Arcadia", address=381, can_create=itemsanity_on),
     "Sub Arcadia Energy: Final Descent Near Top": MMZero3LocationData(region="Sub Arcadia", address=382, can_create=itemsanity_on),
+
+    # Legacy stages:
+    # TODO: Refine location names
+    "Complete Sand Wilderness": MMZero3LocationData(region="Sand Wilderness", address=400, can_create=legacy_stages_on),
+    "A+ Rank Clear: Sand Wilderness": MMZero3LocationData(region="Sand Wilderness", address=401, can_create=legacy_stages_on),
+    "Sand Wilderness Cyber Elf Arnue: Rock Alcove": MMZero3LocationData(region="Sand Wilderness", address=402, can_create=legacy_stages_on),
+    "Sand Wilderness Cyber Elf M-orina: 3rd Spiked Tower Kill": MMZero3LocationData(region="Sand Wilderness", address=403, can_create=legacy_stages_on),
+    "Sand Wilderness Cyber Elf Itemeter: 4th Spiked Ball Kill": MMZero3LocationData(region="Sand Wilderness", address=404, can_create=legacy_stages_on),
+    "Sand Wilderness Cyber Elf Birwin: 5th Robot Vulture Kill": MMZero3LocationData(region="Sand Wilderness", address=405, can_create=legacy_stages_on),
+    "Sand Wilderness Cyber Elf Stoccum: 2nd Golem's Drop": MMZero3LocationData(region="Sand Wilderness", address=406, can_create=legacy_stages_on),
+
+    "Complete Computer Zone": MMZero3LocationData(region="Computer Zone", address=416, can_create=legacy_stages_on),
+    "A+ Rank Clear: Computer Zone": MMZero3LocationData(region="Computer Zone", address=417, can_create=legacy_stages_on),
+    "Computer Zone Cyber Elf Ishilar: Third Ice Platform": MMZero3LocationData(region="Computer Zone", address=418, can_create=legacy_stages_on),
+    "Computer Zone Cyber Elf Fuppie: Frost Golem Room": MMZero3LocationData(region="Computer Zone", address=419, can_create=legacy_stages_on),
+    "Computer Zone Cyber Elf Acool: Upper Alcove Past Golem": MMZero3LocationData(region="Computer Zone", address=420, can_create=legacy_stages_on),
+    "Computer Zone Cyber Elf Stickie: 5th Mechanical Fish Kill": MMZero3LocationData(region="Computer Zone", address=421, can_create=legacy_stages_on),
+    "Computer Zone Cyber Elf Fubuffa: 4th Bulldozer Kill": MMZero3LocationData(region="Computer Zone", address=422, can_create=legacy_stages_on),
+    "Computer Zone Cyber Elf Atti: 4th Pipe Crawler Kill": MMZero3LocationData(region="Computer Zone", address=423, can_create=legacy_stages_on),
+    "Computer Zone Cyber Elf Hafmardo: Frost Golem Kill": MMZero3LocationData(region="Computer Zone", address=424, can_create=legacy_stages_on),
+
+    "Complete Train": MMZero3LocationData(region="Train", address=432, can_create=legacy_stages_on),
+    "A+ Rank Clear: Train": MMZero3LocationData(region="Train", address=433, can_create=legacy_stages_on),
+    "Train Cyber Elf Emick: Front of Train": MMZero3LocationData(region="Train", address=434, can_create=legacy_stages_on),
+    "Train Cyber Elf Clockle: Car After Supplies": MMZero3LocationData(region="Train", address=435, can_create=legacy_stages_on),
+    "Train Cyber Elf Biraero: 10th Spikings Kill": MMZero3LocationData(region="Train", address=436, can_create=legacy_stages_on),
+    "Train Cyber Elf M-orapp: 4th Crab Kill": MMZero3LocationData(region="Train", address=437, can_create=legacy_stages_on),
+
+    "Complete Power Room": MMZero3LocationData(region="Power Room", address=448, can_create=legacy_stages_on),
+    "A+ Rank Clear: Power Room": MMZero3LocationData(region="Power Room", address=449, can_create=legacy_stages_on),
+    "Power Room Cyber Elf Stocttus: Pipes Near Start": MMZero3LocationData(region="Power Room", address=450, can_create=legacy_stages_on),
+    "Power Room Cyber Elf Grandie: Secret Upper Corridor": MMZero3LocationData(region="Power Room", address=451, can_create=legacy_stages_on),
+    "Power Room Cyber Elf Culoppe: Secret Lower Corridor": MMZero3LocationData(region="Power Room", address=452, can_create=legacy_stages_on),
+    "Power Room Cyber Elf Lanite: Kill Flame Golem": MMZero3LocationData(region="Power Room", address=453, can_create=legacy_stages_on),
+    "Power Room Cyber Elf Beelanch: First Reactor's Drop": MMZero3LocationData(region="Power Room", address=454, can_create=legacy_stages_on),
+    "Power Room Cyber Elf Bomphew: 4th Mine Kill": MMZero3LocationData(region="Power Room", address=455, can_create=legacy_stages_on),
+    "Power Room Cyber Elf Beestin: 7th Copter Kill": MMZero3LocationData(region="Power Room", address=456, can_create=legacy_stages_on),
+    "Power Room Cyber Elf Dable: Destroy U4": MMZero3LocationData(region="Power Room", address=457, can_create=legacy_stages_on),
+
+    "Complete Forest of Dysis": MMZero3LocationData(region="Forest of Dysis", address=464, can_create=legacy_stages_on),
+    "A+ Rank Clear: Forest of Dysis": MMZero3LocationData(region="Forest of Dysis", address=465, can_create=legacy_stages_on),
+    "Forest of Dysis Cyber Elf Yeppie: Forest Treetop": MMZero3LocationData(region="Forest of Dysis", address=466, can_create=legacy_stages_on),
+    "Forest of Dysis Cyber Elf Ashiro: Forest Treetop (2)": MMZero3LocationData(region="Forest of Dysis", address=467, can_create=legacy_stages_on),
+    "Forest of Dysis Cyber Elf Kereff: Ruins Ceiling": MMZero3LocationData(region="Forest of Dysis", address=468, can_create=legacy_stages_on),
+    "Forest of Dysis Cyber Elf Beeshot: 10th Bee Kill": MMZero3LocationData(region="Forest of Dysis", address=469, can_create=legacy_stages_on),
+    "Forest of Dysis Cyber Elf Bomserow: 3rd Bee Carrier Kill": MMZero3LocationData(region="Forest of Dysis", address=470, can_create=legacy_stages_on),
+    "Forest of Dysis Cyber Elf Menite: 4th Mole Kill": MMZero3LocationData(region="Forest of Dysis", address=471, can_create=legacy_stages_on),
+    "Forest of Dysis Cyber Elf Stickah: 3rd Spider Kill": MMZero3LocationData(region="Forest of Dysis", address=472, can_create=legacy_stages_on),
+    "Forest of Dysis Cyber Elf Putick: Mid-Boss": MMZero3LocationData(region="Forest of Dysis", address=473, can_create=legacy_stages_on),
+
+    "Complete Residential Area": MMZero3LocationData(region="Residential Area", address=480, can_create=legacy_stages_on),
+    "A+ Rank Clear: Residential Area": MMZero3LocationData(region="Residential Area", address=481, can_create=legacy_stages_on),
+    "Residential Area Cyber Elf Rireff: First Upper Ledge": MMZero3LocationData(region="Residential Area", address=482, can_create=legacy_stages_on),
+    "Residential Area Cyber Elf Estan: Second Upper Ledge": MMZero3LocationData(region="Residential Area", address=483, can_create=legacy_stages_on),
+    "Residential Area Cyber Elf Bircarry: 5th Gli-Eye Kill": MMZero3LocationData(region="Residential Area", address=484, can_create=legacy_stages_on),
+    "Residential Area Cyber Elf Beebite: 8th Pantheon Guardian Kill": MMZero3LocationData(region="Residential Area", address=485, can_create=legacy_stages_on),
+
+    "Complete Bombardment Aircraft": MMZero3LocationData(region="Bombardment Aircraft", address=496, can_create=legacy_stages_on),
+    "A+ Rank Clear: Bombardment Aircraft": MMZero3LocationData(region="Bombardment Aircraft", address=497, can_create=legacy_stages_on),
+    "Bombardment Aircraft Cyber Elf Peatan: Beside Golem Room": MMZero3LocationData(region="Bombardment Aircraft", address=498, can_create=legacy_stages_on),
+    "Bombardment Aircraft Cyber Elf Stockel: Alcove Before Lasers": MMZero3LocationData(region="Bombardment Aircraft", address=499, can_create=legacy_stages_on),
+    "Bombardment Aircraft Cyber Elf Aterner: Top of Box Filled Room": MMZero3LocationData(region="Bombardment Aircraft", address=500, can_create=legacy_stages_on),
+    "Bombardment Aircraft Cyber Elf Reloppe: Above Pylon": MMZero3LocationData(region="Bombardment Aircraft", address=501, can_create=legacy_stages_on),
+
+    "Complete Forest of Notus": MMZero3LocationData(region="Forest of Notus", address=512, can_create=legacy_stages_on),
+    "A+ Rank Clear: Forest of Notus": MMZero3LocationData(region="Forest of Notus", address=513, can_create=legacy_stages_on),
+    "Forest of Notus Cyber Elf Iterex: Treetop at Start": MMZero3LocationData(region="Forest of Notus", address=514, can_create=legacy_stages_on),
+    "Forest of Notus Cyber Elf Hafmarmn: Atop Grapple Platforms": MMZero3LocationData(region="Forest of Notus", address=515, can_create=legacy_stages_on),
+    "Forest of Notus Cyber Elf Mappie: Secret Tunnel Below Entryway": MMZero3LocationData(region="Forest of Notus", address=516, can_create=legacy_stages_on),
+    "Forest of Notus Cyber Elf Mitick: Above Breakable Block": MMZero3LocationData(region="Forest of Notus", address=517, can_create=legacy_stages_on),
+    "Forest of Notus Cyber Elf Tomilar: In Ruins Wall": MMZero3LocationData(region="Forest of Notus", address=518, can_create=legacy_stages_on),
+    "Forest of Notus Cyber Elf Cloctell: In Final Spike Pit": MMZero3LocationData(region="Forest of Notus", address=519, can_create=legacy_stages_on),
+    "Forest of Notus Cyber Elf Kelon: 5th Tree Frog Kill": MMZero3LocationData(region="Forest of Notus", address=520, can_create=legacy_stages_on),
+    "Forest of Notus Cyber Elf Birhang: 6th Leaper Kill": MMZero3LocationData(region="Forest of Notus", address=521, can_create=legacy_stages_on),
+
+    "Complete Computer Zone 2": MMZero3LocationData(region="Computer Zone 2", address=528, can_create=legacy_stages_on),
+    "A+ Rank Clear: Computer Zone 2": MMZero3LocationData(region="Computer Zone 2", address=529, can_create=legacy_stages_on),
+    "Computer Zone 2 Cyber Elf Mureff: Ledge Behind Start": MMZero3LocationData(region="Computer Zone 2", address=530, can_create=legacy_stages_on),
+    "Computer Zone 2 Cyber Elf Remilar: Ledge Before Descent": MMZero3LocationData(region="Computer Zone 2", address=531, can_create=legacy_stages_on),
+    "Computer Zone 2 Cyber Elf Beefire: 5th Snowball Thrower Kill": MMZero3LocationData(region="Computer Zone 2", address=532, can_create=legacy_stages_on),
+    "Computer Zone 2 Cyber Elf Stickoo: 4th Robot Wolf Kill": MMZero3LocationData(region="Computer Zone 2", address=533, can_create=legacy_stages_on),
+    "Computer Zone 2 Cyber Elf Bomblow: 3rd Flopper Kill": MMZero3LocationData(region="Computer Zone 2", address=534, can_create=legacy_stages_on),
+    "Computer Zone 2 Cyber Elf Bomgrow: 20th Mine Kill": MMZero3LocationData(region="Computer Zone 2", address=535, can_create=legacy_stages_on),
+
+    "Complete Crystal Cave": MMZero3LocationData(region="Crystal Cave", address=544, can_create=legacy_stages_on),
+    "A+ Rank Clear: Crystal Cave": MMZero3LocationData(region="Crystal Cave", address=545, can_create=legacy_stages_on),
+    "Crystal Cave Cyber Elf (4) Itemass: Behind Golem": MMZero3LocationData(region="Crystal Cave", address=546, can_create=legacy_stages_on),
+    "Crystal Cave Cyber Elf (1) Charnue: Hidden Passage Before Cave": MMZero3LocationData(region="Crystal Cave", address=547, can_create=legacy_stages_on),
+    "Crystal Cave Cyber Elf (3) Clocsule: Ledge Above Spikes": MMZero3LocationData(region="Crystal Cave", address=548, can_create=legacy_stages_on),
+    "Crystal Cave Cyber Elf (2) Miloppe: Top of Cliff": MMZero3LocationData(region="Crystal Cave", address=549, can_create=legacy_stages_on),
+    "Crystal Cave Cyber Elf Birflow: 12th Mini-Hottalook Kill": MMZero3LocationData(region="Crystal Cave", address=550, can_create=legacy_stages_on),
+    "Crystal Cave Cyber Elf Beehitt: 3rd Pantheon Hopper Kill": MMZero3LocationData(region="Crystal Cave", address=551, can_create=legacy_stages_on),
+
+    "Complete Shuttle Factory": MMZero3LocationData(region="Shuttle Factory", address=560, can_create=legacy_stages_on),
+    "A+ Rank Clear: Shuttle Factory": MMZero3LocationData(region="Shuttle Factory", address=561, can_create=legacy_stages_on),
+    "Shuttle Factory Cyber Elf Stoctem: Hidden in Pipes": MMZero3LocationData(region="Shuttle Factory", address=562, can_create=legacy_stages_on),
+    "Shuttle Factory Cyber Elf Euppie: Ride Side of Climb": MMZero3LocationData(region="Shuttle Factory", address=563, can_create=legacy_stages_on),
+    "Shuttle Factory Cyber Elf M-orossa: 3rd Signaloid Kill": MMZero3LocationData(region="Shuttle Factory", address=564, can_create=legacy_stages_on),
+    "Shuttle Factory Cyber Elf Jettah: 3rd Shield Guard Kill": MMZero3LocationData(region="Shuttle Factory", address=565, can_create=legacy_stages_on),
+
+    "Complete Neo Arcadia Temple": MMZero3LocationData(region="Neo Arcadia Temple", address=576, can_create=legacy_stages_on),
+    "A+ Rank Clear: Neo Arcadia Temple": MMZero3LocationData(region="Neo Arcadia Temple", address=577, can_create=legacy_stages_on),
+    "Neo Arcadia Temple Cyber Elf Nureff: First Upper Alcove": MMZero3LocationData(region="Neo Arcadia Temple", address=578, can_create=legacy_stages_on),
+    "Neo Arcadia Temple Cyber Elf Parick: Late Upper Alcove": MMZero3LocationData(region="Neo Arcadia Temple", address=579, can_create=legacy_stages_on),
+    "Neo Arcadia Temple Cyber Elf Beellet: 3rd Ring Cannon Kill": MMZero3LocationData(region="Neo Arcadia Temple", address=580, can_create=legacy_stages_on),
+
+    "Complete Temple of Flame": MMZero3LocationData(region="Temple of Flame", address=592, can_create=legacy_stages_on),
+    "A+ Rank Clear: Temple of Flame": MMZero3LocationData(region="Temple of Flame", address=593, can_create=legacy_stages_on),
+    "Temple of Flame Cyber Elf Satick: Ledge on Descent": MMZero3LocationData(region="Temple of Flame", address=594, can_create=legacy_stages_on),
+    "Temple of Flame Cyber Elf Stocpuss: Ledge Over Lava Corridor": MMZero3LocationData(region="Temple of Flame", address=595, can_create=legacy_stages_on),
+    "Temple of Flame Cyber Elf Stickoh: 5th Wall Shell Kill": MMZero3LocationData(region="Temple of Flame", address=596, can_create=legacy_stages_on),
+
+    "Complete Temple of Ice": MMZero3LocationData(region="Temple of Ice", address=608, can_create=legacy_stages_on),
+    "A+ Rank Clear: Temple of Ice": MMZero3LocationData(region="Temple of Ice", address=609, can_create=legacy_stages_on),
+    "Temple of Ice Cyber Elf Oreff: First Flooded Room": MMZero3LocationData(region="Temple of Ice", address=610, can_create=legacy_stages_on),
+    "Temple of Ice Cyber Elf Meloppe: Icy RoomAlcove": MMZero3LocationData(region="Temple of Ice", address=611, can_create=legacy_stages_on),
+    "Temple of Ice Cyber Elf Clocpull: Ledge Beside Shaft": MMZero3LocationData(region="Temple of Ice", address=612, can_create=legacy_stages_on),
+
+    "Complete Temple of Wind": MMZero3LocationData(region="Temple of Wind", address=624, can_create=legacy_stages_on),
+    "A+ Rank Clear: Temple of Wind": MMZero3LocationData(region="Temple of Wind", address=625, can_create=legacy_stages_on),
+    "Temple of Wind Cyber Elf M-oreno: Second Laser Room": MMZero3LocationData(region="Temple of Wind", address=626, can_create=legacy_stages_on),
+    "Temple of Wind Cyber Elf Stocpell: Far Right Alcove": MMZero3LocationData(region="Temple of Wind", address=627, can_create=legacy_stages_on),
+    "Temple of Wind Cyber Elf Beesult: 8th Pantheon Hunter Kill": MMZero3LocationData(region="Temple of Wind", address=628, can_create=legacy_stages_on),
+    "Temple of Wind Cyber Elf Birhelp: 5th Barrier Ship Kill": MMZero3LocationData(region="Temple of Wind", address=629, can_create=legacy_stages_on),
+
+    "Complete Yggdrasil": MMZero3LocationData(region="Yggdrasil", address=640, can_create=legacy_stages_on),
+    "A+ Rank Clear: Yggdrasil": MMZero3LocationData(region="Yggdrasil", address=641, can_create=legacy_stages_on),
+    "Proto Form": MMZero3LocationData(region="Yggdrasil", address=390, can_create=legacy_stages_on),
+
+    # Legacy stages' minibosses
+    "Sand Wilderness Miniboss: 1st Golem Type E": MMZero3LocationData(region="Sand Wilderness", address=656, can_create=legacy_stages_on),
+    "Sand Wilderness Miniboss: 2nd Golem Type E": MMZero3LocationData(region="Sand Wilderness", address=657, can_create=legacy_stages_on),
+    "Computer Zone Miniboss: Golem Type I": MMZero3LocationData(region="Computer Zone", address=658, can_create=legacy_stages_on),
+    "Power Room Miniboss: 1st Gazamir": MMZero3LocationData(region="Power Room", address=659, can_create=legacy_stages_on),
+    "Power Room Miniboss: 2nd Gazamir": MMZero3LocationData(region="Power Room", address=660, can_create=legacy_stages_on),
+    "Power Room Miniboss: Golem Type F": MMZero3LocationData(region="Power Room", address=661, can_create=legacy_stages_on),
+    "Power Room Miniboss: Power Reactor, 1st Room": MMZero3LocationData(region="Power Room", address=662, can_create=legacy_stages_on),
+    "Power Room Miniboss: Power Reactor, 2nd Room": MMZero3LocationData(region="Power Room", address=663, can_create=legacy_stages_on),
+    "Power Room Miniboss: Power Reactor, 3rd Room": MMZero3LocationData(region="Power Room", address=664, can_create=legacy_stages_on),
+    "Power Room Miniboss: Power Reactor, 4th Room": MMZero3LocationData(region="Power Room", address=665, can_create=legacy_stages_on),
+    "Forest of Dysis Miniboss: Pinofeel": MMZero3LocationData(region="Forest of Dysis", address=666, can_create=legacy_stages_on),
+    "Residential Area Miniboss: Golem Type E": MMZero3LocationData(region="Residential Area", address=667, can_create=legacy_stages_on),
+    "Residential Area Miniboss: Golem Type F": MMZero3LocationData(region="Residential Area", address=668, can_create=legacy_stages_on),
+    "Residential Area Miniboss: Golem Type I": MMZero3LocationData(region="Residential Area", address=669, can_create=legacy_stages_on),
+    "Bombardment Aircraft Miniboss: Tentolancer": MMZero3LocationData(region="Bombardment Aircraft", address=670, can_create=legacy_stages_on),
+    "Bombardment Aircraft Miniboss: Golem Type E": MMZero3LocationData(region="Bombardment Aircraft", address=671, can_create=legacy_stages_on),
+    "Forest of Notus Miniboss: Pinofeel": MMZero3LocationData(region="Forest of Notus", address=672, can_create=legacy_stages_on),
+    "Crystal Cave Miniboss: Golem Type E": MMZero3LocationData(region="Crystal Cave", address=673, can_create=legacy_stages_on),
+    # Legacy stages' 1-UPs
+    "Sand Wilderness 1-UP: Cliff Alcove": MMZero3LocationData(region="Sand Wilderness", address=674, can_create=legacy_extra_life_sanity_on),
+    "Computer Zone 1-UP (1): Final Ice Platform": MMZero3LocationData(region="Computer Zone", address=675, can_create=legacy_extra_life_sanity_on),
+    "Computer Zone 1-UP (2): Ledge by Spiked Wall": MMZero3LocationData(region="Computer Zone", address=676, can_create=legacy_extra_life_sanity_on),
+    "Power Room 1-UP (1): Upper Left Spike Room": MMZero3LocationData(region="Power Room", address=677, can_create=legacy_extra_life_sanity_on),
+    "Power Room 1-UP (2): Flame Golem Room": MMZero3LocationData(region="Power Room", address=678, can_create=legacy_extra_life_sanity_on),
+    "Forest of Dysis 1-UP (1): Forest Treetop": MMZero3LocationData(region="Forest of Dysis", address=679, can_create=legacy_extra_life_sanity_on),
+    "Forest of Dysis 1-UP (2): Room Behind Midboss": MMZero3LocationData(region="Forest of Dysis", address=680, can_create=legacy_extra_life_sanity_on),
+    "Bombardment Aircraft 1-UP: Ledge Before Golem Door": MMZero3LocationData(region="Bombardment Aircraft", address=681, can_create=legacy_extra_life_sanity_on),
+    "Forest of Notus 1-UP (1): In Cliffside": MMZero3LocationData(region="Forest of Notus", address=682, can_create=legacy_extra_life_sanity_on),
+    "Forest of Notus 1-UP (2): Top of Outer Ruins": MMZero3LocationData(region="Forest of Notus", address=683, can_create=legacy_extra_life_sanity_on),
+    "Computer Zone 2 1-UP: Above Boss Door": MMZero3LocationData(region="Computer Zone 2", address=684, can_create=legacy_extra_life_sanity_on),
+    "Crystal Cave 1-UP: Hidden Passage Before Cave": MMZero3LocationData(region="Crystal Cave", address=685, can_create=legacy_extra_life_sanity_on),
+    "Neo Arcadia Temple 1-UP: Between Spikes": MMZero3LocationData(region="Neo Arcadia Temple", address=686, can_create=legacy_extra_life_sanity_on),
+    "Temple of Flame 1-UP: Second Pillar Room": MMZero3LocationData(region="Temple of Flame", address=687, can_create=legacy_extra_life_sanity_on),
+    "Temple of Ice 1-UP (1): Icy Room Spike Wall": MMZero3LocationData(region="Temple of Ice", address=688, can_create=legacy_extra_life_sanity_on),
+    "Temple of Ice 1-UP (2): Above Boss Door": MMZero3LocationData(region="Temple of Ice", address=689, can_create=legacy_extra_life_sanity_on),
+    "Temple of Wind 1-UP (1): Leftmost Pillar": MMZero3LocationData(region="Temple of Wind", address=690, can_create=legacy_extra_life_sanity_on),
+    "Temple of Wind 1-UP (2): Second Laser Room": MMZero3LocationData(region="Temple of Wind", address=691, can_create=legacy_extra_life_sanity_on),
+    "Temple of Wind 1-UP (3): Top Left First Room": MMZero3LocationData(region="Temple of Wind", address=692, can_create=legacy_extra_life_sanity_on),
+    "Temple of Wind 1-UP (4): Roof of First Building": MMZero3LocationData(region="Temple of Wind", address=693, can_create=legacy_extra_life_sanity_on),
+    "Yggdrasil 1-UP: Above Spikes": MMZero3LocationData(region="Yggdrasil", address=694, can_create=legacy_extra_life_sanity_on),
+
+    # Legacy stages' sub tanks
+    "Forest of Dysis Subtank: Inside Spike Pit": MMZero3LocationData(region="Forest of Dysis", address=695, can_create=legacy_stages_on),
+    "Forest of Notus Subtank: Past Spike Pit": MMZero3LocationData(region="Forest of Notus", address=696, can_create=legacy_stages_on),
+
+    # Yggdrasil's refights
+    "Yggdrasil Refight: Hyleg Ourobockle": MMZero3LocationData(region="Yggdrasil", address=697, can_create=legacy_stages_on),
+    "Yggdrasil Refight: Poler Kamrous": MMZero3LocationData(region="Yggdrasil", address=698, can_create=legacy_stages_on),
+    "Yggdrasil Refight: Phoenix Magnion": MMZero3LocationData(region="Yggdrasil", address=699, can_create=legacy_stages_on),
+    "Yggdrasil Refight: Panter Flauclaws": MMZero3LocationData(region="Yggdrasil", address=700, can_create=legacy_stages_on),
+    "Yggdrasil Refight: Anchus Brothers": MMZero3LocationData(region="Yggdrasil", address=701, can_create=legacy_stages_on),
+    "Yggdrasil Refight: Burble Hekelot": MMZero3LocationData(region="Yggdrasil", address=702, can_create=legacy_stages_on),
 }
 
 # Cerveau's shop
-# Max 48 Slots: locations 253–300
+# Max 90 slots, locations 703 to 792
 def shop_slot_is_stocked(slot: int) -> Callable[["MMZero3World"], bool]:
-    """can_create for one shop slot: the seed stocks the first shop_slots of them."""
+    """Slots past shop_slots are not created in the seed."""
     def can_create(world: "MMZero3World") -> bool:
         return slot < world.options.shop_slots.value
 
@@ -435,26 +623,37 @@ for slot_number in range(Data.AP_SHOP_SLOTS_MAX):
         can_create=shop_slot_is_stocked(slot_number),
     )
 
+# Zero 2's forms, for if Zero 2 stages in the seed
+form_names = ["Energy Form", "Erase Form", "Defense Form", "Rise Form", "Power Form", "Active Form", "X Form"]
+for form_number, form_name in enumerate(form_names):
+    location_data_table[form_name] = MMZero3LocationData(
+        region="Zero 2 Forms",
+        address=Data.AP_LOC_FORM_FIRST + form_number,
+        can_create=legacy_stages_on,
+    )
+
 # Location groups for `!hint` and tracker filtering.
-location_categories: Dict[str, range] = {
+location_categories: Dict[str, Container[int]] = {
     "Secret Disks": range(1, 181),
-    "Stage Clears": range(181, 197),
     "Chips": range(197, 206),
-    "A+ Rank Clears": range(206, 221),
-    "Subtanks": range(221, 223),
+    "Subtanks": [221, 222, 695, 696],
     "Weapons": range(226, 228),
-    "1-UPs": range(Data.AP_LOC_EXLIFE_FIRST, Data.AP_LOC_EXLIFE_FIRST + Data.AP_EXLIFE_COUNT),
-    "Minibosses": range(242, 253),
+    "1-UPs": [*range(Data.AP_LOC_EXLIFE_FIRST, Data.AP_LOC_EXLIFE_FIRST + Data.AP_EXLIFE_COUNT),
+              *range(Data.AP_LOC_IMPORT_EXLIFE_FIRST, Data.AP_LOC_IMPORT_EXLIFE_FIRST + Data.AP_IMPORT_EXLIFE_COUNT)],
+    "Minibosses": [*range(242, 253), *range(Data.AP_LOC_IMPORT_MINIBOSS_FIRST,
+                                            Data.AP_LOC_IMPORT_MINIBOSS_FIRST + Data.AP_IMPORT_MINIBOSS_COUNT)],
+    "Refights": range(697, 703),
     "Itemsanity": range(Data.AP_LOC_ITEMSANITY_FIRST,
                                           Data.AP_LOC_ITEMSANITY_FIRST
                                           + Data.AP_ITEMSANITY_COUNT),
     "Shop": range(Data.AP_SHOP_LOCATION_FIRST,
                   Data.AP_SHOP_LOCATION_FIRST + Data.AP_SHOP_SLOTS_MAX),
+    "Forms": range(383, 391),
 }
 
 
 def build_location_name_groups() -> Dict[str, Set[str]]:
-    """Item Groups. One per stage and one per kind of check."""
+    """Location groups by stage and by type of check."""
     groups: Dict[str, Set[str]] = {}
 
     for name, data in location_data_table.items():
@@ -462,6 +661,13 @@ def build_location_name_groups() -> Dict[str, Set[str]]:
         # but I still feel like a player asking resistance base is asking for all 3 together.
         stage = "Resistance Base" if data.region.startswith("Resistance Base") else data.region
         groups.setdefault(stage, set()).add(name)
+
+        if name.startswith("Complete "):
+            groups.setdefault("Stage Clears", set()).add(name)
+        if name.startswith("A+ Rank Clear: "):
+            groups.setdefault("A+ Rank Clears", set()).add(name)
+        if "Cyber Elf" in name:
+            groups.setdefault("Cyber Elves", set()).add(name)
 
         if data.address is None:
             continue

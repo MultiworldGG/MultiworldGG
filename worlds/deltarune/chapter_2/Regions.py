@@ -191,7 +191,6 @@ def create_regions(world: "DeltaruneWorld"):
         # Require you to being able to spare spamton
         mansion_lobby_main_route.connect(
             spamton_shop,
-            rule=CanReachRegion(Regions.ch2_cyber_city_spamton_fight),
         )
         mansion_lobby_main_route.connect(
             mansion_main_route,
@@ -208,7 +207,7 @@ def create_regions(world: "DeltaruneWorld"):
             mansion_basement,
             rule=Has(items[ItemIDs.keygen])
             & CanReachRegion(Regions.ch2_cyber_city_post_spamton)
-            & (have_kris | Has(glitched_item_name)),
+            & (have_kris | nohit_hard_logic),
         )
         mansion_basement.connect(
             spamton_neo, get_entrance_name(mansion_basement, spamton_neo), rule=Has(items[ItemIDs.emptydisk])
@@ -279,7 +278,11 @@ def create_regions(world: "DeltaruneWorld"):
             rule=have_noelle,
         )
 
-        cyber_city.connect(thornring)
+        cyber_city.connect(
+            thornring,
+            get_entrance_name(cyber_city, thornring, "Side B"),
+            rule=have_noelle,
+        )
 
         # WEIRD ROUTE REGION CONNECTIONS
         # Moved after creating items because we don't know yet how many progressive item is the thornring

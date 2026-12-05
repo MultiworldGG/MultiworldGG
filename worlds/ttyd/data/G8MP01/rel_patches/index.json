@@ -1,0 +1,46 @@
+{
+  "aaa": "6dc3d5da3530bee660492d179de4cb5bb7cb0e79",
+  "aji": "9fe50cb18b65d8c490f666f07469c968c664ea5b",
+  "bom": "c6f4fd89e49b13c1740ab46690a763e9c568742a",
+  "dig": "384ec9b643b522f8f3bebc4403c4e3e823b53079",
+  "dmo": "8c15bab90563a165df142367c3926f86189424d9",
+  "dou": "072bc7f3fae15178ae007ea35ebabeb16d8bddb1",
+  "eki": "7077964c7b9b12f2b6537c188cb4a4431ed9bfd0",
+  "end": "fa103a909daeb09bbdbb556d9344874917611628",
+  "gon": "4cd893946fb5c9849000ca9b69788b1eb06cf969",
+  "gor": "162e84e4d8072f86fd1fe83c7050d6ea5cee942c",
+  "gra": "380970b4e093fbe2c1780ce40107691c2f830015",
+  "hei": "692185356d1288d04c33c39b050d7e1679fd5cf7",
+  "hom": "836d52c203e58cfae3953e59e341f857fbb6d1ad",
+  "jin": "5df5cbf2936db21cf419795f3b32df58c742f59e",
+  "jon": "a5ed59eda89f6f9ceb6002cfd3a70e9c5567cab6",
+  "kpa": "c7fd98ec7ee7e56eca1faf0d88265e86f7f24ae9",
+  "las": "a4a2295f170f8f7eb9deff84019fa75f255e87d6",
+  "moo": "1eb0180e00daf048f1ac7b35ed5525a54ee477d4",
+  "mri": "fad5eea725b060ad61335faa2060d6900cd4d251",
+  "muj": "21249e8879024ee8fdab1f3ea3babd9cb0857161",
+  "nok": "46737b64f2fc01703b25ef546ddabb1f22b29614",
+  "pik": "bd90057335cf1b564a365a60203900a4df04d93f",
+  "qiz": "de4ff6bbac8f875880ec0e0d6d59c31ba3b8786a",
+  "rsh": "fbc6d0a77708b10a78e6121c9c5f8f3b50fc70c2",
+  "sys": "b0307f15622fd97855c936d3f30f8712e6d22841",
+  "tik": "11772ed7763c0eb0e72fc787c95a2980648fedff",
+  "tou": "4fdc47ca565311c741cc0aa7af9336fbf9e788eb",
+  "tou2": "4a499a6590b0c0ee3a16c0c85b210df10c53489b",
+  "tst": "5ac90fade3057e1048b0000e89413298eaf1a925",
+  "usu": "1b13877453719105f6af05e9ab9e811bbca1a671",
+  "win": "3facae1be223c2fbc8f121dc3bf3f106602e65f8",
+  "yuu": "6b233bf545559d49577130eb49519e36976f2a48",
+  "gor2": {
+    "base": "gor",
+    "sha1": "162e84e4d8072f86fd1fe83c7050d6ea5cee942c"
+  },
+  "mri2": {
+    "base": "mri",
+    "sha1": "fad5eea725b060ad61335faa2060d6900cd4d251"
+  },
+  "tou3": {
+    "base": "tou",
+    "sha1": "4fdc47ca565311c741cc0aa7af9336fbf9e788eb"
+  }
+}

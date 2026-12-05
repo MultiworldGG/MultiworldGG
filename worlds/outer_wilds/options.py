@@ -1,6 +1,7 @@
 from dataclasses import dataclass
-from schema import Schema, And, Optional, Or
-from Options import Choice, DefaultOnToggle, PerGameCommonOptions, Range, StartInventoryPool, Toggle, OptionCounter, OptionDict
+from schema import Schema, Optional, Or
+from Options import Choice, DefaultOnToggle, PerGameCommonOptions, Range, StartInventoryPool, Toggle, OptionCounter, \
+    OptionDict, NamedRange
 
 
 class Goal(Choice):
@@ -24,21 +25,24 @@ class Goal(Choice):
     option_song_of_the_universe = 6
 
 
-class RequiredFriends(Range):
+class RequiredFriends(NamedRange):
     """The number of "friends" you have to meet before reaching the Eye
     (not counting the five Hearthian travelers who always join you there).
     Only used with the `song_of_the_universe` goal option.
+
     Each enabled story mod adds a potential "friend," as does the DLC. Solanum is, of course, always enabled.
-    
     For example, setting this to `0` is the same as the `song_of_five` goal.
     Enabling the DLC, no story mods, and setting this to `1` is equivalent to the `song_of_six` goal.
-
     Enabling the DLC & all 8 story mods allows a maximum of 10 "friends."
+    Setting this to the string "max" instead of a number will automatically calculate the maximum friend count for all enabled content.
     """
     display_name = "Required Friends"
     range_start = 0
     range_end = 10
     default = 1
+    special_range_names = {
+        "max": 999
+    }
 
 
 class RandomizeCoordinates(DefaultOnToggle):
@@ -232,8 +236,8 @@ class Spawn(Choice):
 
 class EarlyKeyItem(Choice):
     """
-    Ensure that one of Translator, Nomai Warp Codes, Launch Codes, Stranger Light Modulator or Interstellar Warp Drive
-    will be somewhere in sphere 1 and in your own world, guaranteeing you can find it without waiting on other players.
+    Ensure that a critical item like Translator, Nomai Warp Codes, or Launch Codes will be somewhere in sphere 1
+    and in your own world, guaranteeing you can find it without waiting on other players.
 
     `any` will randomly select one of these items, but only one that's "relevant" given your other options.
     Launch Codes and Interstellar Warp Drive are always relevant.
@@ -242,6 +246,7 @@ class EarlyKeyItem(Choice):
     Nomai Warp Codes are relevant if `spawn` is any vanilla system planet with a warp platform.
     Stranger Light Modulator is only relevant if `spawn` is `stranger`.
     Signalscope is only relevant if `spawn` is `deep_bramble`.
+    For `spawn: vanilla`, `any` will do nothing since Launch Codes is locked to Hornfels anyway.
 
     Recommended for games with non-vanilla spawns, especially async games.
     In addition, without this AP seems to almost always put Launch Codes in sphere 1, so `any` also helps increase variety.

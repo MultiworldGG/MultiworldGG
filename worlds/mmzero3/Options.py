@@ -1,25 +1,31 @@
 from dataclasses import dataclass
-from Options import (Choice, Range, Toggle, DefaultOnToggle, OptionSet, DeathLink, OptionGroup, StartInventoryPool,
-                     PerGameCommonOptions, Visibility)
+from Options import (Choice, Range, NamedRange, Toggle, DefaultOnToggle, OptionSet, DeathLink, OptionGroup,
+                     StartInventoryPool, PerGameCommonOptions, Visibility)
 
 from .data import Data
 
 
 class RequiredSecretDisks(Range):
-    """Number of Secret Disks required to unlock the final stage.
-
-    The Abandoned Research Laboratory opens once every other stage has been cleared and
-    you are holding this many disks. Clearing it completes the game.
-    """
+    """Percentage of the seed's Secret Disks you must hold to open the final stage."""
     display_name = "Required Secret Disks"
     range_start = 0
-    range_end = 180
-    default = 120
+    range_end = 100
+    default = 67
+
+class RequiredStageClears(Range):
+    """Percentage of the available stages you must clear to open the final stage."""
+    display_name = "Required Stage Clears"
+    range_start = 0
+    range_end = 100
+    default = 100
+
 
 class ExSkillRank(Choice):
-    """The rank a stage clear needs in order to send that stage's EX Skill check. In the vanilla game it would be an A.
+    """The rank you must get in a stage to send that stage's "A+ Rank Clear" check.
 
-    The rank is for the mission just finished, not your overall rank. F sends the check on any clear.
+    Note: The ranking system has been modified, and you are now judged per stage rather than your average.
+
+    F sends the check on any clear.
     """
     display_name = "EX Skill Rank"
     option_s = Data.RANK_S
@@ -33,11 +39,7 @@ class ExSkillRank(Choice):
 
 
 class FinalStageRank(Choice):
-    """The rank you need to get on each stage for the final stage to open, in addition to the required disks.
-
-    F means that clearing each stage will automatically unlock the boss.
-    None means no stage has to be cleared at all, and the final stage opens as soon as you hold the required secret disks.
-    """
+    """The rank you need to get on a stage completion, for it to count toward opening the final stage."""
     display_name = "Final Stage Rank"
     option_s = Data.RANK_S
     option_a = Data.RANK_A
@@ -46,7 +48,6 @@ class FinalStageRank(Choice):
     option_d = Data.RANK_D
     option_e = Data.RANK_E
     option_f = Data.RANK_F
-    option_none = Data.AP_FINAL_RANK_NONE
     default = Data.RANK_F
 
 
@@ -61,12 +62,12 @@ class StartingWeapons(OptionSet):
     default = frozenset({"Buster", "Z-Saber"})
 
 class Itemsanity(Toggle):
-    """Makes every static energy and E-Crystal pickup a location check (82 in total)."""
+    """Makes every static life energy and E-Crystal pickup a location check (82 in total)."""
     display_name = "Itemsanity"
 
 
 class ExtraLifeSanity(DefaultOnToggle):
-    """Makes every 1-UP pickup a location check (10 in total)."""
+    """Makes every 1-UP pickup a location check (10 in Zero 3's stages, 21 in Zero 2's)."""
     display_name = "Extra Life Sanity"
 
 
@@ -74,10 +75,15 @@ class SelectButton(Choice):
     """Select buttons functionality.
 
     Cycle Sub Weapon (Default)
+
     Cycle Main Weapon
+
     Cycle Head Chip
+
     Cycle Body Chip
+
     Cycle Foot Chip
+
     Use Subtank (Uses fullest Subtank)
     """
     display_name = "Select Button"
@@ -93,8 +99,10 @@ class SelectButton(Choice):
 class CyberElves(Choice):
     """Modifications to Cyber Elf usage. Satellite elves remain unmodified.
 
-    Vanilla: Unmodified Vanilla. Upgrading elves cost eCrystals, fusion elves decrease rank.
+    Vanilla: Unmodified Vanilla. Upgrading elves costs E-Crystals and using fusion elves decrease rank.
+
     No Penalty: Fusing an elf does not affect rank.
+
     Auto: Every passive elf received via disk is automatically opened and applied. 
     Does not affect rank. Gives the game a nice sense of progression, but makes it a lot easier.
     """
@@ -124,8 +132,9 @@ class RandomizedPalettes(Toggle):
 class RandomizeEnemies(Toggle):
     """
     Randomize each enemy spawn location.
-    WARNING: VERY EARLY WORK IN PROGRESS. DO NOT TAKE INTO BIG MULTIWORLDS!
-    This mode is very buggy, see the readme section to know what to expect.
+
+    This mode can sometimes fail to spawn certain enemy drops. Recommended to not take into big multiworlds.
+
     Recommended to enable enemy disk markers!
     """
     display_name = "Randomize Enemies (WIP)"
@@ -133,9 +142,12 @@ class RandomizeEnemies(Toggle):
 
 class EnemyDifficulty(Choice):
     """
-    Only applies if `randomize_enemies` is enabled. Higher difficulties put more enemies in the spot for one, based off of the health of the spot being replaced.
+    Only applies if enemy randomization is enabled. Higher difficulties put more enemies in the spot for one, based off of the health of the spot being replaced.
+
     Minimal: Tries to match enemy placements by health. If a less health enemy replaces one with more health, place multiple copies at that location.
+
     Chaos: Places multiple enemies around every spawnpoint regardless of HP or enemy type. Leads to many more enemies per stage. Developer's choice!
+
     Insanity: Places as many enemies as possible. Tries to prioritize enemies with higher HP. Expect many shield enemies in tight quarters. Good luck!
     """
     display_name = "Randomized Enemy Difficulty (WIP)"
@@ -147,7 +159,7 @@ class EnemyDifficulty(Choice):
 
 class DiskNamePopup(DefaultOnToggle):
     """
-    When a Secret Disk arrives from Archipelago, a message box prints its contents.
+    When a Secret Disk arrives from Archipelago, an on screen notification describes its contents.
 
     The visual is slightly screen obscuring, so it is kept optional.
     """
@@ -162,23 +174,97 @@ class EnemyDiskMarkers(DefaultOnToggle):
     display_name = "Enemy Disk Markers"
 
 
+class LegacyStages(Choice):
+    """
+    Adds stages from Mega Man Zero 2 to the seed. Chain Rod included as a fifth weapon. Zero 2 forms are also added as location checks.
+
+    Enemy Randomizer, Stage Palette Randomizer, and Itemsanity are not currently supported for these stages.
+
+    Off: Zero 3's 16 stages only.
+
+    Shuffle: still 16 stages, but Zero 2 stages take the place of some of Zero 3's. Zero 2's stages have fewer checks,
+    so when the seed has more items than locations (which would fail a generation),
+    Cerveau's shop gets added slots to accommodate (see shop_slots).
+    Recommended to turn on Extra-Life Sanity or itemsanity for more slots as well.
+
+    All: all 16 Zero 2 stages added to the world, for 32 stages in total.
+
+    Needs your own Mega Man Zero 2 (USA) ROM: set zero2_rom_file under MMZero3_settings in host.yaml, in your
+    Archipelago folder.
+    """
+    display_name = "Legacy Stages"
+    option_off = 0
+    option_shuffle = 1
+    option_all = 2
+    default = 0
+
+
+class LegacyShuffleCount(NamedRange):
+    """
+    When Zero 2 stages are shuffled in, how many of Zero 3's 15 stages (all but the final stage) they replace.
+
+    1 to 15: exactly that many Zero 3 stages to replace with Zero 2 stages.
+    Coin flip (0): each stage has a 50/50 chance of being replaced.
+    """
+    display_name = "Legacy Shuffle Count"
+    range_start = 0
+    range_end = 15
+    default = 0
+    special_range_names = {"coin_flip": 0}
+
+
 class InfiniteLives(Toggle):
     """Get infinite lives."""
     display_name = "Infinite Lives"
 
 
+class AttackModeB(Toggle):
+    """
+    Start a new game with the attack mode set to Type B instead of Type A.
+
+    You can still change it in game after the fact. This is just to save you several seconds every time you start a new game.
+    """
+    display_name = "Attack Mode B"
+
+
+class DoubleTapDash(DefaultOnToggle):
+    """Tapping left or right twice dashes, as how it works in the vanilla game. Disable to dash only with the dash button."""
+    display_name = "Double-Tap Dash"
+
+
+class AirSpinSlash(Choice):
+    """How an air spinning slash is performed when cyber elf Malthas (Disk 066) is active.
+
+    Hold Up: Hold up while slashing in the air, as in the vanilla game.
+
+    Jump Slash: Every slash in the air spins, as in Mega Man Zero 1 and 2. Hold up for a normal slash.
+
+    Double Tap: Press attack again during an air slash to spin after it, as in Mega Man ZX.
+    """
+    display_name = "Air Spin Slash"
+    option_hold_up = Data.AP_AIR_SPIN_HOLD_UP
+    option_jump_slash = Data.AP_AIR_SPIN_JUMP_SLASH
+    option_double_tap = Data.AP_AIR_SPIN_DOUBLE_TAP
+    default = option_hold_up
+
+
 class ShopSlots(Range):
-    """How many slots Cerveau's shop stocks."""
+    """
+    How many slots in Cerveau's shop.
+
+    Note: If there are more items than locations in the world during generation, this number will increase. (See "Legacy Shuffle Count").
+    """
     display_name = "Shop Slots"
     range_start = 0
-    range_end = 48
-    default = 16
+    range_end = 90
+    default = 30
 
 
 class ShopPriceScale(Range):
-    """How expensive Cerveau's shop is, as a percentage.
+    """
+    How expensive Cerveau's shop is, as a percentage.
 
-    Items range from 70 to 700 eCrystals, with most being in the 100 to 300 range.
+    Items range from 70 to 700 E-Crystals, with most being in the 100 to 300 range.
     """
     display_name = "Shop Price Scale"
     range_start = 25
@@ -195,7 +281,7 @@ class TrapPercentage(Range):
 
 class EnabledTraps(OptionSet):
     """
-    Which traps may be placed. Right now, all are currently visual only.
+    Which traps may be placed. More interesting traps will come in a later update!
     Valid Keys: {"Earthquake", "Pixelate", "Slippery Floor"}
     """
     display_name = "Enabled Traps"
@@ -206,7 +292,12 @@ class EnabledTraps(OptionSet):
 mmzero3_option_groups = [
     OptionGroup("Goal Options", [
         RequiredSecretDisks,
+        RequiredStageClears,
         FinalStageRank,
+    ]),
+    OptionGroup("Legacy Stages (Zero 2)", [
+        LegacyStages,
+        LegacyShuffleCount,
     ]),
     OptionGroup("Sanity Options", [
         ExtraLifeSanity,
@@ -225,6 +316,9 @@ mmzero3_option_groups = [
         CyberElves,
         ExSkillRank,
         InfiniteLives,
+        AttackModeB,
+        DoubleTapDash,
+        AirSpinSlash,
         DeathLink,
     ]),
     OptionGroup("Traps", [
@@ -242,6 +336,7 @@ mmzero3_option_groups = [
 @dataclass
 class MMZero3Options(PerGameCommonOptions):
     required_secret_disks: RequiredSecretDisks
+    required_stage_clears: RequiredStageClears
     ex_skill_rank: ExSkillRank
     final_stage_rank: FinalStageRank
     starting_weapons: StartingWeapons
@@ -254,11 +349,16 @@ class MMZero3Options(PerGameCommonOptions):
     disk_name_popup: DiskNamePopup
     enemy_disk_markers: EnemyDiskMarkers
     infinite_lives: InfiniteLives
+    attack_mode_b: AttackModeB
+    double_tap_dash: DoubleTapDash
+    air_spin_slash: AirSpinSlash
     randomize_enemies: RandomizeEnemies
     enemy_difficulty: EnemyDifficulty
     start_inventory_from_pool: StartInventoryPool
     shop_slots: ShopSlots
     shop_price_scale: ShopPriceScale
+    legacy_stages: LegacyStages
+    legacy_shuffle_count: LegacyShuffleCount
     trap_percentage: TrapPercentage
     enabled_traps: EnabledTraps
     death_link: DeathLink
