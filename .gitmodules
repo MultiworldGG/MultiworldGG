@@ -813,10 +813,7 @@
 	branch = main
 [submodule "worlds/refunct"]
 	path = worlds/refunct
-	url = https://github.com/spinerak/refunct-tas-archipelago.git
-	tag = v1.8.0f
-	version = 1.8.0.post3
-	asset = refunct.apworld
+	url = https://github.com/spineraks-org/ArchipelagoRefunct.git
 [submodule "worlds/residentevil2remake"]
 	path = worlds/residentevil2remake
 	url = https://github.com/FuzzyGamesOn/RE2R_AP_World.git
