@@ -1,6 +1,8 @@
 from copy import deepcopy
 from enum import IntEnum
 from typing import Dict, List, Any, Union, ClassVar
+import orjson
+import pkgutil
 
 from BaseClasses import Tutorial, ItemClassification, LocationProgressType
 from settings import Group
@@ -13,7 +15,6 @@ from .region_data import AWData, traversal_requirements
 from .region_scripts import create_regions_and_set_rules
 from .options import AnimalWellOptions, aw_option_presets, Goal, FinalEggLocation, aw_option_groups, BunniesAsChecks
 from .names import ItemNames, LocationNames, RegionNames
-# todo: remove animal_well_map.pdn
 
 
 class AWSettings(Group):
@@ -78,8 +79,10 @@ class AnimalWellWorld(World):
     """
     game = "ANIMAL WELL"
     web = AnimalWellWeb()
-    version_string: str = "v0.5.3"
-    author: str = "ScipioWright, RoobyRoo, Franklesby & Dicene"
+    # todo: whenever Silvris' PR gets merged, use the access on the world class instead of this
+    apworld_manifest = orjson.loads(pkgutil.get_data(__name__, "archipelago.json").decode("utf-8"))
+    version_string: str = "v" + apworld_manifest["world_version"]
+
     options: AnimalWellOptions
     options_dataclass = AnimalWellOptions
     settings: ClassVar[AWSettings]

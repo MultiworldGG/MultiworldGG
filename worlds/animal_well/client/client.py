@@ -45,6 +45,11 @@ CUSTOM_STAMPS = 255
 bean_logger = logging.getLogger("BeanLogger")
 
 
+try:
+    from Utils import instance_name as apname
+except ImportError:
+    apname = "Archipelago"
+
 class AnimalWellCommandProcessor(ClientCommandProcessor):
     """
     CommandProcessor for Animal Well
@@ -475,7 +480,7 @@ class AnimalWellContext(CommonContext):
                 ("Client", "Archipelago"),
                 ("BeanLogger", "Animal Well Log")
             ]
-            base_title = "Archipelago Animal Well Client"
+            base_title = f"{apname} Animal Well Client"
 
         self.ui = AnimalWellManager(self)
         self.ui_task = asyncio.create_task(self.ui.async_run(), name="UI")

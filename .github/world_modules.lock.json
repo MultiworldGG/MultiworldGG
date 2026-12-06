@@ -1,0 +1,1414 @@
+{
+ "2048": {
+  "url": "https://github.com/Ishigh1/Archipelago.git",
+  "sha": "c2e6ca01dea621b8bbc7b6e3c518dd0ca1691a54",
+  "tag": "2048-1.1.3",
+  "version": "1.1.3"
+ },
+ "adventure": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "against_the_storm": {
+  "url": "https://github.com/Ryguy-9999/ArchipelagoATS.git",
+  "sha": "303904a8fa203b92b5b2a7586de1f0f252b10ec7",
+  "tag": "v1.2.2",
+  "version": "1.2.1.post2"
+ },
+ "ahit": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "albw": {
+  "url": "https://github.com/randomsalience/albw-archipelago.git",
+  "sha": "e226d68f92d38a53c9ad73e3e81063ba30802209",
+  "tag": "v0.3.6",
+  "version": "0.3.6"
+ },
+ "alttp": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "alttpr": {
+  "url": "https://github.com/aurabot24/Archipelago-ALttPR.git",
+  "sha": "39caa11a42bc289015c951551cf5e188b0e073f0",
+  "tag": "v1.8.2",
+  "version": "1.8.2",
+  "asset": "alttpr.apworld"
+ },
+ "am2r": {
+  "url": "https://github.com/Ehseezed/Archipelago-Integration.git",
+  "sha": "aae5628b74a15d7d9cbb1111703189be12ae42dd",
+  "tag": "1.4.6-M2",
+  "version": "1.4.6"
+ },
+ "animal_well": {
+  "url": "https://github.com/ScipioWright/Archipelago-SW.git",
+  "sha": "d6370ebbe9ed87f23b5090d1486d2ade2c77c0fa",
+  "tag": "0.5.5",
+  "version": "0.5.5"
+ },
+ "apeescape": {
+  "url": "https://github.com/Thedragon005/Archipelago-Ape-Escape.git",
+  "sha": "28cd041f27bb15834ab2589f826785fa99ef37ef",
+  "tag": "v0.9.10",
+  "version": "0.9.10"
+ },
+ "apgo": {
+  "url": "https://github.com/aki665/react-native-archipelago.git",
+  "sha": "125d11f14e50469a7ea33d47626ca974061fbbc4",
+  "tag": "0.7.0",
+  "version": "0.7.0",
+  "asset": "apgo.apworld"
+ },
+ "apquest": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "aquaria": {
+  "url": "https://github.com/tioui/Aquaria_Randomizer.git",
+  "sha": "3a6b196b0a72de051c84fa721c5d6215346adf15",
+  "tag": "v1.5.2-Release",
+  "version": "1.5.2.post2",
+  "asset": "aquaria.apworld"
+ },
+ "archipelaballs": {
+  "url": "https://github.com/StellatedCUBE/Archipelaballs.git",
+  "sha": "a55e76918558fbdd80e2b77e1ddfd0e2a5a6c63e",
+  "tag": "v1.0.1",
+  "version": "1.0.1",
+  "path": "APWorld"
+ },
+ "aus": {
+  "url": "https://github.com/ThatOneGuy27/Archipelago-aus.git",
+  "sha": "22dc152d893d6719b865d523301882fe58913c20",
+  "tag": "v1.5-beta",
+  "version": "1.5b0"
+ },
+ "balatro": {
+  "url": "https://github.com/BurndiL/BalatroAP.git",
+  "sha": "b2f0982714766b421b40b6dc10e5f1911a45a108",
+  "tag": "v0.1.9f",
+  "version": "0.1.9.post4",
+  "asset": "balatro.apworld"
+ },
+ "banjo_tooie": {
+  "url": "https://github.com/jjjj12212/Archipelago-BanjoTooie.git",
+  "sha": "4d5090603772b07c541c9a5cf226735084cc9ce5",
+  "tag": "V4.13.1",
+  "version": "4.13.1",
+  "path": "worlds/banjo_tooie"
+ },
+ "bksim": {
+  "url": "https://github.com/BK-Simulator/BK-Simulator.git",
+  "sha": "21b5e2a08e6b92ac79eee0c2fd351ff28cc43f9c",
+  "tag": "1.0.2",
+  "version": "1.0.2",
+  "path": "apworld/bksim"
+ },
+ "blasphemous": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "bomb_rush_cyberfunk": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "brotato": {
+  "url": "https://github.com/SpenserHaddad/Brotato-ArchipelagoClient.git",
+  "sha": "42495436cd9267f4200736c3854c31d57a95b4dd",
+  "tag": "v0.18.1",
+  "version": "0.18.1",
+  "path": "apworld/brotato"
+ },
+ "build_a_jetpack": {
+  "url": "https://github.com/NyanMC/build-a-jetpack.git",
+  "sha": "afbdf604279bb73bcb71999f7b8655261a723337",
+  "tag": "0.3.1",
+  "version": "0.3.1",
+  "path": "apworld"
+ },
+ "bumpstik": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "candybox2": {
+  "url": "https://github.com/vicr123/Archipelago.git",
+  "sha": "c4bc188fb94bf042c36273b7b8276077c6d39eee",
+  "tag": "20261104-1",
+  "version": "1.20261104.1"
+ },
+ "cat_quest": {
+  "url": "https://github.com/Nikkilites/Archipelago-CatQuest.git",
+  "sha": "886a6f5f4b180edf5839e71dd5bc03cb9affdbd6",
+  "tag": "0.3.0-alpha",
+  "version": "0.3.0a0"
+ },
+ "cccharles": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "celeste": {
+  "url": "https://github.com/doshyw/CelesteArchipelago.git",
+  "sha": "786b74f5c5a99e7aa730a2854269a598325eb7a2",
+  "tag": "0.3.0",
+  "version": "0.3.0",
+  "asset": "celeste.apworld"
+ },
+ "chainedechoes": {
+  "url": "https://github.com/Samupo/ChainedEchoesAPWorld.git",
+  "sha": "40dabd1cf153efaf3b2a863a24ea22ee9c92f7e1",
+  "tag": "v1.1.0",
+  "version": "1.1.0",
+  "path": "chainedechoes"
+ },
+ "checksfinder": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "civ_6": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "crosscode": {
+  "url": "https://github.com/CodeTriangle/CCMultiworldRandomizer.git",
+  "sha": "a09b0987f94b5dbadaccca5bc8204e6f7d36d787",
+  "tag": "0.10.3",
+  "version": "0.10.3",
+  "asset": "crosscode.apworld"
+ },
+ "crystal_project": {
+  "url": "https://github.com/Emerassi/CrystalProjectAPWorld.git",
+  "sha": "22a57bd6937ad180988e2e0c3636651d8b6ecf98",
+  "tag": "CrystalProject-v0.19.0",
+  "version": "0.19.0"
+ },
+ "ctjot": {
+  "url": "https://github.com/Anguirel86/Archipelago.git",
+  "sha": "54db8fde5bfab9960cfb50d851a7aebd3315ad95",
+  "tag": "v0.0.4",
+  "version": "0.0.4"
+ },
+ "cuphead": {
+  "url": "https://github.com/JKLeckr/Archipelago-cuphead.git",
+  "sha": "e267f8b31cf57c4055b0d5903ad06d1143c67fdc",
+  "tag": "alpha03m",
+  "version": "0.2.20021210"
+ },
+ "cv64": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "cv_dos": {
+  "url": "https://github.com/PinkSwitch/Archipelago.git",
+  "sha": "6b3856ea8337c79bab7b1ebdaabc2f34e638b20e",
+  "tag": "cvdos3.1.1",
+  "version": "3.1.1",
+  "asset": "cv_dos.apworld"
+ },
+ "cvcotm": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "dark_souls_2": {
+  "url": "https://github.com/WildBunnie/DarkSoulsII-Archipelago.git",
+  "sha": "b5823c3c00e5b1fcf2a086625a29c5b8c08dfc0b",
+  "tag": "v0.6.0-alpha.2",
+  "version": "0.6.0a2",
+  "asset": "dark_souls_2.apworld"
+ },
+ "dark_souls_3": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "deltarune": {
+  "url": "https://github.com/theemeraldsword85/DELTARUNEAP.git",
+  "sha": "301b0c3a67f0b04eafcce8883427db692e661205",
+  "tag": "v2.3.2",
+  "version": "2.3.2.post2"
+ },
+ "diddy_kong_racing": {
+  "url": "https://github.com/zakwiz/DiddyKongRacingAP.git",
+  "sha": "ec37212eb52288c686cb43e439d49c97211add4b",
+  "tag": "v1.1.4",
+  "version": "1.1.4"
+ },
+ "dk64": {
+  "url": "https://github.com/2dos/DK64-Randomizer-Dev.git",
+  "sha": "03ed0a5d1cd23d5218a724dfc4c7eea5704388c5",
+  "tag": "v2.0.11",
+  "version": "2.0.11",
+  "asset": "dk64.apworld"
+ },
+ "dkc": {
+  "url": "https://github.com/TheLX5/Archipelago.git",
+  "sha": "0b8a811b674043f877645f4f69bcce37028f4b1b",
+  "tag": "dkc-v1.2.3",
+  "version": "1.2.3"
+ },
+ "dkc2": {
+  "url": "https://github.com/TheLX5/Archipelago.git",
+  "sha": "c4edc15d5b5096e2492465006d5a435b81a4fa65",
+  "tag": "dkc2-v3.1.5",
+  "version": "3.1.5"
+ },
+ "dktoluca": {
+  "url": "https://github.com/TheLX5/Archipelago.git",
+  "sha": "38f99fbdf4d0335e05531c286282cbd772a59341",
+  "tag": "toluca-v1.0.4",
+  "version": "1.0.4"
+ },
+ "dlcquest": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "dontstarvetogether": {
+  "url": "https://github.com/DragonWolfLeo/Archipelago-DST.git",
+  "sha": "fc9a08d2c89be58732aab682af9a83aa4bc78395",
+  "tag": "dst-v1.3.3",
+  "version": "1.3.3",
+  "path": "worlds/dst"
+ },
+ "doronko_wanko": {
+  "url": "https://github.com/Vendily/DoronkoWankoArchipelago.git",
+  "sha": "32eef0b0521dd858f4f62f89b64e98debb2be3d1",
+  "tag": "0.3.2",
+  "version": "0.3.2",
+  "path": "worlds/doronko_wanko"
+ },
+ "dredge": {
+  "url": "https://github.com/alextric234/ArchipelagoDredge.git",
+  "sha": "1fb0410299e1292028b75c25b358c4eb1f142577",
+  "tag": "dredge_0.7.0",
+  "version": "0.7.0",
+  "asset": "dredge.apworld"
+ },
+ "dsr": {
+  "url": "https://github.com/tathxo/DSAP.git",
+  "sha": "a93140f791b8d979479ae0c8b3c22b783c93265f",
+  "tag": "v0.3.2",
+  "version": "0.3.2",
+  "path": "apworld/dsr"
+ },
+ "duke3d": {
+  "url": "https://github.com/randomcodegen/NBloodAP.git",
+  "sha": "1f176c047c284b4e4b03f660dedde4a911a460a3",
+  "tag": "0.0.9",
+  "version": "0.0.9",
+  "asset": "duke3d.apworld"
+ },
+ "dw1": {
+  "url": "https://github.com/ArsonAssassin/DWAP.git",
+  "sha": "cef67d7f6777d28dd10fa9c03ad47a3f5178d00b",
+  "tag": "0.5.1.0",
+  "version": "0.5.1.0",
+  "asset": "dw1.apworld"
+ },
+ "earthbound": {
+  "url": "https://github.com/PinkSwitch/Archipelago.git",
+  "sha": "f110a7efbc10f2ae9c741d54bb31dd9831a44eae",
+  "tag": "earthboundap4.4rev070326",
+  "version": "4.4.0.post2",
+  "asset": "earthbound.apworld"
+ },
+ "enderlilies": {
+  "url": "https://github.com/Trexounay/EnderLilies.Archipelago.git",
+  "sha": "73114d8482d5e0ea0a77140f17eaefb7a54f6320",
+  "tag": "enderlilies-v0.8",
+  "version": "0.8.post2",
+  "asset": "enderlilies.apworld"
+ },
+ "factorio": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "factorio_saws": {
+  "url": "https://github.com/silasary/Archipelago.git",
+  "sha": "4084d50ffa0eeeb244e08853294a8d45855fde57",
+  "tag": "factorio_saws-0.9.5",
+  "version": "0.9.5"
+ },
+ "faxanadu": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "ff1": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "ff4fe": {
+  "url": "https://github.com/Rosalie-A/Archipelago.git",
+  "sha": "941463b9a66bad9fd06b664b10760fe819eab948",
+  "tag": "FFIV-AP-v7",
+  "version": "7",
+  "asset": "ff4fe.apworld"
+ },
+ "ffmq": {
+  "url": "https://github.com/Alchav/Archipelago.git",
+  "sha": "5f86bba9f89765a98ef1325bceb64e5504f7852b",
+  "tag": "ffmq-1.7.b5",
+  "version": "1.7b5"
+ },
+ "ffta": {
+  "url": "https://github.com/spicynun/Archipelago.git",
+  "sha": "6411cc7c722a45185f4c7ba719c383158e35bbc1",
+  "tag": "0.6.5",
+  "version": "0.6.5"
+ },
+ "ffvcd": {
+  "url": "https://github.com/junglechief87/arch_ffvcd.git",
+  "sha": "ab6453fcbe6b8ac465e0d3936dcc6728d0a20601",
+  "tag": "v83.3",
+  "version": "83.3",
+  "path": "ffvcd"
+ },
+ "flipwitch": {
+  "url": "https://github.com/Witchybun/FlipwitchAPClient.git",
+  "sha": "401f25c6cb9b9ba450d9fa6f9702dd77355a2f57",
+  "tag": "1.1.8",
+  "version": "1.1.8",
+  "asset": "flipwitch.apworld"
+ },
+ "fm": {
+  "url": "https://github.com/sg4e/Archipelago.git",
+  "sha": "9dde4e1bf89c0835e2382a242a990e96801a105b",
+  "tag": "v2.1.4",
+  "version": "2.1.4"
+ },
+ "frogmonster": {
+  "url": "https://github.com/Rooby-Roo/FrogmonsterAPWorld.git",
+  "sha": "a00e49497447f235eed915bdd09faa825c4b53af",
+  "tag": "v0.2.5",
+  "version": "0.2.5",
+  "asset": "frogmonster.apworld"
+ },
+ "funi_raccoon": {
+  "url": "https://github.com/Jeffdev-Archipelago-Implementations/Archipelago-Funi.git",
+  "sha": "89e7c6063fce03b7c40a3dd03ab70df7127180c3",
+  "tag": "1.8.2",
+  "version": "1.8.2"
+ },
+ "generic": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "getting_over_it": {
+  "url": "https://github.com/BlastSlimey/CheckingOverIt.git",
+  "sha": "06f7bfcc66bcb1ed9e07e2bde2636ef97df890c6",
+  "tag": "0.2.3",
+  "version": "0.2.3",
+  "asset": "getting_over_it.apworld"
+ },
+ "gl": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "glassanimals": {
+  "url": "https://github.com/benny-dreamly/Archipelago.git",
+  "sha": "2c19dbc019024b2f569470deec47e5f853225a30",
+  "tag": "ga-1.1.0",
+  "version": "1.1.0"
+ },
+ "grinch": {
+  "url": "https://github.com/MarioSpore/Grinch-AP.git",
+  "sha": "232205bc4a00724b486627aea8a03c66d9eb368a",
+  "tag": "v1.6.7",
+  "version": "1.6.7"
+ },
+ "gstla": {
+  "url": "https://github.com/cjmang/Archipelago.git",
+  "sha": "d564f5a2fee56865656281c8ef591b991cf1267a",
+  "tag": "0.2.4-beta",
+  "version": "0.2.4b0"
+ },
+ "hades": {
+  "url": "https://github.com/NaixGames/Polycosmos.git",
+  "sha": "d7693c0c0a686d5b50037325e8fb5c3e53f5bbcc",
+  "tag": "0.16.3",
+  "version": "0.16.3",
+  "path": "hades"
+ },
+ "hades2rogue": {
+  "url": "https://github.com/BrittisH39/Hades2Archipelago.git",
+  "sha": "c3b76ac78cefecc664684e88c78f65470a1b80a3",
+  "tag": "v0.11.0",
+  "version": "0.11.0",
+  "asset": "Hades2Rogue.apworld"
+ },
+ "hcniko": {
+  "url": "https://github.com/niieli/Niko-Archipelago.git",
+  "sha": "f31b47949ba95ed60121ee0c1326d0530d7a6a02",
+  "tag": "0.8.7",
+  "version": "0.8.7"
+ },
+ "hitman_woa": {
+  "url": "https://github.com/BenDipp/Archipelago.git",
+  "sha": "a0b8cb62d5535ed9635b86ce817acc751788f08b",
+  "tag": "0.8.2",
+  "version": "0.8.2"
+ },
+ "hk": {
+  "url": "https://github.com/qwint/Archipelago.git",
+  "sha": "6f8986e1f2fa99638145e6c76780c97779c13d91",
+  "tag": "1.1.4",
+  "version": "1.1.4"
+ },
+ "huniepop": {
+  "url": "https://github.com/DotsofdarknessArchipelago/HuniePopArchipelago.git",
+  "sha": "25b92f7987c5d4800cdc0a797d975587990b4b93",
+  "tag": "V3.0.2",
+  "version": "3.0.2",
+  "path": "APWorld/huniepop"
+ },
+ "huniepop2": {
+  "url": "https://github.com/DotsofdarknessArchipelago/HuniePop2Archipelago.git",
+  "sha": "d401847e07dbc0f52da3543671df05d834c4db46",
+  "tag": "v3.1.0",
+  "version": "3.1.0",
+  "path": "APWorld/huniepop2"
+ },
+ "hylics2": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "inscryption_beta": {
+  "url": "https://github.com/empathy-mp3/Archipelago_Inscryption.git",
+  "sha": "01c9c39638b2b4002f4e007c09623f4124eeb5b7",
+  "tag": "v1.5.4",
+  "version": "1.5.4",
+  "asset": "inscryption_beta.apworld"
+ },
+ "into_the_breach": {
+  "url": "https://github.com/Ishigh1/ITB-randomizer-for-AP.git",
+  "sha": "86b6328c5d23b5a2497cf72620fa26f35c1d4391",
+  "tag": "v0.15.18",
+  "version": "0.15.18",
+  "asset": "into_the_breach.apworld"
+ },
+ "isles_of_trials": {
+  "url": "https://github.com/NyanMC/ap-islesoftrials.git",
+  "sha": "dfbb54c13e141fee9de25d08040f26a11eeb4e92",
+  "tag": "0.2.0e",
+  "version": "0.2.0.post3",
+  "path": "apworld"
+ },
+ "jakanddaxter": {
+  "url": "https://github.com/ArchipelaGOAL/Archipelago.git",
+  "sha": "5ccef9802ada04b27b92e84be24c9ebbe4d0906d",
+  "tag": "v1.2.1",
+  "version": "1.2.1",
+  "asset": "jakanddaxter.apworld"
+ },
+ "jigsaw": {
+  "url": "https://github.com/spineraks-org/ArchipelagoJigsaw.git",
+  "sha": "01afea6b840db720a829947119610d0e138fabcd",
+  "tag": "v0.10.0",
+  "version": "0.10.0"
+ },
+ "k64": {
+  "url": "https://github.com/Silvris/Archipelago.git",
+  "sha": "33dd05122d7c435e673db96feb4abde695408877",
+  "tag": "k64_0.4.0",
+  "version": "0.4.0"
+ },
+ "kdl3": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "kh1": {
+  "url": "https://github.com/gaithernOrg/ArchipelagoKH1FM.git",
+  "sha": "71673cfcf249ec3f27340476edbd54d4035b451b",
+  "tag": "0.11.0",
+  "version": "0.11.0"
+ },
+ "kh2": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "kindergarten_2": {
+  "url": "https://github.com/agilbert1412/Archipelagarten.git",
+  "sha": "c8a5a7f62eb64a5d934832c7d6fa4708821c3c20",
+  "tag": "1.1.3",
+  "version": "1.1.3",
+  "asset": "kindergarten_2.apworld"
+ },
+ "ladx": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "ladx_beta": {
+  "url": "https://github.com/threeandthreee/Archipelago.git",
+  "sha": "e407f63f3e34ca43e8ff9fd656d4db1937d8a16a",
+  "tag": "14.0.3",
+  "version": "14.0.3"
+ },
+ "landstalker": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "lego_star_wars_tcs": {
+  "url": "https://github.com/Mysteryem/Archipelago-TCS.git",
+  "sha": "e28a1c7edbc36544f5f7b9e6e5924598b0cbefd9",
+  "tag": "v2.0.1",
+  "version": "2.0.1",
+  "path": "lego_star_wars_tcs"
+ },
+ "lethal_company": {
+  "url": "https://github.com/T0r1nn/APLC.git",
+  "sha": "157420b263e6cf30b71a3776f2cf0a445c94c5c6",
+  "tag": "v0.8.0",
+  "version": "0.8.0.post2",
+  "path": "APLC_apworld/lethal_company"
+ },
+ "lingo": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "lufia2ac": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "luigismansion": {
+  "url": "https://github.com/BootsinSoots/Archipelago.git",
+  "sha": "f12a5e3d7f4f41fe46472d3868ea0881c3a833f4",
+  "tag": "V0.6.4",
+  "version": "0.6.4"
+ },
+ "lunacid": {
+  "url": "https://github.com/Witchybun/LunacidAPClient.git",
+  "sha": "a3973327fb660146812f764874402f3144b30e55",
+  "tag": "1.1.2",
+  "version": "1.1.2",
+  "asset": "lunacid.apworld"
+ },
+ "madou": {
+  "url": "https://github.com/Witchybun/Archipelago.git",
+  "sha": "6139a492c7c2f256c8987e99b9d6c457c7ae570c",
+  "tag": "MadouMonogatari107",
+  "version": "107"
+ },
+ "mario_kart_double_dash": {
+  "url": "https://github.com/aXu-AP/archipelago-double-dash.git",
+  "sha": "f56946bf361d05f69257890807dec9b252d204e8",
+  "tag": "v1.0.1",
+  "version": "1.0.1",
+  "asset": "mario_kart_double_dash.apworld"
+ },
+ "marioland2": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "megamix": {
+  "url": "https://github.com/Cynichill/DivaAPworld.git",
+  "sha": "50f99f840edf1cbf22635cb5e02ef0c4e6bcf58b",
+  "tag": "1.5.4",
+  "version": "1.5.4"
+ },
+ "melee": {
+  "url": "https://github.com/PinkSwitch/Archipelago.git",
+  "sha": "e6e0bc30420d13085f6f86b29ffa7e1594a8c46a",
+  "tag": "meleeap2.0.1",
+  "version": "2.0.1",
+  "asset": "melee.apworld"
+ },
+ "meritous": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "messenger": {
+  "url": "https://github.com/Jouramie/TheMessengerRandomizerModAP.git",
+  "sha": "96f6099047fd785843129dccbd719f7a21a4dcf4",
+  "tag": "v0.16.1-beta",
+  "version": "0.16.0",
+  "asset": "messenger.apworld"
+ },
+ "metroidfusion": {
+  "url": "https://github.com/StalledStorm/ArchipelagoMine.git",
+  "sha": "7810eda70ee20a7bf04fc0e6a8ea24abfa2220b2",
+  "tag": "v1.23.2",
+  "version": "1.23.2"
+ },
+ "metroidprime": {
+  "url": "https://github.com/UltiNaruto/MetroidAPrime.git",
+  "sha": "44d0e9664a658b663eef6ee57137b15a5229cd9c",
+  "tag": "v0.5.4-h1",
+  "version": "0.5.4.post2",
+  "asset": "metroidprime.apworld"
+ },
+ "minecraft": {
+  "url": "https://github.com/jacobmix/Minecraft_AP_Randomizer.git",
+  "sha": "a6aa21e86ca53e6f127ebdc321573fb3e6de8582",
+  "tag": "0.1.7_hotfix",
+  "version": "0.1.7",
+  "path": "apworld/minecraft"
+ },
+ "mk64": {
+  "url": "https://github.com/Edsploration/MK64-Archipelago.git",
+  "sha": "7620c50926ce01417195b244e8187dcae1c1aeb3",
+  "tag": "mk64/0.2.7",
+  "version": "0.2.7",
+  "asset": "mk64.apworld"
+ },
+ "mlss": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "mm2": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "mm3": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "mm_recomp": {
+  "url": "https://github.com/RecompRando/MMRecompRando.git",
+  "sha": "4c6d1adf375a257d8fbc869545edb8412e5762bf",
+  "tag": "v0.9.5a",
+  "version": "0.9.5a0",
+  "asset": "mm_recomp.apworld"
+ },
+ "mmbn3": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "mmx3": {
+  "url": "https://github.com/TheLX5/Archipelago.git",
+  "sha": "a5d72c6bdeb144366a9793596fca1a984a36e9ee",
+  "tag": "mmx3-v1.5.2",
+  "version": "1.5.2"
+ },
+ "mmzero3": {
+  "url": "https://github.com/brodieberger/MMZero3Archipelago.git",
+  "sha": "ad78d862b68c06993d559fd734455fbe37b5f2ba",
+  "tag": "v0.5.0",
+  "version": "0.5.0"
+ },
+ "momodoramoonlitfarewell": {
+  "url": "https://github.com/alditoOt/Momodora-Moonlit-Farewell-Randomizer.git",
+  "sha": "a2dd5d0bbde6c4f7af6be27834164dbd1ea74c0d",
+  "tag": "AP-v1.8.1",
+  "version": "1.8.1",
+  "path": "momodoramoonlitfarewell"
+ },
+ "monster_sanctuary": {
+  "url": "https://github.com/Gtaray/archipelago-monstersanctuary.git",
+  "sha": "948f56c3b487e93f5b40b0ab7f3599b7ec8e57b6",
+  "tag": "v1.3.7-hotfix1",
+  "version": "1.3.7.post2",
+  "asset": "monster_sanctuary.apworld"
+ },
+ "musedash": {
+  "url": "https://github.com/DeamonHunter/ArchipelagoMuseDash.git",
+  "sha": "1cd6baafb267dbf207df3cfb5e84444cfa2c4060",
+  "tag": "v1.5.39",
+  "version": "1.5.39",
+  "asset": "musedash.apworld"
+ },
+ "mzm": {
+  "url": "https://github.com/lilDavid/Archipelago-Metroid-Zero-Mission.git",
+  "sha": "5b2794b8029fbdbc84db6869d1e7f86ccfd61616",
+  "tag": "0.5.3",
+  "version": "0.5.3",
+  "asset": "mzm.apworld"
+ },
+ "nine_sols": {
+  "url": "https://github.com/IxrecsRandomizers/NineSolsArchipelagoRandomizer.git",
+  "sha": "aeb82ae332f5c497b5f3954b9ebb1902802f520b",
+  "tag": "0.7.3",
+  "version": "0.7.3",
+  "asset": "nine_sols.apworld"
+ },
+ "noita": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "oot": {
+  "url": "https://github.com/TreZc0/OoTR-APWorld.git",
+  "sha": "5aeba49ba2ed6d1763522560269b8e93472f06b5",
+  "tag": "v9.1.0-release13",
+  "version": "9.1.0.post13"
+ },
+ "openrct2": {
+  "url": "https://github.com/Crazycolbster/rollercoaster-tycoon-randomizer.git",
+  "sha": "7935ceb183b102801e506c87228c68102baaffe0",
+  "tag": "v0.1.22.1-beta",
+  "version": "0.1.22.1.post2",
+  "asset": "openrct2.apworld"
+ },
+ "ori_wotw": {
+  "url": "https://github.com/Satisha10/APwotw_release.git",
+  "sha": "6207b16d7eab1b5586dca82e5c31f1da868ca7c6",
+  "tag": "v0.6.5",
+  "version": "0.6.5",
+  "asset": "ori_wotw.apworld"
+ },
+ "oribf": {
+  "url": "https://github.com/c-ostic/Archipelago.git",
+  "sha": "da7957b65f44891ce2f832ce38de73ce6f704a73",
+  "tag": "v0.4.2",
+  "version": "0.4.2"
+ },
+ "osrs": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "osu": {
+  "url": "https://github.com/lilymnky-F/Archipelago-Osu.git",
+  "sha": "0e9f4f68a6b2f4e4262ea6df6cbc269d27ec2575",
+  "tag": "v1.3.2",
+  "version": "1.3.2"
+ },
+ "outer_wilds": {
+  "url": "https://github.com/IxrecsRandomizers/OuterWildsArchipelagoRandomizer.git",
+  "sha": "af9f343b7479673d470c9724d98d2cfb6d4fc382",
+  "tag": "v1.4.3",
+  "version": "1.4.3",
+  "asset": "outer_wilds.apworld"
+ },
+ "overcooked2": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "paint": {
+  "url": "https://github.com/MarioManTAW/jspaint.git",
+  "sha": "1350beeb73a28e650649472b387209efe5b9d2c3",
+  "tag": "v0.6.2",
+  "version": "0.6.2",
+  "asset": "paint.apworld"
+ },
+ "papermario": {
+  "url": "https://github.com/icebound777/PMR_APWorld.git",
+  "sha": "5ee4dcb6ee91004891129b9076fef22212bb3137",
+  "tag": "0.7.1",
+  "version": "0.7.1"
+ },
+ "peak": {
+  "url": "https://github.com/Mickemoose/peak-archipelago.git",
+  "sha": "d2f87181b2ed9896215b66750721499d860c966a",
+  "tag": "0.6.2",
+  "version": "0.6.2",
+  "asset": "peak.apworld"
+ },
+ "peggle_deluxe": {
+  "url": "https://github.com/SerpentAI/Archipelago.git",
+  "sha": "1e1efa3f5c8fd0a63df0d0f95ec6c824e413318a",
+  "tag": "peggle-deluxe-v2.2.1",
+  "version": "2.2.1",
+  "asset": "peggle_deluxe.apworld"
+ },
+ "peggle_nights": {
+  "url": "https://github.com/SerpentAI/Archipelago.git",
+  "sha": "3239020f2079d1cff1e2c211f4afec390dbf5577",
+  "tag": "peggle-nights-v2.0.0",
+  "version": "2.0.0"
+ },
+ "phoa": {
+  "url": "https://github.com/Amphyros/Phoenotopia-Awakening-AP-client.git",
+  "sha": "63286ef25e9cec88714590ddafd9e943d8346c79",
+  "tag": "v0.4.2",
+  "version": "0.4.0.post3",
+  "asset": "phoa.apworld"
+ },
+ "pikuniku": {
+  "url": "https://github.com/Jeffdev-Archipelago-Implementations/Archipelago-Piku.git",
+  "sha": "c8552c48e0c2d5ed6bf7d7d09e1f8460e98142e8",
+  "tag": "0.3.1",
+  "version": "0.3.1"
+ },
+ "pinball_fx3": {
+  "url": "https://github.com/SerpentAI/Archipelago.git",
+  "sha": "9592b3b26196a8e4064c3ff90da2a37f176e3968",
+  "tag": "pinballfx3-v1.3.0",
+  "version": "1.3.0"
+ },
+ "placidplasticducksim": {
+  "url": "https://github.com/SWCreeperKing/PPDSArchipelago.git",
+  "sha": "4d71878bd3762105e3600608a5cc82c00983f2ee",
+  "tag": "v0.3.2",
+  "version": "0.3.2",
+  "asset": "placidplasticducksim.apworld"
+ },
+ "pmd_eos": {
+  "url": "https://github.com/CrypticMonkey33/ArchipelagoExplorersOfSky.git",
+  "sha": "d29603a2603526df871e7c224add6d1bfea1ac56",
+  "tag": "v0.3.2",
+  "version": "0.3.2"
+ },
+ "poe": {
+  "url": "https://github.com/stubobis1/Archipelago.git",
+  "sha": "f96607f4874104ba2aadda2d2031c5286ca54295",
+  "tag": "2.2.1",
+  "version": "2.2.1"
+ },
+ "pokemon_crystal": {
+  "url": "https://github.com/gerbiljames/Archipelago-Crystal.git",
+  "sha": "a56e1c6e7a99c8695a62139a7b47b201218daa7c",
+  "tag": "6.0.7",
+  "version": "6.0.7"
+ },
+ "pokemon_emerald": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "pokemon_frlg": {
+  "url": "https://github.com/vyneras/Archipelago.git",
+  "sha": "3d1359cf0606cee11eebfecc0d820063bef7c2a2",
+  "tag": "1.1.5",
+  "version": "1.1.5"
+ },
+ "pokemon_rb": {
+  "url": "https://github.com/Alchav/Archipelago.git",
+  "sha": "cf98eb72cd7ce29f1ab9098a17378b61ca205665",
+  "tag": "pokemon-rb-v6-b6",
+  "version": "6b6"
+ },
+ "pokemon_snap": {
+  "url": "https://github.com/nielrenned/PokemonSnap_Archipelago.git",
+  "sha": "902c4a496d4741923ad7f696462659b80d005de3",
+  "tag": "v0.10.0",
+  "version": "0.10.0"
+ },
+ "portal2": {
+  "url": "https://github.com/GlassToadstool/Portal2ArchipelagoMod.git",
+  "sha": "88361104a3d1d681ef114c2fa1149ebd521674b2",
+  "tag": "0.8.2",
+  "version": "0.8.2",
+  "asset": "portal2.apworld"
+ },
+ "powerwashsimulator": {
+  "url": "https://github.com/SWCreeperKing/PowerwashSimAP.git",
+  "sha": "0fd8c2ca011356617e86519052073460607d2632",
+  "tag": "v0.5.14",
+  "version": "0.5.14",
+  "asset": "powerwashsimulator.apworld"
+ },
+ "pseudoregalia": {
+  "url": "https://github.com/pseudoregalia-modding/pseudoregalia-archipelago.git",
+  "sha": "969d71c0254681e4dbe5f8d151769e1f887fffeb",
+  "tag": "0.11.0",
+  "version": "0.11.0",
+  "path": "AP_Randomizer/apworld"
+ },
+ "quake": {
+  "url": "https://github.com/randomcodegen/ironwail_ap.git",
+  "sha": "40bbed184ff2603869d2a589ab240bca04421a63",
+  "tag": "1.2.3",
+  "version": "1.2.3",
+  "asset": "quake.apworld"
+ },
+ "rabi_ribi": {
+  "url": "https://github.com/tdkollins/Archipelago-Rabi-Ribi.git",
+  "sha": "115d7a734a4bea6f9335e5541a632da442f7fad6",
+  "tag": "1.5.3",
+  "version": "1.5.3"
+ },
+ "rac2": {
+  "url": "https://github.com/jacobmix/APRac2.git",
+  "sha": "806fba121f602bfe33341ba2a1c0ddbe476bac3a",
+  "tag": "v0.6.4.5",
+  "version": "0.6.4.5.post2"
+ },
+ "rac3": {
+  "url": "https://github.com/Taoshix/Archipelago-RaC3.git",
+  "sha": "a546a2af592073b2bbefa8bec9550a4627ee6663",
+  "tag": "v0.7.5",
+  "version": "0.7.5"
+ },
+ "rac_odd_couple": {
+  "url": "https://github.com/Panguu/Archipelago-RaCSM.git",
+  "sha": "0f90920eb742e700e374fc546d253141c0cf6820",
+  "tag": "rac-odd-couple/v0.0.3",
+  "version": "0.0.3"
+ },
+ "rac_size_matters": {
+  "url": "https://github.com/Panguu/Archipelago-RaCSM.git",
+  "sha": "632017e2816c449357e1461c19d33609e2e43e7f",
+  "tag": "rac_size_matters-v0.6.0",
+  "version": "0.6.0",
+  "asset": "rac_size_matters.apworld"
+ },
+ "raft": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "refunct": {
+  "url": "https://github.com/spinerak/refunct-tas-archipelago.git",
+  "sha": "d5f653c4133a95c15976e40c936d04489f3df9a0",
+  "tag": "v1.8.0f",
+  "version": "1.8.0.post3",
+  "asset": "refunct.apworld"
+ },
+ "residentevil2remake": {
+  "url": "https://github.com/FuzzyGamesOn/RE2R_AP_World.git",
+  "sha": "7c0448193e984c9e8e726eb4bfdd31285c5cde0e",
+  "tag": "0.3.5",
+  "version": "0.3.5",
+  "path": "residentevil2remake"
+ },
+ "residentevil3remake": {
+  "url": "https://github.com/TheRealSolidusSnake/RE3R_AP_World.git",
+  "sha": "24410655ca86374ed64c78262aaba68d3cf61fb8",
+  "tag": "0.2.7.5",
+  "version": "0.2.7.5",
+  "asset": "residentevil3remake.apworld"
+ },
+ "rimworld": {
+  "url": "https://github.com/PhantomOfAres/ArchipelagoRimworld.git",
+  "sha": "4f7f5678a418e43bda1b1ce64e91cce49dee2c24",
+  "tag": "v1.0.0-release",
+  "version": "1.0.0.post0"
+ },
+ "rogue_legacy": {
+  "url": "https://github.com/thephar/RogueLegacyRandomizer.git",
+  "sha": "9342822f79985cc9204a4cfaa12a0a925549c44b",
+  "tag": "1.0.0-alpha6",
+  "version": "1.0.0a6",
+  "asset": "rogue_legacy.apworld"
+ },
+ "ror1": {
+  "url": "https://github.com/studkid/RoR_Archipelago.git",
+  "sha": "a3475bab2ed0b63a69133f97e25afa0aad9e539e",
+  "tag": "v0.6.2",
+  "version": "0.6.2",
+  "asset": "ror1.apworld"
+ },
+ "ror2": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "rotn": {
+  "url": "https://github.com/studkid/RiftArchipelago.git",
+  "sha": "b4eab5dabb47f518b6867319a5f3a26dda181c23",
+  "tag": "1.1.0",
+  "version": "1.1.0",
+  "asset": "rotn.apworld"
+ },
+ "sadx": {
+  "url": "https://github.com/ClassicSpeed/sadx-classic-randomizer.git",
+  "sha": "b0e49657a2f6e15431a23ac4b31a8c6478ba34aa",
+  "tag": "v1.2.2b",
+  "version": "1.2.2b0",
+  "asset": "sadx.apworld"
+ },
+ "satisfactory": {
+  "url": "https://github.com/Jarno458/SatisfactoryArchipelagoMod.git",
+  "sha": "3c28905f1218955ce23c51b1f3ee1a786f6ffcb0",
+  "tag": "world-v2.3.1-ut-fix",
+  "version": "2.3.1.post2",
+  "asset": "satisfactory.apworld"
+ },
+ "saving_princess": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "sc2": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "schedule_i": {
+  "url": "https://github.com/MacH8s/Narcopelago.git",
+  "sha": "84121ef84eda875aedd05f3c0ddb781d4df638ba",
+  "tag": "v3.6.4",
+  "version": "3.6.4",
+  "path": "worlds/Schedule_I"
+ },
+ "shapez": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "shivers": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "shorthike": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "silksong": {
+  "url": "https://github.com/Batatvideogames/silksong-archipelago-randomizer.git",
+  "sha": "9116895dabe57998bb83bc920d55ade544236a42",
+  "tag": "v0.5.5",
+  "version": "0.5.5",
+  "path": "APWorld/silksong"
+ },
+ "simpsonshitnrun": {
+  "url": "https://github.com/nmize1/Archipelago.git",
+  "sha": "94de4b059343ed1fcbad65a6363718f466a2d771",
+  "tag": "v0.5.5-b",
+  "version": "0.5.5b0",
+  "asset": "simpsonshitnrun.apworld"
+ },
+ "sims4": {
+  "url": "https://github.com/Simsipelago/Archipelago.git",
+  "sha": "967345b68e470abb8a5243b7e86bcedd60f52182",
+  "tag": "2.0.1",
+  "version": "2.0.1"
+ },
+ "skul": {
+  "url": "https://github.com/Jeffdev-Archipelago-Implementations/Archipelago-Skul.git",
+  "sha": "8af2a165fcbd389cb2b5d127e8305635e1477697",
+  "tag": "1.0.2",
+  "version": "1.0.2"
+ },
+ "slime_rancher": {
+  "url": "https://github.com/SWCreeperKing/Slimipelago.git",
+  "sha": "1ccbf00e74dff3855362ee82cd0f88edbe4c8551",
+  "tag": "v0.3.2.1",
+  "version": "0.3.2.1",
+  "asset": "slime_rancher.apworld"
+ },
+ "sly1": {
+  "url": "https://github.com/hoppel16/ArchipelagoBranchSly1.git",
+  "sha": "df6333f582fffb18ed7cbac0ef3e4de7f03c4367",
+  "tag": "v0.3.5-alpha",
+  "version": "0.4.1"
+ },
+ "sm": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "sm64ex": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "sm64hacks": {
+  "url": "https://github.com/DNVIC/archipelago-sm64hacks.git",
+  "sha": "f30f64568021561b1f9a2e203ac75e9dca98811e",
+  "tag": "v1.1.16",
+  "version": "1.1.15.post2"
+ },
+ "sm_map_rando": {
+  "url": "https://github.com/lordlou/Archipelago.git",
+  "sha": "c5adaacc574465a521ff1564bdca1269140d6775",
+  "tag": "v0.119.4",
+  "version": "0.119.4",
+  "asset": "sm_map_rando.apworld"
+ },
+ "smo": {
+  "url": "https://github.com/AdalynBlack/SuperMarioOdysseyArchipelago.git",
+  "sha": "f4667e5a8e8394827fbb88b4e9d2cc5f2c68c700",
+  "tag": "v1.7.7",
+  "version": "1.7.7.post7",
+  "path": "World/smo"
+ },
+ "sms": {
+  "url": "https://github.com/Joshark/archipelago-sms.git",
+  "sha": "559e9051a0c0bb966ae450ff8f464c426988dc72",
+  "tag": "0.6.5",
+  "version": "0.6.3.post3"
+ },
+ "smz3": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "soe": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "sonic_heroes": {
+  "url": "https://github.com/EthicalLogic-Archipelago-Org/SonicHeroesArchipelago.git",
+  "sha": "6a243856ecb02a6f8040c3dd928138249eadd9cb",
+  "tag": "2.2.0",
+  "version": "2.2.0",
+  "asset": "sonic_heroes.apworld"
+ },
+ "sotn": {
+  "url": "https://github.com/fdelduque/Archipelago.git",
+  "sha": "0bee5b77e4ffac555152f935d49d60f73185ec9d",
+  "tag": "b08161",
+  "version": "0.8.16.post3"
+ },
+ "spire": {
+  "url": "https://github.com/cjmang/StS-AP-World.git",
+  "sha": "b7b76d944490497195c448218db1e3c3d5992c79",
+  "tag": "2.3.5",
+  "version": "2.3.5"
+ },
+ "spyro3": {
+  "url": "https://github.com/Uroogla/S3AP.git",
+  "sha": "f00a59f9b8e6a33df4fe421a9f61bb31a1daae74",
+  "tag": "1.4.0",
+  "version": "1.4.0",
+  "asset": "spyro3.apworld"
+ },
+ "srb2": {
+  "url": "https://github.com/GraymonDgt/SRB2Archipelago.git",
+  "sha": "ad28887df4e3fb50c1b17a49842ae3207c867d52",
+  "tag": "v1.7.3",
+  "version": "1.7.3",
+  "asset": "srb2.apworld"
+ },
+ "ss": {
+  "url": "https://github.com/Battlecats59/SS_APWorld.git",
+  "sha": "f56a5434a1fd71543064c3441d18153866467537",
+  "tag": "v0.5.6",
+  "version": "0.5.6"
+ },
+ "star_fox_64": {
+  "url": "https://github.com/Auztin/AP-Star-Fox-64.git",
+  "sha": "58d691c3cff19af8ed5105c643cd2139197d0ca8",
+  "tag": "v0.4.1",
+  "version": "0.4.1",
+  "path": "ap"
+ },
+ "stardew_valley": {
+  "url": "https://github.com/agilbert1412/StardewArchipelago.git",
+  "sha": "c88008585537d4b13cec4788fd323ab3e00d20c5",
+  "tag": "8.1.17",
+  "version": "8.1.16.post2",
+  "asset": "stardew_valley.apworld"
+ },
+ "subnautica": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "swr": {
+  "url": "https://github.com/wcolding/SWR_AP_Client.git",
+  "sha": "2a89d5d653a9145a577acf030f37a250edadf5b6",
+  "tag": "v0.8.0",
+  "version": "0.8.0",
+  "asset": "swr.apworld"
+ },
+ "taylorswift": {
+  "url": "https://github.com/benny-dreamly/Archipelago.git",
+  "sha": "70e67cf3c1500e97a5c94f00c01481e283b0c94f",
+  "tag": "ts-1.3.0",
+  "version": "1.3.0"
+ },
+ "tboir": {
+  "url": "https://github.com/NaveTK/Archipelago.git",
+  "sha": "82eba244f12f24363675d1795e77995c19fcf4d8",
+  "tag": "v0.4.3",
+  "version": "0.4.3.post4"
+ },
+ "terraria": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "tetrisattack": {
+  "url": "https://github.com/AgStarRay/TetrisAttackAP.git",
+  "sha": "5efffc304b2ad3bf5a17156903e7f4d946e7a9f5",
+  "tag": "0.4.3",
+  "version": "0.4.3",
+  "path": "tetrisattack"
+ },
+ "timespinner": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "tloz": {
+  "url": "https://github.com/t3hf1gm3nt/Archipelago.git",
+  "sha": "885f9ba686bd6fc4fe109cf0324ed5e617758dd3",
+  "tag": "TLOZ-V2",
+  "version": "2"
+ },
+ "tloz_ooa": {
+  "url": "https://github.com/josephanimate2021/ArchipelagoOoA.git",
+  "sha": "394de3995cf0e1f44d3bed9e3d530b3a84b96ece",
+  "tag": "v2.0.1",
+  "version": "2.0.1"
+ },
+ "tloz_oos": {
+  "url": "https://github.com/Ishigh1/Oracle-of-Seasons-apworld.git",
+  "sha": "bd13a2a48c0df5afbef328ee7630bf814b62919c",
+  "tag": "oos-26.2.3",
+  "version": "26.2.3"
+ },
+ "tloz_ph": {
+  "url": "https://github.com/carrotinator/Archipelago.git",
+  "sha": "5ce4b8cc06639c35de16b0303cf1842b41f73bdb",
+  "tag": "ph-v0.10.3",
+  "version": "0.10.3"
+ },
+ "tloz_st": {
+  "url": "https://github.com/DayKat/spirit-tracks.git",
+  "sha": "299f8c07c540a3e87746c5c54ae8188cd85969f0",
+  "tag": "st-v0.8.4",
+  "version": "0.8.4"
+ },
+ "tmc": {
+  "url": "https://github.com/eternalcode0/Archipelago.git",
+  "sha": "0555bf272ac7ded6ed89b69c847fddd1e9c5f12c",
+  "tag": "v0.3.1",
+  "version": "0.3.1"
+ },
+ "tracker": {
+  "url": "https://github.com/FarisTheAncient/Archipelago.git",
+  "sha": "1585dd769ed9d08341cadcdab34903004347cfe9",
+  "tag": "Tracker_v0.3.9",
+  "version": "0.3.9"
+ },
+ "tracker_addons": {
+  "url": "https://github.com/FarisTheAncient/Archipelago.git",
+  "sha": "abe720258f1a58c77ee493dd372728adf84beebf",
+  "tag": "Tracker_Addons_v0.1.4",
+  "version": "0.1.4"
+ },
+ "trackmania": {
+  "url": "https://github.com/SerialBoxes/ArchipelagoTrackmania.git",
+  "sha": "4b1ee934fa1019d08ecf8f9adae66056284b68da",
+  "tag": "v1.3.2",
+  "version": "1.3.2"
+ },
+ "ttyd": {
+  "url": "https://github.com/jamesbrq/ArchipelagoTTYD.git",
+  "sha": "9369fddd6e4baf9ecf82a647e9d8b280a65b5c88",
+  "tag": "v0.15.0",
+  "version": "0.15.0",
+  "asset": "ttyd.apworld"
+ },
+ "tunic": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "twilight_princess": {
+  "url": "https://github.com/WritingHusky/Twilight_Princess_apworld.git",
+  "sha": "63399c6bc7d85a68d535aeabd69ac1ddbecd04a4",
+  "tag": "v0.4.1",
+  "version": "0.4.0.post2"
+ },
+ "tww": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "tyrian": {
+  "url": "https://github.com/KScl/TyrianArchipelago.git",
+  "sha": "fadb214e6ccae02ff3738b6e81829cbeda6b8adc",
+  "tag": "v1.0.5",
+  "version": "1.0.5",
+  "asset": "tyrian.apworld"
+ },
+ "ucg": {
+  "url": "https://github.com/Jeffdev-Archipelago-Implementations/Archipelago-UCG.git",
+  "sha": "cb3969a537a593c3d40d1ffef713c9fbb99f1bf8",
+  "tag": "1.4.1",
+  "version": "1.4.1"
+ },
+ "ufo50": {
+  "url": "https://github.com/UFO-50-Archipelago/Archipelago.git",
+  "sha": "44a5e71dbd1c6c9a20447790d59e70f979e65cff",
+  "tag": "0.4.0",
+  "version": "0.4.0"
+ },
+ "ultrakill": {
+  "url": "https://github.com/TRPG0/ArchipelagoULTRAKILL.git",
+  "sha": "af49401e4eca8e7e310bde7fe553f9eec4427f1b",
+  "tag": "3.5.6",
+  "version": "3.5.6",
+  "path": "apworld"
+ },
+ "undertale_beta": {
+  "url": "https://github.com/jonloveslegos/Archipelago.git",
+  "sha": "d761399d82480452e3c1c5a420079eef1e18d065",
+  "tag": "undertale-beta-2.0.0-3.2-fix",
+  "version": "2.0.0.post12"
+ },
+ "v6": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "vampire_survivors": {
+  "url": "https://github.com/SWCreeperKing/ArchipelagoSurvivors.git",
+  "sha": "a501cfdae15375bf649835bdc0c5c7889012332c",
+  "tag": "v0.3.5.1",
+  "version": "0.3.5.1",
+  "asset": "vampire_survivors.apworld"
+ },
+ "waffles": {
+  "url": "https://github.com/TheLX5/Archipelago.git",
+  "sha": "ff2eb939488e6ecb6e81159287d7ac8430a3f2ac",
+  "tag": "waffles-v1.3.11",
+  "version": "1.3.11"
+ },
+ "wargroove": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "wargroove2": {
+  "url": "https://github.com/FlySniper/Archipelago.git",
+  "sha": "2b69c8460354c3d467817772001a19fec685fa48",
+  "tag": "wargroove2-1.1.14",
+  "version": "1.1.14.post2"
+ },
+ "wario_ware_inc": {
+  "url": "https://github.com/TheLX5/Archipelago.git",
+  "sha": "b64ec084aa6a9c9988a0e162d9a945740c64b477",
+  "tag": "wariowareinc-v1.1.2",
+  "version": "1.1.2"
+ },
+ "witness": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "wl": {
+  "url": "https://github.com/randomcodegen/Archipelago.git",
+  "sha": "1d8a6a556f32de4fb85feca2eafbea1ba605295e",
+  "tag": "1.3.0",
+  "version": "1.3.0",
+  "asset": "wl.apworld"
+ },
+ "wl4": {
+  "url": "https://github.com/lilDavid/Archipelago-Wario-Land-4.git",
+  "sha": "7ac77ae7ef3b68bbe7ef0d9ac5eaf9cdf4793660",
+  "tag": "3.5.1",
+  "version": "3.5.1",
+  "asset": "wl4.apworld"
+ },
+ "wordipelago": {
+  "url": "https://github.com/ProfDeCube/Archipelago.git",
+  "sha": "b0407dc21d64b1ce540043ad83ec54dea47dd0f2",
+  "tag": "wordipelago-1.1.0",
+  "version": "1.0.1.post4"
+ },
+ "xenobladex": {
+  "url": "https://github.com/MaragonMH/Archipelago.git",
+  "sha": "ed83350c58d135071931994d8a4eb8c64366b4b8",
+  "tag": "XenoX0.3.3",
+  "version": "0.3.3"
+ },
+ "yachtdice": {
+  "url": "https://github.com/spinerak/ArchipelagoYachtDice.git",
+  "sha": "8d8dc67378f108eebade5869ea1aee89a1a31306",
+  "tag": "v2.3.3",
+  "version": "2.3.3",
+  "asset": "yachtdice.apworld"
+ },
+ "yellowtaxi": {
+  "url": "https://github.com/soopercool101/Archipelago.git",
+  "sha": "7af80d5c5f5067c17a8e896c4c8d92e91855f31f",
+  "tag": "YTGV.v0.8.1",
+  "version": "0.8.1"
+ },
+ "yoshisisland": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "yugioh06": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "yugiohddm": {
+  "url": "https://github.com/JustinMarshall98/Archipelago---YuGiOh-Dungeon-Dice-Monsters-GBA-.git",
+  "sha": "c1f958dceb7eb4b5078cc75473aa092987c43989",
+  "tag": "v0.3.4",
+  "version": "0.3.4.post2"
+ },
+ "zelda2": {
+  "url": "https://github.com/PinkSwitch/Archipelago.git",
+  "sha": "70c6d7481afb64193f78c5c8fb0c95f8d39787e0",
+  "tag": "Zelda2ap1.1",
+  "version": "1.1",
+  "asset": "zelda2.apworld"
+ },
+ "zillion": {
+  "url": "https://github.com/ArchipelagoMW/Archipelago.git",
+  "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
+ },
+ "zork_grand_inquisitor": {
+  "url": "https://github.com/SerpentAI/Archipelago.git",
+  "sha": "be028db3ffe0e48ce06e46871a68bb90b59b5e80",
+  "tag": "zgi-v3.0.0",
+  "version": "3.0.0"
+ }
+}

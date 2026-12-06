@@ -9,7 +9,7 @@
 
 First, you need a room to connect to. For this, you or someone you know has to generate a game.  
 This will not be explained here,
-but you can check the [Archipelago Setup Guide](/tutorial/Archipelago/setup_en#generating-a-game).
+but you can check the [MultiworldGG Setup Guide](/tutorial/Archipelago/setup_en#generating-a-game).
 
 You also need to have [MultiworldGG](https://github.com/MultiworldGG/MultiworldGG/releases/latest) installed. If you want to use AP, you will also need the [The 2048 apworld](https://github.com/Ishigh1/Archipelago/releases/latest) installed into Archipelago.
 

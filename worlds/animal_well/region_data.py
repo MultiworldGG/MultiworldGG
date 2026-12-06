@@ -64,6 +64,10 @@ traversal_requirements: Dict[Union[lname, rname], Dict[Union[lname, rname], AWDa
             AWData(AWType.region, [[iname.blue_flame, iname.green_flame, iname.pink_flame, iname.violet_flame]]),
         rname.bear_truth_egg_spot:
             AWData(AWType.region, [[iname.disc_hop], [iname.bubble_long_real, iname.obscure_tricks]]),
+        rname.match_center_well_spot:  # overwhelm the hummingbird with bubbles on the screen edge
+            AWData(AWType.region, [[iname.bubble_long_real, iname.obscure_tricks]]),
+        rname.chocolate_egg_spot:
+            AWData(AWType.region, [[iname.bubble_long_real, iname.obscure_tricks]]),
         lname.stamp_chest:
             AWData(AWType.location),
         rname.bird_flute_chest:
@@ -96,6 +100,9 @@ traversal_requirements: Dict[Union[lname, rname], Dict[Union[lname, rname], AWDa
                                      [iname.flute_jump]]),
         lname.egg_rain:
             AWData(AWType.location, [[iname.top]]),
+        # You can overwelm the humming bird with bubbles and use that to get up the shaft of the well
+        rname.top_of_the_well:
+            AWData(AWType.region, [[iname.bubble_long_real, iname.obscure_tricks]])
     },
     rname.bird_flute_chest: {
         lname.activate_bird_fast_travel:
@@ -120,7 +127,7 @@ traversal_requirements: Dict[Union[lname, rname], Dict[Union[lname, rname], AWDa
         lname.match_under_mouse_statue:
             AWData(AWType.location),
         lname.egg_planet:
-            AWData(AWType.location, [[iname.can_break_spikes_below]]),
+            AWData(AWType.location, [[iname.can_break_spikes_below], [iname.disc, iname.tanking_damage]]),
         rname.frog_travel_egg_spot:
             AWData(AWType.region, [[iname.top]]),
     },
@@ -202,6 +209,9 @@ traversal_requirements: Dict[Union[lname, rname], Dict[Union[lname, rname], AWDa
     rname.fish_upper: {
         rname.fish_wand_pit:  # enter the fish wand pit
             AWData(AWType.region),
+        rname.fish_west:  # skip wand pit by breaking spikes and then flute jumping
+            AWData(AWType.region, [[iname.flute_jump, iname.can_break_spikes_below],
+                                   [iname.flute_jump, iname.disc]]),
         lname.match_fish_mural:  # right at the start, just some platforming
             AWData(AWType.location),
         lname.bunny_fish:
@@ -219,14 +229,15 @@ traversal_requirements: Dict[Union[lname, rname], Dict[Union[lname, rname], AWDa
                                      [iname.water_bounce, iname.yoyo], [iname.water_bounce, iname.ball]]),
         lname.fruit_75:
             AWData(AWType.location, [[iname.bubble], [iname.disc_hop], [iname.wheel_hop],
-                                     [iname.water_bounce, iname.yoyo], [iname.water_bounce, iname.ball]], loc_type=LocType.fruit),
+                                     [iname.water_bounce, iname.yoyo], [iname.water_bounce, iname.ball]],
+                   loc_type=LocType.fruit),
         lname.fruit_73:
             AWData(AWType.location, loc_type=LocType.fruit),
         lname.egg_normal:  # hidden wall in lower left of first bubble room
             AWData(AWType.location),
         lname.egg_dazzle:  # little obstacle course, feels like the bubble jump tutorial?
-            AWData(AWType.location, [[iname.bubble], [iname.disc, iname.wheel], [iname.disc_hop_hard],
-                                     [iname.wheel_hard]]),
+            AWData(AWType.location, [[iname.bubble], [iname.disc, iname.wheel], [iname.disc_hop, iname.precise_tricks],
+                                     [iname.wheel_hard], [iname.flute_jump, iname.wheel_climb]]),
         lname.fruit_65:
             AWData(AWType.location, loc_type=LocType.fruit),
         lname.fruit_64:
@@ -239,7 +250,8 @@ traversal_requirements: Dict[Union[lname, rname], Dict[Union[lname, rname], AWDa
             AWData(AWType.location, [[iname.ball], [iname.yoyo], [iname.top], [iname.disc],
                                      [iname.wheel, iname.obscure_tricks]]),  # wheel while moving into the gap
         lname.fruit_72:
-            AWData(AWType.location, [[iname.ball], [iname.yoyo], [iname.top], [iname.disc], [iname.wheel]], loc_type=LocType.fruit),
+            AWData(AWType.location, [[iname.ball], [iname.yoyo], [iname.top], [iname.disc], [iname.wheel]],
+                   loc_type=LocType.fruit),
         lname.fruit_71:
             AWData(AWType.location, loc_type=LocType.fruit),
         rname.water_spike_bunny_spot:
@@ -259,9 +271,11 @@ traversal_requirements: Dict[Union[lname, rname], Dict[Union[lname, rname], AWDa
         rname.fish_wand_pit: 
             AWData(AWType.region, [[iname.bubble], [iname.disc], [iname.wheel, iname.obscure_tricks]]),
         lname.fruit_54:
-            AWData(AWType.location, [[iname.bubble], [iname.disc_hop_hard], [iname.wheel_hard]], loc_type=LocType.fruit),
+            AWData(AWType.location, [[iname.bubble], [iname.disc_hop_hard], [iname.wheel_hard]],
+                   loc_type=LocType.fruit),
         lname.fruit_63:
-            AWData(AWType.location, [[iname.bubble], [iname.disc_hop_hard], [iname.wheel_hard]], loc_type=LocType.fruit),
+            AWData(AWType.location, [[iname.bubble], [iname.disc_hop_hard], [iname.wheel_hard]],
+                   loc_type=LocType.fruit),
         lname.egg_ancient:  # one room up and left of save point, vines in top right
         # single bubble possible, but it's much tighter than doing bubble_short, so it's not logical
             AWData(AWType.location, [[iname.bubble_short], [iname.disc_hop_hard], 
@@ -269,8 +283,8 @@ traversal_requirements: Dict[Union[lname, rname], Dict[Union[lname, rname], AWDa
         lname.fruit_53:
             AWData(AWType.location, [[iname.bubble_short], [iname.disc_hop_hard], 
                                      [iname.wheel_hard], [iname.bubble, iname.disc]], loc_type=LocType.fruit),
-        rname.fish_lower:  # bubble to go down, activate switches, breakspike to pass icicles in first penguin room
-            AWData(AWType.region, [[iname.bubble, iname.remote, iname.can_break_spikes],
+        rname.fish_lower_phone:
+            AWData(AWType.region, [[iname.bubble, iname.remote],
                                    [iname.remote, iname.wheel_hop],
                                    # throwing disc to hit switch while wheel stalling is very tight
                                    [iname.disc, iname.wheel_hop, iname.precise_tricks],
@@ -281,7 +295,8 @@ traversal_requirements: Dict[Union[lname, rname], Dict[Union[lname, rname], AWDa
         rname.fast_travel:  # vertical implied by access
             AWData(AWType.region, [[iname.activated_fish_fast_travel]]),
         lname.fruit_69:
-            AWData(AWType.location, loc_type=LocType.fruit),
+            AWData(AWType.location, [[iname.disc], [iname.wheel_hop], [iname.bubble],
+                                     [iname.remote, iname.obscure_tricks]], loc_type=LocType.fruit),
         lname.egg_galaxy:
             AWData(AWType.location, [[iname.remote, iname.disc]]),
     },        
@@ -297,11 +312,17 @@ traversal_requirements: Dict[Union[lname, rname], Dict[Union[lname, rname], AWDa
         lname.egg_magic:  # open the gate in the fish tube room
             AWData(AWType.location),
     },
-    rname.fish_lower: {
+    rname.fish_lower_phone: {
         lname.fruit_87:
             AWData(AWType.location, loc_type=LocType.fruit),
         rname.fish_west:
             AWData(AWType.region, [[iname.bubble]]),  # fish pipe left of the save point
+        rname.fish_lower:
+            AWData(AWType.region, [[iname.can_break_spikes]]),
+    },
+    rname.fish_lower: {
+        rname.fish_lower_phone:
+            AWData(AWType.region),
         # reflect water while standing on ladder to skip disc req. Other reqs are for passing whale room w/o disc
         rname.fish_boss_1:
             AWData(AWType.region, [[iname.disc], [iname.obscure_tricks, iname.bubble_long], 
@@ -381,7 +402,7 @@ traversal_requirements: Dict[Union[lname, rname], Dict[Union[lname, rname], AWDa
         lname.key_bear_lower:
             AWData(AWType.location),
         rname.bear_capybara_and_below:
-            AWData(AWType.region, [[iname.key_ring], [iname.bubble_short], [iname.wheel_climb]]),
+            AWData(AWType.region, [[iname.key_ring], [iname.bubble_short], [iname.wheel_climb], [iname.disc_hop_hard]]),
         rname.bear_transcendental:  # might be controversial? it's across a screen transition but only 4 bubbles
             AWData(AWType.region, [[iname.bubble_short], [iname.disc_hop_hard]]),
         rname.bear_kangaroo_waterfall:
@@ -411,6 +432,7 @@ traversal_requirements: Dict[Union[lname, rname], Dict[Union[lname, rname], AWDa
             AWData(AWType.location, loc_type=LocType.fruit),
         rname.bear_dark_maze:  # need one key to open the gate, or do downward bubbles to get to the button
             AWData(AWType.region, [[iname.key_ring], [iname.bubble_short, iname.precise_tricks],
+                                   [iname.disc_hop],  # or disc over from the right side platform
                                    [iname.ball_trick_medium]]),  # or hit it with a ball
         rname.value_egg_spot:
             AWData(AWType.region, [[iname.bubble_short], [iname.disc], [iname.wheel_climb]]),
@@ -521,6 +543,8 @@ traversal_requirements: Dict[Union[lname, rname], Dict[Union[lname, rname], AWDa
             AWData(AWType.location),
         rname.bear_kangaroo_waterfall:
             AWData(AWType.region),
+        rname.top_of_the_well:
+            AWData(AWType.region, [[iname.bubble_long, iname.disc], [iname.disc_hop_hard, iname.precise_tricks]]),
     },
     rname.bear_middle_phone_room: {
         lname.fruit_23:
@@ -624,7 +648,8 @@ traversal_requirements: Dict[Union[lname, rname], Dict[Union[lname, rname], AWDa
         # you need 3 firecrackers minimum if you want to get through without yoyo or flute
         # alternatively, use ball to hit the two door switches + the trapdoor switch
         lname.fruit_10:
-            AWData(AWType.location, [[iname.slink, iname.yoyo, iname.flute], [iname.slink, iname.firecrackers]], loc_type=LocType.fruit),
+            AWData(AWType.location, [[iname.slink, iname.yoyo, iname.flute], [iname.slink, iname.firecrackers]],
+                   loc_type=LocType.fruit),
         rname.bear_shadow_egg_spot:
             AWData(AWType.region, [[iname.top, iname.slink, iname.yoyo, iname.flute],
                                    [iname.top, iname.slink, iname.firecrackers]]),
@@ -780,9 +805,11 @@ traversal_requirements: Dict[Union[lname, rname], Dict[Union[lname, rname], AWDa
             AWData(AWType.location, loc_type=LocType.fruit),
         lname.fruit_6:
             AWData(AWType.location, [[iname.disc], [iname.bubble], [iname.wheel_hop], [iname.key_ring], 
-                                     [iname.can_break_spikes], [iname.remote, iname.obscure_tricks]], loc_type=LocType.fruit),
+                                     [iname.can_break_spikes], [iname.remote, iname.obscure_tricks]],
+                   loc_type=LocType.fruit),
         lname.fruit_4:
-            AWData(AWType.location, [[iname.disc_hop_hard], [iname.bubble_short], [iname.wheel_hop], [iname.key_ring]], loc_type=LocType.fruit),
+            AWData(AWType.location, [[iname.disc_hop_hard], [iname.bubble_short], [iname.wheel_hop], [iname.key_ring]],
+                   loc_type=LocType.fruit),
         lname.egg_raw:
             AWData(AWType.location, [[iname.slink, iname.disc_hop_hard],
                                      [iname.slink, iname.bubble_short],
@@ -801,7 +828,7 @@ traversal_requirements: Dict[Union[lname, rname], Dict[Union[lname, rname], AWDa
         lname.fruit_3:
             AWData(AWType.location, [[iname.top]], loc_type=LocType.fruit),
         lname.egg_brown:
-            AWData(AWType.location, [[iname.slink]]),
+            AWData(AWType.location, [[iname.slink], [iname.ball_trick_hard]]),
         lname.fruit_2:
             AWData(AWType.location, loc_type=LocType.fruit),
         lname.egg_reference:  # funny slink and disc room
@@ -842,7 +869,8 @@ traversal_requirements: Dict[Union[lname, rname], Dict[Union[lname, rname], AWDa
         lname.egg_plant:
             AWData(AWType.location, [[iname.disc, iname.slink], [iname.bubble_short, iname.obscure_tricks]]),
         lname.fruit_35:
-            AWData(AWType.location, [[iname.disc, iname.slink], [iname.bubble_short, iname.obscure_tricks]], loc_type=LocType.fruit),
+            AWData(AWType.location, [[iname.disc, iname.slink], [iname.bubble_short, iname.obscure_tricks]],
+                   loc_type=LocType.fruit),
         rname.kangaroo_blocks:
             AWData(AWType.region, [[iname.ball]]),
     },
@@ -1091,6 +1119,8 @@ traversal_requirements: Dict[Union[lname, rname], Dict[Union[lname, rname], AWDa
         lname.key_frog_guard_room_east:
             AWData(AWType.location, [[iname.yoyo], [iname.bubble, iname.flute], 
                                      [iname.ball], [iname.flute_jump]]),
+        rname.frog_bird_after_yoyo_1:
+            AWData(AWType.region),
         rname.frog_dark_room:  # yoyo to open the door, lantern to fall through the bird, or ball to hit buttons
             AWData(AWType.region, [[iname.yoyo], [iname.lantern], [iname.ball_trick_easy]]),
         rname.frog_ruby_egg_ledge:  # fall through a bird onto it
@@ -1125,6 +1155,14 @@ traversal_requirements: Dict[Union[lname, rname], Dict[Union[lname, rname], AWDa
     rname.frog_east_of_fast_travel: {
         # lname.kangaroo_first_spot:
         #     AWData(AWType.location),
+        rname.frog_under_kangaroo:
+        # access to later areas is thru elevator_and_ostritch_wheel to prevent softlocks (see comment below),
+        # this is just for the couple of treasures you can't yoyo-lock yourself out of
+            AWData(AWType.region, [[iname.yoyo, iname.bubble], [iname.yoyo, iname.wheel_hop],
+                                   [iname.yoyo, iname.wheel_climb], [iname.yoyo, iname.disc]]),
+            lname.egg_obsidian:  # bounce disc between the moving walls, or do some cursed bubble jumps
+            AWData(AWType.location, [[iname.disc], [iname.bubble_short, iname.precise_tricks],
+                                     [iname.water_bounce, iname.yoyo], [iname.water_bounce, iname.ball]]),
         rname.frog_elevator_and_ostrich_wheel:
             AWData(AWType.region, [[iname.yoyo, iname.bubble]]),
         # logically requires bubble only -- you need vertical to get past the ledge. If that vertical isn't bubble,
@@ -1133,22 +1171,32 @@ traversal_requirements: Dict[Union[lname, rname], Dict[Union[lname, rname], AWDa
         # it's in this region so that we don't mess with the rest of the logic for that area
         lname.egg_desert:
             AWData(AWType.location, [[iname.bubble]]),
+        rname.bobcat_room:
+            AWData(AWType.region, [[iname.top, iname.bubble]]),
+        # You can access desert egg and bobcat entry point without switching the elevator direction,
+        # but you need b.wand to guarantee you can switch it back if you DO switch it.
+        rname.frog_above_tnt:
+            AWData(AWType.region, [[iname.bubble_long], [iname.disc_hop_hard]]),
+    },
+    rname.frog_under_kangaroo: {
+        lname.fruit_107:
+            AWData(AWType.location, [[iname.top, iname.wheel_hop], [iname.top, iname.disc],
+                                     [iname.top, iname.bubble]], loc_type=LocType.fruit),
     },
     rname.frog_ruby_egg_ledge: {
         lname.egg_ruby:  # this whole region just for one egg
             AWData(AWType.location),
     },
+    rname.frog_above_tnt: {
+        lname.fruit_98:
+            AWData(AWType.location, loc_type=LocType.fruit),
+    },
     rname.frog_elevator_and_ostrich_wheel: {
         lname.fruit_97:
             AWData(AWType.location, loc_type=LocType.fruit),
-        lname.fruit_98:
-            AWData(AWType.location, [[iname.bubble_short], [iname.disc_hop_hard]], loc_type=LocType.fruit),
+        rname.frog_above_tnt:
+            AWData(AWType.region, [[iname.bubble_short], [iname.disc_hop_hard]]),
             # if you have yoyo, you can swap the mouse direction and lock yourself out of the check without bubbles
-        lname.fruit_107:
-            AWData(AWType.location, [[iname.top]], loc_type=LocType.fruit),
-        lname.egg_obsidian:  # bounce disc between the moving walls, or do some cursed bubble jumps
-            AWData(AWType.location, [[iname.disc], [iname.bubble_short, iname.precise_tricks],
-                                     [iname.water_bounce, iname.yoyo], [iname.water_bounce, iname.ball]]),
         # simultaneous buttons, need an item to hold it down
         # I don't think top is unintuitive enough to warrant obscure, but disc definitely is
         lname.fruit_110:
@@ -1161,11 +1209,10 @@ traversal_requirements: Dict[Union[lname, rname], Dict[Union[lname, rname], AWDa
         lname.fruit_114:
             AWData(AWType.location, loc_type=LocType.fruit),
         lname.fruit_113:
-            AWData(AWType.location, [[iname.bubble, iname.slink], [iname.bubble_short, iname.obscure_tricks]], loc_type=LocType.fruit),
+            AWData(AWType.location, [[iname.bubble, iname.slink], [iname.bubble_short, iname.obscure_tricks]],
+                   loc_type=LocType.fruit),
         lname.flame_green:
             AWData(AWType.location, [[iname.can_open_flame]], event=iname.green_flame),
-        rname.bobcat_room:
-            AWData(AWType.region, [[iname.top]]),
         # bird_area:  # pipe after flame, you need bubble to be here so no need to put the item requirement
         #     AWData(AWType.region),
     },
@@ -1214,10 +1261,12 @@ traversal_requirements: Dict[Union[lname, rname], Dict[Union[lname, rname], AWDa
         lname.fruit_105:
             AWData(AWType.location, [[iname.bubble, iname.top, iname.wheel], [iname.disc, iname.top, iname.wheel],
                                      [iname.wheel_hop, iname.top]], loc_type=LocType.fruit),
-        rname.hippo_fireworks:  # todo: verify you need disc
-            AWData(AWType.region, [[iname.slink, iname.yoyo, iname.disc]]),
+        rname.hippo_fireworks:  # If you pre-hold the button, top can push the button incidentally enough to get you through
+            AWData(AWType.region, [[iname.slink, iname.yoyo, iname.disc],
+                                   [iname.top, iname.yoyo, iname.disc, iname.obscure_tricks]]),
         rname.hippo_skull_room:
-            AWData(AWType.region, [[iname.slink, iname.yoyo, iname.disc]]),
+            AWData(AWType.region, [[iname.slink, iname.yoyo, iname.disc],
+                                   [iname.top, iname.yoyo, iname.disc, iname.obscure_tricks]]),
     },
     rname.hippo_skull_room: {
         lname.bb_wand_chest:
