@@ -688,6 +688,7 @@ ABILITY: str = "Ability"
 NOTHING: str = "Nothing"
 AMYHAMMERHOVER: str = "Amy Hammer Hover"
 HOMINGATTACK: str = "Homing Attack"
+JUMP: str = "Jump"
 TORNADO: str = "Tornado"
 ROCKETACCEL: str = "Rocket Accel"
 LIGHTDASH: str = "Light Dash"
@@ -794,6 +795,7 @@ MOVINGRUINPLATFORM: str = "Moving Ruin Platform"
 HERMITCRAB: str = "Hermit Crab"
 SMALLSTONEPLATFORM: str = "Small Stone Platform"
 CRUMBLINGSTONEPILLAR: str = "Crumbling Stone Pillar"
+MOVINGITEMBALLOON: str = "Moving Item Balloon"
 ENERGYROADSECTION: str = "Energy Road Section"
 FALLINGDRAWBRIDGE: str = "Falling Drawbridge"
 TILTINGBRIDGE: str = "Tilting Bridge"
@@ -803,8 +805,12 @@ ENERGYROADUPWARDSECTION: str = "Energy Road Upward Section"
 ENERGYCOLUMN: str = "Energy Column"
 ELEVATOR: str = "Elevator"
 LAVAPLATFORM: str = "Lava Platform"
+POWERPLANTSHUTTER: str = "Power Plant Shutter"
 LIQUIDLAVA: str = "Liquid Lava"
+POWERPLANTCOLLISIONGLASSBALLOBJECT: str = "Power Plant Collision Glass Ball Object"
 ENERGYROADUPWARDEFFECT: str = "Energy Road Upward Effect"
+POWERPLANTGLASSBALL: str = "Power Plant Glass Ball"
+LAVASHUTTER: str = "Lava Shutter"
 SMALLBUMPER: str = "Small Bumper"
 GREENFLOATINGBUMPER: str = "Green Floating Bumper"
 PINBALLFLIPPER: str = "Pinball Flipper"
@@ -851,9 +857,16 @@ FLAMETORCH: str = "Flame Torch"
 PUMPKINGHOST: str = "Pumpkin Ghost"
 MANSIONFLOATINGPLATFORM: str = "Mansion Floating Platform"
 CASTLEKEY: str = "Castle Key"
+NORMALCANNON: str = "Normal Cannon"
+LARGECANNON: str = "Large Cannon"
+HORIZONTALCANNON: str = "Horizontal Cannon"
+MOVINGCANNON: str = "Moving Cannon"
 RECTANGULARFLOATINGPLATFORM: str = "Rectangular Floating Platform"
 SQUAREFLOATINGPLATFORM: str = "Square Floating Platform"
+ANOTHERCANNON: str = "Another Cannon"
+KANKYOHAKAI: str = "KanKyoHakai"
 FALLINGPLATFORM: str = "Falling Platform"
+HIGHERCANNON: str = "Higher Cannon"
 SELFDESTRUCTSWITCH: str = "Self Destruct Switch"
 EGGMANCELLKEY: str = "Eggman Cell Key"
 EGGFLAPPER: str = "Egg Flapper"
@@ -1123,6 +1136,7 @@ item_regions: list[str] = \
 item_abilities: list[str] = \
     [
         ALLABILITIES,
+        JUMP,
         HOMINGATTACK,
         TORNADO,
         ROCKETACCEL,
@@ -1184,6 +1198,7 @@ stage_objs: list[str] = \
         HERMITCRAB,
         SMALLSTONEPLATFORM,
         CRUMBLINGSTONEPILLAR,
+        MOVINGITEMBALLOON,
         ENERGYROADSECTION,
         FALLINGDRAWBRIDGE,
         TILTINGBRIDGE,
@@ -1193,8 +1208,12 @@ stage_objs: list[str] = \
         ENERGYCOLUMN,
         ELEVATOR,
         LAVAPLATFORM,
+        POWERPLANTSHUTTER,
         LIQUIDLAVA,
+        POWERPLANTCOLLISIONGLASSBALLOBJECT,
         ENERGYROADUPWARDEFFECT,
+        POWERPLANTGLASSBALL,
+        LAVASHUTTER,
         SMALLBUMPER,
         GREENFLOATINGBUMPER,
         PINBALLFLIPPER,
@@ -1241,9 +1260,16 @@ stage_objs: list[str] = \
         PUMPKINGHOST,
         MANSIONFLOATINGPLATFORM,
         CASTLEKEY,
+        NORMALCANNON,
+        LARGECANNON,
+        HORIZONTALCANNON,
+        MOVINGCANNON,
         RECTANGULARFLOATINGPLATFORM,
         SQUAREFLOATINGPLATFORM,
+        ANOTHERCANNON,
+        KANKYOHAKAI,
         FALLINGPLATFORM,
+        HIGHERCANNON,
         SELFDESTRUCTSWITCH,
         EGGMANCELLKEY,
         EGGFLAPPER,
@@ -1477,8 +1503,7 @@ def get_ability_item_name_without_world(team: str, region: str, ability: str) ->
     return result
 
 
-def get_all_ability_item_names_for_character_and_region(world: SonicHeroesWorld, team: str,
-                                                        char_name: str, region: str) -> list[str]:
+def get_all_ability_item_names_for_character_and_region(world: SonicHeroesWorld, team: str, char_name: str, region: str) -> list[str]:
     """
     Returns a list of all ability item names for a given character and region.
     """

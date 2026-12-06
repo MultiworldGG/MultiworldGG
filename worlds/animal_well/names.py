@@ -22,7 +22,8 @@ class RegionNames(str, Enum):
     water_spike_bunny_spot = "Water Spike Bunny Spot"
 
     fish_upper = "Fish Upper"  # everything prior to the bubble wand chest
-    fish_lower = "Fish Lower"
+    fish_lower_phone = "Fish Lower Phone Room"
+    fish_lower = "Fish Lower"  # penguins and forward
     fish_boss_1 = "Fish Boss Arena Part 1"  # just the whale
     fish_boss_2 = "Fish Boss Arena Part 2"  # whale + seahorse
     fish_wand_pit = "Fish B.Wand Chest Pit"
@@ -95,7 +96,9 @@ class RegionNames(str, Enum):
     frog_ruby_egg_ledge = "Ruby Egg Ledge"  # the ledge with the ruby egg in the frog dark room
     frog_east_of_fast_travel = "Frog East of Fast Travel"  # one screen to the right of the fast travel spot
     frog_elevator_and_ostrich_wheel = "Frog Elevator and Ostrich Wheel Section"  # interdependent, so one big region
+    frog_under_kangaroo = "Frog Under Kangaroo"  # creating a fake region for a couple of treasures you can't lock yourself out of
     frog_travel_egg_spot = "Frog Travel Egg Spot"
+    frog_above_tnt = "Frog Above TNT Spot"  # Straight up from the Kangaroo. Holds a single fruit and a cat song.
 
     hippo_entry = "Hippo Entry"  # the beginning of the end
     hippo_manticore_room = "Hippo Manticore Room"  # the 4 rooms you evade the manticore in for the first ending
@@ -536,7 +539,7 @@ class LocationNames(str, Enum):
     fruit_65 = "Pink Fruit in Fish Upper Phone Room Bottom - R8C2b"
     fruit_66 = "Pink Fruit Left of Hub Left - R8C9a"
     fruit_67 = "Pink Fruit Left of Hub Right - R8C9b"
-    fruit_68 = "Pink Fruit by Mural Bunny - R813"
+    fruit_68 = "Pink Fruit by Mural Bunny - R8C13"
     fruit_69 = "Pink Fruit by Fish Fast Travel - R9C1"
     fruit_70 = "Pink Fruit below Fish Upper Phone Room Top - R9C2"
     fruit_71 = "Pink Fruit before First Seahorse Fight - R9C3a"
