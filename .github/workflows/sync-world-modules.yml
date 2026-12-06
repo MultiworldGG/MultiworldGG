@@ -1,4 +1,4 @@
-# Materializes the world submodules pinned on world-modules into real worlds/<name>
+# Materializes the world submodules pinned on world-submodules into real worlds/<name>
 # directories and opens a pull request with the result against the default branch.
 
 name: Sync world modules
@@ -6,7 +6,7 @@ name: Sync world modules
 on:
   push:
     branches:
-      - world-modules
+      - world-submodules
     paths:
       - '.gitmodules'
       - 'worlds/**'
@@ -25,8 +25,8 @@ concurrency:
   group: sync-world-modules
 
 env:
-  MODULES_BRANCH: world-modules
-  SYNC_BRANCH: sync/world-modules
+  MODULES_BRANCH: world-submodules
+  SYNC_BRANCH: sync-world-modules
   TITLE: 'feat(worlds): sync from pinned world modules'
 
 jobs:
