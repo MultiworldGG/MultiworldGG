@@ -165,6 +165,13 @@ class WebHostContext(Context):
     @db_session
     def _save(self, exit_save: bool = False) -> bool:
         room = Room.get(id=self.room_id)
+        if room is None:
+            if self.saving:
+                self.saving = False
+                self.logger.warning("Room %s no longer exists. Shutting down.", self.room_id)
+                self.main_loop.call_soon_threadsafe(self.exit_event.set)
+            return True  # There is no room to retry saving.
+
         # Does not use Utils.restricted_dumps because we'd rather make a save than not make one
         room.multisave = pickle.dumps(self.get_save())
         # saving only occurs on activity, so we can "abuse" this information to mark this as last_activity
@@ -446,7 +453,8 @@ def run_server_process(
             except Exception as e:
                 with db_session:
                     room = Room.get(id=room_id)
-                    room.last_port = -1
+                    if room is not None:
+                        room.last_port = -1
                 del room
                 logger.exception(e)
                 raise
@@ -467,7 +475,8 @@ def run_server_process(
                     with db_session:
                         # ensure the Room does not spin up again on its own, minute of safety buffer
                         room = Room.get(id=room_id)
-                        room.last_activity = Utils.utcnow() - datetime.timedelta(minutes=1, seconds=room.timeout)
+                        if room is not None:
+                            room.last_activity = Utils.utcnow() - datetime.timedelta(minutes=1, seconds=room.timeout)
                     del room
                     tear_down_logging(room_id)
                     logging.info(f"Shutting down room {room_id} on {name}.")
