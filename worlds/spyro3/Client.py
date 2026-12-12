@@ -2,7 +2,7 @@ import logging
 import math
 import pkgutil
 
-import orjson
+import meteorjson
 
 import Utils
 import time
@@ -221,7 +221,7 @@ class Spyro3Client(BizHawkClient):
     system = "PSX"
     patch_suffix = ".apspyro3"
 
-    apworld_manifest = orjson.loads(pkgutil.get_data(__name__, "archipelago.json").decode("utf-8"))
+    apworld_manifest = meteorjson.loads(pkgutil.get_data(__name__, "archipelago.json").decode("utf-8"))
     client_version = apworld_manifest["world_version"]
     supported_versions = ["2.0.0"]
 

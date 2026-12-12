@@ -9,7 +9,7 @@ BizHawk support.
 - Yu-Gi-Oh! Dungeon Dice Monsters .GBA rom.
 - Make sure to launch a "New Game" for each seed you play.
 - [BizHawk](https://tasvideos.org/BizHawk/ReleaseHistory) 2.7 or later. Other emulators are not supported.
-- Unless you use MWGG: The latest `ygoddm.apworld` file. You can find this on the [Releases page](https://github.com/JustinMarshall98/Archipelago/releases/latest). Put this in your `Archipelago/lib/worlds` folder.
+- If you use Archipelago, download and install the latest `ygoddm.apworld` file from the [Releases page](https://github.com/JustinMarshall98/Archipelago/releases/latest).
 
 ### Configuring BizHawk
 
@@ -26,7 +26,7 @@ clear it.
 
 ## Generating a Game
 
-1. Create your options file (YAML). You can generate a template within the MultiworldGG Launcher by clicking `Generate Template Settings`.
+1. Create your options file (YAML). You can generate a template in the MultiworldGG Launcher by clicking `Generate Template Settings`.
 2. Follow the general MultiworldGG instructions for [generating a game](/tutorial/Archipelago/setup/en#generating-a-game).
 3. Open `MultiworldGGLauncher.exe`
 4. Select "Open Patch" in the right-side column. On your first time opening a patch for this game, you will also be asked to
@@ -61,3 +61,4 @@ have your dice inventory updated.
 move to get the game to display the new duelist.
 4. If collecting dice are locations in your game (Bonus Item Mode - Shop), you can get the checks from your initial dice pool
 by removing them from your active dice pool and letting them sit in your collection for a moment.
+5. Item Plando is a bit volatile with Free Duel duelist items and locations, it is not recommended to try and plando their items or onto their locations as a result. Tournament and Shop items / locations should work just fine with Item Plando.

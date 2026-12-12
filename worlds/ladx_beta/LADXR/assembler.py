@@ -1089,6 +1089,7 @@ def resetConsts() -> None:
     for line in data.decode("utf-8").splitlines():
         if ":" in line:
             value, _, key = line.strip().partition(":")
+            key = key.split(";")[0].strip()
             CONST_MAP[key.upper()] = int(value, 16)
 
 

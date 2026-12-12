@@ -1,5 +1,5 @@
-from worlds.AutoWorld import World, WebWorld
 from BaseClasses import Tutorial
+from worlds.AutoWorld import WebWorld, World
 from .Locations import *
 from .Rules import *
 from .Options import *
@@ -9,6 +9,7 @@ from .Settings import *
 from typing import *
 
 # File is Auto-generated, see: [https://github.com/SWCreeperKing/ApWorldFactories/tree/master/ApWorldFactories/Games]
+
 class VampireSurvivorsWeb(WebWorld):
     setup_en = Tutorial(
         "Multiworld Setup Guide",
@@ -21,25 +22,25 @@ class VampireSurvivorsWeb(WebWorld):
     
     tutorials = [setup_en]
 
+
 class VampireSurvivors(World):
 	"""
 	Vampire Survivors is a 2022 independent roguelike shoot 'em up video game where players control an automatically attacking character while battling continuous waves of monsters, 
 	aiming to survive the onslaught for as long as possible and unlock additional characters, weapons, and relics for future sessions.
 	"""
 	game = "Vampire Survivors"
-	author: str = "SW_CreeperKing"
+	web = VampireSurvivorsWeb()
 	options_dataclass = VampireSurvivorsOptions
 	options: VampireSurvivorsOptions
 	settings: ClassVar[VampireSurvivorsSettings]
-	location_name_to_id = {value: location_dict.index(value) + 1 for value in location_dict}
-	item_name_to_id = {value: raw_items.index(value) + 1 for value in raw_items}
 	topology_present = True
 	ut_can_gen_without_yaml = True
 	gen_puml = False
-	web = VampireSurvivorsWeb()
 	item_name_groups = {
 		"unlocks": unlock_character_items + unlock_stage_items + unlock_gamemodes
 	}
+	location_name_to_id = {value: location_dict.index(value) + 1 for value in location_dict}
+	item_name_to_id = {value: raw_items.index(value) + 1 for value in raw_items}
 
 	def __init__(self, multiworld: "MultiWorld", player: int):
 		super().__init__(multiworld, player)
@@ -60,8 +61,8 @@ class VampireSurvivors(World):
 			if "starting_character" in passthrough:
 				self.starting_character = passthrough["starting_character"]
 			
-			if "self.starting_stage" in passthrough:
-				self.starting_stage = passthrough["self.starting_stage"]
+			if "starting_stage" in passthrough:
+				self.starting_stage = passthrough["starting_stage"]
 			
 			if "final_stages" in passthrough:
 				self.final_included_stages_list = passthrough["final_stages"]
@@ -145,7 +146,7 @@ class VampireSurvivors(World):
 		slot_data = {
 			"goal_requirement": int(self.options.goal_requirement),
 			"chest_checks_per_stage": int(self.options.chest_checks_per_stage),
-			"egg_inclusion": int(self.options.egg_inclusion.value),
+			"egg_inclusion": int(self.options.egg_inclusion),
 			"lock_hyper_behind_item": bool(self.options.lock_hyper_behind_item),
 			"lock_hurry_behind_item": bool(self.options.lock_hurry_behind_item),
 			"lock_arcanas_behind_item": bool(self.options.lock_arcanas_behind_item),
@@ -177,9 +178,6 @@ class VampireSurvivors(World):
 			"starting_character": str(self.starting_character),
 			"starting_stage": str(self.starting_stage),
 			"stages_to_beat": str(self.final_included_stages_list),
-			"is_hyper_locked": bool(self.options.lock_hyper_behind_item),
-			"is_hurry_locked": bool(self.options.lock_hurry_behind_item),
-			"is_arcanas_locked": bool(self.options.lock_arcanas_behind_item),
 			"final_stages": self.final_included_stages_list,
 			"final_chars": self.final_included_characters_list,
 			"ending_stage_count": int(self.ending_stage_count)

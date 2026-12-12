@@ -1,6 +1,8 @@
 from copy import deepcopy
 from enum import IntEnum
 from typing import Dict, List, Any, Union, ClassVar
+import meteorjson
+import pkgutil
 
 from BaseClasses import Tutorial, ItemClassification, LocationProgressType
 from settings import Group
@@ -13,7 +15,6 @@ from .region_data import AWData, traversal_requirements
 from .region_scripts import create_regions_and_set_rules
 from .options import AnimalWellOptions, aw_option_presets, Goal, FinalEggLocation, aw_option_groups, BunniesAsChecks
 from .names import ItemNames, LocationNames, RegionNames
-# todo: remove animal_well_map.pdn
 
 
 class AWSettings(Group):
@@ -53,7 +54,6 @@ icon_paths["Potate"] = f"ap:{__name__}/Potate.png"
 
 
 class AnimalWellWeb(WebWorld):
-    display_name = "Animal Well"
     tutorials = [
         Tutorial(
             tutorial_name="Multiworld Setup Guide",
@@ -65,7 +65,7 @@ class AnimalWellWeb(WebWorld):
         )
     ]
     theme = "jungle"
-    game = "Animal Well"
+    game = "ANIMAL WELL"
     option_groups = aw_option_groups
     option_presets = aw_option_presets
 
@@ -78,16 +78,16 @@ class AnimalWellWorld(World):
     """
     game = "ANIMAL WELL"
     web = AnimalWellWeb()
-    version_string: str = "v0.5.3"
-    author: str = "ScipioWright, RoobyRoo, Franklesby & Dicene"
+    # todo: whenever Silvris' PR gets merged, use the access on the world class instead of this
+    apworld_manifest = meteorjson.loads(pkgutil.get_data(__name__, "archipelago.json").decode("utf-8"))
+    version_string: str = "v" + apworld_manifest["world_version"]
+
     options: AnimalWellOptions
     options_dataclass = AnimalWellOptions
     settings: ClassVar[AWSettings]
     settings_key = "animal_well_settings"
     item_name_groups = item_name_groups
     location_name_groups = location_name_groups
-
-    web = AnimalWellWeb()
 
     item_name_to_id = item_name_to_id
     location_name_to_id = location_name_to_id

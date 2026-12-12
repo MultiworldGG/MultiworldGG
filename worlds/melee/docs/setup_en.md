@@ -2,7 +2,9 @@
 
 ## Required Software
 
-- [MultiworldGG](https://github.com/MultiworldGG/MultiworldGG/releases)
+- [MultiworldGG](https://github.com/MultiworldGG/MultiworldGG/releases).
+
+
 - Dolphin    
 - A legally obtained ISO of Super Smash Bros. Melee, Revision 2, USA release.
 
@@ -35,7 +37,7 @@ validator page: [YAML Validation page](/mysterycheck)
 
 When you join a multiworld game, you will be asked to provide your config file to whomever is hosting. Once that is done,
 the room will provide you with either a link to download your patch file, or with a zip file containing everyone's patch
-files. Your patch file should have a `.zip` extension, containing an `.xml` file.
+files. Your patch file is a `.zip` containing an `.xml` file.
 
 In Dolphin, Melee should be located in the Games list in the main window. Select the game with right click, and select "Start with Riivolution Patches"
 In this menu, use "Open Riivolution XML" and select your patch file. For convenience, you can place the patch in Dolphin Emulator/Load/Riivolution, as it will automatically open this folder when selecting a patch.

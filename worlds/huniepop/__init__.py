@@ -13,11 +13,12 @@ from worlds.huniepop.Locations import location_table, HPLocation, loc_datapackag
 from worlds.huniepop.Options import HPOptions
 from worlds.huniepop.Rules import set_rules
 
+
 class HuniePopWeb(WebWorld):
     rating: str = "nsfw"
     tutorials = [Tutorial(
         "Multiworld Setup Guide",
-        "A guide to setting up the Hunie Pop randomizer connected to an MWGG Multiworld",
+        "A guide to setting up the Hunie Pop randomizer for MultiworldGG",
         "English",
         "setup_en.md",
         "setup/en",
@@ -26,15 +27,27 @@ class HuniePopWeb(WebWorld):
 
 
 class HuniePop(World):
-    """
-    HuniePop is a unique sim experience around 8 girls.
-    It's a gameplay first approach that's part dating sim, part puzzle game, with light RPG elements.
-    """
     game = "Hunie Pop"
+    web = HuniePopWeb()
 
     item_name_to_id = item_table
     location_name_to_id = location_table
-    web = HuniePopWeb()
+
+    item_name_groups = {
+        "tiffany" : {"Unlock Girl(tiffany)"},
+        "aiko" : {"Unlock Girl(aiko)"},
+        "kyanna" : {"Unlock Girl(kyanna)"},
+        "audrey" : {"Unlock Girl(audrey)"},
+        "lola" : {"Unlock Girl(lola)"},
+        "nikki" : {"Unlock Girl(nikki)"},
+        "jessie" : {"Unlock Girl(jessie)"},
+        "beli" : {"Unlock Girl(beli)"},
+        "kyu" : {"Unlock Girl(kyu)"},
+        "momo" : {"Unlock Girl(momo)"},
+        "celeste" : {"Unlock Girl(celeste)"},
+        "venus" : {"Unlock Girl(venus)"},
+    }
+
     options_dataclass = HPOptions
     options: HPOptions
 

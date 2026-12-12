@@ -47,7 +47,7 @@ class MadouWeb(WebWorld):
         "English",
         "setup_en.md",
         "setup/en",
-        ["Albrekka, Silvris (Advice) & PinkSwitch (Advice)"]
+        ["Albrekka", "Silvris (Advice)", "PinkSwitch (Advice)"]
     )]
 
 
@@ -58,7 +58,6 @@ class MadouWorld(World):
     """
 
     game = "Madou Monogatari Hanamaru Daiyouchienji"
-    author: str = "Albrekka"
     topology_present = False
     item_name_to_id = {item.name: item.code for item in item_table}
     location_name_to_id = {location.name: location.location_id for location in location_table}
@@ -68,7 +67,7 @@ class MadouWorld(World):
         "Souvenir": Souvenir.souvenirs
     }
 
-    required_client_version = (0, 6, 2)
+    required_client_version = (0, 6, 7)
 
     options_dataclass = MadouOptions
     options: MadouOptions
@@ -150,7 +149,6 @@ class MadouWorld(World):
 
         self.multiworld.regions.extend(world_regions.values())
 
-        self.get_region(MadouRegion.school_maze).add_event(EventLocation.unpetrify, EventItem.unpetrify, None),
         self.get_region(MadouRegion.sage_mountain_summit).add_event("Chest on Sage Mountain",
                                                                     "Final Exam Certificate",
                                                                     show_in_spoiler=True)

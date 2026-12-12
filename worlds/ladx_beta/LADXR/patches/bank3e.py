@@ -3,7 +3,6 @@ import binascii
 from ..assembler import ASM
 from ..utils import preformatText, formatText
 from ..locations.constants import CHEST_ITEMS
-from ...Items import item_prefixes_to_skip_text_in_prefill
 
 import pkgutil
 
@@ -110,7 +109,7 @@ TradeSequenceItemData:
     ; tile attributes
     db $0D, $0A, $0D, $0D, $0E, $0E, $0D, $0D, $0D, $0E, $09, $0A, $0A, $0D
     ; tile index
-    db $1A, $B0, $B4, $B8, $BC, $C0, $C4, $C8, $CC, $D0, $D4, $D8, $DC, $E0
+    db $A0, $A4, $A8, $AC, $B0, $B4, $B8, $BC, $C0, $C4, $C8, $CC, $D0, $D4
 
 UpdateInventoryMenu:
         ld   a, [wTradeSequenceItem]
@@ -234,20 +233,10 @@ def get_precollected_id_block(item_names):
     max_items = 100 # arbitrarily chosen
     item_names = item_names[:max_items]
 
-    # for certain items, text box should be skipped when running through prefill items in game
-    # these have already been sorted to the back, now we just need to find the index where they
-    # start in order to flag the transition point for the game
-    skip_text_index = next((i for i, x in enumerate(item_names)
-        if any(p for p in item_prefixes_to_skip_text_in_prefill if x.startswith(p))), max_items)
-
     item_ids = [CHEST_ITEMS[name] for name in item_names]
     # pad our item id block to be a consistent size
     filler = [0xFF] * (len(item_ids) - max_items)
     item_ids.extend(filler)
-    # transition to no text boxes
-    #item_ids.insert(skip_text_index, 0xFF)
-    # actually, just skip all the text
-    item_ids.insert(0, 0xFF)
     # end
     item_ids.append(0xFF)
 

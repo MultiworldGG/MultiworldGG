@@ -32,7 +32,7 @@ class MarioKart64Client(BizHawkClient):
         try:
             # Check if ROM is some version of MK64 patched with the Archipelago basepatch
             game_name = ((await bizhawk.read(ctx.bizhawk_ctx, [(0x20, 0x10, "ROM")]))[0]).decode("ascii")
-            if game_name != "MK64 ARCHIPELAGO" and game_name != "MK64 MULTIWORLDGG":
+            if game_name not in {"MK64 ARCHIPELAGO", "MK64 MULTIWORLDGG"}:
                 return False
 
             # Check if we can read the slot name. Doing this here instead of set_auth as a protection against

@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 *Archipelago World Created by JKLeckr*
 
-Archipelago: [GitHub](https://github.com/ArchipelagoMW/Archipelago)
+MultiworldGG: [GitHub](https://github.com/MultiworldGG/MultiworldGG)
 
 Client Mod: [CupheadArchipelago](https://github.com/JKLeckr/CupheadArchipelagoMod)
 
@@ -19,7 +19,7 @@ This apworld is currently in alpha. While it is even better than it ever was sin
 ## How to use
 _**NOTE:** This APWorld requires **Archipelago 0.6.7** or newer to work. If there are issues, make sure there aren't existing Cuphead APWorlds installed that are conflicting with the new version._
 
-Download the copy of the APWorld from the [releases](https://github.com/JKLeckr/Archipelago-cuphead/releases) page.
+MultiworldGG includes Cuphead. If you use Archipelago, download the APWorld from the [releases](https://github.com/JKLeckr/Archipelago-cuphead/releases) page.
 Either:
 - Double click on the APWorld to automatically install it through the Archipelago Launcher (this only works on Windows, or on certain Linux setups).
 - Install the apworld using the Archipelago Launcher directly.

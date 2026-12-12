@@ -3,8 +3,12 @@
 from dataclasses import dataclass
 
 from worlds.rac3.constants.check_type import CHECKTYPE
+from worlds.rac3.constants.cutscene_flag import RAC3CUTSCENEFLAG
 from worlds.rac3.constants.data.address import RAC3ADDRESSDATA
+from worlds.rac3.constants.data.location import RAC3_LOCATION_DATA_TABLE
 from worlds.rac3.constants.event import RAC3EVENT
+from worlds.rac3.constants.locations.general import RAC3LOCATION
+from worlds.rac3.constants.progress_flag import RAC3PROGRESSFLAG
 from worlds.rac3.constants.region import RAC3REGION
 
 _EVENTS: list[tuple[str, str]] = [
@@ -158,3 +162,35 @@ class RAC3EVENTDATA:
 
 
 RAC3_EVENT_DATA_TABLE: dict[str, RAC3EVENTDATA] = {event[0]: RAC3EVENTDATA.construct(event) for event in _EVENTS}
+
+
+def _location_completion_flag(location: str) -> tuple[int, int]:
+    """Get the persistent completion bit for a location."""
+    flag, = (check for check in RAC3_LOCATION_DATA_TABLE[location].CHECK_ADDRESS if check.TYPE == CHECKTYPE.BIT)
+    return flag.ADDRESS, flag.VALUE
+
+
+PLANET_COMPLETION_FLAGS: dict[str, tuple[tuple[int, int], ...]] = {
+    RAC3EVENT.FLORANA_COMPLETE[1]: (_location_completion_flag(RAC3LOCATION.FLORANA_DEFEAT_QWARK),),
+    RAC3EVENT.MARCADIA_COMPLETE[1]: (_location_completion_flag(RAC3LOCATION.MARCADIA_MEET_AL),),
+    RAC3EVENT.AN_COMPLETE[1]: (
+        _location_completion_flag(RAC3LOCATION.NATION_GRAND_PRIZE_BOUT),
+        _location_completion_flag(RAC3LOCATION.NATION_INFOBOT_HOLOSTAR),  # Scorpio's arena completion flag.
+    ),
+    RAC3EVENT.AQUATOS_COMPLETE[1]: (_location_completion_flag(RAC3LOCATION.AQUATOS_BASE),),
+    RAC3EVENT.TYHRRANOSIS_COMPLETE[1]: (_location_completion_flag(RAC3LOCATION.TYHRRANOSIS_BOSS),),
+    RAC3EVENT.DAXX_COMPLETE[1]: (
+        RAC3PROGRESSFLAG.DAXX_INFILTRATE_THE_FACILITY,
+        _location_completion_flag(RAC3LOCATION.DAXX_WARSHIP),
+    ),
+    RAC3EVENT.OBANI_GEMINI_COMPLETE[1]: (RAC3CUTSCENEFLAG.OBANI_BLACKWATER_ATTACK,),
+    RAC3EVENT.BLACKWATER_CITY_COMPLETE[1]: (_location_completion_flag(RAC3LOCATION.BLACKWATER_CITY_RANGERS_3),),
+    RAC3EVENT.HOLOSTAR_COMPLETE[1]: (_location_completion_flag(RAC3LOCATION.HOLOSTAR_RETURN_TO_SHIP),),
+    RAC3EVENT.OBANI_DRACO_COMPLETE[1]: (_location_completion_flag(RAC3LOCATION.DRACO_COURTNEY),),
+    RAC3EVENT.ZELDRIN_STARPORT_COMPLETE[1]: (_location_completion_flag(RAC3LOCATION.ZELDRIN_STARPORT_SHIP),),
+    RAC3EVENT.METROPOLIS_COMPLETE[1]: (_location_completion_flag(RAC3LOCATION.METROPOLIS_DEFEAT_KLUNK),),
+    RAC3EVENT.CRASH_SITE_COMPLETE[1]: (_location_completion_flag(RAC3LOCATION.CRASH_SITE_ESCAPE_POD),),
+    RAC3EVENT.ARIDIA_COMPLETE[1]: (RAC3PROGRESSFLAG.ARIDIA_5TH_MISSION_COMPLETE,),
+    RAC3EVENT.HIDEOUT_COMPLETE[1]: (_location_completion_flag(RAC3LOCATION.HIDEOUT_FIND_QWARK),),
+    RAC3EVENT.KOROS_COMPLETE[1]: (_location_completion_flag(RAC3LOCATION.KOROS_BASE),),
+}

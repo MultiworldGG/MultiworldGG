@@ -7,18 +7,20 @@ This guide is meant to help you get up and running with Ratchet and Clank 3 in y
 The following are required in order to play Ratchet and Clank 3 in MultiworldGG
 
 - Installed the latest version of [MultiworldGG](https://github.com/MultiworldGG/MultiworldGG/releases).
-- On AP: The latest version of the [Ratchet and Clank 3 apworld](https://github.com/Taoshix/Archipelago-RaC3/releases).
+- Archipelago users only: the [Ratchet and Clank 3 APWorld](https://github.com/Taoshix/Archipelago-RaC3/releases).
 - [PCSX2 Emulator](https://pcsx2.net/downloads/). Must be v1.7 or higher for the required PINE support (the latest
   stable version is recommended).
 - A Ratchet and Clank 3 US ISO (`SCUS-97353`) or EU/AUS ISO (`SCES-52456`) \
   **Note:** To check the other game version's compatibility check the FAQ linked below.
 
-## For Archipelago: AP World Installation
+## AP World Installation
+
+MultiworldGG includes Ratchet and Clank 3. Follow these steps if you use Archipelago.
 
 1. Download the Ratchet and Clank 3 apworld file from
    the [GitHub Releases Page](https://github.com/Taoshix/Archipelago-RaC3/releases)
 2. Double-click the `rac3.apworld` to install it to your local Archipelago instance
-3. Restart the Archipelago Launcher
+3. Restart the Archipelago Launcher.
 
 ## PCSX2 Settings
 
@@ -39,7 +41,8 @@ an experience customized for their taste, and different players in the same mult
 ### Where do I get a YAML file?
 
 You can customize your options by visiting the [Ratchet and Clank 3 Options Page](
-/games/Ratchet%20and%20Clank%203/player-options). Alternatively, you can use the "Options Creator" (a GUI tool in the MultiworldGG Launcher) to customize your options and export your YAML file. You can also use the "Generate Template
+/games/Ratchet%20and%20Clank%203/player-options). Alternatively, you can use the "Options Creator" (a GUI tool in the
+MultiworldGG Launcher) to customize your options and export your YAML file. You can also use the "Generate Template
 Options" feature if you prefer editing your YAML in a text editor. Both tools are available in the MultiworldGG Launcher.
 
 ### Hosting your MultiWorld
@@ -62,7 +65,7 @@ This section is for players who want to host a solo or multiplayer game.
 1. Launch PCSX2, boot your copy of RaC3
 
 2. Launch Ratchet and Clank 3 client in the MultiworldGG Launcher
-    - In the address field, enter your MultiworldGG connection address (e.g., multiworld.gg:51780 or localhost:38281).
+    - In the address field, enter the room address (e.g., multiworld.gg:51780 or localhost:38281).
       Then, type your player name (as specified in your YAML file, e.g., Player1) into the client.
     - Start a new save file by choosing "New Game" from the main menu, then select your preferred save slot. Watch/skip
       the intro cutscene once the game starts. If the client connects before you load into the game, your items will be
@@ -78,5 +81,3 @@ This section is for players who want to host a solo or multiplayer game.
 
 For common issues, check the [FAQ](
 https://github.com/Taoshix/Archipelago-RaC3/blob/staging/worlds/rac3/docs/frequently_asked_questions_Rac3_en.md).
-
-If you need further help, feel free to ask in the MultiworldGG Discord.

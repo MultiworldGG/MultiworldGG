@@ -5,12 +5,14 @@
 - Stardew Valley 1.6 sur PC (Recommandé: [Steam](https://store.steampowered.com/app/413150/Stardew_Valley/))
 - SMAPI ([Mod loader pour Stardew Valley](https://www.nexusmods.com/stardewvalley/mods/2400?tab=files))
 - [StardewArchipelago Version 8.x.x](https://github.com/agilbert1412/StardewArchipelago/releases)
-  - Il est important d'utiliser une release en 8.x.x pour jouer sur des seeds générées ici. Les versions ultérieures peuvent uniquement être utilisées pour des release ultérieures du générateur de mondes, qui ne sont pas encore hébergées sur archipelago.gg
+  - Utilisez une version 8.x.x pour jouer aux parties générées ici. Les versions ultérieures nécessitent une version correspondante du générateur de mondes.
 
 ## Logiciels optionnels
 
 - Launcher MultiworldGG à partir de la [page des versions de MultiworldGG](https://github.com/MultiworldGG/MultiworldGG/releases)
   - Cela permet de générer et héberger des multiworlds localement, ainsi qu'accès à plusieurs outils comme le TextClient.
+-  [Universal Tracker](https://github.com/FarisTheAncient/Archipelago/releases?q=Tracker)
+  - Ouvrez Universal Tracker depuis le lanceur MultiworldGG pour suivre la logique de votre partie de Stardew Valley. Il vous faudra votre Yaml (résolu, donc sans randomness).
 - Autres mods pour Stardew Valley sur [Nexus Mods](https://www.nexusmods.com/stardewvalley)
   - Mods Recommandés:
     * [Generic Mod Config Menu](https://www.nexusmods.com/stardewvalley/mods/5098): Permet de facilement gérer les configs côté client pour le mod (ainsi que d'autres mods pour Stardew). Plusieurs configs permettent de changer des aspects du jeu, même après que le multiworld soit commencé.
@@ -45,7 +47,7 @@ Si vous avez généré ou hébergé votre multiworld sur le site web, tout simpl
 
 ## Rejoindre un Multiworld
 
-Même si la partie est solo, vous devez quand même connecter votre jeu au serveur. Héberger sur multiworld.gg est gratuit et facile, mais Héberger localement offre plus de flexibilité.
+Même si la partie est solo, vous devez quand même connecter votre jeu au serveur. Vous pouvez héberger la partie depuis la [page de téléversement MultiworldGG](/uploads) ou en local.
 
 ### Installation du mod
 
@@ -81,7 +83,7 @@ Si l'ip ou le port de la session **change**, vous pouvez suivre ces instructions
 - Lancer Stardew Valley moddé
 - Dans le **menu principal** du jeu, entrer la commande suivante **dans la console de SMAPI** :
 - `connect_override ip:port slot password`
-- Par exemple : `connect_override archipelago.gg:54321 StardewPlayer`
+- Par exemple : `connect_override multiworld.gg:54321 StardewPlayer`
 - Chargez votre partie. Les nouvelles informations de connexion seront utilisées à la place de celles enregistrées initialement.
 - Jouez une journée, dormez et sauvegarder la partie. Les nouvelles informations de connexion iront écraser les précédentes, et deviendront permanentes.
 
@@ -94,7 +96,7 @@ De plus, vous pouvez utiliser le chat en jeu pour parler aux autres joueurs du M
 Enfin, vous pouvez également utiliser les commandes MultiworldGG (`!help` pour les lister) depuis le chat du jeu, permettant de demander des indices (via la commande `!hint`) sur certains objets.
 
 Il est important de préciser que le chat de Stardew Valley est assez limité. Par exemple, il ne permet pas de remonter l'historique de conversation. La console SMAPI qui tourne à côté aura quant à elle l'historique complet et sera plus pratique pour consulter des messages moins récents.
-Pour une meilleure expérience avec le chat, vous pouvez aussi utiliser le client textuel d'Archipelago, bien qu'il ne permettra pas de lancer les commandes exclusives à Stardew Valley.
+Pour une meilleure expérience avec le chat, vous pouvez aussi utiliser le client texte de MultiworldGG, bien qu'il ne permettra pas de lancer les commandes exclusives à Stardew Valley.
 
 Il y a aussi quelques commandes "cheat" qui peuvent être tapées dans SMAPI. Par example changer Deathlink ou TrapDifficulty après que le multiworld soit commencé.
 

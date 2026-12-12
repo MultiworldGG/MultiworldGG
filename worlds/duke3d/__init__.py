@@ -34,7 +34,7 @@ class D3DWorld(World):
     """
 
     game = "Duke Nukem 3D"
-    author: str = "rand(0)"
+    web = Duke3DWebWorld()
     build_game_id = GAME_ID
     game_full_name = "Duke Nukem 3D"
     item_name_to_id = {
@@ -47,7 +47,6 @@ class D3DWorld(World):
     id_checksum = game_ids["checksum"]
     options_dataclass = Duke3DOptions
     options: Duke3DOptions
-    web = Duke3DWebWorld()
 
     def __init__(self, world: MultiWorld, player: int):
         self.included_levels: List[D3DLevel] = []

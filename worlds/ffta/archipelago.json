@@ -3,5 +3,6 @@
     "authors": ["spicynun"],
     "minimum_ap_version": "0.4.4",
     "compatible_version": 7,
-    "version": 7
+    "version": 7,
+    "world_version": "0.6.5"
 }

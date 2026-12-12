@@ -22,6 +22,7 @@ ITEM_NAME_TO_ID = {
     "Rapid Dive": 12,
     "Shield": 13,
     "Insurance": 14,
+    "Green Paint": 15,
 }
 
 DEFAULT_ITEM_CLASSIFICATIONS = {
@@ -39,6 +40,7 @@ DEFAULT_ITEM_CLASSIFICATIONS = {
     "Rapid Dive": ItemClassification.useful,
     "Shield": ItemClassification.useful,
     "Insurance": ItemClassification.useful,
+    "Green Paint": ItemClassification.filler,
 }
 
 class BuildJetpackItem(Item):
@@ -73,7 +75,8 @@ def create_all_items(world: BuildJetpackWorld) -> None:
         upgrades.update({
             "Rapid Dive": 3,
             "Shield": 3,
-            "Insurance": 5
+            "Insurance": 5,
+            "Green Paint": 1
         })
 
     if world.options.gold_statue.value < 2:

@@ -17,9 +17,13 @@ class PokemonSnapLocationCategory(IntEnum):
     PHOTO_COUNT     = 6
     REPORT_SCORE    = 7
     REGULAR_POSE    = 8
+    PHOTO_EVENT     = 9
 
     # for when there aren't enough locations in the pool
     BONUS_LOCATION = 10
+
+    # Rainbow Cloud report goal reached (event, shown in the spoiler)
+    GOAL_EVENT = 11
 
 
 class PokemonSnapLocationData(NamedTuple):
@@ -36,7 +40,7 @@ class PokemonSnapSpeciesData(NamedTuple):
 
 
 class PokemonSnapLocation(Location):
-    game: str = "Pokemon Snap"
+    game: str = GAME_NAME
     category: PokemonSnapLocationCategory
     default_item_name: str
 
@@ -73,10 +77,14 @@ class PokemonSnapLocation(Location):
         item.location = self
 
 # Location naming functions
-wonderful   = lambda name:       f'{name}: Good Technique'
-multiple    = lambda name:       f'{name}: Multiple'
-secret_exit = lambda level_name: f'{level_name}: Secret Exit'
-bonus       = lambda loc_name:   f'{loc_name} 2'
+wonderful    = lambda name:        f'{name}: Good Technique'
+multiple     = lambda name:        f'{name}: Multiple'
+secret_exit  = lambda level_name:  f'{level_name}: Secret Exit'
+photo_event  = lambda name:        f'{name} Photographed'
+goal_event   = lambda name:        f'{name} (Goal)'
+bonus        = lambda loc_name:    f'{loc_name} 2'
+report_count_name = lambda count:  f'{count} Pokemon Photographed'
+report_score_name = lambda amount: f'{amount:,} PKMN Report Score'
 
 # Alternate ID functions
 wonderful_id    = lambda poke_id:      100 + poke_id
@@ -84,9 +92,9 @@ multiple_id     = lambda poke_id:      200 + poke_id
 special_pose_id = lambda pose_id:      300 + pose_id
 sign_id         = lambda lvl_id:       400 + lvl_id
 secret_exit_id  = lambda lvl_id:       500 + lvl_id
-oak_reward_id   = lambda reward:       600 + reward
+report_count_id = lambda count:        600 + count
 bonus_id        = lambda loc_id: 1_000_000 + loc_id
-
+report_score_id = lambda amount: 2_000_000 + amount
 
 RNG_LOCATIONS = [
     # Volcano
@@ -226,13 +234,13 @@ POKEMON_TO_SLOTS = {
     ZUBAT:     [15, 73]
 }
 
-POKEMON_IN_MULTIPLE_LEVELS = {
-    BULBASAUR: [LVL_RIVER, LVL_CAVE],
-    MAGIKARP:  [LVL_BEACH, LVL_TUNNEL, LVL_VOLCANO, LVL_RIVER, LVL_CAVE, LVL_VALLEY],
-    PIKACHU:   [LVL_BEACH, LVL_TUNNEL, LVL_RIVER, LVL_CAVE],
-    ZUBAT:     [LVL_TUNNEL, LVL_CAVE]
+POKEMON_LOCATION_TO_SPECIES = {
+    pokemon: pokemon for pokemon in ALL_INGAME_POKEMON if pokemon not in POKEMON_IN_MULTIPLE_LEVELS
+} | {
+    course(pokemon, level): pokemon
+    for pokemon, levels in POKEMON_IN_MULTIPLE_LEVELS.items()
+    for level in levels
 }
-
 
 location_tables = {
     START_GAME: [],
@@ -278,9 +286,35 @@ special_pose_locations = {
     LVL_RIVER:   [4],
     LVL_CAVE:    [3, 6, 8, 12],
     LVL_VALLEY:  [9],
- 
-    # I don't think we want this? Or maybe it's the goal item eventually?
-    # LVL_CLOUD:   [10]
+    LVL_CLOUD:   [10],
+}
+
+special_pose_by_pokemon = {
+    course(PIKACHU, LVL_BEACH):  [SURFING_PIKACHU, PIKACHU_ON_A_STUMP],
+    course(PIKACHU, LVL_TUNNEL): [PIKACHU_ON_A_BALL],
+    course(PIKACHU, LVL_CAVE):   [BALLOON_PIKACHU, FLYING_PIKACHU],
+    course(PIKACHU, LVL_RIVER):  [SPEED_PIKACHU],
+
+    PIDGEY:     [GUST_USING_PIDGEY],
+    MAGMAR:     [FIGHTING_MAGMAR],
+    JIGGLYPUFF: [JIGGLYPUFF_ON_STAGE, JIGGLYPUFF_TRIO],
+    GRAVELER:   [GRAVELERS_GROUP_DANCE],
+    MEW:        [RARE_POKEMON_MEW],
+}
+
+special_pose_scores = {
+    SURFING_PIKACHU: 1000,
+    PIKACHU_ON_A_BALL: 600,
+    BALLOON_PIKACHU: 1600,
+    SPEED_PIKACHU: 800,
+    PIKACHU_ON_A_STUMP: 1300,
+    FLYING_PIKACHU: 2000,
+    GUST_USING_PIDGEY: 500,
+    JIGGLYPUFF_ON_STAGE: 500,
+    GRAVELERS_GROUP_DANCE: 500,
+    RARE_POKEMON_MEW: 2500,
+    FIGHTING_MAGMAR: 800,
+    JIGGLYPUFF_TRIO: 1200,
 }
 
 # Add the poses
@@ -303,26 +337,13 @@ for level in [LVL_TUNNEL, LVL_RIVER, LVL_VALLEY]:
     location_tables[level].append(PokemonSnapLocationData(id, name, PokemonSnapLocationCategory.SECRET_EXIT))
 
 
-OAK_SCORE_REWARDS = {
-    REPORT_SCORE_24_000:  1, # Normally unlocks Pokemon Food
-    REPORT_SCORE_72_500:  2, # Normally unlocks Pester Ball
-    REPORT_SCORE_130_000: 3, # Normally unlocks PokeFlute
-}
+# Add the report score locations
+for amount in list(range(1_000, 250_000 + 1, 1_000)) + [72_500]:
+    location_tables[START_GAME].append(PokemonSnapLocationData(report_score_id(amount), report_score_name(amount), PokemonSnapLocationCategory.REPORT_SCORE))
 
-OAK_COUNT_REWARDS = {
-    POKEMON_TOTAL_6 : 4, # Normally unlocks Tunnel
-    POKEMON_TOTAL_22: 5, # Normally unlocks River
-    POKEMON_TOTAL_40: 6, # Normally unlocks Valley
-}
-
-OAK_REWARDS = OAK_SCORE_REWARDS | OAK_COUNT_REWARDS
-
-# Add the oak rewards
-for name, id in OAK_SCORE_REWARDS.items():
-    location_tables[START_GAME].append(PokemonSnapLocationData(oak_reward_id(id), name, PokemonSnapLocationCategory.REPORT_SCORE))
-
-for name, id in OAK_COUNT_REWARDS.items():
-    location_tables[START_GAME].append(PokemonSnapLocationData(oak_reward_id(id), name, PokemonSnapLocationCategory.PHOTO_COUNT))
+# Add the report count locations
+for count in range(1, 63 + 1):
+    location_tables[START_GAME].append(PokemonSnapLocationData(report_count_id(count), report_count_name(count), PokemonSnapLocationCategory.PHOTO_COUNT))
 
 # Must be done last: add the bonus locations
 for region, location_data_list in location_tables.items():

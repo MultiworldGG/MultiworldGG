@@ -7,7 +7,7 @@
 
 ## How to join a Multiworld Room
 * Extract and copy the contents of "Hunie Pop Archipelago plugin.zip" to the directory where "HuniePop.exe" is if it asks you to overwrite files click yes
-* Play and connect to a Archipelago server
+* Play and connect to your MultiworldGG server
 
 ## Note
 * BACKUP YOU ORIGINAL SAVE CANT GUARANTEE THAT IT WONT GET CORRUPTED

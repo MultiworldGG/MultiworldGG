@@ -168,6 +168,10 @@ def initial_patch(world: "MadouWorld", patch: MadouProcedurePatch):
     # Patches for the school incident.  Makes the school frozen, and moves the victory read for entering the headmaster room elsewhere.
     patch.write_token(APTokenTypes.WRITE, base_save_offset + 0x7f, bytes([0x08])),
     patch.write_token(APTokenTypes.WRITE, 0x150735, bytes([0x0f, 0x01]))
+    # Patches the upstairs girl, so she will never be turned to stone, so the trade can always happen.
+    # Other kids?  lmao
+    patch.write_token(APTokenTypes.WRITE, 0x166071, bytes([0x84, 0x01])),
+    patch.write_token(APTokenTypes.WRITE, 0x176b17, bytes([0x84, 0x01])),
     # Change flag that would usually be set given the book.
     patch.write_token(APTokenTypes.WRITE, 0x17a6d9, bytes([0x88, 0x01]))
     # Force harpy door to be open

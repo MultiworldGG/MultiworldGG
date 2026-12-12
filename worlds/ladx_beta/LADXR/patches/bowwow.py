@@ -4,10 +4,10 @@ from ..roomEditor import RoomEditor
 
 def fixBowwow(rom):
     ### BowWow patches
-    rom.patch(0x03, 0x1E0E, ASM("ld [$DB56], a"), "", fill_nop=True)  # Do not mark BowWow as kidnapped after we complete dungeon 1.
-    rom.patch(0x15, 0x06B6, ASM("ld a, [$DB56]\ncp $80"), ASM("xor a"), fill_nop=True)  # always load the moblin boss
-    rom.patch(0x03, 0x182D, ASM("ld a, [$DB56]\ncp $80"), ASM("ld a, [$DAE2]\nand $10"))  # load the cave moblins if the chest is not opened
-    rom.patch(0x07, 0x3947, ASM("ld a, [$DB56]\ncp $80"), ASM("ld a, [$DAE2]\nand $10"))  # load the cave moblin with sword if the chest is not opened
+    rom.patch(0x03, 0x1E0E, ASM("ld [wIsBowWowFollowingLink], a"), "", fill_nop=True)  # Do not mark BowWow as kidnapped after we complete dungeon 1.
+    rom.patch(0x15, 0x06B6, ASM("ld a, [wIsBowWowFollowingLink]\ncp $80"), ASM("xor a"), fill_nop=True)  # always load the moblin boss
+    rom.patch(0x03, 0x182D, ASM("ld a, [wIsBowWowFollowingLink]\ncp $80"), ASM("ld a, [$DAE2]\nand $10"))  # load the cave moblins if the chest is not opened
+    rom.patch(0x07, 0x3947, ASM("ld a, [wIsBowWowFollowingLink]\ncp $80"), ASM("ld a, [$DAE2]\nand $10"))  # load the cave moblin with sword if the chest is not opened
 
     # Modify the moblin cave to contain a chest at the end, which contains bowwow
     re = RoomEditor(rom, 0x2E2)
@@ -26,59 +26,59 @@ def fixBowwow(rom):
         b"46234423"
         b"4A234823"
         b"4C034C23",
-        b"500B502B"
-        b"520B522B"
-        b"540B560B"
-        b"580B5A0B"
-        b"562B542B"
-        b"5A2B582B"
-        b"5C0B5C2B")
+        b"700B702B"
+        b"720B722B"
+        b"740B760B"
+        b"780B7A0B"
+        b"762B742B"
+        b"7A2B782B"
+        b"7C0B7C2B")
     # Patch to use the chain sprite from second vram bank (however, the chain bugs out various things)
     rom.patch(0x05, 0x0282,
         ASM("ld a, $4E\njr nz, $02\nld a, $7E\nld [de], a\ninc de\nld a, $00"),
-        ASM("ld a, $5E\nld [de], a\ninc de\nld a, $08"), fill_nop=True)
+        ASM("ld a, $7E\nld [de], a\ninc de\nld a, $08"), fill_nop=True)
     # Never load the bowwow tiles in the first VRAM bank, as we do not need them.
-    rom.patch(0x00, 0x2EB0, ASM("ld a, [$DB56]\ncp $01\nld a, $A4\njr z, $18"), "", fill_nop=True)
+    rom.patch(0x00, 0x2EB0, ASM("ld a, [wIsBowWowFollowingLink]\ncp $01\nld a, $A4\njr z, $18"), "", fill_nop=True)
 
     # Patch the location where bowwow stores chain X/Y positions so it does not conflict with a lot of other things
-    rom.patch(0x05, 0x00BE, ASM("ld hl, $D100"), ASM("ld hl, $D180"))
-    rom.patch(0x05, 0x0275, ASM("ld hl, $D100"), ASM("ld hl, $D180"))
-    rom.patch(0x05, 0x03AD, ASM("ld [$D100], a"), ASM("ld [$D180], a"))
-    rom.patch(0x05, 0x03BD, ASM("ld de, $D100"), ASM("ld de, $D180"))
-    rom.patch(0x05, 0x049F, ASM("ld hl, $D100"), ASM("ld hl, $D180"))
-    rom.patch(0x05, 0x04C2, ASM("ld a, [$D100]"), ASM("ld a, [$D180]"))
-    rom.patch(0x05, 0x03C0, ASM("ld hl, $D101"), ASM("ld hl, $D181"))
-    rom.patch(0x05, 0x0418, ASM("ld [$D106], a"), ASM("ld [$D186], a"))
-    rom.patch(0x05, 0x0423, ASM("ld de, $D106"), ASM("ld de, $D186"))
-    rom.patch(0x05, 0x0426, ASM("ld hl, $D105"), ASM("ld hl, $D185"))
+    rom.patch(0x05, 0x00BE, ASM("ld hl, $D100"), ASM("ld hl, wBowwowChain"))
+    rom.patch(0x05, 0x0275, ASM("ld hl, $D100"), ASM("ld hl, wBowwowChain"))
+    rom.patch(0x05, 0x03AD, ASM("ld [$D100], a"), ASM("ld [wBowwowChain], a"))
+    rom.patch(0x05, 0x03BD, ASM("ld de, $D100"), ASM("ld de, wBowwowChain"))
+    rom.patch(0x05, 0x049F, ASM("ld hl, $D100"), ASM("ld hl, wBowwowChain"))
+    rom.patch(0x05, 0x04C2, ASM("ld a, [$D100]"), ASM("ld a, [wBowwowChain]"))
+    rom.patch(0x05, 0x03C0, ASM("ld hl, $D101"), ASM("ld hl, wBowwowChain + 1"))
+    rom.patch(0x05, 0x0418, ASM("ld [$D106], a"), ASM("ld [wBowwowChain + 6], a"))
+    rom.patch(0x05, 0x0423, ASM("ld de, $D106"), ASM("ld de, wBowwowChain + 6"))
+    rom.patch(0x05, 0x0426, ASM("ld hl, $D105"), ASM("ld hl, wBowwowChain + 5"))
 
-    rom.patch(0x19, 0x3A4E, ASM("ld hl, $D100"), ASM("ld hl, $D180"))
-    rom.patch(0x19, 0x3A5A, ASM("ld hl, $D110"), ASM("ld hl, $D190"))
+    rom.patch(0x19, 0x3A4E, ASM("ld hl, $D100"), ASM("ld hl, wBowwowChain"))
+    rom.patch(0x19, 0x3A5A, ASM("ld hl, $D110"), ASM("ld hl, wBowwowChain + $10"))
 
-    rom.patch(0x05, 0x00D9, ASM("ld hl, $D110"), ASM("ld hl, $D190"))
-    rom.patch(0x05, 0x026E, ASM("ld hl, $D110"), ASM("ld hl, $D190"))
-    rom.patch(0x05, 0x03BA, ASM("ld [$D110], a"), ASM("ld [$D190], a"))
-    rom.patch(0x05, 0x03DD, ASM("ld de, $D110"), ASM("ld de, $D190"))
-    rom.patch(0x05, 0x0480, ASM("ld hl, $D110"), ASM("ld hl, $D190"))
-    rom.patch(0x05, 0x04B5, ASM("ld a, [$D110]"), ASM("ld a, [$D190]"))
-    rom.patch(0x05, 0x03E0, ASM("ld hl, $D111"), ASM("ld hl, $D191"))
-    rom.patch(0x05, 0x0420, ASM("ld [$D116], a"), ASM("ld [$D196], a"))
-    rom.patch(0x05, 0x044d, ASM("ld de, $D116"), ASM("ld de, $D196"))
-    rom.patch(0x05, 0x0450, ASM("ld hl, $D115"), ASM("ld hl, $D195"))
+    rom.patch(0x05, 0x00D9, ASM("ld hl, $D110"), ASM("ld hl, wBowwowChain + $10"))
+    rom.patch(0x05, 0x026E, ASM("ld hl, $D110"), ASM("ld hl, wBowwowChain + $10"))
+    rom.patch(0x05, 0x03BA, ASM("ld [$D110], a"), ASM("ld [wBowwowChain + $10], a"))
+    rom.patch(0x05, 0x03DD, ASM("ld de, $D110"), ASM("ld de, wBowwowChain + $10"))
+    rom.patch(0x05, 0x0480, ASM("ld hl, $D110"), ASM("ld hl, wBowwowChain + $10"))
+    rom.patch(0x05, 0x04B5, ASM("ld a, [$D110]"), ASM("ld a, [wBowwowChain + $10]"))
+    rom.patch(0x05, 0x03E0, ASM("ld hl, $D111"), ASM("ld hl, wBowwowChain + $11"))
+    rom.patch(0x05, 0x0420, ASM("ld [$D116], a"), ASM("ld [wBowwowChain + $16], a"))
+    rom.patch(0x05, 0x044d, ASM("ld de, $D116"), ASM("ld de, wBowwowChain + $16"))
+    rom.patch(0x05, 0x0450, ASM("ld hl, $D115"), ASM("ld hl, wBowwowChain + $15"))
 
     rom.patch(0x05, 0x0039, ASM("ld [$D154], a"), "", fill_nop=True)  # normally this stores the index to bowwow, for the kiki fight
-    rom.patch(0x05, 0x013C, ASM("ld [$D150], a"), ASM("ld [$D197], a"))
-    rom.patch(0x05, 0x0144, ASM("ld [$D151], a"), ASM("ld [$D198], a"))
-    rom.patch(0x05, 0x02F9, ASM("ld [$D152], a"), ASM("ld [$D199], a"))
-    rom.patch(0x05, 0x0335, ASM("ld a, [$D152]"), ASM("ld a, [$D199]"))
-    rom.patch(0x05, 0x0485, ASM("ld a, [$D151]"), ASM("ld a, [$D198]"))
-    rom.patch(0x05, 0x04A4, ASM("ld a, [$D150]"), ASM("ld a, [$D197]"))
+    rom.patch(0x05, 0x013C, ASM("ld [$D150], a"), ASM("ld [wBowwowChain + $17], a"))
+    rom.patch(0x05, 0x0144, ASM("ld [$D151], a"), ASM("ld [wBowwowChain + $18], a"))
+    rom.patch(0x05, 0x02F9, ASM("ld [$D152], a"), ASM("ld [wBowwowChain + $19], a"))
+    rom.patch(0x05, 0x0335, ASM("ld a, [$D152]"), ASM("ld a, [wBowwowChain + $19]"))
+    rom.patch(0x05, 0x0485, ASM("ld a, [$D151]"), ASM("ld a, [wBowwowChain + $18]"))
+    rom.patch(0x05, 0x04A4, ASM("ld a, [$D150]"), ASM("ld a, [wBowwowChain + $17]"))
 
     # Patch bowwow to not stay around when we move from map to map
     rom.patch(0x05, 0x0049, 0x0054, ASM("""
         cp   [hl]
         jr   z, Continue
-        ld   hl, $C280
+        ld   hl, wEntitiesStatusTable
         add  hl, bc
         ld   [hl], b
         ret
@@ -89,13 +89,13 @@ Continue:
     rom.patch(0x06, 0x1BD7, ASM("ld a, [$DB66]\nand $02"), ASM("ld a, $00\nand $02"), fill_nop=True)
 
     # Patch kiki not to react to bowwow, as bowwow is not with link at this map
-    rom.patch(0x07, 0x18A8, ASM("ld a, [$DB56]\ncp $01"), ASM("ld a, $00\ncp $01"), fill_nop=True)
+    rom.patch(0x07, 0x18A8, ASM("ld a, [wIsBowWowFollowingLink]\ncp $01"), ASM("ld a, $00\ncp $01"), fill_nop=True)
 
     # Patch the color dungeon entrance not to check for bowwow
-    rom.patch(0x02, 0x340D, ASM("ld hl, $DB56\nor [hl]"), "", fill_nop=True)
+    rom.patch(0x02, 0x340D, ASM("ld hl, wIsBowWowFollowingLink\nor [hl]"), "", fill_nop=True)
 
     # Patch richard to ignore bowwow
-    rom.patch(0x06, 0x006C, ASM("ld a, [$DB56]"), ASM("xor a"), fill_nop=True)
+    rom.patch(0x06, 0x006C, ASM("ld a, [wIsBowWowFollowingLink]"), ASM("xor a"), fill_nop=True)
 
     # Patch to modify how bowwow eats enemies, normally it just unloads them, but we call our handler in bank 3E
     rom.patch(0x05, 0x03A0, 0x03A8, ASM("""
@@ -107,7 +107,7 @@ Continue:
         pop  bc
         ret
     """), fill_nop=True)
-    rom.patch(0x05, 0x0387, ASM("ld a, $03\nldh [$FFF2], a"), "", fill_nop=True)  # remove the default chomp sfx
+    rom.patch(0x05, 0x0387, ASM("ld a, $03\nldh [hJingle], a"), "", fill_nop=True)  # remove the default chomp sfx
 
     # Various enemies
     rom.banks[0x14][0x1218 + 0xC5] = 0x01  # Urchin
@@ -129,7 +129,7 @@ Continue:
     rom.banks[0x14][0x1218 + 0x90] = 0x01  # Three of a kind (screw these guys)
     rom.banks[0x14][0x1218 + 0x18] = 0x01  # Pols voice
     rom.banks[0x14][0x1218 + 0x50] = 0x01  # Boo buddy
-    rom.banks[0x14][0x1218 + 0xA2] = 0x01  # Pirana plant
+    rom.banks[0x14][0x1218 + 0xA2] = 0x01  # Piranha plant
     rom.banks[0x14][0x1218 + 0x52] = 0x01  # Tractor device
     rom.banks[0x14][0x1218 + 0x53] = 0x01  # Tractor device (D3)
     rom.banks[0x14][0x1218 + 0x55] = 0x01  # Bounding bombite

@@ -1,685 +1,340 @@
-import copy
-import threading
-import types
-from typing import List, Dict, Optional
+from dataclasses import make_dataclass
+from typing import Any, Dict, List
 
-from BaseClasses import MultiWorld, Tutorial, ItemClassification, Entrance, Item
-from Options import Range, Toggle
+from BaseClasses import ItemClassification, Tutorial
+from Options import OptionGroup
 from worlds.AutoWorld import World, WebWorld
-from Utils import __version__, visualize_regions
 
-from . import data_importer
-from . import regions as REGIONS
-from . import items as ITEMS
-from . import locations as LOCATIONS
-from . import rules as RULES
-from . import flags as FLAGS
-from . import encounters as ENCOUNTERS
-from . import hints as HINTS
-from .encounters import MonsterData, EncounterData
+from .items import MonsterSanctuaryItem, item_table, item_name_to_id, item_name_groups
+from .locations import MonsterSanctuaryLocation, location_table
+from .monster_logic import (EGG_ITEMS, area_regions, build_champion_map, build_monster_map, monster_item_name, monster_locations,
+                            monster_rooms, pick_starters, scene_regions)
+from .gifts import GIFTS
+from .champions import BLOB_MONUMENTS, CHAMPION_EVENT, CHAMPIONS, MONUMENT_EVENT
+from .options import DisabledPlugins, Goal, MonsterSanctuaryOptions, RandomizeMonstersType, option_groups
+from .regions import create_regions as build_regions
+from .shortcuts import SHORTCUT_EVENTS
+from .rules import rf, set_rules as apply_rules
+from .logic_export import export as export_logic, note_set, note_add
+from . import plugins as msplugins
+from . import ability_locks
 
-from .items import ItemData, MonsterSanctuaryItem, MonsterSanctuaryItemCategory
-from .items import MonsterSanctuaryItemCategory as ItemCategory
-from .locations import MonsterSanctuaryLocationCategory as LocationCategory, MonsterSanctuaryLocation, \
-    MonsterSanctuaryLocationCategory, LocationData
-from .options import MonsterSanctuaryOptions
-from .regions import RegionData, MonsterSanctuaryRegion
+
+_item_by_name = {item.name: item for item in item_table + ability_locks.ITEM_DEFS}
+item_name_to_id = dict(item_name_to_id)
+item_name_to_id.update({item.name: item.id for item in ability_locks.ITEM_DEFS})
+_location_ids = {location.name: location.id for location in location_table}
+_location_ids.update({gift[1]: gift[0] for gift in GIFTS})
+
+# Plugins (.mspl files in the msplugins folder next to the apworld) are read
+# now, so the items, locations and options they add are part of the world.
+msplugins.load_plugins(dict(item_name_to_id), _location_ids)
+msplugins.register_tokens(rf)
+# Option classes copy valid_keys into _valid_keys when they are created.
+DisabledPlugins.valid_keys = DisabledPlugins._valid_keys = frozenset(p.id for p in msplugins.LOADED)
+
+_plugin_items = {item.name: item for p in msplugins.LOADED for item in p.items}
+_plugin_options = [(name, option) for p in msplugins.LOADED for name, option in p.options.items()]
+_options_class = (make_dataclass("MonsterSanctuaryPluginOptions", _plugin_options, bases=(MonsterSanctuaryOptions,))
+                  if _plugin_options else MonsterSanctuaryOptions)
+_option_groups = list(option_groups) + [OptionGroup("Plugins", [DisabledPlugins])] + [
+    OptionGroup(f"Plugin: {p.name}", list(p.options.values())) for p in msplugins.LOADED if p.options]
+_item_groups = {name: set(items) for name, items in item_name_groups.items()}
+_item_groups["Ability Unlocks"] = set(ability_locks.ITEM_NAMES)
+for _plugin in msplugins.LOADED:
+    for _item in _plugin.items:
+        for _group in _item.data.get("groups", []):
+            _item_groups.setdefault(_group, set()).add(_item.name)
 
 
 class MonsterSanctuaryWebWorld(WebWorld):
-    tutorials = [Tutorial(
-        "Multiworld Setup Guide",
-        "A guide to playing Monster Sanctuary with MultiworldGG",
-        "English",
-        "setup_en.md",
-        "setup/en",
-        ["Saagael"]
-    )]
-    theme = "jungle"
-
-
-def load_data():
-    # Load the item and monster data from the json file so that we have access to it anywhere else
-    item_id: int = 970500
-    item_id = data_importer.load_items(item_id)
-    item_id = data_importer.load_monsters(item_id)
-
-    # Load the world second, since this will require having ItemData and MonsterData
-    data_importer.load_world()
-    data_importer.load_hints()
-
-    # We have to load flags last, as their location data is in world.json, but the item data exists in flags.json
-    item_id = data_importer.load_flags(item_id)
+    theme = "grass"
+    tutorials = [
+        Tutorial(
+            "Multiworld Setup Guide",
+            "A guide to setting up Monster Sanctuary for MultiworldGG multiworld games.",
+            "English",
+            "setup_en.md",
+            "setup/en",
+            ["OnlyLeafeon", "MuratDevelopment"],
+        )
+    ]
 
 
 class MonsterSanctuaryWorld(World):
     """
-    Monster Sanctuary is a pixel art monster collecting game with metroidvania-like exploration and turn based combat developed by Denis Sinner.
+    Monster Sanctuary is a Metroidvania-style monster-taming game. Explore
+    Monster Sanctuary, capture and train monsters, and take on the game's
+    champions and the Mad Lord.
     """
+
     game = "Monster Sanctuary"
-    author: str = "Saagael"
     web = MonsterSanctuaryWebWorld()
-    options_dataclass = MonsterSanctuaryOptions
+    options_dataclass = _options_class
     options: MonsterSanctuaryOptions
+    monster_map: Dict[str, Dict[str, str]]
+    champion_map: Dict[str, str]
+    location_count: int
+    starters: List[str]
+    option_groups = _option_groups
+    active_plugins: List[msplugins.Plugin]
 
-    load_data()
+    location_name_to_id = dict(_location_ids)
+    location_name_to_id.update({loc.name: loc.id for p in msplugins.LOADED for loc in p.locations})
+    item_name_to_id = dict(item_name_to_id)
+    item_name_to_id.update({item.name: item.id for item in _plugin_items.values()})
+    item_name_groups = _item_groups
 
-    data_version = 0
-    topology_present = True
-
-    item_name_groups = ITEMS.build_item_groups()
-    item_name_to_id = {item.name: item.id for item in ITEMS.item_data.values()}
-    location_name_to_id = {location.name: location.location_id
-                           for location in LOCATIONS.location_data.values()}
-    location_names = [location.name for location in LOCATIONS.location_data.values()]
-    encounters: Dict[str, EncounterData] = []
-
-    key_of_power_location_id: Optional[int] = None
-
-    def __init__(self, world: MultiWorld, player: int):
-        super().__init__(world, player)
-
-        self.number_of_item_locations = 0
-
-    # is a class method called at the start of generation to check the existence of prerequisite files,
-    # usually a ROM for games which require one.
-    @classmethod
-    def stage_assert_generate(cls, world: MultiWorld):
-        pass
-
-    # called per player before any items or locations are created. You can set properties on your world here.
-    # Already has access to player options and RNG.
     def generate_early(self) -> None:
-        self.randomize_monsters()
+        msplugins.choose_active(self)
+        msplugins.run_hook(self, "before_generate_early")
+        # Obstacle rules (built while regions are created) depend on this.
+        rf.lock_mode[self.player] = self.options.ability_lock.value
+        # Where every monster appears. Sent to the client in slot data, so the
+        # game uses exactly the placement that logic was built on.
+        self.monster_map = {}
+        if self.options.monrantyp.value != RandomizeMonstersType.option_off:
+            self.monster_map = build_monster_map(self.options.monrangrp.value, self.random)
+        # Which monster each champion fight uses instead (Randomize Champions).
+        self.champion_map = build_champion_map(self.options.champran.value, self.random, self.monster_map)
+        self.starters = pick_starters(self.random) if self.options.startran.value else []
+        msplugins.run_hook(self, "generate_early")
 
-    # called to place player's regions and their locations into the MultiWorld's regions list. If it's hard to separate,
-    # this can be done during generate_early or create_items as well.
-    def create_regions(self) -> None:
-        # First, go through and create all the regions
-        self.multiworld.regions += [
-            MonsterSanctuaryRegion(self.multiworld, self.player, region_name)
-            for region_name in REGIONS.region_data
-        ]
+    def create_item(self, name: str) -> MonsterSanctuaryItem:
+        item_def = _item_by_name.get(name) or _plugin_items[name]
+        return MonsterSanctuaryItem(item_def.name, item_def.classification, item_def.id, self.player)
 
-        self.create_item_locations()
-        self.connect_regions()
+    def excluded_areas(self) -> set:
+        """Areas whose chests are not locations, from the Include ... options."""
+        areas = set()
+        if not self.options.underche.value:
+            areas.add("Underworld")
+        if not self.options.forgeche.value:
+            areas.add("ForgottenWorld")
+        return areas
 
-        # These create locations and place items at those locations.
-        # Needs to be done after location creation but before item placement
-        self.place_events()
-        self.handle_monster_eggs()
-        self.place_monsters()
-
-    def create_item_locations(self) -> None:
-        """Creates all locations for items, gifts, and rank ups"""
-        for location_name in LOCATIONS.location_data:
-            location_data = LOCATIONS.location_data[location_name]
-
-            # if the goal is to defeat the mad lord, then
-            # we do not add any post-game locations
-            if self.options.goal == "defeat_mad_lord" and location_data.postgame:
-                continue
-
-            # if the goal is to defeat the mad lord or defeat all champions, then we do not add any
-            # locations that require a rank of keeper master
-            if ((self.options.goal == "defeat_mad_lord" or self.options.goal == "defeat_all_champions")
-                    and location_data.name in LOCATIONS.keeper_master_locations):
-                continue
-
-            # If the underworld starts opened, then don't add the item checks for the Eric fight
-            if (self.options.open_underworld
-                    and location_data.name in ["Blue Cave - Underworld Entrance 1",
-                                               "Blue Cave - Underworld Entrance 2"]):
-                continue
-
-            # First we check if we should be ignoring these locations based on rando options
-            # If we're never allowing shifting, then these locations should not be included, as they
-            # require a shifted monster to get.
-            if self.options.monster_shift_rule == "never" and location_data.name in [
-                "Snowy Peaks - Cryomancer - Light Egg Reward",
-                "Snowy Peaks - Cryomancer - Dark Egg Reward"
-            ]:
-                continue
-
-            if (location_data.name == "Key of Power - Defeat X Champions"
-                and self.options.key_of_power_champion_unlock == 0):
-                continue
-
-            region = self.multiworld.get_region(location_data.region, self.player)
-
-            access_condition = location_data.access_condition or None
-
-            location = MonsterSanctuaryLocation(
-                self.player,
-                location_data.name,
-                location_name,
-                location_data.location_id,
-                region,
-                access_condition)
-
-            # This is a bit redundant, but we want to change the location name, not the location_data name
-            # So we check again down here to update the name specifically.
-            if location.name == "Key of Power - Defeat X Champions":
-                location.name = f"Key of Power - Defeat {self.options.key_of_power_champion_unlock} Champions"
-                location.place_locked_item(self.create_item(location_data.default_item))
-                self.key_of_power_location_id = location.address
-
-            if location_data.category == MonsterSanctuaryLocationCategory.RANK:
-                # Champion Defeated items are not shown in the spoiler log
-                location.show_in_spoiler = False
-
-            # Chest and Gift locations go here
-            else:
-                # Handle all item rules here
-                self.handle_location_placement_options(location, location_data)
-
-                # If not item was locked on this location, we tick up the number of locations needing items
-                if location.item is None:
-                    location.item_rule = lambda item, world=self, loc=location.name: ITEMS.can_item_be_placed(
-                        world, item, loc)
-                    self.number_of_item_locations += 1
-
-            region.locations.append(location)
-
-    def handle_location_placement_options(self, location: MonsterSanctuaryLocation, location_data: LocationData):
-        def handle_egg_option(option) -> bool:
-            if option == "vanilla":
-                location.place_locked_item(self.create_item(location_data.default_item))
-
-        if location_data.name in [
-            "Snowy Peaks - Cryomancer - Egg Reward 1",
-            "Snowy Peaks - Cryomancer - Egg Reward 2",
-            "Snowy Peaks - Cryomancer - Light Egg Reward",
-            "Snowy Peaks - Cryomancer - Dark Egg Reward"]:
-            handle_egg_option(self.options.cryomancer_check_restrictions)
-        elif location_data.name == "Sun Palace - Caretaker 1":
-            handle_egg_option(self.options.koi_egg_placement)
-        elif location_data.name == "Magma Chamber - Bex":
-            handle_egg_option(self.options.skorch_egg_placement)
-        elif location_data.name == "Forgotten World - Wanderer Room":
-            handle_egg_option(self.options.bard_egg_placement)
-        elif location_data.name in [
-            "Eternity's End - Spectral Wolf",
-            "Eternity's End - Spectral Eagle",
-            "Eternity's End - Spectral Toad",
-            "Eternity's End - Spectral Lion",
-        ]:
-            handle_egg_option(self.options.spectral_familiar_egg_placement)
-
-    def connect_regions(self) -> None:
-        """Connects all regions according to their access conditions"""
-        for region_name in REGIONS.region_data:
-            region_data = REGIONS.region_data[region_name]
-            region = self.multiworld.get_region(region_name, self.player)
-
-            for connection in region_data.connections:
-                # If target region isn't defined, continue on.
-                # This is because we haven't mapped out the whole world yet and some connections are placeholders
-                target_region_data = REGIONS.region_data.get(connection.region)
-                if target_region_data is None:
-                    continue
-
-                access_condition = connection.access_rules or None
-
-                # Build the Entrance data
-                connection_name = f"{region_data.name} to {connection.region}"
-                entrance = Entrance(self.player, connection_name, region)
-                entrance.access_rule = lambda state, rules=access_condition: rules.has_access(state, self.player)
-
-                # Add it to the region's exits, and connect to the other region's entrance
-                region.exits.append(entrance)
-                entrance.connect(self.multiworld.get_region(connection.region, self.player))
-
-    def set_victory_condition(self) -> None:
-        if self.options.goal == "defeat_mad_lord":
-            self.multiworld.completion_condition[self.player] = lambda state: (
-                state.has("Victory", self.player))
-
-        elif self.options.goal == "defeat_all_champions":
-            self.multiworld.completion_condition[self.player] = lambda state: (
-                state.has("Champion Defeated", self.player, 27))
-
-    def place_ranks(self) -> None:
-        """Creates the locations for rank ups, and locks Champion Defeated items to those locations"""
-        for location_name in [loc.name
-                              for name, loc in LOCATIONS.location_data.items()
-                              if LOCATIONS.location_data[name].category == MonsterSanctuaryLocationCategory.RANK]:
-            location = self.multiworld.get_location(location_name, self.player)
-            location.place_locked_item(self.create_item("Champion Defeated"))
-
-    def place_events(self) -> None:
-        """Creates locations for all flags, and places flag items at those locations"""
-        for location_name, data in FLAGS.flag_data.items():
-            # If blob burg is unlocked, we don't need to place the blob key used events
-            if (location_name in ["stronghold_dungeon_blob_key", "mystical_workshop_blob_key", "sun_palace_blob_key"]
-                    and (self.options.open_blob_burg == "entrances" or self.options.open_blob_burg == "full")):
-                continue
-
-            # If magma chamber is open, don't place the flag to lower the lava
-            if (location_name == "magma_chamber_lower_lava" and
-                    (self.options.open_magma_chamber == "lower_lava" or self.options.open_magma_chamber == "full")):
-                continue
-
-            region = self.multiworld.get_region(data.region, self.player)
-            access_condition = data.access_condition or None
-            location = MonsterSanctuaryLocation(
-                player=self.player,
-                name=data.location_name,
-                logical_name=location_name,
-                parent=region,
-                access_condition=access_condition)
-
-            if not hasattr(data, "item_id"):
-                breakpoint()
-
-            event_item = MonsterSanctuaryItem(
-                self.player,
-                data.item_id,
-                data.item_name,
-                data.item_classification)
-
-            location.place_locked_item(event_item)
-            region.locations.append(location)
-
-    def handle_monster_eggs(self):
-        eggs = []
-
-        def resolve_egg_item(monster_name: str) -> MonsterSanctuaryItem:
-            if self.options.randomize_monsters == "by_specie":
-                return self.create_item(self.species_swap[monster_name].egg_name())
-            else:
-                return self.create_item(ENCOUNTERS.get_monster(monster_name).egg_name())
-
-        # If eggs are not found in their vanilla spot we add them to the item pool
-        if self.options.cryomancer_check_restrictions != "vanilla":
-            eggs.append(resolve_egg_item("Shockhopper"))
-
-        if self.options.koi_egg_placement != "vanilla":
-            eggs.append(resolve_egg_item("Koi"))
-
-        if self.options.skorch_egg_placement != "vanilla":
-            eggs.append(resolve_egg_item("Skorch"))
-
-        if self.options.bard_egg_placement != "vanilla":
-            eggs.append(resolve_egg_item("Bard"))
-
-        if self.options.spectral_familiar_egg_placement != "vanilla":
-            eggs.append(resolve_egg_item("Spectral Wolf"))
-            eggs.append(resolve_egg_item("Spectral Eagle"))
-            eggs.append(resolve_egg_item("Spectral Toad"))
-            eggs.append(resolve_egg_item("Spectral Lion"))
-
-        # These monsters are never encountered in the wild naturally, so if we're shuffling monsters
-        # we need to make sure that they're available in the item pools so all locations are reachable
-        if self.options.randomize_monsters == "by_specie":
-            eggs += [
-                resolve_egg_item("Mad Lord"),
-                resolve_egg_item("Plague Egg"),
-                resolve_egg_item("Tanuki"),
-                resolve_egg_item("Sizzle Knight"),
-                resolve_egg_item("Ninki"),
-
-                self.create_item(ENCOUNTERS.get_monster("Akhlut").egg_name()),
-                self.create_item(ENCOUNTERS.get_monster("Gryphonix").egg_name()),
-                self.create_item(ENCOUNTERS.get_monster("Krakaturtle").egg_name()),
-            ]
-
-        # Always put dodo eggs in the pool
-        dodo_egg = ENCOUNTERS.get_monster("Dodo").egg_name()
-        eggs += [
-            self.create_item(dodo_egg),
-            self.create_item(f"Light-Shifted {dodo_egg}"),
-            self.create_item(f"Dark-Shifted {dodo_egg}"),
-        ]
-
-        # Depending on the options, these eggs are either added to the pool, or locked
-        # into their default location
-        self.multiworld.itempool += list(egg for egg in eggs)
-        self.number_of_item_locations -= len(eggs)
-
-    def randomize_monsters(self):
-        ENCOUNTERS.randomize(self)
-
-    def place_monsters(self) -> None:
-        """Creates event locations for all monsters, and places monster items at those locations"""
-        for encounter_name, encounter in self.encounters.items():
-            region = self.multiworld.get_region(encounter.region, self.player)
-
-            monster_index = 0
-            for monster in encounter.monsters:
-                location = MonsterSanctuaryLocation(
-                    player=self.player,
-                    name=f"{encounter.name}_{monster_index}",
-                    logical_name=f"{encounter.name}_{monster_index}",
-                    parent=region,
-                    access_condition=encounter.access_condition or None)
-                location.show_in_spoiler = False
-
-                monster_item = MonsterSanctuaryItem(
-                    self.player,
-                    monster.id,
-                    monster.name,
-                    ItemClassification.progression)
-
-                location.place_locked_item(monster_item)
-                region.locations.append(location)
-                monster_index += 1
-
-    # called to place player's items into the MultiWorld's itempool. After this step all regions and items have to
-    # be in the MultiWorld's regions and itempool, and these lists should not be modified afterward.
     def create_items(self) -> None:
-        ITEMS.build_item_probability_table({
-            MonsterSanctuaryItemCategory.CRAFTINGMATERIAL: self.options.drop_chance_craftingmaterial.value,
-            MonsterSanctuaryItemCategory.CONSUMABLE: self.options.drop_chance_consumable.value,
-            MonsterSanctuaryItemCategory.FOOD: self.options.drop_chance_food.value,
-            MonsterSanctuaryItemCategory.CATALYST: self.options.drop_chance_catalyst.value,
-            MonsterSanctuaryItemCategory.WEAPON: self.options.drop_chance_weapon.value,
-            MonsterSanctuaryItemCategory.ACCESSORY: self.options.drop_chance_accessory.value,
-            MonsterSanctuaryItemCategory.CURRENCY: self.options.drop_chance_currency.value,
-        })
-        pool: List[MonsterSanctuaryItem] = []
+        msplugins.run_hook(self, "before_create_items")
+        # "Mad lord and" champions: the Key of Power is given by the client once
+        # enough champions are beaten (an event in logic), not found in a chest.
+        skipped = {"Key of Power"} if self.options.goal.value == Goal.option_mad_lord_and else set()
+        item_pool = []
+        for item_def in item_table:
+            if item_def.classification == ItemClassification.filler or item_def.name in skipped:
+                continue
+            for _ in range(msplugins.item_count(self, item_def.name, item_def.count)):
+                item_pool.append(self.create_item(item_def.name))
+        # Ability Lock unlock items (none when the option is off).
+        for name, count in ability_locks.pool_items(self.options.ability_lock.value).items():
+            for _ in range(msplugins.item_count(self, name, count)):
+                item_pool.append(self.create_item(name))
+        for plugin in msplugins.active(self):
+            for item_def in plugin.items:
+                for _ in range(msplugins.item_count(self, item_def.name, item_def.count)):
+                    item_pool.append(self.create_item(item_def.name))
+            for name in plugin.start_items:
+                self.multiworld.push_precollected(self.create_item(name))
 
-        # ITEMS
-        # These items are not naturally put in the general item pool, and are handled separately
-        item_exclusions = ["Multiple"]
+        removed = {name for p in msplugins.active(self) for name in p.removed_items}
+        filler_names = [
+            item_def.name for item_def in item_table
+            if item_def.classification == ItemClassification.filler and item_def.name not in removed
+        ]
+        remaining = self.location_count - len(item_pool)
+        if remaining < 0:
+            raise msplugins.PluginError(
+                f"plugins put {len(item_pool)} items in the pool for {self.location_count} locations")
+        for _ in range(remaining):
+            item_pool.append(self.create_item(self.random.choice(filler_names)))
 
-        if self.options.automatically_scale_equipment.value != "disabled":
-            item_exclusions += ["Leveled"]
+        msplugins.run_hook(self, "create_items", item_pool)
+        self.multiworld.itempool += item_pool
 
-        self.handle_relics(pool, item_exclusions)
-        self.handle_key_items(pool)
-        self.handle_explore_ability_items(pool)
-        self.handle_area_keys(pool)
+    def get_filler_item_name(self) -> str:
+        removed = {name for p in msplugins.active(self) for name in p.removed_items}
+        return self.random.choice([i.name for i in item_table
+                                   if i.classification == ItemClassification.filler and i.name not in removed])
 
-        while len(pool) < self.number_of_item_locations:
-            item_name = ITEMS.get_random_item_name(self, pool, group_exclude=item_exclusions)
-            if item_name is not None:
-                pool.append(self.create_item(item_name))
+    def create_regions(self) -> None:
+        msplugins.run_hook(self, "before_create_regions")
+        regions = build_regions(self)
+        excluded = self.excluded_areas()
+        removed = msplugins.removed_locations(self)
+        self.location_count = 0
+        for location_def in location_table:
+            if location_def.region.split("_", 1)[0] in excluded or location_def.name in removed:
+                continue
+            region = regions[location_def.region]
+            region.add_locations({location_def.name: location_def.id}, MonsterSanctuaryLocation)
+            self.location_count += 1
+        msplugins.apply_regions(self, regions)
 
-        self.multiworld.itempool += pool
+        # One event per monster, collected once any room where it is met (after
+        # randomization) is reachable. Exploration obstacles check for these
+        # (see rules.py). Starting familiars are not counted: the player picks
+        # one of four, so logic cannot know which. Events are parented to Menu
+        # so that reaching *any* of those rooms counts.
+        anchor = regions["Menu"]
+        regions_of_room = scene_regions(name for name in regions if name != "Menu")
+        for monster, rooms in monster_rooms(self.monster_map, self.champion_map).items():
+            targets = [region for room in rooms for region in regions_of_room.get(room, [])]
+            if not targets:
+                continue
+            event = MonsterSanctuaryLocation(self.player, f"Meet {monster}", None, anchor)
+            note_set(event, lambda state, targets=targets: any(state.can_reach_region(t, self.player) for t in targets),
+                     {"reach": sorted(targets)})
+            event.place_locked_item(MonsterSanctuaryItem(
+                monster_item_name(monster), ItemClassification.progression, None, self.player))
+            anchor.locations.append(event)
 
-    def handle_key_items(self, pool: List[MonsterSanctuaryItem]) -> None:
-        key_items = [item_name for item_name in ITEMS.item_data
-                     if ITEMS.item_data[item_name].category == MonsterSanctuaryItemCategory.KEYITEM
-                     and not ITEMS.is_item_in_group(item_name, "Area Key")]
+        # NPC gifts (see gifts.py); left-out areas skip them like their chests.
+        for lid, name, region, _room, _action, _item, _qty, _spec in GIFTS:
+            if region.split("_", 1)[0] in excluded or name in removed:
+                continue
+            regions[region].add_locations({name: lid}, MonsterSanctuaryLocation)
+            self.location_count += 1
 
-        # If the key of power is supposed to be given when defeating champions, then it doesn't go in the pool
-        if (self.options.key_of_power_champion_unlock.value != 0 or
-            (self.options.open_abandoned_tower == "entrances" or self.options.open_abandoned_tower == "full")):
-            key_items.remove("Key of Power")
+        # Champion fights: one event each, in the fight's room.
+        for room, champion in CHAMPIONS:
+            targets = regions_of_room.get(room, [])
+            assert targets, f"no region for champion room {room}"
+            event = MonsterSanctuaryLocation(self.player, f"Defeat {champion}", None, anchor)
+            note_set(event, lambda state, targets=targets: any(state.can_reach_region(t, self.player) for t in targets),
+                     {"reach": sorted(targets)})
+            event.place_locked_item(MonsterSanctuaryItem(CHAMPION_EVENT, ItemClassification.progression, None, self.player))
+            anchor.locations.append(event)
 
-        # If blob burg is unlocked via options, then remove the blob key from the item pool
-        if self.options.open_blob_burg == "entrances" or self.options.open_blob_burg == "full":
-            key_items.remove("Blob Key")
+        # Blob monuments (need the Blob Key): all three open Blob Burg.
+        for room, colour in BLOB_MONUMENTS:
+            targets = regions_of_room[room]
+            event = MonsterSanctuaryLocation(self.player, f"Activate {colour} Blob Monument", None, anchor)
+            note_set(event, lambda state, targets=targets: any(state.can_reach_region(t, self.player) for t in targets),
+                     {"reach": sorted(targets)})
+            note_add(event, lambda state: state.has("Blob Key", self.player), {"has": "Blob Key", "n": 1})
+            event.place_locked_item(MonsterSanctuaryItem(MONUMENT_EVENT, ItemClassification.progression, None, self.player))
+            anchor.locations.append(event)
 
-        # If magma chamber has its lava lowered via options, remove runestone shard from the item pool
-        if self.options.open_magma_chamber == "lower_lava" or self.options.open_magma_chamber == "full":
-            key_items.remove("Runestone Shard")
+        # The switch room behind the Blue Caves key door raises the platforms
+        # in BlueCave_Platforms.
+        event = MonsterSanctuaryLocation(self.player, "Blue Caves Switches", None, regions["BlueCave_Switches"])
+        event.place_locked_item(MonsterSanctuaryItem("Blue Caves Switches Access", ItemClassification.progression, None, self.player))
+        regions["BlueCave_Switches"].locations.append(event)
 
-        # If the underworld entrance is opened up, don't add sanctuary tokens to the item pool
-        if self.options.open_underworld == "entrances" or self.options.open_underworld == "full":
-            key_items.remove("Sanctuary Token")
+        # Shortcuts opened from one side, lowered lava (see shortcuts.py).
+        placed = set()
+        for token, (item, _count, where) in SHORTCUT_EVENTS.items():
+            for region_name, logic in where:
+                if (item, region_name) in placed:
+                    continue  # one door can count for several tokens (Blob Burg)
+                placed.add((item, region_name))
+                region = regions[region_name]
+                event = MonsterSanctuaryLocation(self.player, f"{item} ({region_name})", None, region)
+                if logic:
+                    rf.set_location_rule(event, self.player, logic)
+                event.place_locked_item(MonsterSanctuaryItem(item, ItemClassification.progression, None, self.player))
+                region.locations.append(event)
 
-        if not self.options.include_looters_handbook:
-            key_items.remove("Looter's Handbook")
+        if self.options.goal.value == Goal.option_mad_lord_and:
+            # The client hands over the Key of Power at the champion threshold.
+            needed = self.champions_required()
+            event = MonsterSanctuaryLocation(self.player, f"Defeat {needed} Champions", None, anchor)
+            note_set(event, lambda state: state.has(CHAMPION_EVENT, self.player, needed),
+                     {"has": CHAMPION_EVENT, "n": needed})
+            event.place_locked_item(MonsterSanctuaryItem("Key of Power", ItemClassification.progression, None, self.player))
+            anchor.locations.append(event)
 
-        # Add items that are not technically key items, but are progressions items and should be added
-        key_items.append("Raw Hide")
-        key_items.extend([name for name, item in ITEMS.item_data.items()
-                          if item.category == MonsterSanctuaryItemCategory.CATALYST])
+        # Goal: beat the Mad Lord at the top of the Abandoned Tower. Reaching the
+        # tower already requires the Key of Power (see regions.py).
+        final = regions["AbandonedTower_Final"]
+        mad_lord = MonsterSanctuaryLocation(self.player, "Defeat the Mad Lord", None, final)
+        mad_lord.place_locked_item(
+            MonsterSanctuaryItem("Victory", ItemClassification.progression, None, self.player)
+        )
+        final.locations.append(mad_lord)
+        msplugins.run_hook(self, "create_regions", regions)
 
-        for key_item in key_items:
-            for i in range(ITEMS.item_data[key_item].count):
-                pool.append(self.create_item(key_item))
-
-    def handle_explore_ability_items(self, pool: List[MonsterSanctuaryItem]):
-        explore_items = ITEMS.get_explore_ability_items(self.options.lock_explore_abilities.value)
-
-        for item in explore_items:
-            pool.append(self.create_item(item.name))
-
-    def handle_area_keys(self, pool: List[MonsterSanctuaryItem]) -> None:
-        # If all locked doors are being removed, then we don't need to consider adding keys
-        if self.options.remove_locked_doors == "all":
-            return
-
-        keys = [item_name for item_name in ITEMS.item_data
-                if ITEMS.item_data[item_name].category == MonsterSanctuaryItemCategory.KEYITEM
-                and ITEMS.is_item_in_group(item_name, "Area Key")]
-
-        for key in keys:
-            item_count = ITEMS.item_data[key].count
-
-            if self.options.remove_locked_doors == "minimal":
-                # If we're opening some doors, then we modify the number of keys placed
-                if key == "Ancient Woods key":
-                    item_count = 2
-                elif key == "Mystical Workshop key":
-                    item_count = 3
-                else:
-                    item_count = 1
-
-            for i in range(item_count):
-                pool.append(self.create_item(key))
-
-    def handle_relics(self, pool: List[MonsterSanctuaryItem], item_exclusions: List[str]):
-        # Exclude relics of chaos if the option isn't enabled
-        relics: List[ItemData] = []
-        if self.options.include_chaos_relics == "off":
-            item_exclusions.append("Relic")
-        elif self.options.include_chaos_relics == "on":
-            pass  # Relics can be randomly put in the item pool, nothing to do here.
-        elif self.options.include_chaos_relics == "some":
-            relics = self.random.sample(ITEMS.get_items_in_group("Relic"), 5)
-        elif self.options.include_chaos_relics == "all":
-            relics = ITEMS.get_items_in_group("Relic")
-
-        for relic in relics:
-            relic_name = ITEMS.roll_random_equipment_level(self, relic)
-            pool.append(self.create_item(relic_name))
-
-    def create_item(self, item_name: str) -> MonsterSanctuaryItem:
-        data = ITEMS.item_data.get(item_name)
-        if data is not None:
-            return MonsterSanctuaryItem(self.player, data.id, item_name, data.classification)
-
-        data = ENCOUNTERS.monster_data.get(item_name)
-        if data is not None:
-            return MonsterSanctuaryItem(self.player, data.id, data.name, ItemClassification.progression)
-
-        data = FLAGS.get_flag_by_item_name(item_name)
-        if data is not None:
-            return MonsterSanctuaryItem(self.player, data.item_id, data.item_name, data.item_classification)
-
-        raise KeyError(f"Item '{item_name}' has no data")
-
-    # called to set access and item rules on locations and entrances. Locations have to be defined before this,
-    # or rule application can miss them.
-    # Rules are handled as AccessCondition objects within locations and connections
     def set_rules(self) -> None:
-        if self.options.local_area_keys:
-            self.options.local_items.value |= self.item_name_groups["Area Key"]
+        msplugins.run_hook(self, "before_set_rules")
+        apply_rules(self)
+        msplugins.apply_rules(self)
+        if self.options.goal.value == Goal.option_all_champions:
+            total = len(CHAMPIONS)
+            self.multiworld.completion_condition[self.player] = lambda state: state.has(CHAMPION_EVENT, self.player, total)
+        else:
+            self.multiworld.completion_condition[self.player] = lambda state: state.has("Victory", self.player)
+        msplugins.run_hook(self, "set_rules")
 
-        def only_allow_filler_at_location(loc_name: str):
-            location = self.get_location(loc_name)
-            if location is not None:
-                location.item_rule = lambda item: item.classification == ItemClassification.filler
+    def connect_entrances(self) -> None:
+        msplugins.run_hook(self, "before_connect_entrances")
+        msplugins.run_hook(self, "connect_entrances")
 
-        if self.options.koi_egg_placement == "filler":
-            only_allow_filler_at_location("Sun Palace - Caretaker 1")
-
-        if self.options.skorch_egg_placement == "filler":
-            only_allow_filler_at_location("Magma Chamber - Bex")
-
-        if self.options.bard_egg_placement == "filler":
-            only_allow_filler_at_location("Forgotten World - Wanderer Room")
-
-        if self.options.spectral_familiar_egg_placement == "filler":
-            only_allow_filler_at_location("Eternity's End - Spectral Wolf")
-            only_allow_filler_at_location("Eternity's End - Spectral Eagle")
-            only_allow_filler_at_location("Eternity's End - Spectral Toad")
-            only_allow_filler_at_location("Eternity's End - Spectral Lion")
-
-        if self.options.cryomancer_check_restrictions == "filler":
-            only_allow_filler_at_location("Snowy Peaks - Cryomancer - Egg Reward 1")
-            only_allow_filler_at_location("Snowy Peaks - Cryomancer - Egg Reward 2")
-
-            if self.options.monster_shift_rule != "never":
-                only_allow_filler_at_location("Snowy Peaks - Cryomancer - Light Egg Reward")
-                only_allow_filler_at_location("Snowy Peaks - Cryomancer - Dark Egg Reward")
-
-        if self.options.old_man_check_restrictions == "filler":
-            only_allow_filler_at_location("Horizon Beach - Old Man by the Sea")
-
-        if self.options.fisherman_check_restrictions == "filler":
-            only_allow_filler_at_location("Horizon Beach - Fisherman")
-
-        if self.options.wanderers_gift_check_restrictions == "filler":
-            only_allow_filler_at_location("Forgotten World - Crystal Room - Defeat Dracomer Reward")
-
-
-    # called after the previous steps. Some placement and player specific randomizations can be done here.
     def generate_basic(self) -> None:
-        self.set_victory_condition()
-        self.place_ranks()
+        msplugins.run_hook(self, "before_generate_basic")
+        msplugins.run_hook(self, "generate_basic")
 
-    # creates the output files if there is output to be generated. When this is called,
-    # self.multiworld.get_locations(self.player) has all locations for the player, with attribute
-    # item pointing to the item. location.item.player can be used to see if it's a local item.
+    def pre_fill(self) -> None:
+        msplugins.run_hook(self, "before_pre_fill")
+        msplugins.run_hook(self, "pre_fill")
+
+    def post_fill(self) -> None:
+        msplugins.run_hook(self, "before_post_fill")
+        msplugins.run_hook(self, "post_fill")
+
     def generate_output(self, output_directory: str) -> None:
-        visualize_regions(self.multiworld.get_region("Menu", self.player), "world.puml")
+        msplugins.run_hook(self, "before_generate_output", output_directory)
+        msplugins.run_hook(self, "generate_output", output_directory)
 
-    # fill_slot_data and modify_multidata can be used to modify the data that will be used by
-    # the server to host the MultiWorld.
-    def fill_slot_data(self) -> dict:
-        if self.options.hints:
-            self.hint_rng = self.random
-            HINTS.generate_hints(self)
+    def write_spoiler(self, spoiler_handle) -> None:
+        if not self.champion_map:
+            return
+        spoiler_handle.write(f"\n\nChampions ({self.multiworld.get_player_name(self.player)}):\n")
+        vanilla = dict(CHAMPIONS)
+        for room, new in sorted(self.champion_map.items()):
+            spoiler_handle.write(f"  {room}: {new} (instead of {vanilla[room]})\n")
 
+    def champions_required(self) -> int:
+        return min(self.options.champreq.value, len(CHAMPIONS))
+
+    def fill_slot_data(self) -> Dict[str, Any]:
         slot_data = {
-            "version": "1.3.7.0",
-            "options": {
-                "goal": self.options.goal.value,
-                "logic_difficulty": self.options.logic_difficulty.value,
-                "tedious_checks": self.options.tedious_checks.value,
-
-                "starting_gold": self.options.starting_gold.value,
-                "add_smoke_bombs": self.options.add_smoke_bombs.value,
-                "include_chaos_relics": self.options.include_chaos_relics.value,
-                "automatically_scale_equipment": self.options.automatically_scale_equipment.value,
-                "key_of_power_champion_unlock": self.options.key_of_power_champion_unlock.value,
-                
-                "monsters_always_drop_egg": self.options.monsters_always_drop_egg.value,
-                "monsters_always_drop_catalyst": self.options.monsters_always_drop_catalyst.value,
-                "monster_shift_rule": self.options.monster_shift_rule.value,
-                "randomize_monster_skill_trees": self.options.randomize_monster_skill_trees.value,
-                "randomize_monster_ultimates": self.options.randomize_monster_ultimates.value,
-                "randomize_monster_shift_skills": self.options.randomize_monster_shift_skills.value,
-                "lock_explore_abilities": self.options.lock_explore_abilities.value,
-
-                "skip_plot": self.options.skip_plot.value,
-                "skip_keeper_battles": self.options.skip_keeper_battles.value,
-                "remove_locked_doors": self.options.remove_locked_doors.value,
-                "open_blue_caves": self.options.open_blue_caves.value,
-                "open_stronghold_dungeon": self.options.open_stronghold_dungeon.value,
-                "open_ancient_woods": self.options.open_ancient_woods.value,
-                "open_snowy_peaks": self.options.open_snowy_peaks.value,
-                "open_sun_palace": self.options.open_sun_palace.value,
-                "open_horizon_beach": self.options.open_horizon_beach.value,
-                "open_magma_chamber": self.options.open_magma_chamber.value,
-                "open_forgotten_world": self.options.open_forgotten_world.value,
-                "open_blob_burg": self.options.open_blob_burg.value,
-                "open_underworld": self.options.open_underworld.value,
-                "open_mystical_workshop": self.options.open_mystical_workshop.value,
-                "open_abandoned_tower": self.options.open_abandoned_tower.value,
-
-                "no_progression_in_underworld": self.options.no_progression_in_underworld.value,
-                "no_progression_in_forgotten_world": self.options.no_progression_in_forgotten_world.value,
-                "cryomancer_check_restrictions": self.options.cryomancer_check_restrictions.value,
-                "old_man_check_restrictions": self.options.old_man_check_restrictions.value,
-                "fisherman_check_restrictions": self.options.fisherman_check_restrictions.value,
-                "wanderers_gift_check_restrictions": self.options.wanderers_gift_check_restrictions.value,
-                "koi_egg_placement": self.options.koi_egg_placement.value,
-                "skorch_egg_placement": self.options.skorch_egg_placement.value,
-                "bard_egg_placement": self.options.bard_egg_placement.value,
-                "spectral_familiar_egg_placement": self.options.spectral_familiar_egg_placement.value,
-
-                "death_link": self.options.death_link.value
-            }
+            "goal": self.options.goal.value,
+            "champreq": self.champions_required(),
+            # The champion of each counted fight, as the game names it.
+            "champions": [champion for _, champion in CHAMPIONS],
+            "startran": self.options.startran.value,
+            "monrantyp": self.options.monrantyp.value,
+            "monrangrp": self.options.monrangrp.value,
+            "underche": self.options.underche.value,
+            "forgeche": self.options.forgeche.value,
+            "remlore": self.options.remlore.value,
+            "scouhint": self.options.scouhint.value,
+            "skillran": self.options.skillran.value,
+            "eggdrop": self.options.eggdrop.value,
+            # Ability Lock: mode, and what each monster needs before it can
+            # use its explore ability (only monsters the mode locks).
+            "ability_lock": self.options.ability_lock.value,
+            "ability_requirements": {
+                monster: [[item, n] for item, n in ability_locks.requirements(monster, self.options.ability_lock.value)]
+                for monster in ability_locks.MONSTERS
+            } if self.options.ability_lock.value else {},
+            "death_link": self.options.death_link.value,
+            # Area key (room-name prefix) -> {vanilla monster name: replacement}.
+            "monster_map": self.monster_map,
+            # Monster names to offer in place of the four spectral familiars.
+            "starters": self.starters,
+            # Where each monster is met (rooms), for the monster journal; and
+            # the eggs that are Archipelago items.
+            "monster_locations": monster_locations(self.monster_map, self.champion_map),
+            # Champion room -> {"from": vanilla champion, "to": champion fought there}.
+            "champion_map": {room: {"from": dict(CHAMPIONS)[room], "to": new}
+                             for room, new in sorted(self.champion_map.items())},
+            "egg_items": dict(EGG_ITEMS),
         }
-
-        if self.key_of_power_location_id is not None:
-            slot_data["key_of_power_champion_unlock"] = self.key_of_power_location_id
-
-        # Monster randos
-        tanuki_location = self.multiworld.get_location("Menu_0_0", self.player)
-        slot_data["monsters"] = {
-            "tanuki": tanuki_location.item.name,
-        }
-
-        # If we're shuffling monsters, then we want to show what Bex and the Caretaker's monsters are
-        # so the player knows if they are needed for progression
-        if self.options.randomize_monsters == "by_specie":
-            slot_data["monsters"]["bex_monster"] = self.species_swap["Skorch"].name
-
-        slot_data["monsters"]["monster_locations"] = {}
-        slot_data["monsters"]["champions"] = {}
-        for encounter_name, encounter in self.encounters.items():
-            parts = encounter_name.split('_')
-
-            # location names for monsters need to be without the subsection, so we only
-            # take the first two parts of the name, then append the monster id
-            location_name_base = f"{parts[0]}_{parts[1]}_{encounter.encounter_id}"
-            for i in range(len(encounter.monsters)):
-                location_name = f"{location_name_base}_{i}"
-                slot_data["monsters"]["monster_locations"][location_name] = encounter.monsters[i].name
-
-            if encounter.champion:
-                # Monster is either the first and only mon, or the second mon
-                monster = encounter.monsters[0]
-                i = 0
-                if len(encounter.monsters) > 1:
-                    monster = encounter.monsters[1]
-                    i = 1
-                # We only need the scene name to be able to map champions
-                slot_data["monsters"]["champions"][f"{parts[0]}_{parts[1]}"] = monster.name
-
-        slot_data["locations"] = {}
-        slot_data["locations"]["ranks"] = {}
-        for location in self.multiworld.get_locations(self.player):
-            region = location.parent_region
-            if region.name.startswith("Menu"):  # Ignore menu locations
-                continue
-            if '_' in location.name:  # Ignore monster locations and flags
-                continue
-            if location.item.code is None:  # Ignore events
-                continue
-
-            name = LOCATIONS.get_location_name_for_client(location.logical_name)
-            if name is None:
-                continue
-
-            area = region.name.split("_")[0]
-            if area not in slot_data["locations"]:
-                slot_data["locations"][area] = {}
-
-            slot_data["locations"][area][name] = location.address
-
-            # If this is a champion defeated item, then add it to the ranks dictionary
-            if location.logical_name.endswith("_Champion"):
-                slot_data["locations"]["ranks"][name] = location.address
-
-        if self.options.hints and hasattr(self, "hints"):
-            # There's probably a much better way of doing this.
-            # I just want an anonymous object that will serialize, but correctly
-            # but using the actual Hint data type here will cause Multiesrver to crash
-            slot_data["hints"] = []
-            i = 0
-            for hint in self.hints:
-                slot_data["hints"].append({})
-                slot_data["hints"][i]["id"] = hint.id
-                slot_data["hints"][i]["text"] = hint.text
-                slot_data["hints"][i]["ignore_other_text"] = hint.ignore_other_text
-                i += 1
-
+        # Region graph and rules, for the game's map tracker (see logic_export.py).
+        slot_data["logic"] = export_logic(self)
+        msplugins.run_hook(self, "before_fill_slot_data", slot_data)
+        # Which plugins (and versions) this slot uses, their option values and
+        # static data: the game mod checks it has the same plugins.
+        msplugins.slot_data(self, slot_data)
+        msplugins.run_hook(self, "fill_slot_data", slot_data)
         return slot_data

@@ -894,7 +894,8 @@ def get_location_rules(player, world):
         "Bathhouse - Breakable Box Inside Bathhouse Box":
             lambda state: can_bonk(state, player, world),
         "Hairball City - Breakable Boxes Near Frog Of Destruction":
-            lambda state: can_bonk(state, player, world),
+            lambda state: can_bonk(state, player, world)
+                          and can_swim(state, player, world, True),
         "Salmon Creek Forest - Inside Boxes (Waterfall Cave)":
             lambda state: can_bonk(state, player, world),
         "Public Pool - Breakable Boxes Near Frogtective":
@@ -1131,6 +1132,10 @@ def get_location_rules(player, world):
         "Hairball City - Bone Dog (Chatsanity)":
             lambda state: can_swim(state, player, world)
                           and has_contact_list(state, player, 1),
+        "Hairball City - Carrot (Chatsanity)":
+            lambda state: can_swim(state, player, world, True),
+        "Hairball City - Frog of Destruction (Chatsanity)":
+            lambda state: can_swim(state, player, world, True),
         "Hairball City - Kappa (Chatsanity)":
             lambda state: has_contact_list(state, player, 2),
         "Hairball City - Dog (Chatsanity)":
@@ -1769,7 +1774,8 @@ def get_location_rules(player, world):
                           and can_swim(state, player, world),
         "Chatsanity - Carrot":
             lambda state: (state.has("Hairball City Ticket", player)
-                          and has_textbox(state, player, world, "Hairball City"))
+                          and has_textbox(state, player, world, "Hairball City")
+                          and can_swim(state, player, world, True))
                           or (state.has("Party Invitation", player)
                               and has_textbox(state, player, world, "Home")),
         "Chatsanity - Clint":
@@ -1898,7 +1904,8 @@ def get_location_rules(player, world):
                               and has_textbox(state, player, world, "Home")),
         "Chatsanity - Frog of Destruction":
             lambda state: state.has("Hairball City Ticket", player)
-                          and has_textbox(state, player, world, "Hairball City"),
+                          and has_textbox(state, player, world, "Hairball City")
+                          and can_swim(state, player, world, True),
         "Chatsanity - Frogtective":
             lambda state: (state.has("Public Pool Ticket", player)
                           and has_textbox(state, player, world, "Public Pool"))

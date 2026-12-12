@@ -1,4 +1,4 @@
-import orjson
+import meteorjson
 import pkgutil
 from typing import TextIO
 
@@ -307,7 +307,7 @@ class OuterWildsWorld(World):
         slot_data["warps"] = self.warps.mappings
         # apworld versions are not yet stored in the generated multiworld and exposed by AP servers,
         # so we have to transmit this to the client/mod using slot_data for the time being.
-        apworld_manifest = orjson.loads(pkgutil.get_data(__name__, "archipelago.json").decode("utf-8"))
+        apworld_manifest = meteorjson.loads(pkgutil.get_data(__name__, "archipelago.json").decode("utf-8"))
         slot_data["apworld_version"] = apworld_manifest["world_version"]
         return slot_data
 

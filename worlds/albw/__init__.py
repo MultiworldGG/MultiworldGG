@@ -2,7 +2,7 @@ from .Utils import setup_lib
 setup_lib()
 
 import os
-import orjson
+import meteorjson
 from typing import Any, ClassVar, Dict, List, Optional, Sequence, Tuple
 from worlds.AutoWorld import WebWorld, World
 from BaseClasses import CollectionState, Item, ItemClassification, Location, LocationProgressType, MultiWorld, \

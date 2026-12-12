@@ -12,7 +12,7 @@ class ShipVendors(DefaultOnToggle):
     Yes:  Ship vendor cosmetics are added as locations.
     -----------------------------------------------------------------------------------------------
     Note: Each planet you have will put the next 2 items in the ship vendor in order of how they would appear in the
-    vanilla game.
+    vanilla game. Infobots for Annihilation Nation 1 and 2 only count once for Annihilation Nation.
     You cannot change ship cosmetics with this option enabled.
     """
     display_name = RAC3OPTION.SHIP_VENDOR

@@ -4,7 +4,7 @@ from typing import Any, Tuple
 from enum import IntEnum
 from Options import (Choice, Toggle, DefaultOnToggle, Range, PerGameCommonOptions, OptionGroup, Removed,
                      DeathLink, StartInventoryPool, ItemSet, ItemDict, OptionSet, OptionDict, NamedRange,
-                     FreeText, Option)
+                     FreeText, Option, OptionError)
 from schema import Schema, Optional
 from .Items import possible_filler, hint_groups
 from .Locations import dungeon_info
@@ -257,12 +257,11 @@ class LADXPlando(OptionDict, Rich):
         super().verify(world, player_name, plando_options)
         # verify values
         data = set(self.value.values())
-        dataset = set(word.casefold() for word in data) if self.valid_keys_casefold else set(data)
-        extra = dataset - self._valid_keys
+        extra = data - self.valid_values
         if extra:
             raise OptionError(
                 f"Found unexpected value {', '.join(extra)} in {getattr(self, 'display_name', self)}. "
-                f"Allowed values: {self._valid_keys}."
+                f"Allowed values: {self.valid_values}."
             )
         schema = Schema({
             Optional(str): str
@@ -960,6 +959,7 @@ class ForeignItemIcons(Choice, LADXROption):
     option_indicate_progression = 1
     default = option_guess_by_name
     ladxr_name = 'foreignitemicons'
+    may_override = Override.NOT_RACE
 
 
 class Follower(Choice, LADXROption):
@@ -973,6 +973,7 @@ class Follower(Choice, LADXROption):
     option_ghost = 3
     option_yip_yip = 4
     ladxr_name = 'follower'
+    may_override = Override.NOT_RACE
 
 
 class CondenseDungeons(OptionSet, Rich):
@@ -1051,8 +1052,8 @@ ladx_option_groups = [
         TrendyGame,
     ]),
     OptionGroup("Miscellaneous", [
-        HardMode,
         Stealing,
+        HardMode,
         BlockFreePowder,
         DeathLink,
     ]),

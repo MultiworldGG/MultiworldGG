@@ -8,7 +8,7 @@ class GoalTbolts(Range):
     """
     Determines how many Titanium Bolts (Archipelago Item, not locations) are required to goal, 0 - 40
     If Titanium Bolts are not randomized, the Titanium Bolts picked up in game are counted instead
-    Reduced by 1 if Command Center Lock is enabled
+    While Command Center is locked, the vanilla target is capped at 39. Randomized Titanium Bolts can still require 40.
     """
 
     display_name = RAC3OPTION.GOAL_TBOLTS

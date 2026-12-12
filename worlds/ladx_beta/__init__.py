@@ -16,7 +16,7 @@ from .Common import *
 from .ForeignItemIcons import ForeignItemIconMatcher
 from .Items import (LinksAwakeningItem, ladxr_to_ap_item_name, ap_to_ladxr_item_name, links_awakening_items,
     links_awakening_items_by_name, links_awakening_item_name_groups, dropped_key_and_chest_only,
-    item_prefixes_to_skip_text_in_prefill, start_items_to_block_by_prefix, rupees)
+    start_items_to_block_by_prefix, rupees)
 from .LADXR.itempool import DEFAULT_ITEM_POOL, ItemPool as LADXRItemPool
 from .LADXR.locations.instrument import Instrument
 from .LADXR.locations.itemInfo import ItemInfo as LADXRItemInfo
@@ -27,7 +27,7 @@ from .LADXR.settings import Settings as LADXRSettings
 from .LADXR.worldSetup import WorldSetup as LADXRWorldSetup
 from .LADXR.hints import generate_hint_texts
 from .Locations import (LinksAwakeningLocation, LinksAwakeningRegion, create_regions_from_ladxr,
-    links_awakening_location_name_to_id, links_awakening_location_name_groups, dungeon_info)
+    links_awakening_location_name_to_id, links_awakening_location_name_groups, dungeon_info, boss_to_dungeon_index)
 from .Options import (DungeonItemShuffle, ShuffleInstruments, LinksAwakeningOptions, ladx_option_groups,
     convert_ap_options_to_ladxr)
 from .Rom import LADXProcedurePatch, write_patch_data
@@ -362,7 +362,7 @@ class LinksAwakeningWorld(World):
         if self.multiworld.plando_options & self.multiworld.plando_options.connections:
             entrance_plando = self.options.entrance_plando.value
         if self.multiworld.plando_options & self.multiworld.plando_options.bosses:
-            boss_plando = {int(k): boss_to_dungeon_index[v] for k, v in self.options.boss_plando.value.items()}
+            boss_plando = {int(k[-1]): boss_to_dungeon_index[v] for k, v in self.options.boss_plando.value.items()}
             miniboss_plando = self.options.miniboss_plando.value
 
         if self.options.world_setup_seed.value:
@@ -648,18 +648,10 @@ class LinksAwakeningWorld(World):
         fill_restrictive(self.multiworld, partial_all_state, all_dungeon_locs_to_fill, all_dungeon_items_to_fill, lock=True, single_player_placement=True, allow_partial=False)
 
     def post_fill(self):
-        # sort precollected for better processing in game
-        def sort_key(item):
-            if any(x for x in item_prefixes_to_skip_text_in_prefill if item.item_data.ladxr_id.startswith(x)):
-                return 1
-            return 0
-        self.multiworld.precollected_items[self.player].sort(key=sort_key)
-
         self.ladx_in_game_hints = generate_hint_texts(self)
 
     def generate_output(self, output_directory: str):
         self.rom_item_placements = []
-        matcher = ForeignItemIconMatcher()
         # copy items back to locations
         for r in self.multiworld.get_regions(self.player):
             for loc in r.locations:
@@ -667,39 +659,22 @@ class LinksAwakeningWorld(World):
                     if loc.item.is_event:
                         continue
 
-                    spot = {}
-
-                    # for our items, just use the item
-                    if loc.item.player == self.player:
-                        spot["item"] = loc.item.item_data.ladxr_id
-
-                    # indicate progression at higher priority over displaying ladx items for other slots
-                    elif self.options.foreign_item_icons == 'indicate_progression':
-                        if loc.item.trap or (loc.item.advancement and not loc.item.deprioritized):
-                            spot["item"] = 'ARCHIPELAGO_1'
-                        elif loc.item.advancement:
-                            spot["item"] = 'ARCHIPELAGO_2'
-                        else:
-                            spot["item"] = 'ARCHIPELAGO_3'
-
-                    # If we're a links awakening item, just use the item
-                    elif isinstance(loc.item, LinksAwakeningItem):
-                        spot["item"] = loc.item.item_data.ladxr_id
-
-                    # Foreign icon matching
+                    if loc.item.trap or (loc.item.advancement and not loc.item.deprioritized):
+                        priority = 1
+                    elif loc.item.advancement:
+                        priority = 2
                     else:
-                        game = self.multiworld.game[loc.item.player]
-                        spot["item"] = matcher.get_icon_for_other_world(loc.item.name, game)
+                        priority = 3
 
+                    spot = {
+                        "custom_item_name": loc.item.name,
+                        "item_owner": loc.item.player,
+                        "name_id": loc.ladxr_item.nameId,
+                        "ladxr_id": loc.item.item_data.ladxr_id if isinstance(loc.item, LinksAwakeningItem) else None,
+                        "priority": priority,
+                        "game": self.multiworld.game[loc.item.player],
+                    }
 
-                    spot["custom_item_name"] = loc.item.name
-
-                    if loc.item:
-                        spot["item_owner"] = loc.item.player
-                    else:
-                        spot["item_owner"] = self.player
-
-                    spot["name_id"] = loc.ladxr_item.nameId
                     self.rom_item_placements.append(spot)
 
         
@@ -753,64 +728,61 @@ class LinksAwakeningWorld(World):
                 "player": self.player,
             }
         })
+
         slot_data = {
             "world_version": self.world_version.as_simple_string(),
 			"death_link": self.options.death_link.value,
             "hint_data": hint_data,
+            "world_setup_goal": self.ladxr_world_setup.goal,
+            "entrance_mapping": self.ladxr_world_setup.entrance_mapping,
+            "boss_mapping": self.ladxr_world_setup.boss_mapping,
+            "miniboss_mapping": self.ladxr_world_setup.miniboss_mapping,
+            "condensed_dungeons": self.ladxr_world_setup.condensed_dungeons,
+            "excluded_dungeons": self.ladxr_world_setup.excluded_dungeons,
+            "ladxr_settings": self.ladxr_settings_dict,
         }
 
-        if not self.multiworld.is_race:
-            # all of these option are NOT used by the LADX- or Text-Client.
-            # they are used by Magpie tracker (https://github.com/kbranch/Magpie/wiki/Autotracker-API)
-            # for convenient auto-tracking of the generated settings and adjusting the tracker accordingly
+        # all of these option are NOT used by the LADX- or Text-Client.
+        # they are used by Magpie tracker (https://github.com/kbranch/Magpie/wiki/Autotracker-API)
+        # for convenient auto-tracking of the generated settings and adjusting the tracker accordingly
 
-            slot_options = ["instrument_count"]
+        slot_options = ["instrument_count"]
 
-            slot_options_display_name = [
-                "goal",
-                "logic",
-                "tradequest",
-                "rooster",
-                "entrance_rules",
-                "shuffle_start",
-                "shuffle_dungeons",
-                "shuffle_basic",
-                "shuffle_junk",
-                "shuffle_connectors",
-                "shuffle_water",
-                "shuffle_annoying",
-                "trendy_game",
-                "block_free_powder",
-                "gfxmod",
-                "shuffle_nightmare_keys",
-                "shuffle_small_keys",
-                "shuffle_maps",
-                "shuffle_compasses",
-                "shuffle_stone_beaks",
-                "shuffle_instruments",
-                "nag_messages",
-                "hard_mode",
-                "overworld",
-                "owlsanity",
-            ]
+        slot_options_display_name = [
+            "goal",
+            "logic",
+            "tradequest",
+            "rooster",
+            "entrance_rules",
+            "shuffle_start",
+            "shuffle_dungeons",
+            "shuffle_basic",
+            "shuffle_junk",
+            "shuffle_connectors",
+            "shuffle_water",
+            "shuffle_annoying",
+            "trendy_game",
+            "block_free_powder",
+            "gfxmod",
+            "shuffle_nightmare_keys",
+            "shuffle_small_keys",
+            "shuffle_maps",
+            "shuffle_compasses",
+            "shuffle_stone_beaks",
+            "shuffle_instruments",
+            "nag_messages",
+            "hard_mode",
+            "overworld",
+            "owlsanity",
+        ]
 
-            # use the default behaviour to grab options
-            slot_data.update(self.options.as_dict(*slot_options))
+        # use the default behaviour to grab options
+        slot_data.update(self.options.as_dict(*slot_options))
 
-            # for options which should not get the internal int value but the display name use the extra handling
-            slot_data.update({
-                option: value.current_key
-                for option, value in dataclasses.asdict(self.options).items() if option in slot_options_display_name
-            })
-
-            slot_data.update({
-                "world_setup_goal": self.ladxr_world_setup.goal,
-                "entrance_mapping": self.ladxr_world_setup.entrance_mapping,
-                "boss_mapping": self.ladxr_world_setup.boss_mapping,
-                "miniboss_mapping": self.ladxr_world_setup.miniboss_mapping,
-                "condensed_dungeons": self.ladxr_world_setup.condensed_dungeons,
-                "excluded_dungeons": self.ladxr_world_setup.excluded_dungeons,
-                "ladxr_settings": self.ladxr_settings_dict,
-            })
+        # for options which should not get the internal int value but the display name use the extra handling
+        slot_data.update({
+            option: value.current_key
+            for option, value in dataclasses.asdict(self.options).items() if option in slot_options_display_name
+        })
 
         return slot_data

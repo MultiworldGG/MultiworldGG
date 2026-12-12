@@ -231,6 +231,8 @@ def set_all_location_rules(world: FuniRaccoonWorld) -> None:
     ):
         rule(moai_location, _moai_upgrade_rule)
 
+    rule("Store CD Player", Has("Kei Truck Boost") | OutOfLogic("CD Player Storeable without Kei Truck Boost"))
+
     # Within Billdal Mines, Broken Wall also require the Pickaxe
     rule("Store Broken Wall", Has("Pickaxe"))
 
@@ -276,6 +278,7 @@ def set_all_location_rules(world: FuniRaccoonWorld) -> None:
          Has("Kei Truck") & Has("Progressive Cooling Rod", 1) & items(world.options.act4_threshold.value))
 
     # Gem Dumbbell Requirements
+    rule("Eat Red Mystical Jewel", Has("Progressive Mystical Dumbbell", 1))
     rule("Eat Green Mystical Jewel", Has("Progressive Mystical Dumbbell", 1))
     rule("Eat Blue Mystical Jewel",  Has("Progressive Mystical Dumbbell", 2))
 

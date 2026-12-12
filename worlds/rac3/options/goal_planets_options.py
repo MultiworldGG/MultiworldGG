@@ -26,7 +26,9 @@ class GoalPlanets(Range):
     - Qwarks Hideout: Find Qwark
     - Koros: Fire the Cannon
     -----------------------------------------------------------------------------------------------
-    Any planet completions that require options that have been disabled will not be expected to be required.
+    The amount is capped at the number of eligible planets.
+    Annihilation Nation counts when arena is set to all.
+    Marcadia, Blackwater City, and Aridia count when story Ranger missions are enabled.
     """
 
     display_name = RAC3OPTION.GOAL_PLANETS

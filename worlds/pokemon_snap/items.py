@@ -4,7 +4,7 @@ from math import ceil
 from itertools import product
 from typing import NamedTuple
 from .constants import *
-from .options import GoalType, PhotoScoring, PressLToStop, GoalItemNamingScheme, FillerItemNamingScheme, AppleNamingScheme
+from .options import PhotoScoring, PressLToStop, GoalItemNamingScheme, FillerItemNamingScheme, AppleNamingScheme
 
 from BaseClasses import Item
 
@@ -24,6 +24,7 @@ class PokemonSnapItemCategory(StrEnum):
     TRASH_CUSTOM  = "Special Garbage"
     TRASH_PICTURE = "Garbage Photos"
     TRASH_SIMPLE  = "Simple Garbage"
+    POKEMON_EVENT = "Pokemon Event"
 
 
 class PokemonSnapItemData(NamedTuple):
@@ -33,7 +34,7 @@ class PokemonSnapItemData(NamedTuple):
 
 
 class PokemonSnapItem(Item):
-    game: str = "Pokemon Snap"
+    game: str = GAME_NAME
 
     @staticmethod
     def get_name_to_id() -> dict:
@@ -41,6 +42,8 @@ class PokemonSnapItem(Item):
 
 fragment   = lambda s: f'{s}: Map Fragment'
 unfragment = lambda s: s[:-len(': Map Fragment')]
+
+event_item = lambda name: f'+1 Species Photographed ({name})'
 
 key_item_names = {
     VICTORY_ITEM_NAME,
@@ -62,6 +65,8 @@ pokemon_pics = [
     for i, name in enumerate(ALL_INGAME_POKEMON)
 ]
 POKEMON_PIC_NAMES = {item.name for item in pokemon_pics} | {POKEMON_PIC_NAME}
+
+POKEMON_EVENT_NAMES = {event_item(name) for name in ALL_INGAME_POKEMON}
 
 sign_pics = [
     PokemonSnapItemData(f"{SIGN_PIC_NAME}: {name}", 6000 + i, PokemonSnapItemCategory.SIGN_PIC)
@@ -151,12 +156,8 @@ def build_required_item_pool(world: "PokemonSnapWorld") -> list[PokemonSnapItemD
 
     item_pool.extend(item for item in _all_items if item.name in [DASH_ENGINE, SIGN_DETECTOR, L_TO_STOP])
 
-    pokemon_pic_count = len(ALL_INGAME_POKEMON)
-    sign_pic_count = len(ALL_SIGNS)
-    if world.options.goal_type == GoalType.option_pokemon_pictures:
-        pokemon_pic_count += world.options.extra_pokemon_pictures.value
-    elif world.options.goal_type == GoalType.option_signs:
-        sign_pic_count += world.options.extra_sign_pictures.value
+    pokemon_pic_count = len(ALL_INGAME_POKEMON) + world.options.extra_pokemon_pictures.value
+    sign_pic_count = len(ALL_SIGNS) + world.options.extra_sign_pictures.value
 
     if world.options.goal_item_names == GoalItemNamingScheme.option_specific:
         extra_pokemon_pics = pokemon_pics[:]

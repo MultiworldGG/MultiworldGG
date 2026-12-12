@@ -8,7 +8,7 @@
 #   Main library functions and custom world class.
 
 import logging
-import orjson
+import meteorjson
 import typing
 from collections.abc import Iterable
 from copy import deepcopy
@@ -138,7 +138,7 @@ class AutoLoadJsonData(AutoWorldRegister):
             pkg_name, file_name = import_data
             json_data = get_data(pkg_name, file_name)
             assert json_data is not None
-            json_data = orjson.loads(json_data.decode("utf-8"))
+            json_data = meteorjson.loads(json_data.decode("utf-8"))
 
             dct["item_table"] = {int(idx): ItemData(obj) for (idx, obj) in json_data["item_table"].items()}
             dct["location_table"] = {int(idx): LocationData(obj) for (idx, obj) in json_data["location_table"].items()}

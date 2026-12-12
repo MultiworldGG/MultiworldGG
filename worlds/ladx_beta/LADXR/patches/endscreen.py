@@ -2,7 +2,7 @@ from ..assembler import ASM
 import os
 import pkgutil
 
-def updateEndScreen(rom):
+def updateEndScreen(rom, rnd):
     # Call our custom data loader in bank 3F
     rom.patch(0x00, 0x391D, ASM("""
         ld   a, $20
@@ -14,14 +14,18 @@ def updateEndScreen(rom):
         jp   $4200
     """))
     rom.patch(0x17, 0x2FCE, "B170", "D070") # Ignore the final tile data load
+    rom.patch(0x17, 0x05CD, ASM("jr z, $2A"), ASM("jr $2A"))  # Always goto cats screen
+    rom.patch(0x17, 0x0664, ASM("jr nz, $04"), "", fill_nop=True)  # Always goto cats screen
+    rom.patch(0x17, 0x3002, ASM("ret nz"), "", fill_nop=True)  # Always goto cats screen
+    rom.patch(0x17, 0x3264, ASM("jr nz, $2D"), "", fill_nop=True)  # Always goto cats screen
     
-    rom.patch(0x3F, 0x0200, None, ASM("""
+    rom.patch(0x3F, 0x0200, "00" * 0xA0, ASM("""
     ; Disable LCD
     xor a
     ldh  [$FF40], a
     
     ld  hl, $8000
-    ld  de, $5000
+    ld  de, $4400
 copyLoop:
     ld  a, [de]
     inc de
@@ -33,7 +37,7 @@ copyLoop:
     ldh [$FF4F], a
 
     ld  hl, $8000
-    ld  de, $6000
+    ld  de, $5400
 copyLoop2:
     ld  a, [de]
     inc de
@@ -42,27 +46,25 @@ copyLoop2:
     jr  z, copyLoop2
 
     ld  hl, $9800
-    ld  de, $0190
-clearLoop1:
-    xor a
+    ld  de, $4400 + (20 * 18 * $10)
+    ld  b, 18
+copyAttrLoop2:
+    ld  c, 20
+copyAttrLoop1:
+    ld  a, [de]
+    inc de
     ldi [hl], a
-    dec de
-    ld  a, d
-    or  e
-    jr  nz, clearLoop1
-
-    ld  de, $0190
-clearLoop2:
-    ld  a, $08
-    ldi [hl], a
-    dec de
-    ld  a, d
-    or  e
-    jr  nz, clearLoop2
+    dec c
+    jr  nz, copyAttrLoop1
+    push de
+    ld   de, 32 - 20
+    add  hl, de
+    pop  de
+    dec b
+    jr  nz, copyAttrLoop2
 
     xor  a
     ldh  [$FF4F], a
-
 
     ld  hl, $9800
     ld  de, $000C
@@ -95,31 +97,20 @@ loadLoop2:
 
     ; Load palette
     ld   hl, $DC10
-    ld   a, $00
+    ld   de, $4400 + (20 * 18 * $10) + 20 * 18
+    ld   c, 4 * 8 * 2
+.copyPalLoop:
+    ld   a, [de]
+    inc  de
     ldi  [hl], a
-    ld   a, $00
-    ldi  [hl], a
-
-    ld   a, $ad
-    ldi  [hl], a
-    ld   a, $35
-    ldi  [hl], a
-
-    ld   a, $94
-    ldi  [hl], a
-    ld   a, $52
-    ldi  [hl], a
-
-    ld   a, $FF
-    ldi  [hl], a
-    ld   a, $7F
-    ldi  [hl], a
+    dec  c
+    jr   nz, .copyPalLoop
 
     ld   a, $00
     ld   [$DDD3], a
     ld   a, $04
     ld   [$DDD4], a
-    ld   a, $81
+    ld   a, $01
     ld   [$DDD1], a
 
     ; Enable LCD
@@ -131,9 +122,36 @@ loadLoop2:
     ldh [$FF96], a
     ldh [$FF97], a
     ret
-    """))
-    
-    addr = 0x1000
-    data = pkgutil.get_data(__name__, "nyan.bin")    
-    rom.banks[0x3F][addr : addr + len(data)] = data
+    """), fill_nop=True)
 
+    cats = [
+        'Aurene.bin',
+        'Garfield.bin',
+        'Marie.bin',
+        'Mausi.bin',
+        'ayrie.bin',
+        'bert.bin',
+        'binx.bin',
+        'carlo.bin',
+        'colby_jack.bin',
+        'dusty_daisy.bin',
+        'fluffy.bin',
+        'galactica.bin',
+        'henkie.bin',
+        'jack.bin',
+        'jose.bin',
+        'lola.bin',
+        'meep.bin',
+        'mora.bin',
+        'newton.bin',
+        'nyan.bin',
+        'patapouf.bin',
+        'pippin.bin',
+        'schoko.bin',
+        'sunny.bin'
+    ]
+
+    filename = rnd.choice(cats)
+    data = pkgutil.get_data(__name__, f"cats/{filename}")
+    assert len(data) < 0x2400, filename
+    rom.banks[0x3F][0x0400:0x0400+len(data)] = data

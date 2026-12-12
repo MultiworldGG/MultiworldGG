@@ -801,22 +801,22 @@ class BanjoTooieWorld(World):
         if self.options.victory_condition.value == VictoryCondition.option_minigame_hunt\
                 or self.options.victory_condition.value == VictoryCondition.option_wonderwing_challenge:
 
-            item = self.create_item(itemName.MUMBOTOKEN)
             for location_name in MumboTokenGames_table.keys():
+                item = self.create_item(itemName.MUMBOTOKEN)
                 self.get_location(location_name).place_locked_item(item)
 
         if self.options.victory_condition.value == VictoryCondition.option_boss_hunt \
                 or self.options.victory_condition.value == VictoryCondition.option_wonderwing_challenge \
                 or self.options.victory_condition.value == VictoryCondition.option_boss_hunt_and_hag1:
 
-            item = self.create_item(itemName.MUMBOTOKEN)
             for location_name in MumboTokenBoss_table.keys():
+                item = self.create_item(itemName.MUMBOTOKEN)
                 self.get_location(location_name).place_locked_item(item)
 
         if self.options.victory_condition.value == VictoryCondition.option_jinjo_family_rescue\
                 or self.options.victory_condition.value == VictoryCondition.option_wonderwing_challenge:
-            item = self.create_item(itemName.MUMBOTOKEN)
             for location_name in MumboTokenJinjo_table.keys():
+                item = self.create_item(itemName.MUMBOTOKEN)
                 self.get_location(location_name).place_locked_item(item)
 
         if not self.options.randomize_jinjos.value:
@@ -1133,6 +1133,8 @@ class BanjoTooieWorld(World):
             "options": btoptions,
             "custom_bt_data": custom_bt_data,
         }
+        slot_data.update(btoptions) # for Hydra Client Map Tracker (so the Dev working on this doesn't need to make a whole seperate Hydra Client)
+        slot_data.update(custom_bt_data) # for Hydra Client Map Tracker (so the Dev working on this doesn't need to make a whole seperate Hydra Client)
         return slot_data
 
     # for the universal tracker, doesn't get called in standard gen

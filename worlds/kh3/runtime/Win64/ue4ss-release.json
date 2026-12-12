@@ -1,0 +1,10 @@
+{
+  "repository": "ashandarei/ue4ss-goa",
+  "release_tag": "v3.0.5",
+  "ue4ss_sha256": "f24c1aa4aee32fcb6685080261665eb117c67c6a914eef1a02969f99fb4b8591",
+  "proxy_sha256": {
+    "dwmapi.dll": "027d188d2bbdd77820644d679079c876c990285cefcc59f1feb5e4d64b2e0ce8"
+  },
+  "notices_size": 12137,
+  "notices_sha256": "78a49f5361ca39dc8b983070d5d0ca33a5562955a191b0d2f1cff3d6a10ff1ab"
+}

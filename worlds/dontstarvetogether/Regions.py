@@ -60,6 +60,7 @@ def create_regions(multiworld: MultiWorld, player: int, options:DSTOptions, item
             else set(options.required_bosses.valid_keys).difference({"Random"})
         )
     }
+    # TODO: Shadow Pieces should be prefilled too even though they're not a boss goal
 
     # Build whitelists
     WHITELIST = Util.build_whitelist(options)

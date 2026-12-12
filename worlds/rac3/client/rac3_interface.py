@@ -2,7 +2,6 @@
 import time
 from collections.abc import Iterable
 from dataclasses import dataclass
-from math import isclose
 from random import choice, randint
 from typing import Any
 
@@ -15,13 +14,15 @@ from worlds.rac3.client.general_interface import GameInterface
 from worlds.rac3.client.notification import RAC3NOTIFICATION
 from worlds.rac3.client.string_table import StringTable
 from worlds.rac3.client.string_table_entry import StringTableEntry
-from worlds.rac3.client.texthelper import (TEXT_BYTE_TO_EXPECTED_WIDTH, VENDOR_ITEM_NAME_TEXT_IDS,
-                                           format_planet_location_counts, remove_accents)
+from worlds.rac3.client.texthelper import (MEGA_VENDOR_NAME_TEXT_IDS, TEXT_BYTE_TO_EXPECTED_WIDTH,
+                                           VENDOR_ITEM_NAME_TEXT_IDS, format_planet_location_counts, remove_accents)
 from worlds.rac3.client.vendor_name_patch import VendorNamePatch
 from worlds.rac3.constants.action_type import ACTION_TYPE_NAMES, RAC3ACTIONTYPE
 from worlds.rac3.constants.check_type import CHECKTYPE
 from worlds.rac3.constants.cutscene_flag import RAC3CUTSCENEFLAG
 from worlds.rac3.constants.data.address import SAVE_DATA
+from worlds.rac3.constants.data.event import PLANET_COMPLETION_FLAGS
+from worlds.rac3.constants.data.gadget_def import RAC3_GADGETDEF_DATA_TABLE
 from worlds.rac3.constants.data.item import (armor_data, cheat_data, equipable_data, filler_magnitude_data, gadget_data,
                                              infobot_data, ITEM_FROM_AP_CODE, ITEM_NAME_FROM_ID, item_to_status,
                                              non_prog_weapon_data, PROG_TO_NAME_DICT, quick_selectable_data,
@@ -29,10 +30,10 @@ from worlds.rac3.constants.data.item import (armor_data, cheat_data, equipable_d
 from worlds.rac3.constants.data.location import (LOCATION_FROM_AP_CODE, LOCATION_TO_INFOBOT_FLAG,
                                                  RAC3_LOCATION_DATA_TABLE, RAC3LOCATIONDATA, REGION_TO_INFOBOT_LOCATION)
 from worlds.rac3.constants.data.position import RAC3POSITIONDATA
-from worlds.rac3.constants.data.region import INFOBOT_FROM_PLANET, PLANET_FROM_INFOBOT, RAC3_REGION_DATA_TABLE
+from worlds.rac3.constants.data.region import INFOBOTS_FROM_PLANET, PLANET_FROM_INFOBOT, RAC3_REGION_DATA_TABLE
 from worlds.rac3.constants.data.ship_slot import RAC3_SHIP_DATA_TABLE
 from worlds.rac3.constants.data.shortcut import RAC3_SHORTCUT_DATA_TABLE
-from worlds.rac3.constants.data.status import RAC3_STATUS_DATA_TABLE
+from worlds.rac3.constants.data.status import QUICK_SELECT_ADDRESSES
 from worlds.rac3.constants.data.vendorslot import (ARMOR_VENDOR_INVENTORY, ARMOR_VENDOR_LOCATION_TO_ITEM,
                                                    ARMOR_VENDOR_LOCATION_TO_UNLOCK_REGION,
                                                    ITEM_TO_ARMOR_VENDOR_LOCATION, ITEM_TO_WEAPON_VENDOR_LOCATION,
@@ -41,6 +42,7 @@ from worlds.rac3.constants.data.vendorslot import (ARMOR_VENDOR_INVENTORY, ARMOR
                                                    SHIP_VENDOR_INVENTORY, WEAPON_VENDOR_LOCATION_TO_ITEM,
                                                    WEAPON_VENDOR_LOCATION_TO_UNLOCK_REGION)
 from worlds.rac3.constants.deaths import CLANK_DEATH_FROM_ACTION, DEATH_FROM_ACTION
+from worlds.rac3.constants.gadget_def import RAC3GADGETDEF
 from worlds.rac3.constants.galactic_map import (COMMON_GROUPS, DEFAULT_GROUPS, GADGET_PICKUP_LOCATIONS,
                                                 GAUNTLET_LOCATIONS, GROUP_TAGS, MAP_LOCATION_REGION_OVERRIDES,
                                                 RAC3GALACTICMAP, SEPARATE_GROUPS, STORY_LOCATIONS, VENDOR_LOCATIONS)
@@ -50,15 +52,20 @@ from worlds.rac3.constants.instruction import (ORIGINAL_INSTRUCTIONS, PATCH_INST
                                                PATCH_INSTRUCTION_TO_NAME, PATCH_INSTRUCTION_TO_PLANET,
                                                PATCHED_INSTRUCTIONS, RAC3INSTRUCTION)
 from worlds.rac3.constants.item_tags import RAC3ITEMTAG
-from worlds.rac3.constants.items import QUICK_SELECT_LIST, RAC3ITEM, UPGRADE_DICT
+from worlds.rac3.constants.items import MEGA_WEAPON_UPGRADES, RAC3ITEM, UPGRADE_DICT
 from worlds.rac3.constants.locations.challenge_description import (
-    GAUNTLET_DESCRIPTION, GAUNTLET_DESCRIPTORS, NATION_CHALLENGE_SIZE,
-    NATION_CHALLENGE_TABLE, VR_TRAINING_DESCRIPTION, VR_TRAINING_NAME, VR_TRAINING_NAME_ADDRESS,
+    CHALLENGE_COMPLETE_LOC_KEY, CHALLENGE_COMPLETE_MSG, FINAL_BOSS_CHALLENGES, GAUNTLET_DESCRIPTION, GAUNTLET_DESCRIPTORS,
+    NATION_CHALLENGE_SIZE, NATION_CHALLENGE_TABLE, VR_TRAINING_DESCRIPTION, VR_TRAINING_NAME, VR_TRAINING_NAME_ADDRESS,
 )
 from worlds.rac3.constants.locations.general import MISSION_COUNTS, RAC3LOCATION, RANGER_MISSION_CHAINS
 from worlds.rac3.constants.locations.groups import RAC3LOCATIONGROUP
 from worlds.rac3.constants.locations.tags import RAC3TAG
 from worlds.rac3.constants.locations.trophies import RAC3TROPHY
+from worlds.rac3.constants.locations.vendors import MEGA_WEAPON_VENDOR_LOCATIONS, RAC3VENDORLOCATION
+from worlds.rac3.constants.mega_vendor import (
+    MEGA_PURCHASE_CALL_PATCH, MEGA_PURCHASE_HOOK, MEGA_STOCK_BRANCH, MEGA_STOCK_BRANCH_OFFSET,
+    MEGA_STOCK_BRANCH_PATCH, MEGA_VENDOR_GAME_INDEX, MEGA_VENDOR_PURCHASE_CALLS,
+)
 from worlds.rac3.constants.messages.box_format import THEME_ID_TO_THEME_COLORS
 from worlds.rac3.constants.messages.box_theme import RAC3BOXTHEME
 from worlds.rac3.constants.messages.messagebox import RAC3MESSAGEBOX
@@ -66,11 +73,17 @@ from worlds.rac3.constants.messages.text_format import CLASSIFICATION_TO_COLOR, 
 from worlds.rac3.constants.messages.text_strings import RAC3TEXTFORMATSTRING
 from worlds.rac3.constants.moby_flag import (BOLT_CRANK_TO_REGION, HACKER_PUZZLE_TO_DOOR_IDS, HACKER_PUZZLE_TO_REGION,
                                              REFRACTOR_PUZZLE_TO_REGION, TYHRRANOID_PUZZLE_TO_REGION)
+from worlds.rac3.constants.nation import NATION_1_CHALLENGE_MASK, NATION_2_CHALLENGE_MASK, NATION_MENU_PATCHES
 from worlds.rac3.constants.options import RAC3OPTION
 from worlds.rac3.constants.player_action import PLAYER_ACTION_NAMES, RAC3PLAYERACTION
 from worlds.rac3.constants.player_type import ONE_HP_CHALLENGE_CHARACTERS, PLAYER_TYPE_TO_NAME, RAC3PLAYERTYPE
 from worlds.rac3.constants.progress_flag import HALO_JUMP_TO_REGION, RAC3PROGRESSFLAG
-from worlds.rac3.constants.region import (INVALID_PLANETS, PLANET_LOAD_OFFSET, PLANET_NAME_FROM_ID,
+from worlds.rac3.constants.ranger_missions import (
+    RANGER_AVAILABILITY_BRANCH, RANGER_AVAILABILITY_BRANCH_OFFSET, RANGER_AVAILABILITY_DELAY_SLOT, RANGER_MISSION_PATCHES,
+    RANGER_REPLAY_CALL_OFFSET, RANGER_REPLAY_DELAY_SLOT, RANGER_REPLAY_HOOK_OFFSET, RANGER_REPLAY_PREREQUISITE_OFFSET,
+)
+from worlds.rac3.constants.region import (INVALID_PLANETS, PLANET_GADGETDEF_OFFSET, PLANET_LOAD_OFFSET,
+                                          PLANET_NAME_FROM_ID,
                                           PLANET_VENDOR_OFFSET, PLANETS_WITH_BOLT_CRANK_PUZZLES,
                                           PLANETS_WITH_HACKER_PUZZLES,
                                           PLANETS_WITH_REFRACTOR_PUZZLES, PLANETS_WITH_TYHRRANOID_PUZZLES, RAC3REGION,
@@ -83,10 +96,10 @@ from worlds.rac3.constants.vendors.name import RAC3VENDORNAME, VENDOR_TYPES
 from worlds.rac3.constants.vendors.type import RAC3VENDORTYPE
 from worlds.rac3.constants.vendors.vendor import RAC3SHIPVENDOR, RAC3VENDOR, RAC3WEAPONVENDOR, VENDORTYPE_TO_SLOT_SIZE
 from worlds.rac3.constants.version import (GAME_ID_TO_OFFSET, GAME_ID_TO_VERSION, jp_convert_address,
-                                           PAL_SHIFTED_PLANETS, RAC3VERSION)
+                                           PAL_GADGETDEF_OFFSET, PAL_SHIFTED_PLANETS, RAC3VERSION)
 from worlds.rac3.constants.weapon_mod import WEAPON_MOD_TO_WEAPON, WEAPON_TO_WEAPON_MODPACK, WEAPONMOD
 from worlds.rac3.constants.wrench import RAC3WRENCH
-from worlds.rac3.locations import get_challenge_locations, get_completion_location_names
+from worlds.rac3.locations import get_challenge_locations, get_completion_location_names, get_goal_planet_events
 
 
 class Rac3Interface(GameInterface):
@@ -98,6 +111,9 @@ class Rac3Interface(GameInterface):
         start_inventory_from_pool: dict[str, int]
         starting_weapons: dict[str, int]
         bolt_and_xp_multiplier: int
+        remove_bolt_diminishing_returns: int
+        remove_xp_diminishing_returns: int
+        weapon_balance: int
         progressive_weapons: int
         weapon_mods: int
         progressive_wrench: int
@@ -172,6 +188,7 @@ class Rac3Interface(GameInterface):
     planet: str = RAC3REGION.GALAXY
     new_planet: bool = True
     transporter_fixed: bool = False
+    sewer_gravity_boots_enabled: bool = True
     player_type: str = RAC3PLAYERTYPE.RATCHET
     player_pos: RAC3POSITIONDATA
     vehicle: int = 0
@@ -236,7 +253,8 @@ class Rac3Interface(GameInterface):
     visited_planets: set[str] = set()
     weapon_vendor_items: list[str] = []
     armor_vendor_items: list[str] = []
-    omega_weapon_vendors_items: list[str] = []
+    mega_weapon_vendor_items: list[str] = []
+    mega_vendor_patched: bool = False
     vendor_type: RAC3VENDORTYPE | None = None
     vendor_string_pointers: dict[str, int] = {}
     challenge_string_pointers: dict[str, int] = {}
@@ -411,13 +429,13 @@ class Rac3Interface(GameInterface):
     def address_convert(self, address: int | str) -> int:
         """Convert a US address for the current planet to the active game version."""
         _addr = int(address, 0) if isinstance(address, str) else address
-        if (0x001DC7C0 <= _addr <= 0x00300000
-            and self.planet in PAL_SHIFTED_PLANETS
-            and self.current_game == RAC3VERSION.EU_ID):
-            _addr += GAME_ID_TO_OFFSET[RAC3VERSION.EU_ID]
+        if self.current_game == RAC3VERSION.EU_ID:
+            gadgetdef_offset = PAL_GADGETDEF_OFFSET if RAC3GADGETDEF.contains_address(self.planet, _addr) else 0
+            if 0x001DC7C0 <= _addr <= 0x00300000 and self.planet in PAL_SHIFTED_PLANETS:
+                _addr += GAME_ID_TO_OFFSET[RAC3VERSION.EU_ID]
+            return _addr + gadgetdef_offset
         if self.current_game == RAC3VERSION.JP_ID:
-            _addr = jp_convert_address(_addr, self.planet)
-
+            return jp_convert_address(_addr, self.planet)
         return _addr
 
     ###############################
@@ -430,6 +448,9 @@ class Rac3Interface(GameInterface):
         self.options.start_inventory_from_pool = slot_data[RAC3OPTION.START_INVENTORY_FROM_POOL]
         self.options.starting_weapons = slot_data[RAC3OPTION.STARTING_WEAPONS]
         self.options.bolt_and_xp_multiplier = slot_data[RAC3OPTION.BOLT_AND_XP_MULTIPLIER]
+        self.options.remove_bolt_diminishing_returns = slot_data[RAC3OPTION.REMOVE_BOLT_DIMINISHING_RETURNS]
+        self.options.remove_xp_diminishing_returns = slot_data[RAC3OPTION.REMOVE_XP_DIMINISHING_RETURNS]
+        self.options.weapon_balance = slot_data[RAC3OPTION.WEAPON_BALANCE]
         self.options.progressive_weapons = slot_data[RAC3OPTION.PROGRESSIVE_WEAPONS]
         self.options.weapon_mods = slot_data[RAC3OPTION.WEAPON_MODS]
         self.options.progressive_wrench = slot_data[RAC3OPTION.PROGRESSIVE_WRENCH]
@@ -533,29 +554,44 @@ class Rac3Interface(GameInterface):
 
         self.weapon_levels = dict.fromkeys(non_prog_weapon_data.keys(), 1)
 
-    def check_main_menu(self):
-        """Check if the player is on the main menu, before starting the game"""
-        if (self._read32(RAC3STATUS.MAIN_MENU) == 0xFFFFFFFF
-            or (self._read32(RAC3STATUS.GAME_LAUNCHED) == 0 and self.current_game == RAC3VERSION.US_ID)):
-            return True
-        return False
+    def check_main_menu(self) -> bool:
+        """Check whether the current level ID belongs to the frontend."""
+        return self._read32(RAC3STATUS.PLANET) == 0xFFFFFFFF
+
+    def is_campaign_level_ready(self) -> bool:
+        """Check that a campaign overlay and player Moby have been initialized."""
+        header = RAC3STATUS.GAMEPLAY_OVERLAY_HEADER
+        planet_id, first_word, second_word, player_moby = self._read32_batch(
+            [RAC3STATUS.PLANET, header, header + 4, RAC3STATUS.RATCHET_MOBY_POINTER]
+        )
+        planet = PLANET_NAME_FROM_ID.get(planet_id)
+        return (
+            planet is not None
+            and planet not in INVALID_PLANETS
+            and planet not in (RAC3REGION.GALAXY, RAC3REGION.MENU)
+            and (first_word, second_word) == (0x3F800000, 0x46FFFE00)
+            and 0 < player_moby < 0x02000000
+            and player_moby % 0x10 == 0
+        )
 
     ##########################
     # Called on Loading File #
     ##########################
 
     def reset_tracked_progress(self) -> None:
-        """Clear the cached goal and location progress for the active file."""
+        """Clear the cached progress for the active file."""
         self.end_game = False
+        self.weapon_levels = dict.fromkeys(non_prog_weapon_data, 1)
+        self.last_hovered_weapon = ""
         self.checked_locations.clear()
         self.collected_tbolt_locations.clear()
         self.visited_planets.clear()
 
-    def reset_file(self):
+    def reset_file(self, server_locations: Iterable[int]):
         """Remove all items and progress on the current file, ready to be set based on current slot progress"""
         self.reset_tracked_progress()
         self.remove_all_items()
-        self.undo_collections()
+        self.undo_collections(server_locations)
 
     def remove_all_items(self):
         """Remove all items from the player's inventory"""
@@ -583,14 +619,14 @@ class Rac3Interface(GameInterface):
         self.notification_cycler()
         self.invalidate_string_table_cache()
 
-    def undo_collections(self):
+    def undo_collections(self, server_locations: Iterable[int]):
         """Unset flags in the game associated to randomizer locations"""
+        # Locations outside the slot are vanilla pickups, so the save keeps them for goals like skill points.
+        names = {LOCATION_FROM_AP_CODE[code] for code in server_locations if code in LOCATION_FROM_AP_CODE}
         checks: dict[int, set[int]] = {}
-        for location in RAC3_LOCATION_DATA_TABLE.values():
+        for name in names:
+            location = RAC3_LOCATION_DATA_TABLE[name]
             if RAC3TAG.SEWER in location.TAGS or RAC3TAG.NANOTECH in location.TAGS:
-                continue
-            # Unrandomized T-bolt pickups are kept in the save so they can count towards the goal.
-            if RAC3TAG.T_BOLT in location.TAGS and not self.options.titanium_bolts:
                 continue
             for check in location.CHECK_ADDRESS:
                 if check.TYPE & CHECKTYPE.SIZE == CHECKTYPE.BIT:
@@ -604,7 +640,7 @@ class Rac3Interface(GameInterface):
         if (RAC3ITEMTAG.FILLER in RAC3_ITEM_DATA_TABLE[ITEM_FROM_AP_CODE[item]].TAGS or RAC3ITEMTAG.TRAP in
             RAC3_ITEM_DATA_TABLE[ITEM_FROM_AP_CODE[item]].TAGS):
             return
-        self.item_received(item, us, None, location)
+        self.item_received(item, us, None, location, add_to_quick_select=False)
 
     def filler_items(self, item: int):
         """Runs when loading into game from the main menu to update the player with filler items from the server"""
@@ -656,6 +692,8 @@ class Rac3Interface(GameInterface):
             loc_data: RAC3LOCATIONDATA = RAC3_LOCATION_DATA_TABLE[location]
             if RAC3TAG.NANOTECH in loc_data.TAGS or RAC3TAG.SEWER in loc_data.TAGS:
                 continue
+            if location == RAC3LOCATION.AQUATOS_BASE:
+                self._write_bits(RAC3PROGRESSFLAG.AQUATOS_SEWER_SHORTCUT_BUTTON)
             for check in loc_data.CHECK_ADDRESS:
                 if (check.TYPE & CHECKTYPE.SIZE == CHECKTYPE.BIT
                         and (check.ADDRESS, check.VALUE) not in ranger_flags):
@@ -666,8 +704,6 @@ class Rac3Interface(GameInterface):
 
     def load_save(self, save: dict[int, tuple[int, int]]):
         """Set the player's current values based on the server's save-data"""
-        if self.check_main_menu():
-            return
         logger.debug(f"Save data: {save}")
         defaults: dict[int, tuple[int, int]] = {data.ADDRESS: (data.TYPE, data.VALUE) for data in SAVE_DATA}
         logger.debug(f"Default values: {defaults}")
@@ -692,11 +728,18 @@ class Rac3Interface(GameInterface):
         self.last_death_count = self.death_count
 
     def add_cosmetics(self):
-        """Apply the generated cosmetics to the current game"""
+        """Apply the generated cosmetics and unlock the selected player skin."""
         self._write8(RAC3STATUS.SHIP_CONFIG, self.options.ship_nose + self.options.ship_wings)
         self._write8(RAC3STATUS.SHIP_SKIN, self.options.ship_skin)
-        self._write8(RAC3STATUS.PLAYER_SKIN, self.options.player_skin)
-        self._write8(RAC3STATUS.PLAYER_SKIN_2, self.options.player_skin)
+
+        skin_id = self.options.player_skin
+        # The low byte also contains the default armor and armor-skin unlocks.
+        if 0x05 <= skin_id < 0x08:
+            self._write_bits((RAC3STATUS.PLAYER_SKIN_UNLOCKS_LOW, skin_id))
+        elif 0x08 <= skin_id < 0x10:
+            self._write_bits((RAC3STATUS.PLAYER_SKIN_UNLOCKS_HIGH, skin_id - 0x08))
+        self._write8(RAC3STATUS.PLAYER_SKIN, skin_id)
+        self._write8(RAC3STATUS.PLAYER_SKIN_2, skin_id)
         self._write32(RAC3STATUS.LOADED_SKIN, 0xFFFFFFFF)  # Invalidate cached skin
 
     def setup_challenge_mode(self):
@@ -709,7 +752,8 @@ class Rac3Interface(GameInterface):
         self.vendor_string_pointers = {}
         self.challenge_string_pointers = {}
         self.galactic_map_text_pointer_list = 0
-        start = RAC3INSTRUCTION.CODECAVE_START + 0x10  # The first bytes hold armor purchase flags.
+        challenge_strings = {**challenge_strings, CHALLENGE_COMPLETE_LOC_KEY: CHALLENGE_COMPLETE_MSG}
+        start = RAC3INSTRUCTION.CODECAVE_STRINGS
         data = bytearray()
         strings = {
             RAC3VENDOR.NO_ITEMS_AVAILABLE_LOC_KEY: RAC3VENDOR.NO_ITEMS_AVAILABLE_MSG,
@@ -744,16 +788,18 @@ class Rac3Interface(GameInterface):
         self._write_bytes(start, bytes(data))
         self.galactic_map_text_pointer_list = self.address_convert(pointer_list)
 
+    def setup_ranger_mission_hooks(self) -> None:
+        """Stage the hooks so a newly loaded Ranger overlay can be patched on the first update."""
+        for patch in RANGER_MISSION_PATCHES.values():
+            availability = patch.availability_address(self.current_game)
+            if availability is not None:
+                code = patch.code_cave(availability)
+                self._write_bytes(patch.code_address, code, should_convert=False)
+
     def speedup_setup(self):
         """One time setup of speedup options when starting a new session"""
         if self.options.shortcuts.get(RAC3SHORTCUTS.HOLOSTAR_CLANK, False):
             self._write8(RAC3_REGION_DATA_TABLE[RAC3REGION.HOLOSTAR_STUDIOS_CLANK].VISIT_ADDRESS, 1)
-        if self.options.speedups.get(RAC3SPEEDUPS.MISSIONS, False):
-            self._write_bits(RAC3PROGRESSFLAG.ARIDIA_5TH_MISSION_COMPLETE)  # Aridia final mission access
-            for loc, addr in MISSION_COUNTS.items():
-                if RAC3_LOCATION_DATA_TABLE[loc].REGION not in [RAC3REGION.STARSHIP_PHOENIX,
-                                                                RAC3REGION.ANNIHILATION_NATION]:
-                    self._write8(addr, 1)
 
     def setup_settings(self):
         """Update in game settings based on the slot options"""
@@ -807,17 +853,16 @@ class Rac3Interface(GameInterface):
         if self.options.goal_museum:
             self.museum_unlocked = all(self._read_bytes(RAC3STATUS.TROPHY_FLAGS, 15))
             self.museum_visited = bool(self._read8(RAC3_REGION_DATA_TABLE[RAC3REGION.MUSEUM].VISIT_ADDRESS))
-        self.boss_qwark = self._read_flag(RAC3PROGRESSFLAG.FLORANA_DEFEAT_QWARK)
+        self.boss_qwark = self._read8(RAC3STATUS.BOSS_QWARK)
         self.boss_two = self._read8(RAC3_LOCATION_DATA_TABLE[
                                         RAC3LOCATION.NATION_THE_TERRIBLE_TWO].CHECK_ADDRESS[0].ADDRESS)
         self.boss_noid = self._read_flag(RAC3PROGRESSFLAG.TYHRRANOSIS_DEFEAT_MOMMA_TYHRRANOID)
         self.boss_warship = self._read_flag(RAC3PROGRESSFLAG.DAXX_DEFEAT_WARSHIP)
-        self.boss_scorpio = self._read8(RAC3_LOCATION_DATA_TABLE[
-                                            RAC3LOCATION.NATION_MEET_COURTNEY].CHECK_ADDRESS[0].ADDRESS)
+        self.boss_scorpio = self._read8(RAC3STATUS.SCORPIO)
         self.boss_talos = (self.options.shortcuts.get(RAC3SHORTCUTS.HOLOSTAR_CLANK, False)
                            or self._read_flag(RAC3PROGRESSFLAG.HOLOSTAR_STUDIOS_CLANK_FINISH_CLANK_SECTION))
-        self.boss_gears = self._read_flag(RAC3PROGRESSFLAG.OBANI_DRACO_DEFEAT_COURTNEY)
-        self.boss_klunk = self._read_flag(RAC3PROGRESSFLAG.METROPOLIS_DEFEATED_KLUNK)
+        self.boss_gears = self._read8(RAC3STATUS.COURTNEY)
+        self.boss_klunk = self._read8(RAC3STATUS.METROPOLIS_KLUNK_COMPLETE)
         self.boss_nef = self._read8(RAC3STATUS.NEFARIOUS)
         self.boss_bio = self._read8(RAC3STATUS.BIOBLITERATOR) & (1 << 6)
         self.is_reloading = self._read8(RAC3STATUS.FORCE_RELOAD)
@@ -847,6 +892,7 @@ class Rac3Interface(GameInterface):
             or self.game_state_value == RAC3GAMESTATE.PLANET_CHANGE):
             self.invalidate_string_table_cache()
         self.vendor_type = self.vendor_check()
+        self.mega_vendor_patched = self.patch_mega_weapon_vendor()
         self.get_visited_planets()
         self.determine_weapon_vendor_items()
         self.determine_armor_vendor_items()
@@ -918,12 +964,8 @@ class Rac3Interface(GameInterface):
         for region, region_data in RAC3_REGION_DATA_TABLE.items():
             if region in self.visited_planets:
                 continue
-            unlock_item = INFOBOT_FROM_PLANET.get(region, None)
-            if unlock_item is not None:
-                unlock_data = self.UnlockItem.get(unlock_item, None)
-                # skip planets that are not unlocked yet
-                if not unlock_data:
-                    continue
+            if region in INFOBOTS_FROM_PLANET and not self.get_planet_ship_slot(region):
+                continue
             # only read visited flag for newly-unlocked, unvisited planets
             if self._read8(region_data.VISIT_ADDRESS):
                 self.visited_planets.add(region)
@@ -937,8 +979,8 @@ class Rac3Interface(GameInterface):
                 if item == RAC3ITEM.RY3N0 and not self.options.ngplus_vendors:
                     continue
                 planet = WEAPON_VENDOR_LOCATION_TO_UNLOCK_REGION[loc]
-                if self.options.vendor_access:
-                    if item not in already_sold and self.UnlockItem[INFOBOT_FROM_PLANET[planet]]:
+                if self.options.vendor_access or loc == RAC3VENDORLOCATION.NATION_AGENTS:
+                    if item not in already_sold and self.get_planet_ship_slot(planet):
                         if loc in self.checked_locations:
                             already_sold.add(item)
                         else:
@@ -953,23 +995,31 @@ class Rac3Interface(GameInterface):
                             items_to_sell.append(item)
             self.weapon_vendor_items = items_to_sell
 
-        if self.options.ngplus_items:
-            omega_items_to_sell: list[str] = []
-            v5_weapons = {weapon_name for weapon_name in self.weapon_levels if self.weapon_levels[weapon_name] == 5}
-            already_omega = {weapon_name for weapon_name in self.weapon_levels if self.weapon_levels[weapon_name] > 5}
-            progressive_weapons_mode = self.options.progressive_weapons
-            if self.options.weapon_level_locations and progressive_weapons_mode == 2:
-                progressive_weapons_mode = 1  # Force manual levelling if weapon level locations are enabled
-            for weapon in v5_weapons:
-                if weapon == RAC3ITEM.RY3N0:
-                    continue
-                if weapon not in already_omega and weapon not in omega_items_to_sell:
-                    if progressive_weapons_mode == 1:
-                        if self.UnlockItem[weapon] > 5:
-                            omega_items_to_sell.append(weapon)
-                    else:
-                        omega_items_to_sell.append(weapon)
-            self.omega_weapon_vendors_items = omega_items_to_sell
+        else:
+            self.weapon_vendor_items = []
+
+    def patch_mega_weapon_vendor(self) -> bool:
+        """Disable native Mega stock and redirect Mega purchases to location flags."""
+        if (self.planet not in MEGA_VENDOR_PURCHASE_CALLS or self.current_game not in MEGA_VENDOR_GAME_INDEX
+            or self.between_planets or self.is_reloading or self.game_state_value == RAC3GAMESTATE.PLANET_CHANGE):
+            return False
+        if not (self.options.ngplus_vendors or self.options.ngplus_start or self._read8(RAC3STATUS.CHALLENGE_MODE)):
+            return False
+
+        region = MEGA_VENDOR_GAME_INDEX[self.current_game]
+        purchase, original = MEGA_VENDOR_PURCHASE_CALLS[self.planet][region]
+        stock = purchase - MEGA_STOCK_BRANCH_OFFSET[region]
+        current_call, current_stock = self._read32_batch([purchase, stock], should_convert=False)
+        if current_call == MEGA_PURCHASE_CALL_PATCH and current_stock == MEGA_STOCK_BRANCH_PATCH:
+            return True
+        if (self.game_state_value == RAC3GAMESTATE.VENDOR or current_call not in (original, MEGA_PURCHASE_CALL_PATCH)
+            or current_stock not in (MEGA_STOCK_BRANCH, MEGA_STOCK_BRANCH_PATCH)):
+            return False
+
+        self._write_bytes(RAC3INSTRUCTION.MEGA_PURCHASE_ROUTINE, MEGA_PURCHASE_HOOK, should_convert=False)
+        self._write32(purchase, MEGA_PURCHASE_CALL_PATCH, should_convert=False)
+        self._write32(stock, MEGA_STOCK_BRANCH_PATCH, should_convert=False)
+        return False  # Wait until the patch has been flushed before adding Mega rows.
 
     def determine_armor_vendor_items(self):
         """Determine which items should be sold by the armor vendor on the Starship Phoenix."""
@@ -980,7 +1030,7 @@ class Rac3Interface(GameInterface):
         for location, item in ARMOR_VENDOR_LOCATION_TO_ITEM.items():
             planet = ARMOR_VENDOR_LOCATION_TO_UNLOCK_REGION[location]
             if self.options.vendor_access:
-                if item not in already_sold and self.UnlockItem[INFOBOT_FROM_PLANET[planet]]:
+                if item not in already_sold and self.get_planet_ship_slot(planet):
                     if location in self.checked_locations:
                         already_sold.add(item)
                     else:
@@ -1048,7 +1098,13 @@ class Rac3Interface(GameInterface):
             self.homewarping = True
             # Ensure the player is not softlocked from entering the sewers
             if self.planet == RAC3REGION.AQUATOS_BASE:
-                self._write8(RAC3STATUS.SEWERS_VISITED, 1)
+                self._write8(planet_data.VISIT_ADDRESS, 1)
+                self._write_bits(RAC3PROGRESSFLAG.AQUATOS_SEWER_SHORTCUT_BUTTON)
+            elif (self.planet == RAC3REGION.HOLOSTAR_STUDIOS_CLANK and self.options.goal_boss_talos
+                  and not self.options.shortcuts.get(RAC3SHORTCUTS.HOLOSTAR_CLANK, False)
+                  and not self._read_flag(RAC3PROGRESSFLAG.HOLOSTAR_STUDIOS_CLANK_FINISH_CLANK_SECTION)):
+                # Force next holostar visit to be the Clank section if talos is a goal and they homewarped away
+                self._write8(planet_data.VISIT_ADDRESS, 0)
             self._write8(planet_data.PLANET_TO_LOAD, planet_id)
             self._write8(planet_data.PLANET_SPECIAL_OFFSET + RAC3STATUS.PLANET_LOAD, 1)
             self._write8(planet_data.PLANET_SPECIAL_OFFSET + RAC3STATUS.GAME_STATE, RAC3GAMESTATE.PLANET_CHANGE)
@@ -1064,7 +1120,9 @@ class Rac3Interface(GameInterface):
                       item_code: int,
                       our_name: str | None,
                       other_player: str | None,
-                      location: int):
+                      location: int,
+                      *,
+                      add_to_quick_select: bool = True):
         """Handle receiving items from the multiworld"""
         name = PROG_TO_NAME_DICT.get(ITEM_FROM_AP_CODE[item_code], ITEM_FROM_AP_CODE[item_code])
         if other_player is not None:
@@ -1107,11 +1165,14 @@ class Rac3Interface(GameInterface):
                         f"{RAC3TEXTFORMATSTRING.NORMAL}from "
                         f"{RAC3TEXTFORMATSTRING.GREEN}{other_player}")
         logger.debug(f"Item received: {ITEM_FROM_AP_CODE[item_code]}, AP code: {item_code}")
-        if name in infobot_data.keys():
+        if name in infobot_data:
             if self.UnlockItem[name]:
                 return
-            self.UnlockItem[RAC3SHIPSLOT.SLOT_0] += 1
-            self.UnlockItem[name] = self.UnlockItem[RAC3SHIPSLOT.SLOT_0]
+            planet_slot = self.get_planet_ship_slot(PLANET_FROM_INFOBOT[name])
+            if not planet_slot:
+                self.UnlockItem[RAC3SHIPSLOT.SLOT_0] += 1
+                planet_slot = self.UnlockItem[RAC3SHIPSLOT.SLOT_0]
+            self.UnlockItem[name] = planet_slot
         else:
             self.UnlockItem[name] += 1
         if name in WEAPON_TO_WEAPON_MODPACK.values():
@@ -1268,25 +1329,21 @@ class Rac3Interface(GameInterface):
         if name in non_prog_weapon_data.keys():
             if non_prog_weapon_data[name].AMMO:
                 self._write32(non_prog_weapon_data[name].AMMO_ADDRESS, non_prog_weapon_data[name].AMMO)
-        if name in quick_selectable_data.keys() and self.UnlockItem[name] == 1:
+        if name in quick_selectable_data and self.UnlockItem[name] == 1:
             self.update_equip(name)
+            if add_to_quick_select:
+                self.fill_quick_select((item_code,))
 
     def get_valid_weapon_level_ups(self) -> list[str]:
         """Returns a list of valid weapons that can be leveled up from an xp reward, used for notifications"""
         valid_weapons = []
+        progressive = bool(self.options.progressive_weapons)
         for weapon_name, weapon_data in non_prog_weapon_data.items():
             if self.UnlockItem[weapon_name]:
                 level = max(
                     RAC3_ITEM_DATA_TABLE[ITEM_NAME_FROM_ID[self._read8(weapon_data.LEVEL_ADDRESS)]].LEVEL,
                     self.weapon_levels.get(weapon_name, 1))
-                if level == 5:
-                    continue  # people should buy NG+ mega variant instead of getting them for free
-                if self.options.ngplus_items:
-                    max_level = 8
-                else:
-                    max_level = 5
-                if ((weapon_name != RAC3ITEM.RY3N0 and level < max_level) or
-                    (weapon_name == RAC3ITEM.RY3N0 and level < self.ryno)):
+                if level != 5 and level < self.get_weapon_level_cap(weapon_name, progressive):
                     valid_weapons.append(weapon_name)
         return valid_weapons
 
@@ -1296,8 +1353,8 @@ class Rac3Interface(GameInterface):
         current_id = self._read8(weapon_data.LEVEL_ADDRESS)
         current_name = ITEM_NAME_FROM_ID[current_id]
         current_level = max(RAC3_ITEM_DATA_TABLE[current_name].LEVEL, self.weapon_levels.get(weapon_name, 1))
-        max_level = 8 if self.options.ngplus_items and weapon_name != RAC3ITEM.RY3N0 else 5
-        if current_level < max_level:
+        level_cap = self.get_weapon_level_cap(weapon_name, bool(self.options.progressive_weapons))
+        if current_level != 5 and current_level < level_cap:
             target_level = current_level + 1
             target_id = UPGRADE_DICT[weapon_name][target_level - 1]
             target_name = ITEM_NAME_FROM_ID[target_id]
@@ -1330,24 +1387,50 @@ class Rac3Interface(GameInterface):
                 return False
         return True
 
-    # TODO: Make this more elegant in terms of how it checks for the next available quick select slot
     def update_equip(self, name: str):
-        """Equip the most recently collected weapon/gadget, update recent uses"""
-        if quick_selectable_data[name].ID:
-            if name in equipable_data.keys():
-                last_used_0 = self._read8(RAC3STATUS.LAST_USED_0)
-                last_used_1 = self._read8(RAC3STATUS.LAST_USED_1)
-                self._write8(RAC3STATUS.LAST_USED_2, last_used_1)
-                self._write8(RAC3STATUS.LAST_USED_1, last_used_0)
-                self._write8(RAC3STATUS.LAST_USED_0, equipable_data[name].ID)
-                self._write8(RAC3STATUS.EQUIPPED, equipable_data[name].ID)
-                if not self._read8(RAC3STATUS.WEAPON_LOCK):
-                    self._write8(RAC3STATUS.PENDING_ITEM, equipable_data[name].ID)
-            for slot in QUICK_SELECT_LIST:
-                slot_address = RAC3_STATUS_DATA_TABLE[slot].SLOT_ADDRESS
-                if not self._read8(slot_address):
-                    self._write8(slot_address, quick_selectable_data[name].ID)
-                    break
+        """Equip the most recently collected weapon or gadget and update recent uses."""
+        if not quick_selectable_data[name].ID or name not in equipable_data:
+            return
+        item_id = equipable_data[name].ID
+        last_used_0 = self._read8(RAC3STATUS.LAST_USED_0)
+        last_used_1 = self._read8(RAC3STATUS.LAST_USED_1)
+        self._write8(RAC3STATUS.LAST_USED_2, last_used_1)
+        self._write8(RAC3STATUS.LAST_USED_1, last_used_0)
+        self._write8(RAC3STATUS.LAST_USED_0, item_id)
+        self._write8(RAC3STATUS.EQUIPPED, item_id)
+        if not self._read8(RAC3STATUS.WEAPON_LOCK):
+            self._write8(RAC3STATUS.PENDING_ITEM, item_id)
+
+    def read_quick_select(self) -> list[int]:
+        """Read both wheels, including changes queued for this cycle."""
+        addresses = [self.address_convert(address) for address in QUICK_SELECT_ADDRESSES]
+        slots = self._read32_batch(addresses, should_convert=False)
+        return [self.write_batcher.get((address, self.DataType.INT32), item_id)
+                for address, item_id in zip(addresses, slots)]
+
+    def fill_quick_select(self, item_codes: Iterable[int], save: dict[int, tuple[int, int]] | None = None) -> None:
+        """Restore saved slots when provided, then fill empty slots in order."""
+        current_slots = self.read_quick_select()
+        slots = current_slots.copy()
+        if save is not None:
+            for index, address in enumerate(QUICK_SELECT_ADDRESSES):
+                entry = save.get(address)
+                if entry is not None and entry[0] == CHECKTYPE.INT:
+                    item_id = entry[1]
+                    slots[index] = item_id if self.equipment_slot_is_valid(item_id) else 0
+
+        for item_code in item_codes:
+            if 0 not in slots:
+                break
+            item_name = ITEM_FROM_AP_CODE[item_code]
+            name = PROG_TO_NAME_DICT.get(item_name, item_name)
+            data = quick_selectable_data.get(name)
+            if data and data.ID and data.ID not in slots and self.UnlockItem.get(name):
+                slots[slots.index(0)] = data.ID
+
+        for address, current_id, item_id in zip(QUICK_SELECT_ADDRESSES, current_slots, slots):
+            if current_id != item_id:
+                self._write32(address, item_id)
 
     ###################
     # Check Locations #
@@ -1364,14 +1447,15 @@ class Rac3Interface(GameInterface):
             or self.weapon_demo and RAC3_ITEM_DATA_TABLE[  # Prevent sending weapon purchases by testing a weapon in VR
                 ITEM_NAME_FROM_ID[self.weapon_demo]].UNLOCK_ADDRESS_2 == loc_data.CHECK_ADDRESS):
             return False
-        if (self.options.weapon_level_locations and
-            self.options.progressive_weapons and
-            RAC3TAG.WEAPON_LEVEL in loc_data.TAGS):
+        if self.options.weapon_level_locations and RAC3TAG.WEAPON_LEVEL in loc_data.TAGS:
             weapon_id = loc_data.CHECK_ADDRESS[0].VALUE
             weapon_level = RAC3_ITEM_DATA_TABLE[ITEM_NAME_FROM_ID.get(weapon_id, RAC3ITEM.SHOCK_CANNON_V8)].LEVEL
             weapon_name = next(name for name, ids in UPGRADE_DICT.items() if weapon_id in ids)
-            if weapon_level > self.weapon_levels[weapon_name]:
-                return False  # Prevent weapon over-levelling from sending
+            if (weapon_level >= 6
+                and weapon_level > self.get_weapon_level_cap(weapon_name, bool(self.options.progressive_weapons))):
+                return False  # Ignore Mega levels until the corresponding level is unlocked.
+            if self.options.progressive_weapons and weapon_level > self.weapon_levels[weapon_name]:
+                return False
         # TODO: Implement a distance based checktype
         current_pos = self.player_pos
         pos_loc: bool = False
@@ -1394,12 +1478,6 @@ class Rac3Interface(GameInterface):
             )
         if pos_loc:
             if pos_check:
-                logger.debug(f"{location} checked, {len(self.checked_locations) / self.pre_end}% completion")
-                self.checked_locations.add(location)
-                return True
-            return False
-        if location == RAC3LOCATION.ARIDIA_RANGERS_5 and self.options.speedups.get(RAC3SPEEDUPS.MISSIONS, False):
-            if self._read8(MISSION_COUNTS[location]) > 1:  # Aridia final mission needs special checks
                 logger.debug(f"{location} checked, {len(self.checked_locations) / self.pre_end}% completion")
                 self.checked_locations.add(location)
                 return True
@@ -1575,8 +1653,28 @@ class Rac3Interface(GameInterface):
     # Check Goal #
     ##############
 
+    def completed_planet_count(self) -> int:
+        """Count eligible planets whose completion conditions have been met."""
+        planet_events = get_goal_planet_events(self.options.arena, self.options.rangers)
+        addresses = {address for event in planet_events for address, _ in PLANET_COMPLETION_FLAGS[event]}
+        read_addresses = sorted(addresses)
+        progress = dict(zip(read_addresses, self._read8_batch(read_addresses), strict=True))
+        # The Daxx check can be restored via the Infobot byte and Skidd's check can be sent by proximity.
+        for location, (address, bit) in (
+            (RAC3LOCATION.DAXX_FACILITY, RAC3PROGRESSFLAG.DAXX_INFILTRATE_THE_FACILITY),
+            (RAC3LOCATION.OBANI_GEMINI_SKIDD, RAC3CUTSCENEFLAG.OBANI_BLACKWATER_ATTACK),
+        ):
+            if location in self.checked_locations:
+                progress[address] |= 1 << bit
+
+        return sum(
+            all(progress[address] & (1 << bit) for address, bit in PLANET_COMPLETION_FLAGS[event])
+            for event in planet_events
+        )
+
     def check_victory(self, server_locations) -> bool:
-        """Returns a bool for if the current game state is 'completed' or not"""
+        """Return whether the player has completed all goals."""
+        museum_complete = not self.options.goal_museum or (self.museum_unlocked and self.museum_visited)
         if not self.end_game:
             if self.options.goal_nano > self.max_health:
                 return False
@@ -1586,7 +1684,7 @@ class Rac3Interface(GameInterface):
                 return False
             if self.options.goal_skillpoints > self.skillpoints:
                 return False
-            if self.options.goal_planets > len(self.visited_planets):
+            if self.options.goal_planets and self.options.goal_planets > self.completed_planet_count():
                 return False
             if self.options.goal_completion:
                 completion_locations = get_completion_location_names(
@@ -1598,7 +1696,7 @@ class Rac3Interface(GameInterface):
                     return False
             if self.options.goal_qwark and not self.qwarktastic:
                 return False
-            if self.options.goal_museum and not (self.museum_unlocked and self.museum_visited):
+            if not self.options.lock_cc and not museum_complete:
                 return False
             if self.options.goal_boss_qwark and not self.boss_qwark:
                 return False
@@ -1620,12 +1718,11 @@ class Rac3Interface(GameInterface):
             ap_code = RAC3_LOCATION_DATA_TABLE[RAC3LOCATION.COMMAND_CENTER_INFOBOT].AP_CODE
             if ap_code in server_locations and RAC3LOCATION.COMMAND_CENTER_INFOBOT not in self.checked_locations:
                 self.collect_locations({RAC3LOCATION.COMMAND_CENTER_INFOBOT})
-        if self.end_game:
-            if self.options.goal_nef and not self.boss_nef:
-                return False
-            if self.options.goal_bio and not self.boss_bio:
-                return False
-        return True
+        if self.options.goal_nef and not self.boss_nef:
+            return False
+        if self.options.goal_bio and not self.boss_bio:
+            return False
+        return museum_complete
 
     ###################
     # Changing Planet #
@@ -1806,8 +1903,13 @@ class Rac3Interface(GameInterface):
     # Vendor Handling #
     ###################
 
+    def is_slimcognito_vendor(self) -> bool:
+        return self.planet == RAC3REGION.AQUATOS and bool(self._read8(RAC3WEAPONVENDOR.get_vendor_property_address(
+            self.planet, RAC3WEAPONVENDOR.VENDOR_WEAPON_TYPE_OFFSET, self.current_game)))
+
     def vendor_update(self):
         """Read current vendor inventory and replace all items after the all ammo item with all items in the game"""
+        self.mega_weapon_vendor_items = []
         # Only update vendor if on a known planet with a vendor
         if self.planet not in PLANET_VENDOR_OFFSET.keys() or self.vendor_type is None:
             return
@@ -1836,52 +1938,49 @@ class Rac3Interface(GameInterface):
                     self.UnlockItem[ITEM_NAME_FROM_ID[pending_item]] == 0):
                     self._write8(RAC3STATUS.PENDING_ITEM, 0)
 
-                progressive_weapons_mode = self.options.progressive_weapons
-                if self.options.weapon_level_locations and progressive_weapons_mode == 2:
-                    progressive_weapons_mode = 1  # Force manual leveling if weapon level locations are enabled
-                should_add_ngplus_items = (self.options.ngplus_items and progressive_weapons_mode < 2)
-                if not self.options.weapon_vendors and not should_add_ngplus_items:
+                if not self.options.weapon_vendors and not self.options.ngplus_vendors:
                     return
-                is_slimcognito = (self.planet == RAC3REGION.AQUATOS
-                                  and bool(self._read8(RAC3WEAPONVENDOR.get_vendor_property_address(
-                        self.planet, RAC3WEAPONVENDOR.VENDOR_WEAPON_TYPE_OFFSET))))
+                is_slimcognito = self.is_slimcognito_vendor()
                 randomized_items = [item for item in self.weapon_vendor_items
                                     if (item in MEGACORP_WEAPONS) == is_slimcognito]
 
-                # Slim Cognito does not have a max ammo item, so we just replace the entire inventory
                 if is_slimcognito:
-                    new_inventory.extend(
-                        RAC3WEAPONVENDORSLOTDATA(RAC3_ITEM_DATA_TABLE[item].ID) for item in randomized_items)
+                    if not self.options.weapon_vendors:
+                        return
                 else:
-                    # Only show gadgetron weapons, keep current inventory up to all_ammo
                     vendor_size = self._read32(RAC3VENDOR.get_vendor_property_address(
                         self.planet, RAC3VENDOR.SLOT_COUNT_OFFSET, self.current_game))
-                    found_all_ammo = False
-                    for slot_data in [self.read_weapon_vendor_slot_data(slot) for slot in range(vendor_size)]:
-                        # Remove ammo for weapons we don't have unlocked yet
-                        weapon = ITEM_NAME_FROM_ID.get(slot_data.item_id.value, None)
-                        if weapon is not None and weapon in non_prog_weapon_data:
-                            if self.UnlockItem[weapon] == 0:
+                    for slot in range(vendor_size):
+                        slot_data = self.read_weapon_vendor_slot_data(slot)
+                        if slot_data.mega.value:
+                            continue
+                        if self.options.weapon_vendors:
+                            weapon = ITEM_NAME_FROM_ID.get(slot_data.item_id.value)
+                            if weapon in non_prog_weapon_data and not self.UnlockItem[weapon]:
                                 continue
-
                         new_inventory.append(slot_data)
-                        if slot_data.all_ammo.value:
-                            found_all_ammo = True
+                        if self.options.weapon_vendors and slot_data.all_ammo.value:
                             break
-                    # Fallback in case the all ammo is missing
-                    if not found_all_ammo:
+                    if self.options.weapon_vendors and not any(slot.all_ammo.value for slot in new_inventory):
                         new_inventory = [RAC3WEAPONVENDORSLOTDATA(all_ammo=1)]
-                    if self.options.weapon_vendors:
-                        new_inventory.extend(RAC3WEAPONVENDORSLOTDATA(RAC3_ITEM_DATA_TABLE[item].ID)
-                                             for item in randomized_items)
-                    if should_add_ngplus_items:
-                        new_inventory.extend([RAC3WEAPONVENDORSLOTDATA(RAC3_ITEM_DATA_TABLE[item].ID, mega=1)
-                                              for item in self.omega_weapon_vendors_items])
-                if self.planet == RAC3REGION.STARSHIP_PHOENIX or is_slimcognito:
-                    # add memory card item
+
+                    if self.options.ngplus_vendors and self.mega_vendor_patched:
+                        self.mega_weapon_vendor_items = [
+                            weapon for weapon, location in MEGA_WEAPON_VENDOR_LOCATIONS.items()
+                            if location not in self.checked_locations
+                            and self.UnlockItem[weapon]
+                            and self.weapon_levels.get(weapon, 1) >= 5
+                        ]
+
+                new_inventory.extend(RAC3WEAPONVENDORSLOTDATA(RAC3_ITEM_DATA_TABLE[item].ID)
+                                     for item in randomized_items)
+                new_inventory.extend(RAC3WEAPONVENDORSLOTDATA(RAC3_ITEM_DATA_TABLE[item].ID, mega=1)
+                                     for item in self.mega_weapon_vendor_items)
+                if self.options.weapon_vendors and (self.planet == RAC3REGION.STARSHIP_PHOENIX or is_slimcognito):
                     new_inventory.append(RAC3WEAPONVENDORSLOTDATA(memcard=1))
-                if self.options.weapon_vendors:
-                    self.overwrite_vendor_item_names(randomized_items, ITEM_TO_WEAPON_VENDOR_LOCATION)
+                self.overwrite_vendor_item_names(randomized_items, ITEM_TO_WEAPON_VENDOR_LOCATION)
+                self.overwrite_vendor_item_names(
+                    self.mega_weapon_vendor_items, MEGA_WEAPON_VENDOR_LOCATIONS, MEGA_VENDOR_NAME_TEXT_IDS)
             case RAC3VENDORTYPE.ARMOR:
                 if not self.options.armor_vendor:
                     return
@@ -2151,7 +2250,7 @@ class Rac3Interface(GameInterface):
         region = PLANET_NAME_FROM_ID.get(int.from_bytes(row[:4], "little"))
         text = b"\x00"
         text_scale = RAC3GALACTICMAP.DEFAULT_TEXT_SCALE
-        if region in INFOBOT_FROM_PLANET and row[4] == 1:
+        if region in INFOBOTS_FROM_PLANET and row[4] == 1:
             display, scale = self.format_galactic_map_counts(region, server_locations, checked_locations)
             encoded = display.encode("ascii") + b"\x00"
             if len(encoded) <= RAC3GALACTICMAP.TEXT_BUFFER_SIZE:
@@ -2160,10 +2259,7 @@ class Rac3Interface(GameInterface):
 
         if self._read32(state + RAC3GALACTICMAP.PRIMARY_TEXT_OFFSET, should_convert=False) != row_address + RAC3GALACTICMAP.OBJECTIVE_OFFSET:
             return
-        current_scale = self._read_float(scale_address, should_convert=False)
-        # Allow for the rounding of a 32-bit float in EE memory.
-        if not isclose(current_scale, text_scale, rel_tol=1e-7):
-            self._write_float(scale_address, text_scale, should_convert=False)
+        self._write_float(scale_address, text_scale, should_convert=False)
         first = pointer_list + RAC3GALACTICMAP.TEXT_BUFFER_OFFSET
         second = first + RAC3GALACTICMAP.TEXT_BUFFER_SIZE
         active_buffer = self._read32(pointer_list, should_convert=False) if count else 0
@@ -2224,24 +2320,34 @@ class Rac3Interface(GameInterface):
                 secondary_counts.append((group, group_checked, group_total))
         return format_planet_location_counts(checked, total, secondary_counts)
 
-    def overwrite_challenge_descriptions(self):
-        """Overwrite challenge description strings with the archipelago item names."""
-        if self.between_planets:
-            return
+    def overwrite_challenge_descriptions(self) -> bool:
+        """Queue challenge reward texts and report whether any pointers need updating."""
+        if self.between_planets or self.is_reloading or self.game_state_value == RAC3GAMESTATE.PLANET_CHANGE:
+            return False
 
+        locations = list(get_challenge_locations(self.planet))
         replacements = {
             text_id: self.challenge_string_pointers[location.NAME]
-            for location in get_challenge_locations(self.planet)
+            for location in locations
             if location.NAME in self.challenge_string_pointers
             for text_id in location.DESCRIPTION_TEXT_IDS
         }
+        complete_pointer = self.challenge_string_pointers.get(CHALLENGE_COMPLETE_LOC_KEY)
+        if complete_pointer is not None:
+            replacements.update(dict.fromkeys(self.get_completed_challenge_description_ids(locations), complete_pointer))
+        # These IDs can only be reused after redirecting the corresponding challenge descriptor.
+        if self.planet == RAC3REGION.STARSHIP_PHOENIX and self.current_game not in VR_TRAINING_NAME_ADDRESS:
+            replacements.pop(VR_TRAINING_DESCRIPTION, None)
+        if self.planet == RAC3REGION.ANNIHILATION_NATION and self.current_game not in NATION_CHALLENGE_TABLE:
+            for text_id in GAUNTLET_DESCRIPTORS:
+                replacements.pop(text_id, None)
         if not replacements:
-            return
+            return False
 
         rows = self.find_strings_by_id(replacements)
         table = self.string_table
         if not rows or table is None:
-            return
+            return False
 
         descriptors = {text_id: self.challenge_description_descriptor(text_id) for text_id in rows}
         addresses = list(rows.values())
@@ -2264,9 +2370,32 @@ class Rac3Interface(GameInterface):
             if descriptor is not None and live[description_address] != text_id:
                 writes[description_address] = text_id
 
-        if writes and self.get_string_table() == table:
-            for address, value in writes.items():
-                self._write32(address, value, should_convert=False)
+        if not writes or self.get_string_table() != table:
+            return False
+        for address, value in writes.items():
+            self._write32(address, value, should_convert=False)
+        return True
+
+    def get_completed_challenge_description_ids(self, locations: list[RAC3LOCATIONDATA]) -> set[int]:
+        """Find cleared challenges with all of their previewed rewards claimed."""
+        missions = [location for location in locations if location.NAME in MISSION_COUNTS]
+        counts = self._read8_batch([MISSION_COUNTS[mission.NAME] for mission in missions]) if missions else ()
+        completed = {
+            text_id for mission, count in zip(missions, counts) if count
+            for text_id in mission.DESCRIPTION_TEXT_IDS
+        }
+        completed.update(
+            text_id for location in locations
+            if location.NAME in FINAL_BOSS_CHALLENGES and self.location_flags_set(location)
+            for text_id in location.DESCRIPTION_TEXT_IDS
+        )
+        for location in locations:
+            if (location.NAME not in MISSION_COUNTS and location.NAME not in FINAL_BOSS_CHALLENGES
+                and location.NAME in self.challenge_string_pointers
+                and completed.intersection(location.DESCRIPTION_TEXT_IDS)
+                and location.NAME not in self.checked_locations and not self.location_flags_set(location)):
+                completed.difference_update(location.DESCRIPTION_TEXT_IDS)
+        return completed
 
     def challenge_description_descriptor(self, text_id: int) -> tuple[int, int, int] | None:
         """Return the name field and the expected title and description IDs."""
@@ -2299,11 +2428,12 @@ class Rac3Interface(GameInterface):
             if self._read32(row, should_convert=False) != pointer:
                 self._write32(row, pointer, should_convert=False)
 
-    def overwrite_vendor_item_names(self, items: list[str], locations: dict[str, str]):
+    def overwrite_vendor_item_names(self, items: list[str], locations: dict[str, str],
+                                    text_ids: dict[str, int] = VENDOR_ITEM_NAME_TEXT_IDS) -> None:
         """Overwrite string pointers of item names to the code cave strings."""
         replacements = {}
         for item in items:
-            text_id = VENDOR_ITEM_NAME_TEXT_IDS.get(item)
+            text_id = text_ids.get(item)
             replacement = self.vendor_string_pointers.get(locations.get(item, ""), 0)
             if text_id is not None and text_id not in self.vendor_name_patches and replacement:
                 replacements[text_id] = self.address_convert(replacement)
@@ -2335,18 +2465,17 @@ class Rac3Interface(GameInterface):
         vendor_location_apcodes = []
         match vendor_type:
             case RAC3VENDORTYPE.WEAPON:
-                if not self.options.weapon_vendors or not self.options.scout_vendors.get(RAC3VENDORNAME.WEAPON, False):
+                if not self.options.scout_vendors.get(RAC3VENDORNAME.WEAPON, False):
                     return None
                 vendor_items = self.weapon_vendor_items
-                is_slimcognito = (self.planet == RAC3REGION.AQUATOS and bool(self._read8(
-                    RAC3VENDOR.get_vendor_property_address(self.planet, RAC3WEAPONVENDOR.VENDOR_WEAPON_TYPE_OFFSET))))
-                if is_slimcognito:  # Only hint Megacorp weapons
+                if self.is_slimcognito_vendor():  # Only hint Megacorp weapons
                     filtered_items = [item for item in vendor_items if item in MEGACORP_WEAPONS]
                 else:  # Only hint Gadgetron weapons
                     filtered_items = [item for item in vendor_items if item not in MEGACORP_WEAPONS]
 
                 vendor_locations = [ITEM_TO_WEAPON_VENDOR_LOCATION[item] for item in filtered_items if
                                     item in ITEM_TO_WEAPON_VENDOR_LOCATION]
+                vendor_locations.extend(MEGA_WEAPON_VENDOR_LOCATIONS[item] for item in self.mega_weapon_vendor_items)
                 vendor_location_apcodes = [RAC3_LOCATION_DATA_TABLE[loc].AP_CODE for loc in vendor_locations]
             case RAC3VENDORTYPE.ARMOR:
                 if not self.options.armor_vendor or not self.options.scout_vendors.get(RAC3VENDORNAME.ARMOR, False):
@@ -2408,10 +2537,13 @@ class Rac3Interface(GameInterface):
         self.timer_cycler()
         self.cheat_cycler()
         self.weapon_exp_cycler()
+        self.weapon_balance_cycler()
         self.verify_quick_select_and_last_used()
         self.clank_cycler()
         self.multiplier_cycler()
+        self.diminishing_returns_cycler()
         self.challenge_mode_cycler()
+        self.nation_challenge_cycler()
         self.patch_cycler()
         self.overflow_fix()
         self.process_delayed_things_cycler()
@@ -2421,15 +2553,17 @@ class Rac3Interface(GameInterface):
         self.pda_vendor_cycler()
         self.notification_cycler()
 
-    def gadget_cycler(self):
+    def gadget_cycler(self) -> None:
         """Cycles through each gadget and updates their state"""
         if not self.should_cycle_gadgets() or self.near_pda_vendor():
             self.respawn_gadgets()
             return
 
-        for name in gadget_data.keys():
-            addr = gadget_data[name].UNLOCK_ADDRESS
-            self._write8(addr, 1 if self.UnlockItem[name] else 0)
+        for name, gadget in gadget_data.items():
+            unlocked = bool(self.UnlockItem[name])
+            if name == RAC3ITEM.GRAV_BOOTS and self.planet == RAC3REGION.AQUATOS_SEWERS:
+                unlocked = unlocked and self.sewer_gravity_boots_enabled
+            self._write8(gadget.UNLOCK_ADDRESS, int(unlocked))
 
     def should_cycle_gadgets(self) -> bool:
         """Check if it's safe to cycle gadgets used to ensure gadgets can respawn without the cycler interfering"""
@@ -2520,13 +2654,17 @@ class Rac3Interface(GameInterface):
             and self.planet == RAC3REGION.QWARKS_HIDEOUT):
             self._write8(gadget_data[RAC3ITEM.PDA].UNLOCK_ADDRESS, 0)
 
+    def get_planet_ship_slot(self, planet: str) -> int:
+        """Return the shared ship slot assigned by the first Infobot for this planet."""
+        return max((self.UnlockItem.get(item, 0) for item in INFOBOTS_FROM_PLANET.get(planet, ())), default=0)
+
     def planet_cycler(self):
         """Handles unlocking planets if their "infobot" has been collected"""
-        for name in infobot_data.keys():
-            planet = RAC3_REGION_DATA_TABLE[PLANET_FROM_INFOBOT[name]]
-            if self.UnlockItem[name]:
-                addr = RAC3_SHIP_DATA_TABLE[SHIP_SLOTS[self.UnlockItem[name] - 1]].SLOT_ADDRESS
-                self._write8(addr, planet.ID)
+        for region in INFOBOTS_FROM_PLANET:
+            slot = self.get_planet_ship_slot(region)
+            if slot:
+                address = RAC3_SHIP_DATA_TABLE[SHIP_SLOTS[slot - 1]].SLOT_ADDRESS
+                self._write8(address, RAC3_REGION_DATA_TABLE[region].ID)
         for number, slot in enumerate(SHIP_SLOTS):
             self.ship_slot_limit = self.UnlockItem[RAC3SHIPSLOT.SLOT_0]
             if number >= self.ship_slot_limit:
@@ -2797,7 +2935,71 @@ class Rac3Interface(GameInterface):
         #     if trap_name not in self.trap_timers and trap_name != RAC3ITEM.LOCK_TRAP:
         #         self._write8(status_address, 0)
 
-    def weapon_exp_cycler(self):
+    def get_weapon_level_cap(self, weapon_name: str, progressive: bool) -> int:
+        """Get the highest level allowed by the received weapon and Mega upgrade items."""
+        owned = self.UnlockItem[weapon_name]
+        if not owned:
+            return 0
+        if weapon_name == RAC3ITEM.RY3N0:
+            return min(self.ryno, owned) if progressive else self.ryno
+        if progressive:
+            return min(owned, 8 if self.options.ngplus_items else 5)
+        if self.options.ngplus_items and self.UnlockItem.get(MEGA_WEAPON_UPGRADES[weapon_name]):
+            return 8
+        return 5
+
+    def apply_mega_weapon_upgrades(self, progressive: bool) -> set[str]:
+        """Upgrade V5 weapons whose Mega upgrade or 6th progressive weapon has been received."""
+        if (not self.options.ngplus_items or self.between_planets or self.is_reloading or self.vendor_type is not None
+            or self.game_state_value in (RAC3GAMESTATE.PLANET_CHANGE, RAC3GAMESTATE.WEAPON_UPGRADE)):
+            return set()
+
+        upgraded = set()
+        for weapon in MEGA_WEAPON_UPGRADES:
+            if self.get_weapon_level_cap(weapon, progressive) < 6:
+                continue
+            data = non_prog_weapon_data[weapon]
+            v5, v6 = UPGRADE_DICT[weapon][4:6]
+            if self._read8(data.LEVEL_ADDRESS) != v5:
+                continue
+
+            self._write32(data.XP_ADDRESS, 0)
+            self._write8(data.LEVEL_ADDRESS, v6)
+            ammo = RAC3_ITEM_DATA_TABLE[ITEM_NAME_FROM_ID[v6]].AMMO
+            if ammo:
+                self._write32(data.AMMO_ADDRESS, ammo)
+            self.weapon_levels[weapon] = 6
+            upgraded.add(weapon)
+        return upgraded
+
+    def sync_weapon_xp_thresholds(self, progressive_weapon_mode: int) -> None:
+        """Block weapon levels the player has not unlocked."""
+        if (self.planet not in PLANET_GADGETDEF_OFFSET or self.between_planets or self.is_reloading
+            or self.game_state_value == RAC3GAMESTATE.PLANET_CHANGE):
+            return
+
+        locked_threshold = 0x7FFFFFFF
+        thresholds: dict[int, tuple[int, bool]] = {}
+        for weapon_name in non_prog_weapon_data:
+            variants = UPGRADE_DICT[weapon_name]
+            unlocked_level = self.get_weapon_level_cap(weapon_name, bool(progressive_weapon_mode))
+
+            for index, next_variant in enumerate(variants[1:]):
+                # GadgetDef stores the threshold to leave the current weapon level in units of XP >> 5.
+                original = RAC3_ITEM_DATA_TABLE[ITEM_NAME_FROM_ID[next_variant]].XP_THRESHOLD >> 5
+                if original == 0:  # Maxed weapons have no XP-based upgrade.
+                    continue
+                address = RAC3GADGETDEF.get_property_address(
+                    self.planet, variants[index], RAC3GADGETDEF.CUMULATIVE_XP_THRESHOLD_OFFSET)
+                thresholds[address] = original, index + 2 > unlocked_level
+
+        current_values = self._read32_batch(list(thresholds))
+        for (address, (original, locked)), current in zip(thresholds.items(), current_values, strict=True):
+            before, after = (original, locked_threshold) if locked else (locked_threshold, original)
+            if current == before:
+                self._write32(address, after)
+
+    def weapon_exp_cycler(self) -> None:
         """
         Synchronize weapon experience and level with the player's item collection and vendor state.
 
@@ -2812,20 +3014,15 @@ class Rac3Interface(GameInterface):
         progressive_weapon_mode = self.options.progressive_weapons
         if self.options.weapon_level_locations and progressive_weapon_mode == 2:
             progressive_weapon_mode = 1  # Force manual levelling if weapon level locations are enabled
+        mega_upgrades = self.apply_mega_weapon_upgrades(bool(progressive_weapon_mode))
+        self.sync_weapon_xp_thresholds(progressive_weapon_mode)
 
         # Manual weapon levelling for progressive weapons
         if progressive_weapon_mode == 1:
             for weapon_name, weapon_data in non_prog_weapon_data.items():
-                target_level = self.UnlockItem[weapon_name]
+                target_level = self.get_weapon_level_cap(weapon_name, True)
                 if not target_level:
                     continue
-                if target_level > 5 and (not self.options.ngplus_items or weapon_name == RAC3ITEM.RY3N0):
-                    target_level = 5
-                if target_level > 8 and self.options.ngplus_items and weapon_name != RAC3ITEM.RY3N0:
-                    target_level = 8
-                # Todo: update the ryno special cases to handle any weapon
-                if weapon_name == RAC3ITEM.RY3N0 and target_level > self.ryno:
-                    target_level = self.ryno
                 prev_saved = min(self.weapon_levels.get(weapon_name, 1), target_level)
                 current_id = self._read8(weapon_data.LEVEL_ADDRESS)
                 if current_id not in ITEM_NAME_FROM_ID:
@@ -2863,19 +3060,19 @@ class Rac3Interface(GameInterface):
         # Automatic weapon levelling for progressive weapons
         elif progressive_weapon_mode == 2:
             for weapon_name in non_prog_weapon_data.keys():
-                target_level = self.UnlockItem[weapon_name]
-                if not target_level:
+                target_level = self.get_weapon_level_cap(weapon_name, True)
+                if not target_level or weapon_name in mega_upgrades:
                     continue
-                if target_level > 5 and (not self.options.ngplus_items or weapon_name == RAC3ITEM.RY3N0):
-                    target_level = 5
-                if target_level > 8 and self.options.ngplus_items and weapon_name != RAC3ITEM.RY3N0:
-                    target_level = 8
+                if target_level > 5 and self.weapon_levels.get(weapon_name, 1) < 6:
+                    current_id = self._read8(non_prog_weapon_data[weapon_name].LEVEL_ADDRESS)
+                    if current_id not in UPGRADE_DICT[weapon_name][5:]:
+                        target_level = 5  # Reach V5 before the Mega upgrade can take effect.
                 if self.vendor_type == RAC3VENDORTYPE.WEAPON:
-                    if self.read_weapon_vendor_slot_data(self.vendor_cursor_pos).item_id.value == RAC3_ITEM_DATA_TABLE[
-                        weapon_name].ID and not self.hovering_over_ammo():
-                        target_level = 1
-                if weapon_name == RAC3ITEM.RY3N0 and target_level > self.ryno:
-                    target_level = self.ryno
+                    if (self.read_weapon_vendor_slot_data(self.vendor_cursor_pos).item_id.value ==
+                        RAC3_ITEM_DATA_TABLE[weapon_name].ID and not self.hovering_over_ammo()
+                        and not self.hovering_over_mega()):
+                        self._write8(non_prog_weapon_data[weapon_name].LEVEL_ADDRESS, UPGRADE_DICT[weapon_name][0])
+                        continue  # Keep the tracked level for Mega eligibility while this slot uses the base name.
                 if weapon_name == RAC3ITEM.RY3N0 and self.weapon_levels.get(weapon_name, 1) > self.ryno:
                     self.weapon_levels[weapon_name] = self.ryno
                 # logger.debug(f"weapon: {weapon_name}, target: {target_level}")
@@ -2900,8 +3097,16 @@ class Rac3Interface(GameInterface):
                 current_id = self._read8(weapon_data.LEVEL_ADDRESS)
                 current_level = RAC3_ITEM_DATA_TABLE[ITEM_NAME_FROM_ID[current_id]].LEVEL
                 prev_saved = self.weapon_levels.get(weapon_name, 1)
-                if current_level > prev_saved:
-                    self.weapon_levels[weapon_name] = current_level
+                if weapon_name in MEGA_WEAPON_UPGRADES:
+                    cap = self.get_weapon_level_cap(weapon_name, False)
+                    prev_saved = min(prev_saved, cap)
+                    if current_level > cap:
+                        current_level = cap
+                        variant = UPGRADE_DICT[weapon_name][cap - 1]
+                        self._write8(weapon_data.LEVEL_ADDRESS, variant)
+                        threshold = RAC3_ITEM_DATA_TABLE[ITEM_NAME_FROM_ID[variant]].XP_THRESHOLD
+                        self._write32(weapon_data.XP_ADDRESS, threshold)
+                self.weapon_levels[weapon_name] = max(prev_saved, current_level)
                 if self.vendor_type == RAC3VENDORTYPE.WEAPON:
                     if self.read_weapon_vendor_slot_data(self.vendor_cursor_pos).item_id.value == RAC3_ITEM_DATA_TABLE[
                         weapon_name].ID and not self.hovering_over_ammo() and not self.hovering_over_mega():
@@ -2927,18 +3132,49 @@ class Rac3Interface(GameInterface):
                              UPGRADE_DICT[self.last_hovered_weapon][restore_level - 1])
                 self.last_hovered_weapon = ""
 
+    def weapon_balance_cycler(self) -> None:
+        """Apply the selected weapon balance changes to the current GadgetDef table."""
+        if (not self.options.weapon_balance or self.planet not in PLANET_GADGETDEF_OFFSET
+            or self.between_planets or self.is_reloading or self.player_type != RAC3PLAYERTYPE.RATCHET
+            or self.game_state_value == RAC3GAMESTATE.PLANET_CHANGE):
+            return
+
+        # Annihilator - 2x projectile speed
+        for weapon_level_id in UPGRADE_DICT[RAC3ITEM.ANNIHILATOR]:
+            weapon_level_name = ITEM_NAME_FROM_ID[weapon_level_id]
+            gadget_def = RAC3_GADGETDEF_DATA_TABLE[weapon_level_name]
+            address = RAC3GADGETDEF.get_property_address(
+                self.planet, weapon_level_id, RAC3GADGETDEF.PROJECTILE_SPEED_OFFSET)
+            self._write_float(address, gadget_def.PROJECTILE_SPEED * 2.0)
+
+        # N60 Storm - 2x damage
+        for weapon_level_id in UPGRADE_DICT[RAC3ITEM.N60_STORM]:
+            weapon_level_name = ITEM_NAME_FROM_ID[weapon_level_id]
+            gadget_def = RAC3_GADGETDEF_DATA_TABLE[weapon_level_name]
+            address = RAC3GADGETDEF.get_property_address(
+                self.planet, weapon_level_id, RAC3GADGETDEF.DAMAGE_OFFSET)
+            self._write_float(address, gadget_def.DAMAGE * 2.0)
+
+        # RY3N0 V5 - 5x damage
+        ryno_v5_id = UPGRADE_DICT[RAC3ITEM.RY3N0][4]
+        ryno_v5_name = ITEM_NAME_FROM_ID[ryno_v5_id]
+        ryno_gadget_def = RAC3_GADGETDEF_DATA_TABLE[ryno_v5_name]
+        address = RAC3GADGETDEF.get_property_address(
+            self.planet, ryno_v5_id, RAC3GADGETDEF.DAMAGE_OFFSET)
+        self._write_float(address, ryno_gadget_def.DAMAGE * 5.0)
+
+    def equipment_slot_is_valid(self, item_id: int) -> bool:
+        """Check whether an equipment slot can keep its current item ID."""
+        return item_id in [0, 1] or bool(self.UnlockItem.get(ITEM_NAME_FROM_ID.get(item_id, "")))
+
     def verify_quick_select_and_last_used(self):
-        """Check each slot in quick select and held item history, reset if that item has not been collected yet."""
-        _slots = [RAC3STATUS.LAST_USED_0, RAC3STATUS.LAST_USED_1, RAC3STATUS.LAST_USED_2, RAC3STATUS.EQUIPPED]
-        for slot in QUICK_SELECT_LIST:
-            _slots.append(RAC3_STATUS_DATA_TABLE[slot].SLOT_ADDRESS)
-        for addr in _slots:
-            idx = self._read8(addr)
-            if idx > 1:
-                name = ITEM_NAME_FROM_ID[idx]
-                if not self.UnlockItem[name]:
-                    # Not unlocked, but set
-                    self._write8(addr, 0)
+        """Clear Quick Select and held-item slots that contain unavailable items."""
+        for address in (RAC3STATUS.LAST_USED_0, RAC3STATUS.LAST_USED_1, RAC3STATUS.LAST_USED_2, RAC3STATUS.EQUIPPED):
+            if not self.equipment_slot_is_valid(self._read8(address)):
+                self._write8(address, 0)
+        for address, item_id in zip(QUICK_SELECT_ADDRESSES, self.read_quick_select()):
+            if not self.equipment_slot_is_valid(item_id):
+                self._write32(address, 0)
 
     def clank_cycler(self):
         """Handle Clank removal and replace a locked Thruster-Pack with Heli-Pack"""
@@ -2989,6 +3225,13 @@ class Rac3Interface(GameInterface):
                 and self.bolt_and_xp_multiplier_value != self.options.bolt_and_xp_multiplier):
                 self.bolt_and_xp_multiplier_value = self.options.bolt_and_xp_multiplier
 
+    def diminishing_returns_cycler(self):
+        """Keep enabled revisit reward tables at 100%."""
+        if self.options.remove_bolt_diminishing_returns:
+            self._write_bytes(RAC3STATUS.BOLT_REVISIT_PERCENTAGES, b"\x64" * 8)
+        if self.options.remove_xp_diminishing_returns:
+            self._write_bytes(RAC3STATUS.XP_REVISIT_PERCENTAGES, b"\x64" * 8)
+
     def challenge_mode_cycler(self):
         """Update challenge mode related values based on settings"""
         if self.options.ngplus_start:
@@ -3015,15 +3258,82 @@ class Rac3Interface(GameInterface):
             if not self.UnlockItem[name] and name in item_to_status:
                 self._write8(item_to_status[name], 0)
 
+    def nation_challenge_cycler(self) -> None:
+        """Allow the challenges supplied by the received Nation Infobots, in any order."""
+        if (self.planet != RAC3REGION.ANNIHILATION_NATION or self.between_planets or self.is_reloading
+            or self.game_state_value == RAC3GAMESTATE.PLANET_CHANGE):
+            return
+        patch = NATION_MENU_PATCHES.get(self.current_game)
+        if patch is None:
+            return
+        allowed = 0
+        if self.UnlockItem[RAC3ITEM.ANNIHILATION_NATION_1]:
+            allowed |= NATION_1_CHALLENGE_MASK
+        if self.UnlockItem[RAC3ITEM.ANNIHILATION_NATION_2]:
+            allowed |= NATION_2_CHALLENGE_MASK
+        patches = patch.instruction_patches()
+        mask_address = RAC3INSTRUCTION.NATION_ALLOWED_CHALLENGES
+        current_mask, *words = self._read32_batch([mask_address, *patches], should_convert=False)
+        if current_mask != allowed:
+            self._write32(mask_address, allowed, should_convert=False)
+        pending = []
+        for (address, (original, patched)), current in zip(patches.items(), words):
+            if current == original:
+                pending.append((address, patched))
+            elif current != patched:
+                return
+        if not pending:
+            return
+
+        code = patch.code_cave()
+        if self._read_bytes(RAC3INSTRUCTION.NATION_BUILD_CHALLENGES, len(code), should_convert=False) != code:
+            self._write_bytes(RAC3INSTRUCTION.NATION_BUILD_CHALLENGES, code, should_convert=False)
+            return  # Publish the hooks after the code cave writes have been flushed.
+        for address, patched in pending:
+            self._write32(address, patched, should_convert=False)
+
+    def ranger_mission_cycler(self) -> bool:
+        """Show named Ranger missions and allow selecting them on first play and replay."""
+        patch = RANGER_MISSION_PATCHES.get(self.planet)
+        if (patch is None or self.between_planets or self.is_reloading
+            or self.game_state_value in (RAC3GAMESTATE.PAUSED, RAC3GAMESTATE.PLANET_CHANGE)):
+            return False  # Keep the row numbering stable while a mission menu is open.
+        availability = patch.availability_address(self.current_game)
+        if availability is None:
+            return False
+
+        address = availability + RANGER_AVAILABILITY_BRANCH_OFFSET
+        replay = availability + RANGER_REPLAY_CALL_OFFSET
+        branch, delay, call, replay_delay = self._read32_batch(
+            [address, address + 4, replay, replay + 4], should_convert=False,
+        )
+        show_hook = 0x08000000 | (patch.code_address >> 2)
+        replay_hook = 0x0C000000 | ((patch.code_address + RANGER_REPLAY_HOOK_OFFSET) >> 2)
+        original_call = 0x0C000000 | ((availability + RANGER_REPLAY_PREREQUISITE_OFFSET) >> 2)
+        if (delay != RANGER_AVAILABILITY_DELAY_SLOT or replay_delay != RANGER_REPLAY_DELAY_SLOT
+            or branch not in (RANGER_AVAILABILITY_BRANCH, show_hook) or call not in (original_call, replay_hook)):
+            return False
+        if branch == show_hook and call == replay_hook:
+            return False
+
+        code = patch.code_cave(availability)
+        if self._read_bytes(patch.code_address, len(code), should_convert=False) != code:
+            self._write_bytes(patch.code_address, code, should_convert=False)
+        else:
+            if branch != show_hook:
+                self._write32(address, show_hook, should_convert=False)
+            if call != replay_hook:
+                self._write32(replay, replay_hook, should_convert=False)
+        return True
+
     def patch_cycler(self):
         """Apply runtime instruction patches based on current planet."""
         planet_patches = self.get_planet_patch_instructions()
         if not planet_patches:
             return
 
-        if self.planet == RAC3REGION.ANNIHILATION_NATION:
-            # One HP challenge patches for Ratchet to prevent automatically losing One Hit Wonder type challenges.
-            # Sadly doesn't fix Flee Flawlessly skill point.
+        if self.planet in (RAC3REGION.FLORANA, RAC3REGION.ANNIHILATION_NATION):
+            # Apply the no-damage skill point and arena health patches during the Ratchet 1 HP challenge.
             character = self.player_type
             if character == RAC3PLAYERTYPE.TYHRRANOID:
                 character = RAC3PLAYERTYPE.RATCHET
@@ -3214,11 +3524,6 @@ class Rac3Interface(GameInterface):
                         self.force_respawn()
 
                     self._write_bits(check)
-        # if self.options.speedups.get(RAC3SPEEDUPS.MISSIONS, False):
-        #     for check, region in RANGER_TO_REGION.items():
-        #         if self.planet in region:
-        #             if region == RAC3REGION.ARIDIA:
-        #                 pass
 
     def hacker_cycler(self):
         """Finds hacker puzzle doors on current planet and marks all hacker puzzles complete if hacker is unlocked."""
@@ -3595,6 +3900,8 @@ class Rac3Interface(GameInterface):
                 case CHECKTYPE.INT:
                     save[data.ADDRESS] = (data.TYPE, self._read32(data.ADDRESS))
 
+        save.update({address: (CHECKTYPE.INT, item_id)
+                     for address, item_id in zip(QUICK_SELECT_ADDRESSES, self.read_quick_select())})
         return save
 
     #######################
@@ -3665,7 +3972,7 @@ class Rac3Interface(GameInterface):
             f"Current Action Type: {ACTION_TYPE_NAMES.get(self.action_type, 'Unknown')} ("
             f"{hex(self.action_type).upper()})")
         logger.info(f"Current Available Weapon Vendor Items: {self.weapon_vendor_items}")
-        logger.info(f"Current Available Omega Weapon Items: {self.omega_weapon_vendors_items}")
+        logger.info(f"Current Available Mega Weapon Items: {self.mega_weapon_vendor_items}")
         logger.info(f"Current Available Armor Vendor Items: {self.armor_vendor_items}")
         if self.cycle_times:
             cycle_min = min(self.cycle_times)
@@ -3728,7 +4035,6 @@ class Rac3Interface(GameInterface):
         completed_requirements = "\n\nThe following requirements are already completed:"
         collected_sewer = self.crystals_current + self.crystals_traded
         collected_tbolts = self.titanium_bolt_count()
-        completed_planets = len(self.visited_planets)
         completion_locations = get_completion_location_names(
             (LOCATION_FROM_AP_CODE[code] for code in server_locations), bool(self.options.lock_cc)
         )
@@ -3755,6 +4061,7 @@ class Rac3Interface(GameInterface):
             else:
                 completed_requirements += "\n- Skillpoints requirement completed!"
         if self.options.goal_planets:
+            completed_planets = self.completed_planet_count()
             if self.options.goal_planets > completed_planets:
                 goal_conditions += f"\n- Planets completed ({completed_planets}/{self.options.goal_planets})"
             else:

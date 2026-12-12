@@ -1,341 +1,185 @@
-import math
-import re
-from enum import IntEnum
-from typing import List, Dict, Optional
-from BaseClasses import ItemClassification
-from BaseClasses import MultiWorld, Item
-from worlds.AutoWorld import World
+from typing import Optional
 
-
-class MonsterSanctuaryItemCategory(IntEnum):
-    KEYITEM = 0
-    CRAFTINGMATERIAL = 1
-    CONSUMABLE = 2
-    FOOD = 3
-    CATALYST = 4
-    WEAPON = 5
-    ACCESSORY = 6
-    CURRENCY = 7
-    EGG = 8
-    COSTUME = 9
-    RANK = 10,
-    ABILITY = 11,
-
-
-class ItemData:
-    id: int
-    name: str
-    classification: ItemClassification
-    category: MonsterSanctuaryItemCategory
-    tier: Optional[int]
-    unique: bool
-    groups: List[str]
-    count: int = 1  # how many of this item should be added to the game
-    illegal_locations: List[str]
-
-    def __init__(self, item_id, name, classification, category, unique=False, groups=None):
-        self.id = item_id
-        self.name = name
-        self.classification = classification
-        self.category = category
-        self.unique = unique
-        self.illegal_locations = []
-
-        if groups is not None:
-            self.groups = groups
-        else:
-            self.groups = []
-
-    # def __str__(self):
-    #     return self.name
+from BaseClasses import Item, ItemClassification
 
 
 class MonsterSanctuaryItem(Item):
     game: str = "Monster Sanctuary"
-    quantity: int = 1
-
-    def __init__(self, player: int, id: int, name: str, classification: ItemClassification):
-        super(MonsterSanctuaryItem, self).__init__(name, classification, id, player)
-
-    # def __str__(self):
-    #     return self.name
 
 
-# This holds all the item data that is parsed from items.json file
-item_data: Dict[str, ItemData] = {}
-item_drop_probabilities: List[MonsterSanctuaryItemCategory] = []
+class ItemDef:
+    def __init__(self, id: Optional[int], name: str, classification: ItemClassification, count: int = 1):
+        self.id = id
+        self.name = name
+        self.classification = classification
+        self.count = count
 
-# Explore item lists for easy referencing
-explore_ability_types = [
-    "Spectral Flame",
-    "Slime Treats",
-    "Insect Pheromones",
-    "Monster Treat",
-    "Repair Kit",
-    "Ancient Encyclopedia",
-    "Training Dummy",
-    "Spellbook",
-    "Goblin Charm",
-    "Fishing Lure",
-    "Dragon Orb",
-    "Power Suit",
-    "Spirit Charm",
-    "Green Thumb",
-    "Bird Seed"
+
+item_table: list[ItemDef] = [
+    ItemDef(69000, "100 G", ItemClassification.filler, count=1),
+    ItemDef(69001, "150 G", ItemClassification.filler, count=1),
+    ItemDef(69002, "250 G", ItemClassification.filler, count=1),
+    ItemDef(69003, "400 G", ItemClassification.filler, count=1),
+    ItemDef(69004, "500 G", ItemClassification.filler, count=1),
+    ItemDef(69005, "1000 G", ItemClassification.filler, count=1),
+    ItemDef(69006, "1500 G", ItemClassification.filler, count=1),
+    ItemDef(69007, "2000 G", ItemClassification.filler, count=1),
+    ItemDef(69008, "2500 G", ItemClassification.filler, count=1),
+    ItemDef(69009, "3000 G", ItemClassification.filler, count=1),
+    ItemDef(69010, "4000 G", ItemClassification.filler, count=1),
+    ItemDef(69011, "5000 G", ItemClassification.filler, count=1),
+    ItemDef(69012, "Almond", ItemClassification.filler, count=1),
+    ItemDef(69013, "Banana", ItemClassification.filler, count=1),
+    ItemDef(69014, "Blue Gem", ItemClassification.filler, count=1),
+    ItemDef(69015, "Bronze", ItemClassification.filler, count=1),
+    ItemDef(69016, "Carrot", ItemClassification.filler, count=1),
+    ItemDef(69017, "Clear Stone", ItemClassification.filler, count=1),
+    ItemDef(69018, "Cocoon", ItemClassification.filler, count=1),
+    ItemDef(69019, "Cookie Mushroom", ItemClassification.filler, count=1),
+    ItemDef(69020, "Copper", ItemClassification.filler, count=1),
+    ItemDef(69021, "Corn", ItemClassification.filler, count=1),
+    ItemDef(69022, "Cotton", ItemClassification.filler, count=1),
+    ItemDef(69023, "Craft Box", ItemClassification.filler, count=1),
+    ItemDef(69024, "Crimson Gem", ItemClassification.filler, count=1),
+    ItemDef(69025, "Crystal Chard", ItemClassification.filler, count=1),
+    ItemDef(69026, "Crystal Shard", ItemClassification.filler, count=1),
+    ItemDef(69027, "Emerald", ItemClassification.filler, count=1),
+    ItemDef(69028, "Gold", ItemClassification.filler, count=1),
+    ItemDef(69029, "Grapes", ItemClassification.filler, count=1),
+    ItemDef(69030, "Green Gem", ItemClassification.filler, count=1),
+    ItemDef(69031, "Grey Pearl", ItemClassification.filler, count=1),
+    ItemDef(69032, "Hazelnut", ItemClassification.filler, count=1),
+    ItemDef(69033, "Hide", ItemClassification.filler, count=1),
+    ItemDef(69034, "Iron", ItemClassification.filler, count=1),
+    ItemDef(69035, "Leather", ItemClassification.filler, count=1),
+    ItemDef(69036, "Linen", ItemClassification.filler, count=1),
+    ItemDef(69037, "Mango", ItemClassification.filler, count=1),
+    ItemDef(69038, "Orange", ItemClassification.filler, count=1),
+    ItemDef(69039, "Peanut", ItemClassification.filler, count=1),
+    ItemDef(69040, "Pear", ItemClassification.filler, count=1),
+    ItemDef(69041, "Raw Hide", ItemClassification.progression, count=1),  # Clothesmaker trade
+    ItemDef(69042, "Red Gem", ItemClassification.filler, count=1),
+    ItemDef(69043, "Ruby", ItemClassification.filler, count=1),
+    ItemDef(69044, "Sapphire", ItemClassification.filler, count=1),
+    ItemDef(69045, "Shift Stone", ItemClassification.filler, count=1),
+    ItemDef(69046, "Silk", ItemClassification.filler, count=1),
+    ItemDef(69047, "Silver", ItemClassification.filler, count=1),
+    ItemDef(69048, "Steel", ItemClassification.filler, count=1),
+    ItemDef(69049, "Strawberry", ItemClassification.filler, count=1),
+    ItemDef(69050, "Switch Stone", ItemClassification.filler, count=1),
+    ItemDef(69051, "Verdant Gem", ItemClassification.filler, count=1),
+    ItemDef(69052, "Volcanic Ash", ItemClassification.filler, count=1),
+    ItemDef(69053, "Walnut", ItemClassification.filler, count=1),
+    ItemDef(69054, "Wool", ItemClassification.filler, count=1),
+    ItemDef(69055, "Big Potion", ItemClassification.useful, count=1),
+    ItemDef(69056, "Combo Potion", ItemClassification.useful, count=1),
+    ItemDef(69057, "Mass Antidote", ItemClassification.useful, count=1),
+    ItemDef(69058, "Mass Potion", ItemClassification.useful, count=1),
+    ItemDef(69059, "Mega Potion", ItemClassification.useful, count=1),
+    ItemDef(69060, "Phoenix Serum", ItemClassification.useful, count=1),
+    ItemDef(69061, "Phoenix Tear", ItemClassification.useful, count=1),
+    ItemDef(69062, "Potion", ItemClassification.useful, count=1),
+    ItemDef(69063, "Skill Potion", ItemClassification.useful, count=1),
+    ItemDef(69064, "Skill Resetter", ItemClassification.useful, count=1),
+    ItemDef(69065, "Smoke Bomb", ItemClassification.useful, count=1),
+    ItemDef(69066, "Bandana", ItemClassification.useful, count=1),
+    ItemDef(69067, "Belt", ItemClassification.useful, count=1),
+    ItemDef(69068, "Bracelet", ItemClassification.useful, count=1),
+    ItemDef(69069, "Bracer", ItemClassification.useful, count=1),
+    ItemDef(69070, "Cape", ItemClassification.useful, count=1),
+    ItemDef(69071, "Cestus", ItemClassification.useful, count=1),
+    ItemDef(69072, "Claws", ItemClassification.useful, count=1),
+    ItemDef(69073, "Coat", ItemClassification.useful, count=1),
+    ItemDef(69074, "Crit Ring", ItemClassification.useful, count=1),
+    ItemDef(69075, "Diadem", ItemClassification.useful, count=1),
+    ItemDef(69076, "Fang", ItemClassification.useful, count=1),
+    ItemDef(69077, "Feather", ItemClassification.useful, count=1),
+    ItemDef(69078, "Gauntlet", ItemClassification.useful, count=1),
+    ItemDef(69079, "Helmet", ItemClassification.useful, count=1),
+    ItemDef(69080, "Hood", ItemClassification.useful, count=1),
+    ItemDef(69081, "Impact Ring", ItemClassification.useful, count=1),
+    ItemDef(69082, "Katar", ItemClassification.useful, count=1),
+    ItemDef(69083, "Kunai", ItemClassification.useful, count=1),
+    ItemDef(69084, "Large Shield", ItemClassification.useful, count=1),
+    ItemDef(69085, "Mana Ring", ItemClassification.useful, count=1),
+    ItemDef(69086, "Morning Star", ItemClassification.useful, count=1),
+    ItemDef(69087, "Needle", ItemClassification.useful, count=1),
+    ItemDef(69088, "Orb", ItemClassification.useful, count=1),
+    ItemDef(69089, "Ribbon", ItemClassification.useful, count=1),
+    ItemDef(69090, "Scroll", ItemClassification.useful, count=1),
+    ItemDef(69091, "Shell", ItemClassification.useful, count=1),
+    ItemDef(69092, "Shuriken", ItemClassification.useful, count=1),
+    ItemDef(69093, "Staff", ItemClassification.useful, count=1),
+    ItemDef(69094, "Sustain Ring", ItemClassification.useful, count=1),
+    ItemDef(69095, "Tome", ItemClassification.useful, count=1),
+    ItemDef(69096, "Vital Ring", ItemClassification.useful, count=1),
+    ItemDef(69097, "Wizard Hat", ItemClassification.useful, count=1),
+    ItemDef(69098, "Buckler", ItemClassification.useful, count=1),
+    ItemDef(69099, "Dungeon Explorer", ItemClassification.useful, count=1),
+    ItemDef(69100, "Fan", ItemClassification.useful, count=1),
+    ItemDef(69101, "Flute", ItemClassification.useful, count=1),
+    ItemDef(69102, "Harp", ItemClassification.useful, count=1),
+    ItemDef(69103, "Hexing Rod", ItemClassification.useful, count=1),
+    ItemDef(69104, "Katana", ItemClassification.useful, count=1),
+    ItemDef(69105, "Key of Power", ItemClassification.progression, count=1),
+    ItemDef(69106, "Lightning Sphere", ItemClassification.useful, count=1),
+    ItemDef(69107, "Mage Flask", ItemClassification.useful, count=1),
+    ItemDef(69108, "Memorial Ring", ItemClassification.progression, count=1),  # Old Man by the Sea
+    ItemDef(69109, "Moon Sword", ItemClassification.useful, count=1),
+    ItemDef(69110, "Ocarina", ItemClassification.useful, count=1),
+    ItemDef(69111, "Old World Tycoon", ItemClassification.useful, count=1),
+    ItemDef(69112, "Omni Ring", ItemClassification.useful, count=1),
+    ItemDef(69113, "Pandora's Box", ItemClassification.useful, count=1),
+    ItemDef(69114, "Purifying Mace", ItemClassification.useful, count=1),
+    ItemDef(69115, "Restoring Wand", ItemClassification.useful, count=1),
+    ItemDef(69116, "Scepter", ItemClassification.useful, count=1),
+    ItemDef(69117, "Scythe", ItemClassification.useful, count=1),
+    ItemDef(69118, "Summoned Sword", ItemClassification.useful, count=1),
+    ItemDef(69119, "Torch", ItemClassification.useful, count=1),
+    ItemDef(69120, "Warhorn", ItemClassification.useful, count=1),
+    ItemDef(69121, "Warrior Flask", ItemClassification.useful, count=1),
+    ItemDef(69122, "Ancestral Medal", ItemClassification.useful, count=1),
+    ItemDef(69123, "Blood Vessel", ItemClassification.useful, count=1),
+    ItemDef(69124, "Infinity Flame", ItemClassification.useful, count=1),
+    ItemDef(69125, "Silver Feather", ItemClassification.useful, count=1),
+    ItemDef(69126, "Celestial Feather", ItemClassification.progression, count=3),  # the Wanderer wants 3
+    ItemDef(69127, "Runestone Shard", ItemClassification.progression, count=1),
+    ItemDef(69128, "Sun Stone", ItemClassification.useful, count=1),
+    ItemDef(69129, "Double Jump Boots", ItemClassification.progression, count=1),
+    ItemDef(69130, "Ancient Woods Key", ItemClassification.progression, count=3),
+    ItemDef(69131, "Blue Caves Key", ItemClassification.progression, count=3),
+    ItemDef(69132, "Magma Chamber Key", ItemClassification.progression, count=2),
+    ItemDef(69133, "Mystical Workshop Key", ItemClassification.progression, count=3),
+    ItemDef(69134, "Stronghold Dungeon Key", ItemClassification.progression, count=2),
+    ItemDef(69135, "Underworld Key", ItemClassification.progression, count=1),
+    ItemDef(69136, "Reward Box lvl 1", ItemClassification.useful, count=1),
+    ItemDef(69137, "Reward Box lvl 2", ItemClassification.useful, count=1),
+    ItemDef(69138, "Reward Box lvl 3", ItemClassification.useful, count=1),
+    ItemDef(69139, "Reward Box lvl 4", ItemClassification.useful, count=1),
+    ItemDef(69140, "Sanctuary Token", ItemClassification.progression, count=6),
+    ItemDef(69141, "Azure Gem", ItemClassification.filler, count=1),
+    ItemDef(69142, "Level Badge", ItemClassification.filler, count=1),
+    ItemDef(69143, "Lucky Clover", ItemClassification.useful, count=1),
+    ItemDef(69144, "Medallion", ItemClassification.progression, count=1),
+    ItemDef(69145, "Rare Seashell", ItemClassification.progression, count=5),  # the Fisherman wants 5
+    ItemDef(69146, "Raspberry", ItemClassification.filler, count=1),
+    ItemDef(69147, "Slime Skin", ItemClassification.useful, count=1),
+    ItemDef(69148, "Monster Bell", ItemClassification.filler, count=1),
+    ItemDef(69149, "Dragon Lord", ItemClassification.useful, count=1),
+    ItemDef(69150, "Mountain Path Key", ItemClassification.progression, count=1),
+    ItemDef(69151, "Warm Underwear", ItemClassification.progression, count=1),
+    ItemDef(69152, "Blob Key", ItemClassification.progression, count=1),
+    ItemDef(69153, "Bard Egg", ItemClassification.progression, count=1),
+    # Eggs NPCs used to give: their gifts are locations now, so the eggs are items.
+    ItemDef(69154, "Shockhopper Egg", ItemClassification.progression, count=1),
+    ItemDef(69155, "Skorch Egg", ItemClassification.progression, count=1),
+    ItemDef(69156, "Koi Egg", ItemClassification.progression, count=1),
+    ItemDef(69157, "Mozzie", ItemClassification.progression, count=1),  # Legendary Keeper Room rewards
 ]
-explore_ability_progression = [
-    ("Progressive Mobility", 5),
-    ("Progressive Terrain", 3),
-    ("Progressive Mount", 3),
-    ("Progressive Walls", 3),
-    ("Progressive Boulders", 3),
-    ("Progressive Fire Orbs", 2),
-    ("Progressive Water Orbs", 2),
-    ("Progressive Lightning Orbs", 2),
-    ("Progressive Earth Orbs", 3),
-    ("Progressive Ice Orbs", 2),
-    ("Progressive Light", 2),
-    ("Progressive Shroud", 2),
-]
-explore_ability_combo = [
-    ("Combo Flight", 2),
-    ("Combo Swimming", 2),
-    ("Combo Walls", 3),
-    ("Combo Boulders", 2),
-    ("Combo Mount", 1),
-    ("Combo Light", 1),
-    ("Combo Orbs", 3),
-    ("Combo Shroud", 2),
-    ("Combo Magic", 2),
-]
 
-
-def can_item_be_placed(world: World, item: Item, location: str) -> bool:
-    area_name = location.split(' - ')[0]
-
-    # If this item is an area key and keys must be local, then we check to see if
-    # the item name starts with the area name (ignoring spaces)
-    # This overrides the 'no progression in X' settings
-    if item.player == world.player and is_item_in_group(item.name, "Area Key") and world.options.local_area_keys:
-        return item.name.startswith(area_name)
-
-    if area_name == "Underworld" and world.options.no_progression_in_underworld:
-        if item.classification & ItemClassification.progression:
-            return False
-
-    if area_name == "Forgotten World" and world.options.no_progression_in_forgotten_world:
-        if item.classification & ItemClassification.progression:
-            return False
-
-    # For any item that's not a monster sanctuary item, it can go here
-    if item.player != world.player:
-        return True
-
-    data = get_item_by_name(item.name)
-
-    # If the item is an egg with an improved movement ability
-    # And the settings are to limit placement of those abilities
-    # Then we make sure the item can't be placed in the first half of the game
-    if is_item_in_group(item.name, "Improved Flying", "Lofty Mount", "Improved Swimming", "Dual Mobility")\
-            and world.options.improved_mobility_limit:
-        return area_name not in ["Menu", "Mountain Path", "Blue Cave", "Keepers Stronghold", "Keepers Tower",
-                            "Stronghold Dungeon", "Snowy Peaks", "Sun Palace", "Ancient Woods"]
-
-    # Go through every illegal location for this item and if the location name starts
-    # with an illegal location, then return false
-    for illegal_location in data.illegal_locations:
-        if location.startswith(illegal_location):
-            return False
-
-    return True
-
-
-def build_item_groups() -> Dict:
-    item_groups = {}
-    for item, data in item_data.items():
-        for group in data.groups:
-            item_groups[group] = item_groups.get(group, []) + [item]
-
-    return item_groups
-
-
-def is_item_in_group(item: str, *groups: str) -> bool:
-    """Checks to see fi the item is in any of the given groups"""
-    # If there's on groups to check, then we return true
-    if len(groups) == 0:
-        return True
-    return not set(item_data[item].groups).isdisjoint(groups)
-
-
-def get_item_by_name(item: str) -> Optional[ItemData]:
-    if item in item_data:
-        return item_data[item]
-    return None
-
-
-def get_item_type(item_name: str) -> Optional[MonsterSanctuaryItemCategory]:
-    item = item_data.get(item_name)
-    if item is None:
-        return None
-
-    return item.category
-
-
-def get_items_in_group(group: str, include_plus_items: bool = False) -> List[ItemData]:
-    return [item for name, item in item_data.items()
-            if group in item.groups
-            and (include_plus_items or "+" not in name)]
-
-
-def is_item_type(item_name: str, *item_types: MonsterSanctuaryItemCategory) -> bool:
-    # For any item not in the item data dictionary, return false
-    # This solves the problem with items from other worlds not having a type
-    if item_data.get(item_name) is None:
-        return False
-    return get_item_type(item_name) in item_types
-
-
-def build_item_probability_table(probabilities: Dict[MonsterSanctuaryItemCategory, int]) -> None:
-    # If the weights don't sum to 100, then we multiply them all by 10 so that the
-    # sum is much higher. This solves the issue where at low totals we can't accurately
-    # calculate a single percentage for the costumes section
-    if sum(probabilities.values()) < 100:
-        probabilities = {key: probabilities[key] * 10 for key in probabilities}
-
-    # Costumes are always forced to a 1% drop rate. Maybe a setting to disable this later
-    # but for now it's just a flat 1% chance.
-    probabilities[MonsterSanctuaryItemCategory.COSTUME] = math.ceil(sum(probabilities.values()) * 0.01)
-
-    item_drop_probabilities.clear()
-    for item_type in probabilities:
-        for i in range(probabilities[item_type]):
-            item_drop_probabilities.append(item_type)
-
-
-def get_random_item_name(world: World,
-                         itempool: List[MonsterSanctuaryItem],
-                         group_include: Optional[List[str]] = None,
-                         group_exclude: Optional[List[str]] = None) -> Optional[str]:
-    """Gets a random item name from the master item list with the following restrictions:
-    Unique items already in the item pool will not be added a second time
-    Items with groups that intersect with group_exclude will not be added
-    Only items whose groups intersect with group_include will be selected from"""
-    if group_include is None:
-        group_include = []
-    if group_exclude is None:
-        group_exclude = []
-
-    # We should never return multiple items, those require special randomization
-    # that happens down below
-    if "Multiple" not in group_exclude:
-        group_exclude.append("Multiple")
-
-    item_type = world.random.choice(item_drop_probabilities)
-    item_pool_names = {item.name for item in itempool}
-
-    item_name: str
-    valid_items = [item_name for item_name, item in item_data.items()
-                   if (not item.unique or not item_name in item_pool_names)
-                   and item.category == item_type
-                   and "+" not in item_name  # Filter out any equipment with a higher level. We handle this below
-                   and is_item_in_group(item_name, *group_include)
-                   and not is_item_in_group(item_name, *group_exclude)]
-
-    if len(valid_items) == 0:
-        return None
-
-    base_item_name = world.random.choice(valid_items)
-    base_item = item_data.get(base_item_name)
-
-    # weapons and accessories can gen at a higher tier, so we determine that here
-    if (item_type == MonsterSanctuaryItemCategory.WEAPON
-            or item_type == MonsterSanctuaryItemCategory.ACCESSORY):
-        return roll_random_equipment_level(world, base_item)
-
-    return roll_random_item_quantity(world, base_item)
-
-
-def roll_random_equipment_level(world: World, base_item: ItemData) -> str:
-    # If the options say to automatically level equipment, then we never modify the equipment here
-    if world.options.automatically_scale_equipment.value != "disabled":
-        return base_item.name
-
-    """Randomly rolls to determine an equipment's level (+0, +1, +2, +3, +4, or +5)"""
-    name_append = None
-    roll = world.random.randint(1, 100)
-
-    if roll > 95:
-        name_append = "+5"
-    elif roll > 85:
-        name_append = "+4"
-    elif roll > 70:
-        name_append = "+3"
-    elif roll > 50:
-        name_append = "+2"
-    elif roll > 25:
-        name_append = "+1"
-
-    if name_append is not None:
-        new_item_name = f"{base_item.name}{name_append}"
-        if new_item_name is not None and item_data.get(new_item_name) is not None:
-            base_item = item_data[new_item_name]
-
-    return base_item.name
-
-
-def roll_random_item_quantity(world: World, base_item: ItemData) -> str:
-    name_prepend = None
-    roll = world.random.randint(1, 10)
-
-    if "Up to 2" in base_item.groups:
-        if roll >= 5:
-            name_prepend = "2x"
-    elif "Up to 3" in base_item.groups:
-        if roll >= 8:
-            name_prepend = "3x"
-        elif roll >= 5:
-            name_prepend = "2x"
-    elif "Up to 4" in base_item.groups:
-        if roll >= 10:
-            name_prepend = "4x"
-        elif roll >= 8:
-            name_prepend = "2x"
-        elif roll >= 5:
-            name_prepend = "2x"
-
-    if name_prepend is not None:
-        new_item_name = f"{name_prepend} {base_item.name}"
-        if new_item_name is not None and item_data.get(new_item_name) is not None:
-            base_item = item_data[new_item_name]
-
-    return base_item.name
-
-
-def get_explore_ability_items(explore_ability_option: int) -> List[ItemData]:
-    # For options 1, 2, and 3, we simply return a flat list of items
-    if explore_ability_option in [1, 2, 3]:
-        return [data for name, data in item_data.items()
-                if data.category == MonsterSanctuaryItemCategory.ABILITY and
-                ((explore_ability_option == 1 and name in explore_ability_types) or
-                (explore_ability_option == 2 and "Ability - " in name) or
-                (explore_ability_option == 3 and "Ability - " not in name and name not in explore_ability_types)) and
-                "Progressive" not in name and
-                "Combo" not in name]
-
-    # Progression type
-    elif explore_ability_option == 4:
-        items = []
-        for item in explore_ability_progression:
-            for i in range(item[1]):
-                items.append(item_data[item[0]])
-        return items
-
-    # Combo type
-    elif explore_ability_option == 5:
-        items = []
-        for item in explore_ability_combo:
-            for i in range(item[1]):
-                items.append(item_data[item[0]])
-        return items
-
-    return []
+item_name_to_id = {item.name: item.id for item in item_table}
+item_name_groups = {
+    "filler": [item.name for item in item_table if item.classification == ItemClassification.filler],
+    "useful": [item.name for item in item_table if item.classification == ItemClassification.useful],
+    "progression": [item.name for item in item_table if item.classification == ItemClassification.progression]
+}

@@ -1,6 +1,12 @@
 from worlds._bizhawk.context import BizHawkClientContext, BizHawkClientCommandProcessor
 from ..ut_helper import TrackerGameContext, universal_tracker_loaded
-from .. import PokemonSnapGenericCommandProcessor
+from ..command_processor import PokemonSnapGenericCommandProcessor
+
+
+try:
+    from Utils import instance_name as apname
+except ImportError:
+    apname = "Archipelago"
 
 class BizHawkTrackerCommandProcessor(BizHawkClientCommandProcessor, PokemonSnapGenericCommandProcessor):
     pass
@@ -17,7 +23,7 @@ if universal_tracker_loaded:
 
         def make_gui(self):
             ui = super().make_gui()
-            ui.base_title = "Archipelago BizHawk Client"
+            ui.base_title = f"{apname} BizHawk Client"
             return ui
 
     ContextClass = BizHawkTrackerClientContext

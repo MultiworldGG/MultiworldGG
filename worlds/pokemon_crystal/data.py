@@ -6,7 +6,7 @@ from enum import Enum, StrEnum, IntEnum, auto
 from typing import Any
 from re import sub
 
-import orjson
+import meteorjson
 import yaml
 
 from BaseClasses import ItemClassification
@@ -1070,7 +1070,7 @@ def _read_package_file(path: str) -> str:
 
 
 def load_json_data(data_name: str) -> dict[str, Any]:
-    return orjson.loads(_read_package_file("data/" + data_name))
+    return meteorjson.loads(_read_package_file("data/" + data_name))
 
 
 def load_yaml_data(data_name: str) -> dict[str, Any]:
@@ -1078,7 +1078,7 @@ def load_yaml_data(data_name: str) -> dict[str, Any]:
 
 
 def load_manifest() -> dict[str, Any]:
-    return orjson.loads(_read_package_file("archipelago.json"))
+    return meteorjson.loads(_read_package_file("archipelago.json"))
 
 
 def _parse_encounters(encounter_list: list) -> Sequence[EncounterMon]:

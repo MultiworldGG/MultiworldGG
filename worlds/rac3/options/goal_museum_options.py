@@ -11,6 +11,7 @@ class GoalMuseum(Toggle):
     Off:  Insomniac Museum Teleporter is not required to goal
     On:   Insomniac Museum Teleporter is required to goal
     ---------------------------------------------------------------------------------------
-    WARNING: This requires ALL TROPHIES, effectively a 100% completion of the game
+    WARNING: This requires ALL TROPHIES, effectively a 100% completion of the game.
+    Enables ngplus_items if disabled so the Omega Arsenal trophy can be obtained.
     """
     display_name = RAC3OPTION.GOAL_MUSEUM

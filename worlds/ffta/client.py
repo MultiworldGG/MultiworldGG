@@ -3,6 +3,8 @@ import time
 import logging
 import sys
 import struct
+import asyncio
+import Utils
 
 from .options import FinalMission, JobUnlockReq
 
@@ -11,23 +13,18 @@ import worlds._bizhawk as bizhawk
 from worlds._bizhawk.client import BizHawkClient
 from .items import JobUnlockDict
 from .locations import (MissionGroups, DispatchMissionGroups, bitflags)
-from worlds.LauncherComponents import SuffixIdentifier, components
-from .fftautils import xorshift32
+
 
 if TYPE_CHECKING:
     from worlds._bizhawk.context import BizHawkClientContext
 else:
     BizHawkClientContext = object
 
-for component in components:
-    if component.script_name == "BizHawkClient":
-        component.file_identifier = SuffixIdentifier(*(*component.file_identifier.suffixes, ".apffta"))
-        break
-
 
 class FFTAClient(BizHawkClient):
     game = "Final Fantasy Tactics Advance"
     system = "GBA"
+    patch_suffix = ".apffta"
     local_checked_locations: Set[int]
     local_set_events: Dict[str, bool]
     path_items: List[int]

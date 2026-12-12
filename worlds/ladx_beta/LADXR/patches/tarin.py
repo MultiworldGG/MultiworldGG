@@ -13,7 +13,7 @@ def updateTarin(rom):
     """), ASM("""
         ld   a, $A3 ; %10100011
         ld   [$DDF8], a ; wMWCommand
-        xor  a
+        ld   a, $FF
         ld   [$DDFA], a ; wMWMultipurposeA
     """), fill_nop=True)
 

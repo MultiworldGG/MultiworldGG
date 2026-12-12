@@ -64,6 +64,8 @@ class LocationTracker:
             '0x1F5': 0x06,
             '0x301-0': 0x10,
             '0x301-1': 0x10,
+            '0x2E9-0': 0x20,
+            '0x2E9-1': 0x40,
         }
 
         addressOverrides = {
@@ -80,7 +82,7 @@ class LocationTracker:
             '0x1F5': 0xDB7D,
             '0x301-0': 0xDDE1,
             '0x301-1': 0xDDE1,
-            '0x223': 0xDA2E,
+            #'0x223': 0xDA2E, d7 heart container, override conditionally
             '0x169': 0xD97C,
             '0x2A7': 0xD800 + 0x2A1
         }
@@ -176,6 +178,11 @@ class LocationTracker:
         if new_checks:
             cb(new_checks)
         return True
+
+    def updateForBossMapping(self, boss_mapping):
+        # if d7 boss is vanilla, do address override
+        if boss_mapping[6] == 6:
+            self.meta_to_check['0x223'].address = 0xD800 + 0x22E
 
 
 class MagpieBridge:

@@ -107,7 +107,7 @@ Some poses have a [HARD] or [RNG] tag (or both). This means that `include_hard_p
 | Psyduck | 800 | It jumped. | [RNG] Snap Psyduck jumping out of the water while it's leaning backwards. |
 | Psyduck | 1000 | It's about to fall. | [HARD] Snap Psyduck right after hitting it with Pokémon Food or a Pester Ball. |
 | Psyduck | 1000 | Nice jump. | [RNG] Snap Psyduck jumping out of the water with its arms in the air. |
-| Psyduck | 1000 | Quite unique! | Snap Psyduck as it's sinking after being hit with Pokémon Food or a Pester Ball. |
+| Psyduck | 1000 | Quite unique! | [HARD] Snap Psyduck as it's sinking after being hit with Pokémon Food or a Pester Ball. |
 | Psyduck | 1200 | Oh! What a jump! | [RNG & HARD] Snap _sparkling_ Psyduck jumping out of the water. |
 | Porygon | 1000 | Hmm... It looks happy. | Snap the brown-camouflaged Porygon eating. |
 | Porygon | 1000 | Hmm... It looks jolly. | Snap the green-camouflaged Porygon eating. |
@@ -136,7 +136,7 @@ Some poses have a [HARD] or [RNG] tag (or both). This means that `include_hard_p
 
 | Pokémon | Points | Oak's comment | How to capture |
 |---|---|---|---|
-| Squirtle | 150 | I only see its shell. | Snap Squirtle in the water. |
+| Squirtle | 150 | I only see its shell. | [HARD] Snap Squirtle in the water. |
 | Squirtle | 500 | It's about to withdraw. | Snap Squirtle in its shell at the end of the course. |
 | Squirtle | 800 | You've thrown a PESTER BALL. | Snap Squirtle after knocking it out with a Pester Ball. |
 | Squirtle | 900 | It's about to come out. | Snap Squirtle coming out of its shell. |

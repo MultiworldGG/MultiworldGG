@@ -1,5 +1,10 @@
 # Funi Raccoon Game
 
+## Where is the options page?
+
+The [player options page for this game](../player-options) contains all the options you
+need to configure and export a config file.
+
 ## What is this game?
 
 Funi Raccoon Game is a silly 3D collectathon about a Raccoon stealing things and causing havoc around the world.
@@ -22,7 +27,3 @@ F2: Display current progress towards set goals
 F3: Change if item popups in the middle of the screen should appear/disappear
 F4: Filter out messages to only be relevant to yourself, rather than all messages
 F6: Change if MultiworldGG text client messages should show in the bottom left at alls
-
-## Where is the options page?
-
-The options yaml can be made via the Options Creator in the MultiworldGG launcher. It requires MultiworldGG v0.7.200 to run.

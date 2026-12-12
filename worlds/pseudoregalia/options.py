@@ -1,8 +1,9 @@
 from dataclasses import dataclass
-from Options import Toggle, Choice, DefaultOnToggle, PerGameCommonOptions
-from .constants.difficulties import NORMAL, HARD, EXPERT, LUNATIC
-from .constants.versions import MAP_PATCH, FULL_GOLD
-from .constants.player_starts import PlayerStarts
+
+from Options import Choice, DefaultOnToggle, PerGameCommonOptions, Toggle
+
+from .constants.difficulties import EXPERT, HARD, LUNATIC, NORMAL
+from .logic import player_start_enum, pseudoregalia_data
 
 
 class LogicLevel(Choice):
@@ -25,31 +26,22 @@ class LogicLevel(Choice):
 
 class ObscureLogic(Toggle):
     """
-    Enables logic for obscure knowledge and creative pathing that isn't difficult to execute but may not be obvious or commonly known.
+    Enables logic for obscure knowledge and creative pathing that isn't difficult to execute
+    but may not be obvious or commonly known.
     This option is forced on if logic level is set to Expert or Lunatic.
     """
     display_name = "Obscure Logic"
 
 
-class SpawnPoint(Choice):
-    """
-    Determines where you will spawn into the game when creating a new file.
-    
-    Some spawns have special behaviors if they are selected or randomly chosen which can affect starting inventory and
-    logic. Refer to the game page or the readme in the github repo for more information.
-    """
-    display_name = "Spawn Point"
-    option_castle_main = PlayerStarts.CastleWestSave.value
-    option_castle_gazebo = PlayerStarts.CastleGazeboSave.value
-    option_dungeon_mirror = PlayerStarts.DungeonMirror.value
-    option_library = PlayerStarts.LibraryMainSave.value
-    option_underbelly_south = PlayerStarts.UnderbellySouthSave.value
-    option_underbelly_big_room = PlayerStarts.UnderbellyCentralSave.value
-    option_bailey_main = PlayerStarts.BaileySave.value
-    option_keep_main = PlayerStarts.KeepCentralSave.value
-    option_keep_north = PlayerStarts.KeepNorthSave.value
-    option_theatre_main = PlayerStarts.TheatreSave.value
-    default = PlayerStarts.CastleWestSave.value
+SpawnPoint = type("SpawnPoint", (Choice,), {
+    "__module__": __name__,
+    "display_name": "Spawn Point",
+    "__doc__": "Determines where you will spawn into the game when creating a new file.\n\n"
+               "Some spawns have special behaviors if they are selected or randomly chosen which can affect starting "
+               "inventory and\nlogic. Refer to the game page or the readme in the github repo for more information.",
+    **{f"option_{data.name}": player_start_enum[data.player_start] for data in pseudoregalia_data.spawn_points},
+    "default": next(player_start_enum[data.player_start] for data in pseudoregalia_data.spawn_points if data.default),
+})
 
 
 class SafeSmallKeys(DefaultOnToggle):
@@ -91,18 +83,17 @@ class SplitClingGem(Toggle):
     display_name = "Split Cling Gem"
 
 
-class GameVersion(Choice):
+class UltraCap(Choice):
     """
-    The version of Pseudoregalia you will use when playing the game. Different versions have different logic, locations, and items.
-    After you connect, the game will warn you if the version you are playing doesn't match this option.
+    Determines how the ultra height cap behaves. This only matters for Expert+ logic.
 
-    map_patch: The latest version of the game. Includes time trials and new outfits.
-    full_gold: Previous version, accessible using the "fullgoldjump" beta code in Steam.
+    Vanilla: Ultras have the lower blue cap unless Solar Wind has been obtained and is active.
+    Full Gold: Ultras always have the higher gold cap.
     """
-    display_name = "Game Version"
-    option_map_patch = MAP_PATCH
-    option_full_gold = FULL_GOLD
-    default = MAP_PATCH
+    display_name = "Ultra Cap"
+    option_vanilla = 0
+    option_full_gold = 1
+    default = 0
 
 
 class StartWithBreaker(Toggle):
@@ -115,8 +106,6 @@ class StartWithBreaker(Toggle):
 class StartWithMap(Toggle):
     """
     Places the map item (Memento) in the starting inventory.
-
-    If Full Gold version is selected, this option has no effect.
     """
     display_name = "Start With Map"
 
@@ -125,8 +114,6 @@ class RandomizeTimeTrials(Toggle):
     """
     Opens the time trials for randomization and puts the outfits in the item pool.
     If turned off, the time trials will not have items and the outfits are placed in the starting inventory.
-
-    If Full Gold version is selected, this option has no effect.
     """
     display_name = "Randomize Time Trials"
 
@@ -134,7 +121,7 @@ class RandomizeTimeTrials(Toggle):
 class RandomizeGoats(Toggle):
     """
     Adds goatlings as locations. Talk to the goatling to get the item.
-    This option adds 19 locations on map patch and 17 locations on full gold.
+    This option adds 19 locations.
     For each location added, an essentially useless filler item is also added to the item pool.
     """
     display_name = "Randomize Goats"
@@ -177,10 +164,10 @@ class MajorKeyHints(DefaultOnToggle):
 
 @dataclass
 class PseudoregaliaOptions(PerGameCommonOptions):
-    game_version: GameVersion
     logic_level: LogicLevel
     obscure_logic: ObscureLogic
     spawn_point: SpawnPoint
+    ultra_cap: UltraCap
     progressive_breaker: ProgressiveBreaker
     progressive_slide: ProgressiveSlide
     split_sun_greaves: SplitSunGreaves
@@ -193,4 +180,3 @@ class PseudoregaliaOptions(PerGameCommonOptions):
     randomize_books: RandomizeBooks
     randomize_notes: RandomizeNotes
     major_key_hints: MajorKeyHints
-

@@ -4,7 +4,7 @@ This also includes marrying automatically extracted data with manually
 defined data (like location names or usable Pokémon species), some cleanup
 and sorting, and Warp methods.
 """
-import orjson
+import meteorjson
 import pkgutil
 from collections import defaultdict
 from dataclasses import dataclass
@@ -834,11 +834,11 @@ ALL_SPECIES: List[Tuple[str, str, int]] = [
 
 
 def load_json_data(data_name: str) -> List[Any] | Dict[str, Any]:
-    return orjson.loads(pkgutil.get_data(__name__, "data/" + data_name).decode("utf-8-sig"))
+    return meteorjson.loads(pkgutil.get_data(__name__, "data/" + data_name).decode("utf-8-sig"))
 
 
 def load_manifest_data() -> List[Any] | Dict[str, Any]:
-    return orjson.loads(pkgutil.get_data(__name__, "archipelago.json").decode("utf-8-sig"))
+    return meteorjson.loads(pkgutil.get_data(__name__, "archipelago.json").decode("utf-8-sig"))
 
 
 def init() -> None:

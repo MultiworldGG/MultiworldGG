@@ -4,11 +4,7 @@ from BaseClasses import ItemClassification
 from ..Locations import LinksAwakeningLocation
 
 
-overworld_hint_text_ids = [
-    # Overworld owl statues
-    0x1B6, 0x1B7, 0x1B8, 0x1B9, 0x1BA, 0x1BB, 0x1BC, 0x1BD, 0x1BE, 0x22D,
-
-    # Hint books
+hint_book_text_ids = [
     0x267,  # color dungeon
     0x201,  # Pre open: 0x200
     0x203,  # Pre open: 0x202
@@ -16,6 +12,19 @@ overworld_hint_text_ids = [
     0x207,  # Pre open: 0x206
     0x209,  # Pre open: 0x208
     0x20B,  # Pre open: 0x20A
+]
+
+overworld_hint_text_ids = [
+    0x1B6,
+    0x1B7,
+    0x1B8,
+    0x1B9,
+    0x1BA,
+    0x1BB,
+    0x1BC,
+    0x1BD,
+    0x1BE,
+    0x22D,
 ]
 
 dungeon_hint_text_ids = [
@@ -109,9 +118,11 @@ def generate_hint_texts(world) -> dict[str, dict[str, str]]:
             "player": item.location.player,
         }
     text_ids = []
-    if world.ladxr_settings.overworld != 'dungeondive' and world.ladxr_settings.owlstatues not in ('none', 'overworld'):
+    if world.ladxr_settings.overworld != 'dungeondive':
+        text_ids += hint_book_text_ids
+    if world.ladxr_settings.owlstatues not in ('overworld', 'both'):
         text_ids += overworld_hint_text_ids
-    if world.ladxr_settings.owlstatues not in ('none', 'dungeons'):
+    if world.ladxr_settings.owlstatues not in ('dungeons', 'both'):
         for n in range(1, 10):
             if n not in world.ladxr_world_setup.condensed_dungeons:
                 text_ids += dungeon_hint_text_ids[n%9]

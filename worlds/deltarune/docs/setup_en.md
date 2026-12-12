@@ -6,15 +6,18 @@
   - If you want to use a Steam depot instead of a Steam install, use (`download_depot 1671210 1671212 2054633419585385858`)
 - MultiworldGG from the [MultiworldGG Releases Page](https://github.com/MultiworldGG/MultiworldGG/releases)
   - Require minimum 0.7.200
-- If you want to use AP: DELTARUNE APWorld from the [Releases Page](https://github.com/theemeraldsword85/DELTARUNEAP/releases)
+- Archipelago users only: DELTARUNE APWorld from the [Releases Page](https://github.com/theemeraldsword85/DELTARUNEAP/releases)
 - DELTARUNE Archipelago mod from [GameBanana Page](https://gamebanana.com/mods/699556) or [Releases Page](https://github.com/Tenebrosful/DeltaruneAP-mod/releases)
   
 ## HIGHLY Recommended Software
 
-- Only needed with AP: Universal Tracker APWorld from the [UT Releases Page](https://github.com/FarisTheAncient/Archipelago/releases)
+- Archipelago users only: Universal Tracker APWorld from the [UT Releases Page](https://github.com/FarisTheAncient/Archipelago/releases)
 - [Archipelago Visual Tracker for DELTARUNE](https://github.com/SylvieSpark/Deltarune-AVT-Tracker) made by SylvieSpark and hotelPneumario (Sadly this only supports up to Chapter 5's Garden as of right now.)
 
-See the [game information page](/games/DELTARUNE/info/en) for game-specific questions.
+# PLEASE PLEASE PLEASE READ THE Q&A
+
+> [!IMPORTANT]
+> READ THE [Q&A](https://github.com/theemeraldsword85/DELTARUNEAP/blob/main/worlds/deltarune/docs/en_DELTARUNE.md) PLEASE I'M BEGGING YOU READ THE [Q&A](https://github.com/theemeraldsword85/DELTARUNEAP/blob/main/worlds/deltarune/docs/en_DELTARUNE.md)!!! DO IT!!! PLEASE IT WILL MAKE THINGS MAKE SENSE!!!!!!!!
 
 ## Create your YAML
 
@@ -38,11 +41,11 @@ Download the mod from [GameBanana](https://gamebanana.com/mods/699556) with eith
 
 ### OR Patching the game with the MultiworldGG DELTARUNE Client
 
-1. If you use Archipelago, download the APWorld and place it in `custom_worlds`, or double-click it to install. MultiworldGG already includes it.
+1. MultiworldGG includes DELTARUNE. If you use Archipelago, download the APWorld and double-click it to install.
 
 <img width="670" height="222" alt="image" src="https://github.com/user-attachments/assets/b2686ca9-68d3-4f78-806a-7d1fcf1f887d" />
 
-2. Download the bsdiff files from the [Mod Releases Page](https://github.com/Tenebrosful/DeltaruneAP-mod/releases), since this method needs the bsdiff archive.
+2. Download the bsdiff files from the [Mod Releases Page](https://github.com/Tenebrosful/DeltaruneAP-mod/releases), **NOT Gamebanana**.
 
 > [!IMPORTANT]
 > Make sure the .zip says "bsdiff" at the end. If you see "xdelta" or "csx", it will not work.
@@ -57,13 +60,11 @@ Download the mod from [GameBanana](https://gamebanana.com/mods/699556) with eith
 
 <img width="631" height="69" alt="image" src="https://github.com/user-attachments/assets/4117efbb-1259-4b6a-81e1-c0cfa8f350a5" />
 
-4. Move the `DELTARUNE_PATCH` folder to the root of MultiworldGG folder.
+4. Move the `DELTARUNE_PATCH` folder to the MultiworldGG folder.
 
-<img width="693" height="680" alt="DELTARUNE_PATCH folder" src="https://github.com/user-attachments/assets/e41b1fb9-2ddf-4de4-96fa-77066625e58c" />
+If you don't know where that is, you can find your MultiworldGG folder by clicking `Browse Files` in the MultiworldGG Launcher.
 
-If you don't know where that is, find your MultiworldGG folder by clicking `Browse Files` in the MultiworldGG Launcher.
-
-<img width="795" height="287" alt="Browse Files in the MultiworldGG Launcher" src="https://github.com/user-attachments/assets/fda6c8de-be13-4066-8be0-b0fc64b99fcc" />
+<img width="693" height="680" alt="image" src="https://github.com/user-attachments/assets/e41b1fb9-2ddf-4de4-96fa-77066625e58c" />
 
 5. **Restart the MultiworldGG Launcher** (Or start the launcher if it's not open yet)
 
@@ -108,6 +109,11 @@ You'll know you patched the game correctly if you get this screen.
 
 <img width="638" height="493.5" alt="image" src="https://github.com/user-attachments/assets/93b00107-9e57-483c-8edc-e831ee761fb6" />
 
+## By the way...
+
+> [!NOTE]
+> Have you read the [Q&A](https://github.com/theemeraldsword85/DELTARUNEAP/blob/main/worlds/deltarune/docs/en_DELTARUNE.md)? I've heard it's really cool!
+
 ## Hosting
 
 If you are the host, once you have all of the players YAML, use the Generator provided by the MultiworldGG Launcher.
@@ -123,13 +129,13 @@ Open your patched DELTARUNE version and choose `Change connection info` to input
 You can also copy/paste `host:port` directly into the host slot.
 
 > [!IMPORTANT]
-> If you are using Linux, use the proxy described below to connect to your room.
+> On Linux, follow the proxy instructions below. The proxy also works if you have trouble connecting in-game on other platforms.
 
 <img width="639" height="494" alt="image" src="https://github.com/user-attachments/assets/2f06bf7c-f3e5-44df-9acc-17e9b4a8b1c1" />
 
 If you want to change the preview items color, it's configurable by switching menu with left/right arrow key.
 
-Not required, but you can also open the DELTARUNE Client in the MultiworldGG Launcher to use Text commands. You can also use Universal Tracker features through the bundled Universal Tracker.
+Not required, but you can also open the DELTARUNE Client in the MultiworldGG Launcher to use Text commands. You can also use the Universal Tracker bundled with MultiworldGG.
 
 ### Proxy
 
@@ -139,7 +145,7 @@ Linux users require the usage of the proxy, though **it can be used by anyone wh
 
 ### How to Find Save Data (Not required)
 
-If you just want to clear save data, open up the DELTARUNE Client on the MultiworldGG Launcher and type the command `/delete_saves`. On Linux, use the paths below to locate the saves manually.
+To clear save data, open the DELTARUNE Client from the MultiworldGG Launcher and enter `/delete_saves`. On Linux, use the paths below to locate the saves manually.
 
 > [!NOTE]
 > You don't have to clear save data each time you play. Each time you join a new Multiworld, you will be given a fresh save folder, with all other saves also intact. You only really need to delete save files if you're worried about space.
@@ -147,10 +153,10 @@ If you just want to clear save data, open up the DELTARUNE Client on the Multiwo
 **Windows** Press `Win + R` to open the Run window. Type in `%LOCALAPPDATA%` to go to your local app data folder, and find the folder named `DELTARUNEAP`. Alternatively, go to `C:\Users\[username]\AppData\Local\DELTARUNEAP`.
 
 **Linux, On Steam (via Proton)**: This assumes the game is in a Steam Library folder.  Right-click DELTARUNE, go to `Manage -> Browse Local Files`. Go up the directories to the `steamapps` folder, open `compatdata/1671210` (1671210 is the "magic number" for
-DELTARUNE in Steam). Save data from here is at `/pfx/drive_c/users/steamuser/AppData/Local/DELTARUNEAP`.
+DELTARUNE in Steam). Save data from here is at `/pfx/drive_c/users/steamuser/AppData/Local/DELTARUNE`.
 
 **Linux, Through WINE directly**: This depends on the prefix used. If it is default, then the save data is located at
-`/home/USERNAME/.wine/drive_c/users/USERNAME/AppData/Local/DELTARUNEAP`.
+`/home/USERNAME/.wine/drive_c/users/USERNAME/AppData/Local/DELTARUNE`.
 
 You will potentially see a lot of folders with random numbers (Or you may only see one or two). These are formatted like `[Multiworld Seed]_[Team Number]_[Slot Number]`. If you, reasonably, have no idea what your multiworld seed is, look for the date you probably initially joined the Multiworld at.
 

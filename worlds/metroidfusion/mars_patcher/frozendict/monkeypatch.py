@@ -71,16 +71,16 @@ def patchOrUnpatchOrjson(*, patch, warn = True):  # pragma: no cover
     from importlib import import_module
     self = import_module(__name__)
     # noinspection PyUnresolvedReferences
-    import orjson
+    import meteorjson
     
     if self._oldOrjsonDumps is None:
         if not patch:
             raise ValueError(
-                "Old orjson encoder is None " + 
-                "(maybe you already unpatched orjson?)"
+                "Old meteorjson encoder is None " + 
+                "(maybe you already unpatched meteorjson?)"
             )
         
-        oldOrjsonDumps = orjson.dumps
+        oldOrjsonDumps = meteorjson.dumps
     else:
         oldOrjsonDumps = self._oldOrjsonDumps
     
@@ -100,8 +100,8 @@ def patchOrUnpatchOrjson(*, patch, warn = True):  # pragma: no cover
         newOldOrjsonDumps = None
     
     self._oldOrjsonDumps = newOldOrjsonDumps
-    orjson.dumps = defaultOrjsonDumps
-    orjson.orjson.dumps = defaultOrjsonDumps
+    meteorjson.dumps = defaultOrjsonDumps
+    meteorjson.meteorjson.dumps = defaultOrjsonDumps
 
 
 def patchOrUnpatchMutableMappingSubclasshook(
@@ -174,7 +174,7 @@ def patchOrUnpatchAll(*, patch, warn = True, raise_orjson = False):
     patchOrUnpatchJson(patch = patch, warn = warn)
 
     try:
-        import orjson
+        import meteorjson
     except ImportError:  # pragma: no cover
         if raise_orjson:
             raise

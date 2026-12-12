@@ -1,4 +1,4 @@
-import orjson
+import meteorjson
 from typing import Any, Dict, List, Optional, Tuple, Iterable
 
 from .data import NATIONAL_ID_TO_SPECIES_ID, PokemonSource, data
@@ -232,11 +232,11 @@ def pokemon_data_to_json(pokemon_data: Iterable[int]) -> str:
     if held_item != 0:
         json_object["item"] = data.items[held_item].modern_id
 
-    return orjson.dumps(json_object).decode("utf-8")
+    return meteorjson.dumps(json_object).decode("utf-8")
 
 
 def json_to_pokemon_data(json_str: str) -> bytearray:
-    pokemon_json: Dict[str, Any] = orjson.loads(json_str)
+    pokemon_json: Dict[str, Any] = meteorjson.loads(json_str)
 
     # Default values to cover for optional or accidentally missed fields
     default_pokemon = {

@@ -1,5 +1,5 @@
 import functools
-import orjson
+import meteorjson
 import re
 import os
 import sys
@@ -81,7 +81,7 @@ def extract_mod_data_to_json() -> list[dict[str, list[tuple[str,int,int]]]]:
                     if not mod_data_content or isinstance(mod_data_content, dict):
                         continue
 
-                    parsed = orjson.loads(mod_data_content)
+                    parsed = meteorjson.loads(mod_data_content)
                     mod_json_schema.validate(parsed)
                     all_mod_data.append(parsed)
         except Exception as e:
@@ -97,10 +97,10 @@ def get_player_specific_ids(player_name: str, mod_data: str, remap: dict[int, di
         return {}, set(), {}
 
     try:
-        parsed = orjson.loads(mod_data)
+        parsed = meteorjson.loads(mod_data)
         mod_json_schema.validate(parsed)
         player_specific = {song[1]: song[0] for pack, songs in parsed.items() for song in songs}
-    except (SchemaError, orjson.JSONDecodeError, UnicodeDecodeError, Exception) as e:
+    except (SchemaError, meteorjson.JSONDecodeError, UnicodeDecodeError, Exception) as e:
         raise OptionError(f"Failed to extract player-specific mod data for {player_name} ({type(e).__name__})\n{e}")
 
     conflicts = remap.keys() & player_specific.keys()

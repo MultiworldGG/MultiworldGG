@@ -278,6 +278,22 @@ _CHARACTERS = {
     b'<arrowR>': b'\xF3',
 }
 
+def randomOrdinal(min: int, max: int, rnd) -> str:
+	n = randomNumber(min, max, rnd)
+	match n[-1]:
+		case "1":
+			ordinal = "st"
+		case "2":
+			ordinal = "nd"
+		case "3":
+			ordinal = "rd"
+		case _:
+			ordinal = "th"
+	return "{}{}".format(n, ordinal)
+
+def randomNumber(min: int, max: int, rnd) -> str:
+	return str(rnd.randrange(min, max))
+
 def setReplacementName(key: str, value: str) -> None:
     _NAMES[key] = value
 

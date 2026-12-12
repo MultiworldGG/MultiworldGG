@@ -3,7 +3,7 @@
 ## Required Software
 
 - The PC version of [Dark Souls II](https://store.steampowered.com/app/236430/DARK_SOULS_II/) or [Dark Souls II: Scholar of the First Sin](https://store.steampowered.com/app/335300/DARK_SOULS_II_Scholar_of_the_First_Sin/)
-- [Dark Souls II Archipelago Mod](https://github.com/WildBunnie/DarkSoulsII-Archipelago/releases)
+- [Dark Souls II Archipelago Mod](https://github.com/WildBunnie/DarkSoulsII-Archipelago/releases/latest)
 
 ## Optional Software
 
@@ -12,7 +12,7 @@
 ## Setting Up
 
 On the mod’s release page, you will find three files:
-- One `.apworld` file (not needed with MultiworldGG)
+- One `.apworld` file, only for Archipelago users.
 - Two `.zip` files (one for each game version)
 
 ### Installing the Mod
@@ -47,7 +47,7 @@ On the mod’s release page, you will find three files:
 
 Enemy and boss randomization is not currently supported by the Archipelago mod.
 
-You may use external enemy randomizers, such as [this one](https://www.nexusmods.com/darksouls2/mods/1317), but installation is not trivial, as both mods modify the same game files. For updated instructions, please visit the Dark Souls II channel on the [official Archipelago Discord](https://discord.com/invite/8Z65BR2).
+You may use external enemy randomizers, such as [this one](https://www.nexusmods.com/darksouls2/mods/1317), but installation is not trivial, as both mods modify the same game files.
 
 ### Installing Other Mods
 
@@ -66,3 +66,4 @@ To add another DLL mod:
 This can happen for many different reasons, but below are some common causes:
 
 - Make sure you are on the latest Steam version of the game, no other versions are supported
+- ...

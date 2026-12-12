@@ -70,10 +70,7 @@ forward in the meantime.
 
 ## How can I contribute to the project?
 
-- **As a player**: The best way to contribute to the project as a player is to report every issue you encounter with the
-  most details possible. These submissions should be sent to the `[PS2] Ratchet and Clank 3: Up Your Arsenal` channel on
-  the Archipelago discord. When you encounter an issue, make sure to use the `/rac3_info` command in your Ratchet and
-  Clank 3 client and send the result of that command into the discord channel as well.
+- **As a player**: Include the output of the `/rac3_info` client command and the steps to reproduce the issue in your report.
 - **As a developer**: If you wish to contribute to the implementation itself then fork this repository on GitHub, make a
   new branch based of the `staging` branch of the project and make your changes there. Then open a pull request
   targeting `staging` with a detailed description of your changes. If the changes made in the pull request are

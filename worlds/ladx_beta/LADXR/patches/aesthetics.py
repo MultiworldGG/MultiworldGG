@@ -1,10 +1,11 @@
 from ..assembler import ASM
-from ..utils import formatText, setReplacementName
+from ..utils import formatText, setReplacementName, randomNumber, randomOrdinal
 from ..roomEditor import RoomEditor
 from .. import entityData
 import os
 import bsdiff4
 import pkgutil
+import re
 
 def imageTo2bpp(filename):
     import PIL.Image
@@ -178,12 +179,28 @@ def noText(rom):
             rom.texts[idx] = rom.texts[idx][-1:]
 
 
-def reduceMessageLengths(rom, rnd):
-    # Into text from Marin. Got to go fast, so less text. (This intro text is very long)
+def getMarinStartingText(rnd):
     lines = pkgutil.get_data(__name__, "marin.txt").splitlines(keepends=True)
     while lines and lines[-1].strip() == b'':
         lines.pop(-1)
-    rom.texts[0x01] = formatText(rnd.choice(lines).strip().decode("unicode_escape"), skip_names=True)
+
+    ap_lines = pkgutil.get_data(__name__, "marin_ap.txt").splitlines(keepends=True)
+    while ap_lines and ap_lines[-1].strip() == b'':
+        ap_lines.pop(-1)
+
+    lines.extend(ap_lines)
+
+    line = rnd.choice(lines).strip().decode("unicode_escape").replace("<marinLinesAmount>", str(len(lines)))
+    line = re.sub(r'<rnd(?:(-?\d+),)?(-?\d+)>',
+        lambda m: randomNumber(int(m.group(1)) if m.group(1) != None else 1, int(m.group(2))+1, rnd), line)
+    line = re.sub(r'<ord(?:(-?\d+),)?(-?\d+)>',
+        lambda m: randomOrdinal(int(m.group(1)) if m.group(1) != None else 1, int(m.group(2))+1, rnd), line)
+
+    return formatText(line)
+    
+def reduceMessageLengths(rom, rnd):
+    # Intro text from Marin. Got to go fast, so less text. (This intro text is very long)
+    rom.texts[0x01] = getMarinStartingText(rnd)
 
     # Reduce length of a bunch of common texts
     rom.texts[0xEA] = formatText("You've got a {GUARDIAN_ACORN}!")
@@ -440,13 +457,6 @@ noChange:
             rom.room_sprite_data_overworld[room_nr] = data
         else:
             rom.room_sprite_data_indoor[room_nr - 0x100] = data
-
-
-def add_ap_icons(rom):
-    # write over bingo board, same place upstream puts alttp hammer
-    ap_icons = bytearray(pkgutil.get_data(__name__, "apicon.bin"))
-    rom.banks[0x3F][0x2800+0x520:0x2800+0x520+0x20] = ap_icons
-
 
 def bin_to_rgb(word):
     red   = word & 0b11111

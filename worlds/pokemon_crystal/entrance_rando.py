@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-import orjson
+import meteorjson
 
 from BaseClasses import CollectionState, Entrance, Region
 from Options import OptionError
@@ -63,7 +63,7 @@ def _load_entrance_categories() -> tuple[frozenset[str], frozenset[str]]:
     """(bipartite categories, all categories) from data/entrance_types.json, side suffixes stripped.
     A bipartite category's Entrance side may only pair with its Exit side."""
     raw = pkgutil.get_data(__name__, "data/entrance_types.json")
-    mapping = orjson.loads(raw.decode("utf-8-sig"))
+    mapping = meteorjson.loads(raw.decode("utf-8-sig"))
     unique_categories = set(mapping.values())
     bipartite = {base_category(cat) for cat in unique_categories if ER_BIPARTITE_SUFFIX.search(cat)}
     regrouped_categories = {base_category(cat) for cat in unique_categories}

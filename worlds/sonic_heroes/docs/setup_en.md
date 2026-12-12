@@ -14,7 +14,7 @@ Once you've set up the Sonic Heroes application, go to the add mods page in Relo
 
 After a world is hosted, in Reloaded, enable the Mod and click Configure. A UI will open up and you can set a server, port, slot name and password (if required).
 
-Finally, launch the game through Reloaded and if the mod is enabled and the correct settings are set the Mod will connect to AP.
+Finally, launch the game through Reloaded and if the mod is enabled and the correct settings are set the mod will connect to your room.
 If you know you have the NoCD release, you can skip the following section.
 
 ### FOR CD RELEASE
@@ -33,6 +33,6 @@ Once you have the game booting, check the log that appears to ensure you're conn
 
 If you connect successfully, you should then create a save file. You'll have to manage your saves manually but you have 99 slots so it shouldn't be too hard.
 
-At the start of an AP session, either start a new save or delete an old one and start a new one in its slot. You can reselect this slot without any issues if you need to relaunch.
+At the start of a MultiworldGG session, either start a new save or delete an old one and start a new one in its slot. You can reselect this slot without any issues if you need to relaunch.
 
-The entire session is handled through the level select menu under `Challenge`. You will not be able to select any other options if connected to AP.
+The entire session is handled through the level select menu under `Challenge`. You will not be able to select any other options while connected to a room.

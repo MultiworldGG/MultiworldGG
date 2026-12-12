@@ -9,7 +9,6 @@ import binascii
 import logging
 from typing import TYPE_CHECKING
 from .Common import *
-from .Items import item_prefixes_to_skip_text_in_prefill
 from .LADXR import generator
 from .LADXR.main import get_parser
 

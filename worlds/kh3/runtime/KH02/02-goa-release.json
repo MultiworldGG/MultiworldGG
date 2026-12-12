@@ -1,0 +1,11 @@
+{
+  "repository": "ashandarei/02-GoA",
+  "release_tag": "2.0.3",
+  "asset": "main.dll",
+  "asset_protocol": 3,
+  "sha256": "aeb8ec45486ad1b64e73bfc1d0a0ae4f2f0cc75bacbc591c64f802b9db60409c",
+  "size": 2139648,
+  "source": "release",
+  "notices_size": 29278,
+  "notices_sha256": "f89bdf5b731fc9f263f0cbb5a35192dca98124cbe6f061785357922c1afed7c7"
+}

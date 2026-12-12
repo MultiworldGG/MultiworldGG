@@ -283,7 +283,7 @@ def create_regions(world: "DeltaruneWorld"):
             get_entrance_name(cyber_city, thornring, "Side B"),
             rule=have_noelle,
         )
-
+        
         # WEIRD ROUTE REGION CONNECTIONS
         # Moved after creating items because we don't know yet how many progressive item is the thornring
         # cyber_city.connect(mansion_lobby_weird_route, rule=can_snowgrave(world))

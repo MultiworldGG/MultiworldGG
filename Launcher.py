@@ -294,18 +294,40 @@ def can_check_for_updates() -> bool:
 
 
 def create_shortcut(button: Any, component: Component) -> None:
-    from pyshortcuts import make_shortcut
-    env = os.environ
-    if "APPIMAGE" in env:
-        script = env["ARGV0"]
-        wkdir = None # defaults to ~ on Linux
-    else:
-        script = sys.argv[0]
-        wkdir = Utils.local_path()
+    name = f"MultiworldGG {component.display_name}"
+    icon = local_path("data", "icon.ico")
+    if is_windows:
+        from pyshortcuts import fix_filename, get_desktop
+        from win32com.client import Dispatch
 
-    script = f"{script} \"{component.display_name}\""
-    make_shortcut(script, name=f"MultiworldGG {component.display_name}", icon=local_path("data", "icon.ico"),
-                  startmenu=False, terminal=False, working_dir=wkdir, noexe=Utils.is_frozen())
+        desktop = get_desktop()
+        os.makedirs(desktop, exist_ok=True)
+        name = fix_filename(os.path.splitext(name)[0]).removesuffix(".py")
+        shortcut = Dispatch("WScript.Shell").CreateShortcut(os.path.join(desktop, f"{name}.lnk"))
+
+        arguments = [] if is_frozen() else [os.path.abspath(sys.argv[0])]
+        arguments.append(component.display_name)
+        shortcut.TargetPath = sys.executable
+        shortcut.Arguments = subprocess.list2cmdline(arguments)
+        shortcut.WorkingDirectory = local_path()
+        shortcut.WindowStyle = 0
+        shortcut.Description = name
+        shortcut.IconLocation = f"{icon},0"
+        shortcut.Save()
+    else:
+        from pyshortcuts import make_shortcut
+
+        env = os.environ
+        if "APPIMAGE" in env:
+            script = env["ARGV0"]
+            wkdir = None  # defaults to ~ on Linux
+        else:
+            script = sys.argv[0]
+            wkdir = local_path()
+
+        script = f"{script} \"{component.display_name}\""
+        make_shortcut(script, name=name, icon=icon, startmenu=False, terminal=False, working_dir=wkdir,
+                      noexe=is_frozen())
     button.menu.dismiss()
 
 

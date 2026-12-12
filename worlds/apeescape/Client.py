@@ -2,7 +2,7 @@ import logging
 import pkgutil
 import random
 
-import orjson
+import meteorjson
 
 import Utils
 import time
@@ -358,7 +358,7 @@ class ApeEscapeClient(BizHawkClient):
     system = "PSX"
     patch_suffix = ".apae"
 
-    apworld_manifest = orjson.loads(pkgutil.get_data(__name__, "archipelago.json").decode("utf-8"))
+    apworld_manifest = meteorjson.loads(pkgutil.get_data(__name__, "archipelago.json").decode("utf-8"))
     client_version = apworld_manifest["world_version"]
     #client_version = "0.9.1"
 

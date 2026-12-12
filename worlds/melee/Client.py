@@ -15,7 +15,8 @@ from MultiServer import mark_raw
 
 from NetUtils import ClientStatus, color
 
-apname = Utils.instance_name if Utils.instance_name else "Archipelago"
+
+apname = getattr(Utils, "instance_name", None) or "Archipelago"
 
 CONNECTION_LOST_STATUS = "Dolphin connection was lost. Please restart your emulator and make sure SSBM is running."
 CONNECTION_FAILED_STATUS = "Unable to connect to Dolphin. Ensure Dolphin is running and SSBM is loaded."

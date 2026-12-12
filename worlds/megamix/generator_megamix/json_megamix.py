@@ -1,4 +1,4 @@
-import orjson
+import meteorjson
 from pathlib import Path
 import re
 
@@ -121,5 +121,5 @@ def shift_difficulty(current_diffs: int = 0, index: int = 0, level_float: float 
     return current_diffs
 
 def finalize_json(mod_song_collection: dict) -> str:
-    output = orjson.dumps(mod_song_collection).decode("utf-8") #, separators=(',', ':'))
+    output = meteorjson.dumps(mod_song_collection).decode("utf-8") #, separators=(',', ':'))
     return f"'{output}'" # Wrapped in ' for the YAML.

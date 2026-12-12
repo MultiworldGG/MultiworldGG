@@ -1,2 +1,2 @@
-orjson>=3.9.10
+meteorjson>=3.12,<4
 requests

@@ -1,7 +1,7 @@
 # ANIMAL WELL
 
 ## Where is the options page?
-Generate a template yaml by placing the apworld in your `custom_worlds` folder, then opening the MultiworldGG Launcher and clicking on Generate Template Options.
+Open the MultiworldGG Launcher and choose **Generate Template Options** to get a YAML template. If you use Archipelago, install the Animal Well APWorld first.
 When the game is on the website,
 the [player options page for this game](../player-options) contains all the options you need to configure and export a config file.
 
@@ -32,7 +32,7 @@ Universal Tracker is also an option, and will not run into any of its common iss
 Locations that may softlock you (such as the B. Wand chest) are included in logic. To escape these softlocks, you can either quit to menu and continue (the chest will appear closed, but you will have already sent the check, so it's fine), or you can use the Warp to Hub button in the pause menu.
 
 ## Does this game have item and location groups?
-Yes! To find what they are, type `/item_groups` or `/location_groups` into the ANIMAL WELL Client, or the Archipelago Text Client while connected to an ANIMAL WELL session.
+Yes! To find what they are, type `/item_groups` or `/location_groups` into the ANIMAL WELL Client, or the MultiworldGG Text Client while connected to an ANIMAL WELL session.
 
 ## What are the current known issues?
 The client rarely fails for no discernable reason when opening a chest. We do not know why yet. If it fails, please let us know in the discord and send us your log file (in your `MultiworldGG/logs` folder). We may ask you to troubleshoot a few things as well.

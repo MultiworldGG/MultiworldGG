@@ -1,4 +1,4 @@
-"""This module contains options for the in game multiplier."""
+"""Options for in-game bolt and XP rewards."""
 
 from Options import Choice
 from worlds.rac3.constants.options import RAC3OPTION

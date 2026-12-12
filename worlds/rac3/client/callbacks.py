@@ -15,6 +15,7 @@ from worlds.rac3.constants.data.vendorslot import (ITEM_TO_ARMOR_VENDOR_LOCATION
 from worlds.rac3.constants.input import RAC3INPUT
 from worlds.rac3.constants.items import RAC3ITEM
 from worlds.rac3.constants.locations.general import RAC3LOCATION
+from worlds.rac3.constants.locations.vendors import MEGA_WEAPON_VENDOR_LOCATIONS
 from worlds.rac3.constants.messages.box_theme import RAC3BOXTHEME
 from worlds.rac3.constants.messages.text_strings import RAC3TEXTFORMATSTRING
 from worlds.rac3.constants.moby_flag import HACKER_PUZZLE_TO_REGION
@@ -45,6 +46,7 @@ async def pcsx2_sync_task(ctx: "Context") -> None:
                        "and should not be used for normal play!\n")
     connection_retry_attempts: int = 0
     game_initialized = False
+    await sleep(0.25) # Let the client UI load before attempting to connect to the game
     while not ctx.exit_event.is_set():
         try:
             connected_to_server = ctx.server is not None and ctx.slot is not None and ctx.slot_data is not None
@@ -122,28 +124,28 @@ async def _handle_game_ready(ctx: "Context") -> None:
     # probably because of when the game loads stuff.
 
     if ctx.slot_data is not None and ctx.slot is not None:
-        # Check if exit to main menu
-        menu = ctx.main_menu
-        ctx.main_menu = ctx.game_interface.check_main_menu()
-
-        if ctx.main_menu:
+        if ctx.game_interface.check_main_menu():
+            ctx.main_menu = True
             ctx.save_file_identity = None
-            if menu:
-                ctx.game_interface.main_menu = True
+            ctx.game_interface.main_menu = True
             if ctx.last_game_message is None:
                 message = "Currently on Main Menu, please load a file..."
                 logger.info(message)
                 ctx.last_game_message = message
-            await sleep(5)
+            await sleep(2)
+            return
 
-        if menu is True and ctx.main_menu is False:
-            file_identity = ctx.connected_identity
-            ctx.last_game_message = None
-            await ctx.send_msgs([ClientMessage.status_update(ClientStatus.CLIENT_PLAYING)])
-            if ctx.connected_identity != file_identity:
+        if ctx.main_menu:
+            # A level ID can be set while the frontend is still loading the campaign overlay.
+            if not ctx.data_received or not ctx.game_interface.is_campaign_level_ready():
                 return
+            file_identity = ctx.connected_identity
+            await ctx.send_msgs([ClientMessage.status_update(ClientStatus.CLIENT_PLAYING)])
+            if ctx.connected_identity != file_identity or not ctx.game_interface.is_campaign_level_ready():
+                return
+            ctx.last_game_message = None
             logger.info("Starting game...")
-            ctx.game_interface.reset_file()
+            ctx.game_interface.reset_file(ctx.server_locations)
             logger.info("Old state removed!")
             logger.info("Checking for items...")
             logger.debug(f"Data Package: {ctx.stored_data.get(RAC3OPTION.PROCESSED_LOCATIONS, 'Empty')}")
@@ -151,8 +153,9 @@ async def _handle_game_ready(ctx: "Context") -> None:
             logger.info(f"Items Received: {received_count}")
             saved_count = ctx.stored_data.get(RAC3OPTION.PROCESSED_LOCATIONS, received_count)
             items_to_restore = max(0, min(saved_count, received_count))
+            restored_items = ctx.items_received[:items_to_restore]
             ctx.game_interface.initial_fillers.clear()
-            for index, item in enumerate(ctx.items_received[:items_to_restore]):
+            for index, item in enumerate(restored_items):
                 logger.debug(f"Restoring item {index}: {ctx.item_names.lookup_in_slot(item.item, item.player)}")
                 ctx.game_interface.important_items(item.item, ctx.player_names[ctx.slot], item.location)
                 ctx.game_interface.filler_items(item.item)
@@ -170,9 +173,9 @@ async def _handle_game_ready(ctx: "Context") -> None:
             logger.info(f"Locations collected: {counter}")
             logger.info("Updating save data...")
             ctx.game_interface.load_save(ctx.save_data)
+            ctx.game_interface.fill_quick_select((item.item for item in restored_items), ctx.save_data)
             ctx.game_interface.init_stored_fillers()
             ctx.game_interface.process_offline_fillers(ctx.data_received)
-            ctx.save_file_identity = file_identity
             ctx.game_interface.reset_death_count()
             ctx.game_interface.setup_challenge_mode()
             ctx.game_interface.setup_settings()
@@ -181,29 +184,31 @@ async def _handle_game_ready(ctx: "Context") -> None:
             logger.info("Setting up codecave...")
             ctx.code_cave_setup = False
             await handle_codecave(ctx)
+            ctx.game_interface.setup_ranger_mission_hooks()
             logger.info("Adding Speedups...")
             ctx.game_interface.speedup_setup()
-            logger.info("Game READY!")
             ctx.game_interface.batch_write()
+            ctx.save_file_identity = file_identity
+            ctx.main_menu = False
+            logger.info("Game READY!")
 
-        if not ctx.main_menu:
-            ctx.game_interface.cycle_reads_count = 0
-            ctx.game_interface.cycle_writes_count = 0
-            ctx.game_interface.cycle_batch_reads_count = 0
-            ctx.game_interface.cycle_batch_writes_count = 0
-            current_time = time()
-            await update(ctx)
-            after_time = time()
-            elapsed = after_time - current_time
-            if "-dev" in RAC3OPTION.VERSION_NUMBER or RAC3OPTION.VERSION_NUMBER.count(".") >= 3:  # Is dev build
-                logger.debug(f"Update cycle took {elapsed:.5f} seconds (Reads: {ctx.game_interface.cycle_reads_count} "
-                             f"(Batch: {ctx.game_interface.cycle_batch_reads_count} operations), "
-                             f"Writes: {ctx.game_interface.cycle_writes_count} "
-                             f"(Batch: {ctx.game_interface.cycle_batch_writes_count} operations))")
-            # logger.debug(f"Data Package: {ctx.stored_data.get(RAC3OPTION.PROCESSED_LOCATIONS, 'Empty')}")
-            ctx.game_interface.cycle_times.append(elapsed)
-            if len(ctx.game_interface.cycle_times) > 100:
-                ctx.game_interface.cycle_times.pop(0)
+        ctx.game_interface.cycle_reads_count = 0
+        ctx.game_interface.cycle_writes_count = 0
+        ctx.game_interface.cycle_batch_reads_count = 0
+        ctx.game_interface.cycle_batch_writes_count = 0
+        current_time = time()
+        await update(ctx)
+        after_time = time()
+        elapsed = after_time - current_time
+        if "-dev" in RAC3OPTION.VERSION_NUMBER or RAC3OPTION.VERSION_NUMBER.count(".") >= 3:  # Is dev build
+            logger.debug(f"Update cycle took {elapsed:.5f} seconds (Reads: {ctx.game_interface.cycle_reads_count} "
+                         f"(Batch: {ctx.game_interface.cycle_batch_reads_count} operations), "
+                         f"Writes: {ctx.game_interface.cycle_writes_count} "
+                         f"(Batch: {ctx.game_interface.cycle_batch_writes_count} operations))")
+        # logger.debug(f"Data Package: {ctx.stored_data.get(RAC3OPTION.PROCESSED_LOCATIONS, 'Empty')}")
+        ctx.game_interface.cycle_times.append(elapsed)
+        if len(ctx.game_interface.cycle_times) > 100:
+            ctx.game_interface.cycle_times.pop(0)
 
 
 ##################################################
@@ -219,6 +224,8 @@ async def update(ctx: "Context") -> None:
     ctx.game_interface.early_update()
     # Check codecave and set values if needed
     await handle_codecave(ctx)
+    # Check challenge menus and update descriptions if needed
+    await handle_challenge_menus(ctx)
     # Skip the intro and set the Veldin flags if the option is enabled
     await handle_intro_skip(ctx)
     # Check received items
@@ -236,7 +243,6 @@ async def update(ctx: "Context") -> None:
     # Check the vendor
     await handle_vendors(ctx)
     if ctx.code_cave_setup:
-        ctx.game_interface.overwrite_challenge_descriptions()
         ctx.game_interface.overwrite_pda_vendor_prompts()
     # Check sequence breaks
     await handle_sequence_break(ctx)
@@ -260,6 +266,8 @@ async def handle_codecave(ctx: "Context") -> None:
     all_vendor_locations: list[str] = [RAC3LOCATION.HIDEOUT_PDA]
     if ctx.slot_data.get(RAC3OPTION.WEAPON_VENDORS, False):
         all_vendor_locations.extend(ITEM_TO_WEAPON_VENDOR_LOCATION.values())
+    if ctx.slot_data[RAC3OPTION.NGPLUS_VENDOR]:
+        all_vendor_locations.extend(MEGA_WEAPON_VENDOR_LOCATIONS.values())
     if ctx.slot_data.get(RAC3OPTION.ARMOR_VENDOR, False):
         all_vendor_locations.extend(ITEM_TO_ARMOR_VENDOR_LOCATION.values())
     if ctx.slot_data.get(RAC3OPTION.SHIP_VENDOR, False):
@@ -303,6 +311,14 @@ async def handle_codecave(ctx: "Context") -> None:
         )
     ctx.game_interface.setup_code_cave(vendor_strings, challenge_strings)
     ctx.code_cave_setup = True
+
+
+async def handle_challenge_menus(ctx: "Context") -> None:
+    """Apply Ranger mission selection and reward preview updates early in the cycle."""
+    ranger_writes = ctx.game_interface.ranger_mission_cycler()
+    description_writes = ctx.code_cave_setup and ctx.game_interface.overwrite_challenge_descriptions()
+    if ranger_writes or description_writes:
+        ctx.game_interface.batch_write()
 
 
 async def handle_intro_skip(ctx: "Context") -> None:
@@ -427,6 +443,8 @@ async def handle_planet_changed(ctx: "Context") -> None:
         ctx.game_interface.region_disabled_warning()
         ctx.game_interface.speedup_unavailable_warning()
         ctx.game_interface.tyhrranosis_fix()
+        if ctx.slot_data.get(RAC3OPTION.PLAYER_SKIN, 0) != 0:
+            ctx.game_interface.add_cosmetics()
 
     # Handle UT map changes
     last_planet = ctx.current_planet

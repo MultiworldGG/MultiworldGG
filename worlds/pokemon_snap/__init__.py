@@ -4,18 +4,22 @@ from typing import ClassVar, Any
 
 from BaseClasses import MultiWorld, Region, Entrance, Tutorial, ItemClassification
 from NetUtils import MultiData
-from Options import OptionError
+from Options import Option, OptionError
 from worlds.AutoWorld import World, WebWorld
 from worlds.LauncherComponents import Component, SuffixIdentifier, Type, components, launch_subprocess, icon_paths
-from math import ceil
 from .constants import *
 from .items import PokemonSnapItem, PokemonSnapItemCategory, key_item_names, useful_item_names, \
-    _all_items, build_item_pool, build_required_item_pool, PokemonSnapItemData, item_dictionary, POKEMON_PIC_NAMES, SIGN_PIC_NAMES
-from .locations import PokemonSnapLocation, PokemonSnapLocationCategory, location_tables, bonus, wonderful, \
-    RNG_LOCATIONS, HARD_LOCATIONS
-from .options import PokemonSnapOption, PhotoBonusChecks, FillerItemNamingScheme, PressLToStop, pokemon_snap_option_groups, GoalType
+    _all_items, build_item_pool, build_required_item_pool, PokemonSnapItemData, event_item, \
+    POKEMON_PIC_NAMES, SIGN_PIC_NAMES, POKEMON_EVENT_NAMES
+from .locations import PokemonSnapLocation, PokemonSnapLocationCategory, \
+    location_tables, bonus, wonderful, photo_event, goal_event, report_score_name, report_count_name, \
+    RNG_LOCATIONS, HARD_LOCATIONS, POKEMON_TO_SLOTS
+from .options import PokemonSnapOption, PhotoBonusChecks, FillerItemNamingScheme, PressLToStop, RainbowCloudUnlocks, \
+    PokemonRequired, SignsRequired, PokemonReportScoreGoal, PokemonReportScoreStep, PokemonReportCountGoal, \
+    PokemonReportCountStep, pokemon_snap_option_groups
 from .poses import RNG_POSES, HARD_POSES
 from .psnap_settings import PokemonSnapSettings
+from .report_score import achievable_report_score, build_scores_by_species
 from .rom import PokemonSnapProcedurePatch
 from .rules import set_rules
 
@@ -58,7 +62,7 @@ class PokemonSnapWorld(World):
     Pokemon Snap is a game about taking photographs of monsters to score points.
     """
 
-    game = "Pokemon Snap"
+    game = GAME_NAME
     web = PokemonSnapWeb()
 
     options_dataclass = PokemonSnapOption
@@ -66,7 +70,9 @@ class PokemonSnapWorld(World):
     topology_present: bool = True
 
     enabled_location_categories: set[PokemonSnapLocationCategory]
-    enabled_regular_poses: set[PokemonSnapLocation] = set()
+    enabled_regular_poses: set[PokemonSnapLocation]
+    enabled_report_score_checks: set[str]
+    enabled_report_count_checks: set[str]
     required_client_version = (0, 6, 7)
     item_name_to_id = PokemonSnapItem.get_name_to_id()
     location_name_to_id = PokemonSnapLocation.get_name_to_id()
@@ -78,6 +84,9 @@ class PokemonSnapWorld(World):
     def __init__(self, multiworld: MultiWorld, player: int):
         super().__init__(multiworld, player)
         self.enabled_location_categories = set()
+        self.enabled_regular_poses = set()
+        self.enabled_report_score_checks = set()
+        self.enabled_report_count_checks = set()
 
     def generate_early(self):
         # Deprecated options
@@ -89,8 +98,35 @@ class PokemonSnapWorld(World):
             self.options.include_rng_poses.value  = True
         if self.options.enable_left_bumper_to_start_stop:
             self.options.left_bumper_to_start_stop.value = PressLToStop.option_start_with
+        if self.options.report_photo_count:
+            self.options.report_count_goal.value = PokemonReportCountGoal.special_range_names['vanilla']
+            self.options.report_count_step.value = PokemonReportCountStep.special_range_names['vanilla']
+        if self.options.report_score_total:
+            self.options.report_score_goal.value = PokemonReportScoreGoal.special_range_names['vanilla']
+            self.options.report_score_step.value = PokemonReportScoreStep.special_range_names['vanilla']
 
-        self.enabled_location_categories |= {
+        # Overrides
+        if RainbowCloudUnlocks.PKMN_REPORT_COUNT in self.options.rainbow_cloud_unlocks.value and self.options.report_count_goal.value == 0:
+            self.options.report_count_goal.value = PokemonReportCountGoal.special_range_names['vanilla']
+        if RainbowCloudUnlocks.PKMN_REPORT_SCORE in self.options.rainbow_cloud_unlocks.value and self.options.report_score_goal.value == 0:
+            self.options.report_score_goal.value = PokemonReportScoreGoal.special_range_names['vanilla']
+        if RainbowCloudUnlocks.POKEMON_PICTURES in self.options.rainbow_cloud_unlocks.value and self.options.pokemon_pictures_required.value == 0:
+            self.options.pokemon_pictures_required.value = PokemonRequired.default
+        if RainbowCloudUnlocks.SIGN_PICTURES in self.options.rainbow_cloud_unlocks.value and self.options.sign_pictures_required.value == 0:
+            self.options.sign_pictures_required.value = SignsRequired.default
+        if not self.options.hard_logic:
+            self.options.report_score_goal.value = min(self.options.report_score_goal.value, 200) # Cap score goal for "normal" logic
+
+        # Universal Tracker: use the options the server actually rolled
+        passthrough = getattr(self.multiworld, "re_gen_passthrough", {}).get(self.game)
+        if passthrough:
+            for name, value in passthrough.items():
+                option = getattr(self.options, name, None)
+                if not isinstance(option, Option):
+                    continue  # slot data that isn't an option, e.g. posesanity_poses
+                option.value = set(value) if isinstance(option.value, (set, frozenset)) else value
+
+        self.enabled_location_categories = {
             PokemonSnapLocationCategory.NORMAL_PHOTO,
         }
 
@@ -106,10 +142,26 @@ class PokemonSnapWorld(World):
             self.enabled_location_categories.add(PokemonSnapLocationCategory.POKEMON_SIGN)
         if self.options.secret_exits:
             self.enabled_location_categories.add(PokemonSnapLocationCategory.SECRET_EXIT)
-        if self.options.report_photo_count:
+
+        count_goal, count_step = self.options.report_count_goal.value, self.options.report_count_step.value
+        if count_goal > 0:
             self.enabled_location_categories.add(PokemonSnapLocationCategory.PHOTO_COUNT)
-        if self.options.report_score_total:
+            self.enabled_report_count_checks.add(report_count_name(count_goal))
+            if count_step == PokemonReportCountStep.special_range_names['vanilla']:
+                self.enabled_report_count_checks.update(report_count_name(n) for n in [6, 22, 40] if n <= count_goal)
+            elif count_step > 0:
+                for count in range(count_step, count_goal, count_step):
+                    self.enabled_report_count_checks.add(report_count_name(count))
+
+        score_goal, score_step = self.options.report_score_goal.value, self.options.report_score_step.value
+        if self.options.report_score_goal.value > 0:
             self.enabled_location_categories.add(PokemonSnapLocationCategory.REPORT_SCORE)
+            self.enabled_report_score_checks.add(report_score_name(score_goal * 1000))
+            if score_step == PokemonReportScoreStep.special_range_names['vanilla']:
+                self.enabled_report_score_checks.update(report_score_name(n) for n in [24_000, 72_500, 130_000] if n <= score_goal * 1000)
+            elif score_step > 0:
+                for score in range(score_step, score_goal, score_step):
+                    self.enabled_report_score_checks.add(report_score_name(score * 1000))
 
         if self.options.posesanity > 0:
             self.enabled_location_categories.add(PokemonSnapLocationCategory.REGULAR_POSE)
@@ -165,6 +217,13 @@ class PokemonSnapWorld(World):
         elif location_count < required_count:
             self.create_extra_locations(required_count - location_count)
 
+        # Make the Pokemon Report Score show in the spoiler log
+        if RainbowCloudUnlocks.PKMN_REPORT_SCORE in self.options.rainbow_cloud_unlocks.value:
+            event_name = goal_event(report_score_name(self.options.report_score_goal.value * 1000))
+            event = PokemonSnapLocation(self.player, event_name, PokemonSnapLocationCategory.GOAL_EVENT, None, regions[START_GAME])
+            event.place_locked_item(PokemonSnapItem(REPORT_SCORE_GOAL_EVENT, ItemClassification.progression, None, self.player))
+            regions[START_GAME].locations.append(event)
+
         # Connect Regions
         def create_connection(from_region: str, to_region: str):
             connection = Entrance(self.player, f"{from_region} -> {to_region}", regions[from_region])
@@ -182,14 +241,16 @@ class PokemonSnapWorld(World):
         create_connection(START_GAME, LVL_CLOUD)
 
     def location_enabled(self, location) -> bool:
-        return (
-            location.category in self.enabled_location_categories and
-            (location.name not in RNG_LOCATIONS  or self.options.include_rng_photos)  and
-            (location.name not in RNG_POSES      or self.options.include_rng_poses)   and
-            (location.name not in HARD_LOCATIONS or self.options.include_hard_photos) and
-            (location.name not in HARD_POSES     or self.options.include_hard_poses)  and
-            (location.category != PokemonSnapLocationCategory.REGULAR_POSE or location in self.enabled_regular_poses)
-        )
+        if location.name in RNG_LOCATIONS  and not self.options.include_rng_photos:  return False
+        if location.name in RNG_POSES      and not self.options.include_rng_poses:   return False
+        if location.name in HARD_LOCATIONS and not self.options.include_hard_photos: return False
+        if location.name in HARD_POSES     and not self.options.include_hard_poses:  return False
+
+        if location.category == PokemonSnapLocationCategory.REGULAR_POSE: return location in self.enabled_regular_poses
+        if location.category == PokemonSnapLocationCategory.REPORT_SCORE: return location.name in self.enabled_report_score_checks
+        if location.category == PokemonSnapLocationCategory.PHOTO_COUNT:  return location.name in self.enabled_report_count_checks
+
+        return (location.category in self.enabled_location_categories)
 
     def create_region(self, region_name, location_table) -> Region:
         new_region = Region(region_name, self.player, self.multiworld)
@@ -209,6 +270,12 @@ class PokemonSnapWorld(World):
                 new_location.place_locked_item(self.create_item(VICTORY_ITEM_NAME))
             if location.name == wonderful(MEW) and self.options.good_technique_mew_photo:
                 new_location.place_locked_item(self.create_item(VICTORY_ITEM_NAME))
+
+            if location.category == PokemonSnapLocationCategory.NORMAL_PHOTO:
+                species = [name for name, ids in POKEMON_TO_SLOTS.items() if location.id in ids][0]
+                event = PokemonSnapLocation(self.player, photo_event(location.name), PokemonSnapLocationCategory.PHOTO_EVENT, None, new_region)
+                event.place_locked_item(PokemonSnapItem(event_item(species), ItemClassification.progression, None, self.player))
+                new_region.locations.append(event)
             
             new_region.locations.append(new_location)
         
@@ -216,7 +283,7 @@ class PokemonSnapWorld(World):
         return new_region
 
     def create_extra_locations(self, extra_count: int):
-        all_locations = [(region, loc) for region in self.multiworld.get_regions(self.player) for loc in region.locations]
+        all_locations = [(region, loc) for region in self.multiworld.get_regions(self.player) for loc in region.locations if loc.address is not None]
         self.random.shuffle(all_locations)
         for region, location in all_locations[:extra_count]:
             name = bonus(location.name)
@@ -231,49 +298,20 @@ class PokemonSnapWorld(World):
 
     def create_items(self):
         item_pool = build_item_pool(self)
-        self.multiworld.itempool.extend(
-            self.create_item(item.name) for item in item_pool 
-            if item.name not in ({FILM_UPGRADE} | POKEMON_PIC_NAMES | SIGN_PIC_NAMES)
-        )
-
-        # For Film Upgrades, Pokemon Pics, and Sign Pics, we need to upgrade some of the
-        # items to "progression" instead of "useful" so that the world is completable.
-        # But classifying every one of these items as "progression" can lead to fill
-        # errors, so we'll only include the minimum amount necessary.
-
-        # Add the pokemon pictures
-        pokemon_pics = [item for item in item_pool if item.name in POKEMON_PIC_NAMES]
-        self.random.shuffle(pokemon_pics)
-        for i, item in enumerate(pokemon_pics):
-            item_class = ItemClassification.useful
-            # intentionally including an extra progressive pokemon picture here
-            if self.options.goal_type == GoalType.option_pokemon_pictures and i < self.options.pokemon_required.value:
-                item_class = ItemClassification.progression
-            self.multiworld.itempool.append(self.create_classified_item(item.name, item_class))
-
-        # Add the sign pictures
-        sign_pics = [item for item in item_pool if item.name in SIGN_PIC_NAMES]
-        self.random.shuffle(sign_pics)
-        for i, item in enumerate(sign_pics):
-            item_class = ItemClassification.useful
-            # intentionally including an extra progressive sign here
-            if self.options.goal_type == GoalType.option_signs and i < self.options.signs_required.value:
-                item_class = ItemClassification.progression
-            self.multiworld.itempool.append(self.create_classified_item(item.name, item_class))
-
-        # Add the film upgrades
-        film_upgrade_count = item_pool.count(item_dictionary[FILM_UPGRADE])
-        min_film = min(10 if self.options.hard_logic else 15, self.options.maximum_film)
-        required_progressive = max(0, ceil((min_film - self.options.starting_film) / self.options.film_upgrade_amount))
-        self.multiworld.itempool.extend(
-            self.create_classified_item(FILM_UPGRADE, ItemClassification.progression_skip_balancing)
-            for _ in range(required_progressive))
-        self.multiworld.itempool.extend(
-            self.create_classified_item(FILM_UPGRADE, ItemClassification.useful)
-            for _ in range(film_upgrade_count - required_progressive))
+        self.multiworld.itempool.extend(self.create_item(item.name) for item in item_pool)
 
     def create_item(self, name: str) -> PokemonSnapItem:
-        if name in key_item_names:
+        # Logic counts every Film Capacity Upgrade, and every picture whose Rainbow Cloud unlock is on,
+        # so every copy is progression. Universal Tracker counts every copy the player receives, and
+        # it has to agree with the server's logic, which only counts progression items.
+        if name == FILM_UPGRADE:
+            return self.create_classified_item(name, ItemClassification.progression_skip_balancing)
+        elif (
+            (name in POKEMON_PIC_NAMES and RainbowCloudUnlocks.POKEMON_PICTURES in self.options.rainbow_cloud_unlocks.value) or
+            (name in SIGN_PIC_NAMES and RainbowCloudUnlocks.SIGN_PICTURES in self.options.rainbow_cloud_unlocks.value)
+        ):
+            return self.create_classified_item(name, ItemClassification.progression)
+        elif name in key_item_names:
             return self.create_classified_item(name, ItemClassification.progression)
         elif name in useful_item_names:
             return self.create_classified_item(name, ItemClassification.useful)
@@ -289,8 +327,36 @@ class PokemonSnapWorld(World):
         else:
             return SIMPLE_TRASH_ITEM_NAME
 
+    def collect(self, state, item):
+        changed = super().collect(state, item)
+        if changed:
+            if item.name in POKEMON_EVENT_NAMES and state.prog_items[self.player][item.name] == 1:
+                state.prog_items[self.player][SPECIES_PHOTOGRAPHED] += 1
+            if item.advancement:
+                state.pokemon_snap_report_scores[self.player] = None
+        return changed
+
+    def remove(self, state, item):
+        changed = super().remove(state, item)
+        if changed:
+            if item.name in POKEMON_EVENT_NAMES and state.prog_items[self.player][item.name] == 0:
+                state.prog_items[self.player][SPECIES_PHOTOGRAPHED] -= 1
+            if item.advancement:
+                state.pokemon_snap_report_scores[self.player] = None
+        return changed
+
+    def reached_region(self, state, region):
+        super().reached_region(state, region)
+        state.pokemon_snap_report_scores[self.player] = None
+
+    def interpret_slot_data(self, slot_data):
+        # Universal Tracker: returning slot data makes UT regenerate with it as re_gen_passthrough
+        return slot_data
+
     def set_rules(self) -> None:
         set_rules(self)
+        if self.options.report_score_goal > 0:
+            build_scores_by_species(self)
 
     def modify_multidata(self, multidata: MultiData) -> None:
         import base64
@@ -314,12 +380,13 @@ class PokemonSnapWorld(World):
 
     def fill_slot_data(self) -> dict[str, Any]:
         options_dict = self.options.as_dict(
-            "goal_type", "good_technique_mew_photo", "signs_required", "pokemon_required", "photo_scoring",
-            "photo_bonuses", "pokemon_signs", "secret_exits", "report_photo_count", "report_score_total",
+            "rainbow_cloud_unlocks", "good_technique_mew_photo", "sign_pictures_required", "pokemon_pictures_required", "photo_scoring",
+            "report_count_step", "report_count_goal", "report_score_step", "report_score_goal",
+            "photo_bonuses", "pokemon_signs", "secret_exits", 
             "include_rng_photos", "include_rng_poses", "include_hard_photos", "include_hard_poses", "hard_logic",
             "left_bumper_to_start_stop", "camera_inversion",
             "starting_film", "film_upgrade_amount", "maximum_film", 
-            "map_fragments", "per_course_items", "posesanity"
+            "map_fragments", "per_course_items", "posesanity", "special_poses", "start_with_dash_engine"
         )
 
         options_dict['posesanity_poses'] = [location.id for location in self.enabled_regular_poses]

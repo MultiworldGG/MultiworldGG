@@ -1,5 +1,4 @@
 from typing import Dict
-import random
 
 from BaseClasses import Item, Tutorial
 from ..AutoWorld import World, WebWorld
@@ -13,7 +12,7 @@ class SWRWeb(WebWorld):
     theme = "dirt"
     tutorials = [Tutorial(
         "Multiworld Setup Guide",
-        "A guide to setting up the Star Wars Episode 1 Racer randomizer connected to an MWGG Multiworld",
+        "A guide to setting up the Star Wars Episode I Racer randomizer for MultiworldGG",
         "English",
         "setup_en.md",
         "setup/en",
@@ -28,13 +27,10 @@ class SWRWorld(World):
     Now THIS is podracing!
     """
     game: str = "Star Wars Episode I Racer"
-    author: str = "Johnny Hamcobbler"
+    web = SWRWeb()
     topology_present = False
     options_dataclass = SWROptions
     options: SWROptions
-
-    web = SWRWeb()
-    required_client_version = (0, 6, 0)
 
     item_name_to_id = get_item_name_to_id()
     location_name_to_id = get_location_name_to_id()
@@ -109,7 +105,7 @@ class SWRWorld(World):
                         print(f"Unable to plando racer: {plando_racer}\nNo matching racer name found")
 
             # Shuffle the remaining racers and pick from them
-            random.shuffle(racer_names)
+            self.random.shuffle(racer_names)
             
             for i in range(0, rand_range):
                 selected_racer = racer_names.pop()
@@ -150,13 +146,13 @@ class SWRWorld(World):
         for course in course_names:
             self.randomized_course_data += [SWRCourseData(course, courses_table[course])]
 
-        random.shuffle(self.randomized_course_data)
+        self.random.shuffle(self.randomized_course_data)
 
         # Mirror any tracks not covered in plando
         if mirrored_tracks > 0:
             for i in range(0, mirrored_tracks):
                 self.randomized_course_data[i].mirrored = True
-            random.shuffle(self.randomized_course_data)
+            self.random.shuffle(self.randomized_course_data)
 
         # Fill in temp courses table with remaining course data
         index_offset = 0
@@ -192,7 +188,6 @@ class SWRWorld(World):
             "ShopCosts": self.shop_costs_data,
             "ProgressiveParts": self.options.progressive_parts.value,
             "CourseUnlockMode": self.options.course_unlock_mode.value,
-            "ProgressiveCircuits": self.options.progressive_circuits.value,
             "DisablePartDamage": self.options.disable_part_damage.value,
             "AIScaling": self.options.ai_scaling.value,
             "AdditionalAIMultiplier": self.options.additional_ai_multiplier.value,
@@ -245,34 +240,25 @@ class SWRWorld(World):
         if not self.options.disable_part_damage:
             self.append_items_from_data("Pit Droid")
 
-        # Circuits
-        if self.options.course_unlock_mode.value == 0:
-            # Circuit Pass
-            if self.options.progressive_circuits:
-                self.append_items_from_data("Progressive Circuit Pass", 2)
-            else:
-                self.append_items_from_data("Semi-Pro Circuit Pass")
-                self.append_items_from_data("Galactic Circuit Pass")
-
-        if self.options.course_unlock_mode.value == 1:
-            # Circuit Pass Invitational
-            if self.options.progressive_circuits:
-                self.append_items_from_data("Progressive Circuit Pass")
-            else:
-                self.append_items_from_data("Semi-Pro Circuit Pass")
-                self.append_items_from_data("Galactic Circuit Pass")
-                self.append_items_from_data("Invitational Circuit Pass")
-
-        if self.options.course_unlock_mode.value == 2:
-            # Shuffle
+        # Courses
+        course_mode = self.options.course_unlock_mode.get_option_name(self.options.course_unlock_mode.value)
+        if course_mode == "Full Shuffle":
             self.append_items_from_data("Amateur Course Unlock", 6)
             self.append_items_from_data("Semi-Pro Course Unlock")
             self.append_items_from_data("Galactic Course Unlock")
             self.append_items_from_data("Invitational Course Unlock")
-        
+
+        if course_mode == "Circuits":
+            self.append_items_from_data("Semi-Pro Circuit Pass")
+            self.append_items_from_data("Galactic Circuit Pass")
+            self.append_items_from_data("Invitational Circuit Pass")
+
+        if course_mode == "Progressive Circuits":
+            self.append_items_from_data("Progressive Circuit Pass")
+                    
         # Racers
         racer_names = [*self.racers_pool]
-        random.shuffle(racer_names)
+        self.random.shuffle(racer_names)
         extra_racers = min(self.options.max_additional_racers.value, len(racer_names))
         for i in range(0, extra_racers):
             self.append_items_from_data(racer_names.pop())

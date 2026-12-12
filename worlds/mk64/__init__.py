@@ -43,7 +43,6 @@ class MK64World(World):
     stay on the track, and race to victory in each course and cup.
     """
     game = "Mario Kart 64"
-    author: str = "Edsploration"
     web = MK64Web()
     topology_present = False
 

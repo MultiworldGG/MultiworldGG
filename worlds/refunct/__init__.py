@@ -3,7 +3,7 @@ import pkgutil
 from collections import defaultdict
 from typing import Any, Dict, List, Union
 
-import orjson
+import meteorjson
 
 from BaseClasses import Item, ItemClassification, Location, MultiWorld, Region, Tutorial
 
@@ -464,7 +464,7 @@ class RefunctWorld(World):
         regions = []
         
         def load_json_data_dict(data_name: str) -> Union[List[Any], Dict[str, Any]]:
-            return orjson.loads(pkgutil.get_data(__name__, "data/" + data_name).decode("utf-8-sig"))
+            return meteorjson.loads(pkgutil.get_data(__name__, "data/" + data_name).decode("utf-8-sig"))
 
         clusters: Dict[int, Any] = load_json_data_dict("clusters.json")
         
@@ -833,7 +833,7 @@ class RefunctWorld(World):
     def set_rules(self):           
             
         def load_json_data_list_of_lists(data_name: str) -> List[List[Any]]:
-            return orjson.loads(pkgutil.get_data(__name__, "data/" + data_name).decode("utf-8-sig"))    
+            return meteorjson.loads(pkgutil.get_data(__name__, "data/" + data_name).decode("utf-8-sig"))    
         
         all_connections = load_json_data_list_of_lists("connections.json")
         

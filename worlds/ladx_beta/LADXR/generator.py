@@ -67,6 +67,7 @@ from .logic import Logic as LADXRLogic
 from .settings import Settings as LADXRSettings
 from .worldSetup import WorldSetup as LADXRWorldSetup
 from .locations.keyLocation import KeyLocation
+from ..ForeignItemIcons import ForeignItemIconMatcher
 
 
 class VersionError(Exception):
@@ -90,7 +91,12 @@ def generateRom(base_rom: bytes, args, patch_data: Dict):
             f"was generated on ({generated_version.as_simple_string()})"
         )
 
-    random.seed(patch_data["seed"] + patch_data["player"])
+    def re_seed(random):
+        if patch_data["world_setup_seed"]:
+            random.seed(f"{patch_data['world_setup_seed']}{patch_data['seed']}")
+        else:
+            random.seed(f"{patch_data['seed']}{patch_data['player']}")
+    re_seed(random)
     multi_key = binascii.unhexlify(patch_data["multi_key"].encode())
 
     ladxr_settings = LADXRSettings(patch_data["ladxr_settings_dict"])
@@ -104,16 +110,32 @@ def generateRom(base_rom: bytes, args, patch_data: Dict):
     world_setup.excluded_dungeons = patch_data["world_setup"]["excluded_dungeons"]
     ladxr_logic = LADXRLogic(configuration_options=ladxr_settings, world_setup=world_setup)
     item_list = [item for item in ladxr_logic.iteminfo_list if not isinstance(item, KeyLocation)]
+    matcher = ForeignItemIconMatcher()
     for spot in patch_data["rom_item_placements"]:
         ladxr_item = next((item for item in item_list if item.nameId == spot["name_id"]), None)
         if not ladxr_item:
             continue
-        ladxr_item.item = spot["item"][1:] if spot["item"].startswith('*') else spot["item"]
+
+        ladxr_item.mw = min(spot["item_owner"], 101)
         ladxr_item.custom_item_name = spot["custom_item_name"]
-        mw = None
-        if patch_data["player"] != spot["item_owner"]:
-            mw = min(spot["item_owner"], 101)
-        ladxr_item.mw = mw
+
+        # determine which icon to use
+        # our item: just use the proper icon
+        if spot["item_owner"] == patch_data["player"]:
+            ladxr_item.item = spot["ladxr_id"]
+            ladxr_item.mw = None
+        # use AP icon based on priority level
+        elif ladxr_settings.foreignitemicons == "indicateprogression":
+            ladxr_item.item = f"ARCHIPELAGO_{spot['priority']}"
+        # another ladx world: use the proper icon
+        elif spot["ladxr_id"]:
+            ladxr_item.item = spot["ladxr_id"]
+        # foreign icon matching
+        else:
+            ladxr_item.item = matcher.get_icon_for_other_world(spot["custom_item_name"], spot["game"])
+
+        if ladxr_item.item.startswith('*'):
+            ladxr_item.item = ladxr_item.item[1:]
 
     rom_patches = []
     rom = ROMWithTables(base_rom, rom_patches)
@@ -137,35 +159,6 @@ def generateRom(base_rom: bytes, args, patch_data: Dict):
 
     assembler.resetConsts()
     assembler.const("INV_SIZE", 16)
-    assembler.const("wHasFlippers", 0xDB3E)
-    assembler.const("wHasMedicine", 0xDB3F)
-    assembler.const("wTradeSequenceItem", 0xDB40)  # we use it to store flags of which trade items we have
-    assembler.const("wTradeSequenceItem2", 0xDB7F)  # Normally used to store that we have exchanged the trade item, we use it to store flags of which trade items we have
-    assembler.const("wSeashellsCount", 0xDB41)
-    assembler.const("wGoldenLeaves", 0xDB42)  # New memory location where to store the golden leaf counter
-    assembler.const("wCollectedTunics", 0xDB6D)  # Memory location where to store which tunic options are available (and boots)
-    assembler.const("wCustomMessage", 0xC0A0)
-    assembler.const("wOverworldRoomStatus", 0xD800)
-
-    # Unused wram address, use it to track consecutive safe frames for death link
-    assembler.const("wConsecutiveSafe", 0xDBA8)
-
-    # We store the link info in unused color dungeon flags, so it gets preserved in the savegame.
-    assembler.const("wMWRecvIndexHi", 0xDDF6)
-    assembler.const("wMWRecvIndexLo", 0xDDF7)
-    assembler.const("wMWCommand", 0xDDF8)
-    assembler.const("wMWItemCode", 0xDDF9)
-    assembler.const("wMWMultipurposeA", 0xDDFA)
-    assembler.const("wMWMultipurposeB", 0xDDFB)
-    assembler.const("wMWMultipurposeC", 0xDDFC)
-    assembler.const("wMWMultipurposeD", 0xDDFD)
-    assembler.const("wMWMultipurposeE", 0xDDFE)
-    assembler.const("wMWMultipurposeF", 0xDDFF)
-
-    assembler.const("wZolSpawnCount", 0xDE10)
-    assembler.const("wCuccoSpawnCount", 0xDE11)
-    assembler.const("wDropBombSpawnCount", 0xDE12)
-    assembler.const("wLinkSpawnDelay", 0xDE13)
 
     #assembler.const("HARDWARE_LINK", 1)
     assembler.const("HARD_MODE", 1 if ladxr_settings.hardmode else 0)
@@ -253,8 +246,11 @@ def generateRom(base_rom: bytes, args, patch_data: Dict):
     if ladxr_settings.musicchange == 'always':
         patches.aesthetics.noSwordMusic(rom)
     patches.aesthetics.reduceMessageLengths(rom, random)
+    patches.endscreen.updateEndScreen(rom, random)
+    hints.addHints(rom, random, patch_data["hint_texts"])
     patches.aesthetics.allowColorDungeonSpritesEverywhere(rom)
     if ladxr_settings.music == 'shuffled':
+        re_seed(random)
         patches.music.randomizeMusic(rom, random)
     elif ladxr_settings.music == 'off':
         patches.music.noMusic(rom)
@@ -282,7 +278,6 @@ def generateRom(base_rom: bytes, args, patch_data: Dict):
         patches.aesthetics.removeLowHPBeep(rom)
     if 0 <= int(ladxr_settings.linkspalette):
         patches.aesthetics.forceLinksPalette(rom, int(ladxr_settings.linkspalette))
-    patches.aesthetics.add_ap_icons(rom)
     if args.romdebugmode:
         # The default rom has this build in, just need to set a flag and we get this save.
         rom.patch(0, 0x0003, "00", "01")
@@ -305,10 +300,7 @@ def generateRom(base_rom: bytes, args, patch_data: Dict):
         patches.core.quickswap(rom, 0)
 
     patches.core.addBootsControls(rom, ladxr_settings.bootscontrols)
-    patches.saveVictory.saveVictory(rom)
-
-    random.seed(patch_data["seed"] + patch_data["player"])
-    hints.addHints(rom, random, patch_data["hint_texts"])
+    patches.saveVictory.saveVictory(rom)    
 
     if world_setup.goal == "raft":
         patches.goal.setRaftGoal(rom)
@@ -330,9 +322,8 @@ def generateRom(base_rom: bytes, args, patch_data: Dict):
     patches.enemies.changeBosses(rom, world_setup.boss_mapping)
     patches.enemies.changeMiniBosses(rom, world_setup.miniboss_mapping)
     if ladxr_settings.enemies == "overworld":
-        world_setup_seed = patch_data["world_setup_seed"]
-        world_setup_rnd = random.Random(f"{world_setup_seed}{patch_data['seed']}") if world_setup_seed else random
-        patches.enemies.randomizeEnemies(rom, world_setup_rnd)
+        re_seed(random)
+        patches.enemies.randomizeEnemies(rom, random)
 
     if not args.romdebugmode:
         patches.core.addFrameCounter(rom, len(item_list))
@@ -343,7 +334,6 @@ def generateRom(base_rom: bytes, args, patch_data: Dict):
     patches.titleScreen.setRomInfo(rom, patch_data)
     if ladxr_settings.aptitlescreen:
         patches.titleScreen.setTitleGraphics(rom)
-    patches.endscreen.updateEndScreen(rom)
     patches.aesthetics.updateSpriteData(rom)
     if args.doubletrouble:
         patches.enemies.doubleTrouble(rom)
@@ -393,7 +383,7 @@ def generateRom(base_rom: bytes, args, patch_data: Dict):
         excluded_texts = [ rom.texts[excluded_id] for excluded_id in excluded_ids]
         buckets = defaultdict(list)
         # For each ROM bank, shuffle text within the bank
-        random.seed(patch_data["seed"] + patch_data["player"])
+        re_seed(random)
         for n, data in enumerate(rom.texts._PointerTable__data):
             # Don't muck up which text boxes are questions and which are statements
             if type(data) != int and data and data != b'\xFF' and data not in excluded_texts:
@@ -438,8 +428,8 @@ def generateRom(base_rom: bytes, args, patch_data: Dict):
                     'hardest': (3, 8),
                     'impossible': (3, 16),
                 }
+                re_seed(random)
                 def speed():
-                    random.seed(patch_data["seed"] + patch_data["player"])
                     return random.randint(*speeds[ladxr_settings.trendygame])
                 rom.banks[0x4][0x76A0-0x4000] = 0xFF - speed()
                 rom.banks[0x4][0x76A2-0x4000] = speed()

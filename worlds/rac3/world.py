@@ -15,10 +15,10 @@ from worlds.rac3.constants.region import RAC3REGION
 from worlds.rac3.constants.shortcuts import RAC3SHORTCUTS
 from worlds.rac3.items import (create_item, create_itempool, get_filler_selection, process_start_inventory,
                                starting_planets, starting_weapons)
-from worlds.rac3.locations import (get_completion_location_names, get_location_names, get_region_locations,
-                                   get_total_locations, location_groups)
+from worlds.rac3.locations import (get_completion_location_names, get_goal_planet_events, get_location_names,
+                                   get_region_locations, get_total_locations, location_groups)
 from worlds.rac3.rac3options import RaC3Options
-from worlds.rac3.regions import create_regions, get_nanotech_locations, get_regions
+from worlds.rac3.regions import create_regions, get_regions
 from worlds.rac3.rules import set_rules
 from worlds.rac3.universal_tracker import setup_options_from_slot_data, tracker_world
 from worlds.rac3.web_world import RaC3Web
@@ -61,6 +61,12 @@ class RaC3World(World):
     def __init__(self, multiworld: MultiWorld, player: int):
         super().__init__(multiworld, player)
 
+    @property
+    def command_center_locked(self) -> bool:
+        """Whether the Command Center Infobot is gated by the other goals."""
+        return bool(self.options.lock_command_center.value
+                    and (self.options.goal_bio.value or self.options.goal_nef.value))
+
     # Generation Begins
 
     def generate_early(self):
@@ -82,57 +88,37 @@ class RaC3World(World):
         process_start_inventory(self)
         starting_weapons(self)
         starting_planets(self)
-        self.dead_seed_check()
 
     def sanitize_options(self):
         """Reads the YAML options and adjusts them to sensible values"""
-        if self.options.goal_planets.value > 0:
-            planets = self.options.goal_planets.value
-            if self.options.rangers.value in [self.options.rangers.option_none,
-                                              self.options.rangers.option_optional_missions]:
-                planets -= 3  # Marcadia, Blackwater City, Aridia
-            if self.options.arena.value != self.options.arena.option_all:
-                planets -= 1  # AN
-            if planets != self.options.goal_planets.value:
-                self.options.goal_planets.value = planets if planets > 0 else 0
-                rac3_logger.info(
-                    f"Player: {self.player_name} had their required planets reduced to "
-                    f"{self.options.goal_planets.value} due to disabled settings")
-        if self.options.goal_skillpoints.value > 0 and self.options.lock_command_center.value:
+        eligible_planets = get_goal_planet_events(self.options.arena.value, self.options.rangers.value)
+        if self.options.goal_planets.value > len(eligible_planets):
+            self.options.goal_planets.value = len(eligible_planets)
+            rac3_logger.info(
+                f"Player: {self.player_name} had their required planets reduced to "
+                f"{self.options.goal_planets.value} due to disabled settings")
+        if (self.command_center_locked
+            and self.options.goal_skillpoints.value == self.options.goal_skillpoints.range_end):
             self.options.goal_skillpoints.value -= 1  # Spread Your Germs Skillpoint
             rac3_logger.info(f"Player: {self.player_name} had their required skillpoints reduced to "
                              f"{self.options.goal_skillpoints.value} because of locked Command Center")
-        if self.options.goal_tbolts.value > 0 and self.options.lock_command_center.value:
+        if (self.command_center_locked
+            and not self.options.titanium_bolts.value
+            and self.options.goal_tbolts.value == self.options.goal_tbolts.range_end):
             self.options.goal_tbolts.value -= 1  # CC Tbolt
             rac3_logger.info(f"Player: {self.player_name} had their required titanium bolts reduced to "
                              f"{self.options.goal_tbolts.value} because of locked Command Center")
-        if self.options.goal_museum.value and self.options.lock_command_center.value:
-            self.options.goal_museum.value = False
-            rac3_logger.info(f"Player: {self.player_name} had their required Insomniac Museum removed as it is not "
-                             f"possible to reach before Command Center, which is locked by it")
+        if self.options.goal_nano.value > 100 and not self.options.ngplus_start.value:
+            self.options.goal_nano.value = 100
+            rac3_logger.info(f"Player: {self.player_name} had their required nanotech reduced to 100 "
+                            f"because New Game+ start is disabled")
+        if self.options.goal_museum.value and not self.options.ngplus_items.value:
+            self.options.ngplus_items.value = self.options.ngplus_items.option_true
+            rac3_logger.info(f"Player: {self.player_name} had New Game+ Items enabled for the Museum goal")
         return
 
     def create_item(self, name: str) -> Item:
         return create_item(self, name)
-
-    def dead_seed_check(self) -> None:
-        """Check for option combinations that will result in a dead seed and raise an OptionError to warn the player"""
-        nanotech_locations = get_nanotech_locations(self.options)
-        no_nanotech_locations = not nanotech_locations
-
-        if (not self.options.shortcuts.value.get(RAC3SHORTCUTS.VELDIN_SKIP, False)
-            and not self.options.titanium_bolts.value
-            and not self.options.trophies.value
-            and not self.options.weapon_vendors.value
-            and not self.options.ship_vendor.value
-            and not self.options.armor_vendor.value
-            and not self.options.vr_challenges.value
-            and self.options.skill_points.value < 2
-            and no_nanotech_locations
-            and len(self.starting_weapon_list) > 1
-            and self.starting_planet_list
-            and (self.multiworld.players == 1 and not self.using_ut)):
-            raise OptionError("Options selected do not allow Ratchet to advance past Starship Phoenix")
 
     # Start inventory, local, non-local, and early items are finalised
 
@@ -175,7 +161,7 @@ class RaC3World(World):
                         self.create_item(self.starting_planet_list[1]))
         self.preplaced_items.extend(self.starting_weapon_list)
         self.preplaced_items.extend(self.starting_planet_list)
-        if self.options.lock_command_center.value and (self.options.goal_bio.value or self.options.goal_nef.value):
+        if self.command_center_locked:
             self.get_location(RAC3LOCATION.COMMAND_CENTER_INFOBOT).place_locked_item(
                 self.create_item(RAC3ITEM.COMMAND_CENTER))
             self.preplaced_items.append(RAC3ITEM.COMMAND_CENTER)
@@ -300,16 +286,43 @@ class RaC3World(World):
     # Resolve Item Plando
 
     def pre_fill(self) -> None:
+        if self.using_ut:
+            return
         self.ensure_florana_access()
+        if self.multiworld.players == 1:
+            self.ensure_solo_start()
+
+    def ensure_solo_start(self) -> None:
+        """Check that the starting locations can provide progression after fixed placements."""
+        multiworld = self.multiworld
+        state = multiworld.state.copy()
+        state.sweep_for_advancements()
+        if multiworld.has_beaten_game(state, self.player):
+            return
+
+        progression_items = [item for item in multiworld.itempool if item.advancement]
+        for location in multiworld.get_unfilled_locations(self.player):
+            if (location.address is not None and not location.locked
+                and location.progress_type != LocationProgressType.EXCLUDED
+                and location.can_reach(state)
+                and any(location.can_fill(state, item, check_access=False) for item in progression_items)):
+                return
+
+        raise OptionError(f"{self.player_name} has no reachable starting check that can hold a progression item. "
+                          "Enable an early check or add an item to starting inventory that opens one.")
 
     def ensure_florana_access(self) -> None:
         """Guarantee an early item for reaching Qwark when Veldin skip is disabled."""
         multiworld = self.multiworld
-        if multiworld.players != 1 or self.using_ut:
+        solo = multiworld.players == 1
+        generation_behavior = self.options.generation_behavior
+        use_start_inventory = generation_behavior.value == generation_behavior.option_start_inventory
+        local_items = self.options.local_items.value
+        if not solo and (not use_start_inventory or not local_items):
             return
 
         qwark = self.get_location(RAC3LOCATION.FLORANA_DEFEAT_QWARK)
-        if qwark.item is None or qwark.item.name != RAC3ITEM.STARSHIP_PHOENIX:
+        if qwark.item is None or qwark.item.player != self.player or qwark.item.name != RAC3ITEM.STARSHIP_PHOENIX:
             return
 
         state = multiworld.state.copy()
@@ -318,14 +331,28 @@ class RaC3World(World):
             or not state.can_reach_region(RAC3REGION.FLORANA, self.player)):
             return
 
+        unlock_names = (RAC3ITEM.HELI_PACK, RAC3ITEM.CLANK, RAC3ITEM.PROGRESSIVE_PACK, RAC3ITEM.CHARGE_BOOTS)
+        unlock_items = {item.name: (index, item) for index, item in enumerate(multiworld.itempool)
+                        if item.player == self.player and item.name in unlock_names}
+        if not solo:
+            if (not unlock_items or not local_items.issuperset(unlock_items)
+                or any(self.player in group["players"] and not set(unlock_names).isdisjoint(group.get("item_pool", ()))
+                       for group in multiworld.groups.values())):
+                return
+
+            # Give fill a chance if other items could open a local check before Qwark.
+            for item in multiworld.itempool:
+                if item.player != self.player or item.name not in unlock_names:
+                    state.collect(item, prevent_sweep=True)
+            state.sweep_for_advancements()
+            if qwark.can_reach(state):
+                return
+
         reachable_checks = sorted(
             location for location in multiworld.get_unfilled_locations(self.player)
             if location.address is not None and not location.locked
             and location.progress_type != LocationProgressType.EXCLUDED and location.can_reach(state)
         )
-        unlock_names = [RAC3ITEM.HELI_PACK, RAC3ITEM.CLANK, RAC3ITEM.PROGRESSIVE_PACK, RAC3ITEM.CHARGE_BOOTS]
-        unlock_items = {item.name: (index, item) for index, item in enumerate(multiworld.itempool)
-                        if item.player == self.player and item.name in unlock_names}
         fallback_unlock = None
         for name in unlock_names:
             unlock = unlock_items.get(name)
@@ -340,14 +367,17 @@ class RaC3World(World):
                 fallback_unlock = unlock
             eligible_checks = [location for location in reachable_checks if location.can_fill(state, item)]
             if eligible_checks:
-                multiworld.itempool.pop(index)
-                self.random.choice(eligible_checks).place_locked_item(item)
+                if solo:
+                    multiworld.itempool.pop(index)
+                    self.random.choice(eligible_checks).place_locked_item(item)
                 return
 
         if fallback_unlock is None:
+            if not solo:
+                return
             raise OptionError(f"{self.player_name} has no item in the pool that can unlock Qwark on Florana. "
                               "Add a Heli-Pack or Charge Boots to starting inventory.")
-        if self.options.generation_behavior.value == self.options.generation_behavior.option_start_inventory:
+        if use_start_inventory:
             index, item = fallback_unlock
             multiworld.itempool[index] = self.create_filler()
             self.push_precollected(item)
@@ -397,6 +427,9 @@ class RaC3World(World):
             RAC3OPTION.START_INVENTORY_FROM_POOL: self.options.start_inventory_from_pool.value,
             RAC3OPTION.STARTING_WEAPONS: self.options.starting_weapons.value,
             RAC3OPTION.BOLT_AND_XP_MULTIPLIER: self.options.bolt_and_xp_multiplier.value,
+            RAC3OPTION.REMOVE_BOLT_DIMINISHING_RETURNS: self.options.remove_bolt_diminishing_returns.value,
+            RAC3OPTION.REMOVE_XP_DIMINISHING_RETURNS: self.options.remove_xp_diminishing_returns.value,
+            RAC3OPTION.WEAPON_BALANCE: self.options.weapon_balance.value,
             RAC3OPTION.PROGRESSIVE_WEAPONS: self.options.progressive_weapons.value,
             RAC3OPTION.WEAPON_MODS: self.options.weapon_mods.value,
             RAC3OPTION.PROGRESSIVE_WRENCH: self.options.progressive_wrench.value,
@@ -442,7 +475,7 @@ class RaC3World(World):
             RAC3OPTION.BONUS_VIDCOMIC_HEALTH: self.options.bonus_vidcomic_health.value,
             RAC3OPTION.VIDCOMIC_HEALTH_UPGRADES: self.options.vidcomic_health_upgrades.value,
             RAC3OPTION.DEATHLINK_BEHAVIOR: self.options.deathlink_behavior.value,
-            RAC3OPTION.LOCK_CC: self.options.lock_command_center.value,
+            RAC3OPTION.LOCK_CC: int(self.command_center_locked),
             RAC3OPTION.GOAL_BIO: self.options.goal_bio.value,
             RAC3OPTION.GOAL_NEF: self.options.goal_nef.value,
             RAC3OPTION.GOAL_NANO: self.options.goal_nano.value,
@@ -464,7 +497,7 @@ class RaC3World(World):
             RAC3OPTION.TOTAL_LOCATIONS: get_total_locations(self),
             RAC3OPTION.PRE_END: len(get_completion_location_names(
                 (loc.name for loc in self.get_locations() if loc.address),
-                bool(self.options.lock_command_center.value),
+                self.command_center_locked,
             )),
         }
 

@@ -320,7 +320,7 @@ class StartingWeaponPool(ItemWeights):
 
 class RandomizeFire2(Choice):
     """
-    Locks the ability to use a weapon's alternate fire behind items that must be found in the multiworld.
+    Locks the ability to use a weapon's secondary fire behind items that must be found in the multiworld.
 
     Split: Separate items will be created for each weapon and secondary fire.
 

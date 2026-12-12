@@ -5,6 +5,7 @@ from typing import Optional
 import settings
 import Utils
 from worlds.Files import APProcedurePatch, APTokenMixin
+from .constants import GAME_NAME
 
 # MD5 of the North American Pokemon Snap ROM (.z64, big-endian) the basepatch
 # is built against.
@@ -13,7 +14,7 @@ PSNAP_NA_HASH = "fc3c9329b7cdd67cf7650abf63b9a580"
 
 class PokemonSnapProcedurePatch(APProcedurePatch, APTokenMixin):
     hash = PSNAP_NA_HASH
-    game = "Pokemon Snap"
+    game = GAME_NAME
     patch_file_ending = ".apsnap"
     result_file_ending = ".z64"
 

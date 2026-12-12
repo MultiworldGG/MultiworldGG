@@ -192,20 +192,6 @@ links_awakening_item_name_groups.update({
     for group_name, items in data_package_only_item_groups.items()
 })
 
-item_prefixes_to_skip_text_in_prefill = [
-    'HEART',
-    'BAD_HEART',
-    'RUPEE',
-    'BLUE_TUNIC',
-    'RED_TUNIC'
-    'GEL',
-    'KEY',
-    'NIGHTMARE_KEY',
-    'STONE_BEAK',
-    'MAP',
-    'COMPASS',
-]
-
 start_items_to_block_by_prefix = [
     'GOLD_LEAF',
     'RUPEE',
@@ -236,5 +222,4 @@ hint_groups.sort()
 # items that need to be location restricted if local
 dropped_key_and_chest_only = (
     GEL,
-    SLIME_STORM,
 )

@@ -2829,6 +2829,17 @@
         "keywords": [],
         "release_date": 2005
     },
+    "Kingdom Hearts III": {
+        "igdb_id": "2933",
+        "world_name": "Kingdom Hearts III",
+        "igdb_name": "Kingdom Hearts III",
+        "us_rating": ["E10+"],
+        "player_perspectives": ["Third person"],
+        "genres": ["Role-playing (RPG)", "Hack and slash/Beat 'em up", "Adventure"],
+        "themes": ["Action", "Fantasy", "Drama", "Kids"],
+        "keywords": [],
+        "release_date": 2019
+    },
     "Kirby 64 - The Crystal Shards": {
         "igdb_id": "2713",
         "world_name": "Kirby 64 - The Crystal Shards",

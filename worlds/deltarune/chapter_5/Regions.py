@@ -127,7 +127,7 @@ def create_regions(world: "DeltaruneWorld"):
             | Has(items[ItemIDs.progressive_ch5_area_unlock], 2)
         )
 
-        flower_castle.connect(castle_west,
+        flower_castle.connect(castle_west, 
             rule=Has(items[ItemIDs.compliment_list_yellow])
             | Has(items[ItemIDs.progressive_ch5_area_unlock], 3)
         )

@@ -9,7 +9,6 @@ class RAC3SPEEDUPS:
     HACKER = "Hacker"
     BOLT_CRANK = "Bolt Crank"
     HALO_JUMPS = "Halo Jumps"
-    MISSIONS = "Missions"
 
 
 SPEEDUPS = [
@@ -19,5 +18,4 @@ SPEEDUPS = [
     RAC3SPEEDUPS.HACKER,
     RAC3SPEEDUPS.BOLT_CRANK,
     RAC3SPEEDUPS.HALO_JUMPS,
-    # RAC3SPEEDUPS.MISSIONS,
 ]

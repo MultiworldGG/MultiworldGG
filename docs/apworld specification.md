@@ -30,8 +30,9 @@ If the APWorld is a folder, the only required field is "game":
 ```
 
 There are also the following optional fields:
-* `minimum_ap_version` and `maximum_ap_version` - which if present will each be compared against the current
-  MultiworldGG version respectively to filter those files from being loaded.
+* `minimum_ap_version` - the minimum MultiworldGG application version required to load the APWorld.
+* `maximum_ap_version` - the maximum upstream Archipelago version supported by the APWorld, checked against
+  the baseline defined in [Utils.py](../Utils.py).
 * `world_version` - an arbitrary version for that world in order to only load the newest valid world.
   An APWorld without a world_version is always treated as older than one with a version
   (**Must** use exactly the format `"major.minor.build"`, e.g. `1.0.0`)

@@ -1,37 +1,35 @@
 # Monster Sanctuary
 
-## Where is the settings page?
+## Where is the options page?
 
 The [player settings page for this game](../player-options) contains all the options you need to configure and export a
 config file.
 
 ## What does randomization do to this game?
 
-The items and monsters the player would normally encounter throughout the game have been moved around.
-The randomizer logic is such that the game is always able to be completed, but the player may be required
-to venture in certain areas of the game before they would in the vanilla game.
-
-## What is the goal of Monster Sanctuary when randomized?
-
-The default goal is to defeat the Mad Lord (the same as the base game). Other goals include:
-- Win all battles against Legendary Keepers
-
-## What items and locations get shuffled?
-
-Items found in chests or received from NPCs are randomized. Monsters are also randomized, with their 
-explore abilities included in the randomizer's logic. Additional options can further modify the way
-the game is randomized.
+Chest contents and NPC gifts are shuffled into the multiworld. Optionally, wild monster
+encounters, the starting familiar choice and monster skill trees are randomized.
 
 ## Which items can be in another player's world?
 
-Most items may be shuffled into another player's world.
+Keys (area keys, Key of Power, Blob Key; Blob Burg also needs the three Blob
+monuments activated), Double Jump Boots, Warm Underwear,
+Sanctuary Tokens, the Bard Egg, equipment, consumables, crafting materials and
+gold.
 
-## What does another world's item look like in Subnautica?
+## What is the goal?
 
-Location checks in Monster Sanctuary are chests and items given by NPCs. Acquiring one of these will send 
-an item to another player's world.
+Depending on the options: defeat the Mad Lord at the top of the Abandoned Tower
+(optionally only after beating a number of champions, which earns the Key of
+Power), or defeat all 26 champions.
 
-## When the player receives a item, what happens?
+## How does logic handle exploration abilities?
 
-You get the item. 
+Obstacles such as breakable walls, orbs, ledges and water need a monster whose
+exploration ability clears them. Logic only counts a monster once a room where
+it can be met (after randomization) is reachable.
 
+## What does another world's item look like in Monster Sanctuary?
+
+Chests holding another player's item show a message naming the item and the
+player it belongs to.

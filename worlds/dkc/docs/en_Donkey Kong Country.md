@@ -1,12 +1,12 @@
 # Donkey Kong Country
 
-## Detailed Guide
-A detailed guide can be found [here](https://thelx5.github.io/dkc/)
-
 ## Where is the options page?
 
-The [player options page for this game](../player-options) contains all the options you need to configure and export a 
-config file.
+The [player options page for this game](../player-options) contains all the options you
+need to configure and export a config file.
+
+## Detailed Guide
+A detailed guide can be found [here](https://thelx5.github.io/dkc/)
 
 ## What does randomization do to this game?
 
@@ -35,7 +35,7 @@ The game will be marked as completed once you enter the Banana Hoard and it's fu
     - Obtaining a balloon
 
 ## When the player receives an item, what happens?
-A sound effect will play based on the type of item received, and the effects of the item will be immediately applied, 
+A sound effect will play based on the type of item received, and the effects of the item will be immediately applied,
 such as unlocking the use of a new ability mid-stage. If the effects of the item cannot be fully applied (such as receiving an Backup DK Barrel with both Kongs alive), the remaining are withheld until they can be applied.
 
 ## Quality of Life

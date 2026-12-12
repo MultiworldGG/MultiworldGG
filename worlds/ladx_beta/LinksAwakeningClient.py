@@ -19,7 +19,7 @@ import subprocess
 import time
 import typing
 from enum import IntEnum
-apname = Utils.instance_name if Utils.instance_name else "Archipelago"
+
 
 from CommonClient import CommonContext, ClientCommandProcessor, get_base_parser, gui_enabled, logger, server_loop
 from NetUtils import ClientStatus
@@ -32,6 +32,9 @@ from .Locations import links_awakening_location_meta_to_id
 from .Tracker import LocationTracker, MagpieBridge, Check
 from .LADXR.locations.constants import CHEST_ITEMS
 from .LADXR.locations.items import *
+
+
+apname = getattr(Utils, "instance_name", None) or "Archipelago"
 
 links_awakening_item_code_to_ladxr_name = {v:k for k,v in CHEST_ITEMS.items()}
 links_awakening_location_id_to_meta = {v:k for k,v in links_awakening_location_meta_to_id.items()}
@@ -111,7 +114,7 @@ class MWCommands(IntEnum):
     # bit 2: collect location (cd=location_address, e=location_mask) TODO: check dungeon key (mp_b?)
     # bit 3,4: clear trade item (f=trade_mask)
     # bit 5: run through item sends for precollected items stored on rom (shouldnt be triggered from client)
-    # bit 6: unused
+    # bit 6: give items stored in sram
     # bit 7: no commands happen unless this is set, the gb will unset this bit
     #        after executing the command allowing for confirmation in client
     NONE =                 0b00000000
@@ -122,7 +125,7 @@ class MWCommands(IntEnum):
     CLEAR_TRADE_1 =        0b00001000
     CLEAR_TRADE_2 =        0b00010000
     PROCESS_PRECOLLECTED = 0b00100011
-    UNUSED =               0b01000000
+    SRAM_SEND =            0b01000011
     EXECUTE_COMMAND =      0b10000000
 
 
@@ -808,6 +811,7 @@ class LinksAwakeningContext(CommonContext):
             if self.client.tracker:
                 checked_checks = set(self.client.tracker.all_checks) - set(self.client.tracker.remaining_checks)
                 self.add_linked_items(checked_checks)
+                self.client.tracker.updateForBossMapping(self.slot_data["boss_mapping"])
 
         # TODO - use watcher_event
         if cmd == "ReceivedItems":

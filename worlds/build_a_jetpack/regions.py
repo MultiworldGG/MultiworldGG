@@ -52,4 +52,4 @@ def connect_regions(world: BuildJetpackWorld) -> None:
     sea4.connect(sea5, "Sea 4 to Sea 5", Has("Diving Suit", count=4) & Has("Oxygen Mask", count=4))
     sea5.connect(sea6, "Sea 5 to Sea 6", Has("Diving Suit", count=5) & Has("Oxygen Mask", count=5))
     sea6.connect(sea7, "Sea 6 to Sea 7", Has("Diving Suit", count=6) & Has("Oxygen Mask", count=6))
-    sea7.connect(sea8, "Sea 7 to Sea 8", Has("Diving Suit", count=7) & Has("Oxygen Mask", count=6)) # not a typo; at this point you can get away with having a bit less max oxygen than depth
+    sea7.connect(sea8, "Sea 7 to Sea 8", Has("Diving Suit", count=7) & Has("Oxygen Mask", count=7))

@@ -1,12 +1,12 @@
 import pkgutil
 from dataclasses import dataclass
 
-import orjson
+import meteorjson
 
 from Options import Toggle, Choice, PerGameCommonOptions, NamedRange, Range
 from .common.options import FloatRangeText
 
-datapackage_options = orjson.loads(pkgutil.get_data(__name__, "data/options.json"))
+datapackage_options = meteorjson.loads(pkgutil.get_data(__name__, "data/options.json"))
 max_levels_and_upgrades = datapackage_options["max_levels_and_upgrades"]
 max_shapesanity = datapackage_options["max_shapesanity"]
 del datapackage_options

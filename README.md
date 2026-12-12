@@ -105,6 +105,7 @@ Currently, the following games are supported:
 * Kindergarten 2
 * Kingdom Hearts
 * Kingdom Hearts II
+* Kingdom Hearts III
 * Kirby's Dream Land 3
 * Kirby 64
 * Landstalker

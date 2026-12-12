@@ -12,7 +12,7 @@ guide: [Basic Multiworld Setup Guide](/tutorial/Archipelago/setup/en)
 
 ### Where do I get a YAML file?
 
-You can customize your options by visiting the [Build a Jetpack Player Settings Page](../player-options)
+You can customize your options by visiting the [Build a Jetpack Player Settings Page](/games/Build%20a%20Jetpack/player-options)
 
 ## Joining a MultiWorld Game
 

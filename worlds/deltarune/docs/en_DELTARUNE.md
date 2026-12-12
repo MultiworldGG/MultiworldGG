@@ -134,13 +134,13 @@ Play through the story normally! You can either recruit or lose Darkners, though
 
 (Also referred to as Weird Route)
 
-Proceed through the Side B storyline. Starting up a new save will automatically put you into the normal amount of Side B progression that you'd start the chapter in. While Chapter 4 does have its own cutscene, it isn't required to do (since it otherwise has no strategy or real gameplay to it), and there are no locations locked behind it. 
+Proceed through the Side B storyline. Starting up a new save will automatically put you into the normal amount of Side B progression that you'd start the chapter in. While Chapter 4 does have its own cutscene, it isn't required to do (since it otherwise has no strategy or real gameplay to it), and there are no locations locked behind it.
 
 In Chapter 2, if you abort the route, your previous save will automatically get loaded.
 
 If this is your first time doing Side B (or if you forgot how), there are many walkthroughs on YouTube and other sites. This route is pretty hidden and easy to accidentally abort if you don't know how to do it properly!
 
-Remember that doing Side B will make Chapter 5 more or less a walking simulator, and Chapter 6 will be force disabled. If you just want to get right to the action, feel free to disable Chapter 5! 
+Remember that doing Side B will make Chapter 5 more or less a walking simulator, and Chapter 6 will be force disabled. If you just want to get right to the action, feel free to disable Chapter 5!
 
 ### All Recruits
 
@@ -167,5 +167,5 @@ The following commands are only available when using the DELTARUNE Client to pla
 - `/auto_patch` Patch the game automatically.
 - `/patch` Patch the game. Only use this command if `/auto_patch` fails.
 - `/proxy` Create a proxy between the MultiworldGG server and your game.
-- `/delete_saves` Delete all DELTARUNEAP saves and caches on Windows.
+- `/delete_saves` Delete DELTARUNE saves and caches for the randomizer.
 - `/inspect_datastore` Inspect the contents of your datastore.

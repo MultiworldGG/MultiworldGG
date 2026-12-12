@@ -1,5 +1,5 @@
 import os
-import orjson
+import meteorjson
 import shutil
 from dataclasses import dataclass
 from typing import Any, ClassVar, Dict, List, Optional
@@ -70,7 +70,7 @@ class PatchInfo:
         self.bow_of_light_hint = bow_of_light_hint
     
     def to_json(self) -> str:
-        return orjson.dumps({
+        return meteorjson.dumps({
             "version": self.version,
             "seed": self.seed,
             "player_name": self.player_name,
@@ -82,7 +82,7 @@ class PatchInfo:
         })
     
 def from_json(json: bytes) -> PatchInfo:
-    info = orjson.loads(json)
+    info = meteorjson.loads(json)
 
     # Check patch version
     version = info["version"]

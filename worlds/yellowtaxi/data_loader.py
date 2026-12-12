@@ -3,12 +3,12 @@ from typing import Any, Dict, Set, List
 from . import locations
 from .names import ItemNames
 
-import orjson
+import meteorjson
 import pkgutil
 
 # Load regions from JSON
 def load_json_data(data_name: str) -> Dict[str, Any]:
-    return orjson.loads(pkgutil.get_data(__name__, "json/" + data_name).decode("utf-8-sig"))
+    return meteorjson.loads(pkgutil.get_data(__name__, "json/" + data_name).decode("utf-8-sig"))
 
 regions_json_data : Dict[str, Any] = (load_json_data("LXX.special.json") |
                                       load_json_data("L00.hub.json") |

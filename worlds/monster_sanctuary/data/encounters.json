@@ -1,0 +1,1539 @@
+{
+ "AbandonedTower_Center1": {
+  "champion": [],
+  "wild": [
+   "Darnation",
+   "Sutsune"
+  ]
+ },
+ "AbandonedTower_Center12": {
+  "champion": [],
+  "wild": [
+   "Darnation",
+   "Qilin",
+   "Raduga"
+  ]
+ },
+ "AbandonedTower_Center4": {
+  "champion": [],
+  "wild": [
+   "Darnation",
+   "Thanatos"
+  ]
+ },
+ "AbandonedTower_Final": {
+  "champion": [
+   "Mad Lord"
+  ],
+  "wild": []
+ },
+ "AbandonedTower_North3": {
+  "champion": [],
+  "wild": [
+   "Beetloid",
+   "Sutsune"
+  ]
+ },
+ "AbandonedTower_North6": {
+  "champion": [],
+  "wild": [
+   "Darnation",
+   "Sutsune",
+   "Thanatos"
+  ]
+ },
+ "AbandonedTower_North8": {
+  "champion": [],
+  "wild": [
+   "Darnation"
+  ]
+ },
+ "AbandonedTower_South2": {
+  "champion": [],
+  "wild": [
+   "Sutsune",
+   "Thanatos"
+  ]
+ },
+ "AbandonedTower_South3": {
+  "champion": [],
+  "wild": [
+   "Beetloid",
+   "Thanatos"
+  ]
+ },
+ "AbandonedTower_South5": {
+  "champion": [],
+  "wild": [
+   "Specter",
+   "Sutsune"
+  ]
+ },
+ "AbandonedTower_South6": {
+  "champion": [],
+  "wild": [
+   "Raduga",
+   "Sutsune",
+   "Thanatos"
+  ]
+ },
+ "AbandonedTower_South8": {
+  "champion": [],
+  "wild": [
+   "Qilin",
+   "Sutsune",
+   "Thanatos"
+  ]
+ },
+ "AncientWoods_Center1": {
+  "champion": [],
+  "wild": [
+   "Druid Oak",
+   "Magmamoth",
+   "Molebear"
+  ]
+ },
+ "AncientWoods_Center2": {
+  "champion": [],
+  "wild": [
+   "Druid Oak"
+  ]
+ },
+ "AncientWoods_Center3": {
+  "champion": [],
+  "wild": [
+   "Magmamoth",
+   "Magmapillar"
+  ]
+ },
+ "AncientWoods_Center5": {
+  "champion": [],
+  "wild": [
+   "Goblin Brute",
+   "Goblin Hood",
+   "Goblin Warlock"
+  ]
+ },
+ "AncientWoods_Center6": {
+  "champion": [],
+  "wild": [
+   "Goblin Hood",
+   "Goblin Warlock"
+  ]
+ },
+ "AncientWoods_Center7": {
+  "champion": [],
+  "wild": [
+   "Goblin Brute",
+   "Goblin Hood"
+  ]
+ },
+ "AncientWoods_East1": {
+  "champion": [],
+  "wild": [
+   "Goblin Brute",
+   "Goblin Warlock"
+  ]
+ },
+ "AncientWoods_East3": {
+  "champion": [
+   "Raduga"
+  ],
+  "wild": []
+ },
+ "AncientWoods_North2": {
+  "champion": [],
+  "wild": [
+   "Goblin Brute",
+   "Goblin Hood",
+   "Goblin Warlock"
+  ]
+ },
+ "AncientWoods_North3": {
+  "champion": [
+   "Goblin Hood",
+   "Goblin King",
+   "Goblin Warlock"
+  ],
+  "wild": []
+ },
+ "AncientWoods_North4": {
+  "champion": [],
+  "wild": [
+   "Goblin Brute",
+   "Goblin Warlock"
+  ]
+ },
+ "AncientWoods_South2": {
+  "champion": [],
+  "wild": [
+   "Glowfly",
+   "Molebear",
+   "Nightwing"
+  ]
+ },
+ "AncientWoods_South3": {
+  "champion": [],
+  "wild": [
+   "Glowfly"
+  ]
+ },
+ "AncientWoods_SouthChampion": {
+  "champion": [
+   "Brutus"
+  ],
+  "wild": []
+ },
+ "AncientWoods_SouthHidden2": {
+  "champion": [
+   "Troll"
+  ],
+  "wild": []
+ },
+ "AncientWoods_SouthHidden3": {
+  "champion": [
+   "Argiope",
+   "Troll"
+  ],
+  "wild": []
+ },
+ "AncientWoods_SouthHidden4": {
+  "champion": [
+   "Glowfly",
+   "Troll"
+  ],
+  "wild": []
+ },
+ "AncientWoods_West1": {
+  "champion": [],
+  "wild": [
+   "Druid Oak",
+   "Magmamoth",
+   "Magmapillar"
+  ]
+ },
+ "AncientWoods_West3": {
+  "champion": [],
+  "wild": [
+   "Druid Oak",
+   "Magmamoth"
+  ]
+ },
+ "AncientWoods_West4": {
+  "champion": [],
+  "wild": [
+   "Molebear",
+   "Nightwing"
+  ]
+ },
+ "AncientWoods_West6": {
+  "champion": [],
+  "wild": [
+   "Molebear"
+  ]
+ },
+ "AncientWoods_WestDescent": {
+  "champion": [],
+  "wild": [
+   "Molebear",
+   "Nightwing"
+  ]
+ },
+ "AncientWoods_WestDescent3": {
+  "champion": [],
+  "wild": [
+   "Molebear",
+   "Nightwing"
+  ]
+ },
+ "BlobBurg_Center2": {
+  "champion": [],
+  "wild": [
+   "Changeling",
+   "Ice Blob",
+   "Rainbow Blob"
+  ]
+ },
+ "BlobBurg_Center3": {
+  "champion": [],
+  "wild": [
+   "Blob",
+   "Changeling"
+  ]
+ },
+ "BlobBurg_Center5": {
+  "champion": [],
+  "wild": [
+   "Changeling",
+   "Rainbow Blob"
+  ]
+ },
+ "BlobBurg_Champion": {
+  "champion": [
+   "King Blob"
+  ],
+  "wild": []
+ },
+ "BlobBurg_East1": {
+  "champion": [],
+  "wild": [
+   "Blob",
+   "Ice Blob",
+   "Lava Blob"
+  ]
+ },
+ "BlobBurg_East2": {
+  "champion": [],
+  "wild": [
+   "Blob",
+   "Ice Blob",
+   "Rainbow Blob"
+  ]
+ },
+ "BlobBurg_East3": {
+  "champion": [],
+  "wild": [
+   "Lava Blob",
+   "Rainbow Blob"
+  ]
+ },
+ "BlobBurg_East5": {
+  "champion": [],
+  "wild": [
+   "Rainbow Blob"
+  ]
+ },
+ "BlobBurg_South1": {
+  "champion": [],
+  "wild": [
+   "Changeling",
+   "Lava Blob"
+  ]
+ },
+ "BlobBurg_West1": {
+  "champion": [],
+  "wild": [
+   "Changeling"
+  ]
+ },
+ "BlobBurg_Worms": {
+  "champion": [],
+  "wild": [
+   "Worm"
+  ]
+ },
+ "BlueCave_AquaEntrance": {
+  "champion": [],
+  "wild": [
+   "Grummy",
+   "Monk"
+  ]
+ },
+ "BlueCave_Chains1": {
+  "champion": [],
+  "wild": [
+   "Grummy",
+   "Tengu"
+  ]
+ },
+ "BlueCave_ChampionRoom": {
+  "champion": [
+   "Minitaur"
+  ],
+  "wild": []
+ },
+ "BlueCave_ChampionRoom2": {
+  "champion": [
+   "Specter"
+  ],
+  "wild": []
+ },
+ "BlueCave_ChampionRoom3": {
+  "champion": [
+   "Ascendant",
+   "Monk"
+  ],
+  "wild": []
+ },
+ "BlueCave_East1": {
+  "champion": [],
+  "wild": [
+   "Fungi",
+   "Monk"
+  ]
+ },
+ "BlueCave_East3": {
+  "champion": [],
+  "wild": [
+   "Grummy",
+   "Monk"
+  ]
+ },
+ "BlueCave_NorthFork": {
+  "champion": [],
+  "wild": [
+   "Fungi",
+   "Grummy",
+   "Tengu"
+  ]
+ },
+ "BlueCave_South1": {
+  "champion": [],
+  "wild": [
+   "Frosty",
+   "Monk"
+  ]
+ },
+ "BlueCave_South2": {
+  "champion": [],
+  "wild": [
+   "Frosty",
+   "Tengu"
+  ]
+ },
+ "BlueCave_South7": {
+  "champion": [],
+  "wild": [
+   "Frosty",
+   "Monk"
+  ]
+ },
+ "BlueCave_StrongholdEntrance": {
+  "champion": [],
+  "wild": [
+   "Grummy",
+   "Tengu"
+  ]
+ },
+ "BlueCave_Switches": {
+  "champion": [],
+  "wild": [
+   "Grummy",
+   "Tengu"
+  ]
+ },
+ "BlueCave_West1": {
+  "champion": [],
+  "wild": [
+   "Fungi",
+   "Tengu"
+  ]
+ },
+ "BlueCave_West2": {
+  "champion": [],
+  "wild": [
+   "Fungi"
+  ]
+ },
+ "BlueCave_WestWaters1": {
+  "champion": [],
+  "wild": [
+   "Frosty"
+  ]
+ },
+ "BlueCave_WestWaters3": {
+  "champion": [],
+  "wild": [
+   "Frosty",
+   "Monk"
+  ]
+ },
+ "ForgottenWorld_Caves1": {
+  "champion": [],
+  "wild": [
+   "Fumagus",
+   "Fungi"
+  ]
+ },
+ "ForgottenWorld_Caves10": {
+  "champion": [],
+  "wild": [
+   "Crystal Snail",
+   "Rampede"
+  ]
+ },
+ "ForgottenWorld_Caves3": {
+  "champion": [],
+  "wild": [
+   "Fumagus",
+   "Rathops"
+  ]
+ },
+ "ForgottenWorld_Caves6": {
+  "champion": [],
+  "wild": [
+   "Fumagus",
+   "Fungi",
+   "Rampede"
+  ]
+ },
+ "ForgottenWorld_Caves7": {
+  "champion": [],
+  "wild": [
+   "Fumagus",
+   "Tar Blob"
+  ]
+ },
+ "ForgottenWorld_Caves9": {
+  "champion": [],
+  "wild": [
+   "Fumagus",
+   "Krakaturtle",
+   "Tar Blob"
+  ]
+ },
+ "ForgottenWorld_Climb2": {
+  "champion": [],
+  "wild": [
+   "Amberlgna",
+   "Kongamato",
+   "Krakaturtle"
+  ]
+ },
+ "ForgottenWorld_Climb3": {
+  "champion": [],
+  "wild": [
+   "Amberlgna",
+   "Glowdra"
+  ]
+ },
+ "ForgottenWorld_Climb4": {
+  "champion": [],
+  "wild": [
+   "Amberlgna",
+   "Glowdra",
+   "Kongamato"
+  ]
+ },
+ "ForgottenWorld_DracomerLair": {
+  "champion": [
+   "Dracomer"
+  ],
+  "wild": []
+ },
+ "ForgottenWorld_Jungle1": {
+  "champion": [],
+  "wild": [
+   "Kongamato",
+   "Rathops"
+  ]
+ },
+ "ForgottenWorld_Jungle2": {
+  "champion": [],
+  "wild": [
+   "Rampede",
+   "Rathops"
+  ]
+ },
+ "ForgottenWorld_Jungle3": {
+  "champion": [],
+  "wild": [
+   "Rampede",
+   "Rathops"
+  ]
+ },
+ "ForgottenWorld_Jungle4": {
+  "champion": [],
+  "wild": [
+   "Krakaturtle",
+   "Rampede",
+   "Rathops"
+  ]
+ },
+ "ForgottenWorld_Jungle5": {
+  "champion": [],
+  "wild": [
+   "Amberlgna",
+   "Kongamato",
+   "Rampede",
+   "Rathops"
+  ]
+ },
+ "ForgottenWorld_TarPits2": {
+  "champion": [],
+  "wild": [
+   "Tar Blob"
+  ]
+ },
+ "ForgottenWorld_TarPits4": {
+  "champion": [],
+  "wild": [
+   "Amberlgna",
+   "Crystal Snail",
+   "Krakaturtle",
+   "Tar Blob"
+  ]
+ },
+ "ForgottenWorld_TerradrileLair1": {
+  "champion": [],
+  "wild": [
+   "Fumagus",
+   "Krakaturtle",
+   "Tar Blob"
+  ]
+ },
+ "ForgottenWorld_TerradrileLair2": {
+  "champion": [
+   "Terradrile"
+  ],
+  "wild": []
+ },
+ "ForgottenWorld_Waters3": {
+  "champion": [],
+  "wild": [
+   "Krakaturtle"
+  ]
+ },
+ "HorizonBeach_Center1": {
+  "champion": [],
+  "wild": [
+   "Brawlish",
+   "Toxiquus"
+  ]
+ },
+ "HorizonBeach_Center2": {
+  "champion": [],
+  "wild": [
+   "Dodo",
+   "Silvaero",
+   "Ucan",
+   "Vaero"
+  ]
+ },
+ "HorizonBeach_Center3": {
+  "champion": [],
+  "wild": [
+   "Koi",
+   "Thornish"
+  ]
+ },
+ "HorizonBeach_Center4": {
+  "champion": [],
+  "wild": [
+   "Brawlish",
+   "Thornish"
+  ]
+ },
+ "HorizonBeach_Champion": {
+  "champion": [
+   "Elderjel"
+  ],
+  "wild": []
+ },
+ "HorizonBeach_East1": {
+  "champion": [],
+  "wild": [
+   "Dodo",
+   "Kongamato"
+  ]
+ },
+ "HorizonBeach_East2": {
+  "champion": [],
+  "wild": [
+   "Kongamato",
+   "Thornish",
+   "Ucan",
+   "Vaero"
+  ]
+ },
+ "HorizonBeach_East5": {
+  "champion": [],
+  "wild": [
+   "Kongamato",
+   "Silvaero"
+  ]
+ },
+ "HorizonBeach_East6": {
+  "champion": [],
+  "wild": [
+   "Kongamato",
+   "Silvaero"
+  ]
+ },
+ "HorizonBeach_EastChampion": {
+  "champion": [
+   "Vodinoy"
+  ],
+  "wild": []
+ },
+ "HorizonBeach_South1": {
+  "champion": [],
+  "wild": [
+   "Brawlish",
+   "Nautilid"
+  ]
+ },
+ "HorizonBeach_South2": {
+  "champion": [],
+  "wild": [
+   "Nautilid",
+   "Toxiquus"
+  ]
+ },
+ "HorizonBeach_South5": {
+  "champion": [],
+  "wild": [
+   "Brawlish",
+   "Ucan"
+  ]
+ },
+ "HorizonBeach_TreasureCave1": {
+  "champion": [],
+  "wild": [
+   "Nautilid",
+   "Thornish"
+  ]
+ },
+ "HorizonBeach_TreasureCave5": {
+  "champion": [],
+  "wild": [
+   "Nautilid"
+  ]
+ },
+ "HorizonBeach_West2": {
+  "champion": [],
+  "wild": [
+   "Dodo",
+   "Ucan",
+   "Vaero"
+  ]
+ },
+ "HorizonBeach_West3": {
+  "champion": [],
+  "wild": [
+   "Dodo",
+   "Vaero"
+  ]
+ },
+ "HorizonBeach_West5": {
+  "champion": [],
+  "wild": [
+   "Brawlish",
+   "Ucan"
+  ]
+ },
+ "KeeperStronghold_EndOfTime": {
+  "champion": [
+   "Spectral Eagle",
+   "Spectral Lion",
+   "Spectral Toad",
+   "Spectral Wolf"
+  ],
+  "wild": []
+ },
+ "MagmaChamber_Center1": {
+  "champion": [],
+  "wild": [
+   "Lava Blob",
+   "Salahammer"
+  ]
+ },
+ "MagmaChamber_Center11": {
+  "champion": [],
+  "wild": [
+   "Lava Blob",
+   "Salahammer"
+  ]
+ },
+ "MagmaChamber_Center2": {
+  "champion": [],
+  "wild": [
+   "Draconov",
+   "Glowdra"
+  ]
+ },
+ "MagmaChamber_Center4": {
+  "champion": [],
+  "wild": [
+   "Lava Blob",
+   "Salahammer"
+  ]
+ },
+ "MagmaChamber_Center6": {
+  "champion": [],
+  "wild": [
+   "Draconov",
+   "Lava Blob",
+   "Salahammer"
+  ]
+ },
+ "MagmaChamber_Center8": {
+  "champion": [],
+  "wild": [
+   "Dracogran",
+   "Draconov",
+   "Glowdra"
+  ]
+ },
+ "MagmaChamber_Champion": {
+  "champion": [
+   "Asura"
+  ],
+  "wild": []
+ },
+ "MagmaChamber_Champion2": {
+  "champion": [
+   "Gryphonix"
+  ],
+  "wild": []
+ },
+ "MagmaChamber_East2": {
+  "champion": [],
+  "wild": [
+   "Glowdra",
+   "Goblin Miner"
+  ]
+ },
+ "MagmaChamber_North1": {
+  "champion": [],
+  "wild": [
+   "Goblin Miner",
+   "Salahammer"
+  ]
+ },
+ "MagmaChamber_North6": {
+  "champion": [],
+  "wild": [
+   "Glowdra",
+   "Glowfly",
+   "Goblin Miner"
+  ]
+ },
+ "MagmaChamber_South1": {
+  "champion": [],
+  "wild": [
+   "Lava Blob"
+  ]
+ },
+ "MagmaChamber_South2": {
+  "champion": [],
+  "wild": [
+   "Dracogran",
+   "Draconov"
+  ]
+ },
+ "MagmaChamber_South3": {
+  "champion": [],
+  "wild": [
+   "Dracogran",
+   "Draconov"
+  ]
+ },
+ "MagmaChamber_South4": {
+  "champion": [],
+  "wild": [
+   "Dracogran",
+   "Lava Blob"
+  ]
+ },
+ "MagmaChamber_South6": {
+  "champion": [],
+  "wild": [
+   "Dracogran",
+   "Draconov"
+  ]
+ },
+ "MagmaChamber_West2": {
+  "champion": [],
+  "wild": [
+   "Glowdra",
+   "Glowfly"
+  ]
+ },
+ "MagmaChamber_West5": {
+  "champion": [],
+  "wild": [
+   "Draconov",
+   "Goblin Miner"
+  ]
+ },
+ "MountainPath_Center1": {
+  "champion": [],
+  "wild": [
+   "Vaero"
+  ]
+ },
+ "MountainPath_Center2": {
+  "champion": [],
+  "wild": [
+   "Blob",
+   "Magmapillar",
+   "Rocky"
+  ]
+ },
+ "MountainPath_Center4": {
+  "champion": [],
+  "wild": [
+   "Rocky"
+  ]
+ },
+ "MountainPath_Center5": {
+  "champion": [],
+  "wild": [
+   "Catzerker",
+   "Magmapillar"
+  ]
+ },
+ "MountainPath_Center7": {
+  "champion": [
+   "Monk"
+  ],
+  "wild": []
+ },
+ "MountainPath_East1": {
+  "champion": [],
+  "wild": [
+   "Catzerker",
+   "Vaero"
+  ]
+ },
+ "MountainPath_HiddenChampion": {
+  "champion": [
+   "Catzerker"
+  ],
+  "wild": []
+ },
+ "MountainPath_North1": {
+  "champion": [
+   "Blob"
+  ],
+  "wild": []
+ },
+ "MountainPath_North2": {
+  "champion": [
+   "Blob",
+   "Magmapillar"
+  ],
+  "wild": [
+   "Magmapillar",
+   "Rocky"
+  ]
+ },
+ "MountainPath_North4": {
+  "champion": [],
+  "wild": [
+   "Blob",
+   "Vaero"
+  ]
+ },
+ "MountainPath_NorthHidden": {
+  "champion": [],
+  "wild": [
+   "Manticorb"
+  ]
+ },
+ "MountainPath_SnowyEntrance2": {
+  "champion": [],
+  "wild": [
+   "Yowie"
+  ]
+ },
+ "MountainPath_West1": {
+  "champion": [],
+  "wild": [
+   "Blob",
+   "Catzerker"
+  ]
+ },
+ "MountainPath_West3": {
+  "champion": [],
+  "wild": [
+   "Vaero",
+   "Yowie"
+  ]
+ },
+ "MountainPath_West4": {
+  "champion": [],
+  "wild": [
+   "Catzerker",
+   "Yowie"
+  ]
+ },
+ "MountainPath_West5": {
+  "champion": [],
+  "wild": [
+   "Catzerker",
+   "Magmapillar"
+  ]
+ },
+ "MountainPath_West6": {
+  "champion": [
+   "Steam Golem"
+  ],
+  "wild": [
+   "Blob"
+  ]
+ },
+ "MysticalWorkshop_Center1": {
+  "champion": [],
+  "wild": [
+   "Polterofen",
+   "Salahammer"
+  ]
+ },
+ "MysticalWorkshop_Center2": {
+  "champion": [],
+  "wild": [
+   "Polterofen",
+   "Steam Golem"
+  ]
+ },
+ "MysticalWorkshop_Center3": {
+  "champion": [],
+  "wild": [
+   "Polterofen",
+   "Salahammer"
+  ]
+ },
+ "MysticalWorkshop_Center5": {
+  "champion": [],
+  "wild": [
+   "Oculus",
+   "Ornithopter"
+  ]
+ },
+ "MysticalWorkshop_Center7": {
+  "champion": [],
+  "wild": [
+   "Mimic"
+  ]
+ },
+ "MysticalWorkshop_Center8": {
+  "champion": [],
+  "wild": [
+   "Mimic",
+   "Oculus",
+   "Ornithopter"
+  ]
+ },
+ "MysticalWorkshop_East2": {
+  "champion": [],
+  "wild": [
+   "Oculus",
+   "Polterofen",
+   "Steam Golem"
+  ]
+ },
+ "MysticalWorkshop_East3": {
+  "champion": [],
+  "wild": [
+   "Oculus",
+   "Polterofen",
+   "Steam Golem"
+  ]
+ },
+ "MysticalWorkshop_North1": {
+  "champion": [],
+  "wild": [
+   "Oculus",
+   "Ornithopter"
+  ]
+ },
+ "MysticalWorkshop_North3": {
+  "champion": [],
+  "wild": [
+   "Mimic"
+  ]
+ },
+ "MysticalWorkshop_North4": {
+  "champion": [
+   "Goblin Pilot"
+  ],
+  "wild": []
+ },
+ "MysticalWorkshop_North6": {
+  "champion": [],
+  "wild": [
+   "Polterofen",
+   "Stolby"
+  ]
+ },
+ "MysticalWorkshop_South2": {
+  "champion": [],
+  "wild": [
+   "Steam Golem",
+   "Stolby"
+  ]
+ },
+ "MysticalWorkshop_South3": {
+  "champion": [],
+  "wild": [
+   "Oculus",
+   "Stolby"
+  ]
+ },
+ "MysticalWorkshop_Vertraag": {
+  "champion": [
+   "Vertraag"
+  ],
+  "wild": []
+ },
+ "MysticalWorkshop_West1": {
+  "champion": [],
+  "wild": [
+   "Ornithopter"
+  ]
+ },
+ "SnowyPeaks_ChampionRoom": {
+  "champion": [
+   "Akhlut"
+  ],
+  "wild": []
+ },
+ "SnowyPeaks_ChampionRoom2": {
+  "champion": [
+   "Draconov",
+   "Dracozul"
+  ],
+  "wild": []
+ },
+ "SnowyPeaks_East2": {
+  "champion": [],
+  "wild": [
+   "Ice Blob",
+   "Yowie"
+  ]
+ },
+ "SnowyPeaks_East3": {
+  "champion": [],
+  "wild": [
+   "Ice Blob",
+   "Mogwai",
+   "Yowie"
+  ]
+ },
+ "SnowyPeaks_East5": {
+  "champion": [],
+  "wild": [
+   "Mogwai"
+  ]
+ },
+ "SnowyPeaks_EastMountain1": {
+  "champion": [],
+  "wild": [
+   "Caraglow",
+   "Crystal Snail",
+   "Megataur"
+  ]
+ },
+ "SnowyPeaks_EastMountain3": {
+  "champion": [],
+  "wild": [
+   "Aurumtail",
+   "Caraglow",
+   "Megataur"
+  ]
+ },
+ "SnowyPeaks_EastMountain4": {
+  "champion": [],
+  "wild": [
+   "Crystal Snail",
+   "Megataur"
+  ]
+ },
+ "SnowyPeaks_Lake": {
+  "champion": [],
+  "wild": [
+   "Aurumtail",
+   "Megataur"
+  ]
+ },
+ "SnowyPeaks_West1": {
+  "champion": [],
+  "wild": [
+   "Caraglow",
+   "Mogwai"
+  ]
+ },
+ "SnowyPeaks_West2": {
+  "champion": [],
+  "wild": [
+   "Caraglow",
+   "Ice Blob"
+  ]
+ },
+ "SnowyPeaks_West3": {
+  "champion": [],
+  "wild": [
+   "Crystal Snail",
+   "Ice Blob"
+  ]
+ },
+ "SnowyPeaks_West4": {
+  "champion": [],
+  "wild": [
+   "Crystal Snail",
+   "Mogwai"
+  ]
+ },
+ "SnowyPeaks_West5": {
+  "champion": [],
+  "wild": [
+   "Targoat"
+  ]
+ },
+ "SnowyPeaks_WestMountain2": {
+  "champion": [],
+  "wild": [
+   "Aurumtail"
+  ]
+ },
+ "SnowyPeaks_WestMountain4": {
+  "champion": [],
+  "wild": [
+   "Aurumtail",
+   "Crystal Snail"
+  ]
+ },
+ "SnowyPeaks_WestMountain5": {
+  "champion": [],
+  "wild": [
+   "Aurumtail",
+   "Caraglow"
+  ]
+ },
+ "SnowyPeaks_WestMountain6": {
+  "champion": [],
+  "wild": [
+   "Caraglow",
+   "Mogwai"
+  ]
+ },
+ "StrongholdDungeon_Central1": {
+  "champion": [],
+  "wild": [
+   "Crackle Knight",
+   "Mad Eye"
+  ]
+ },
+ "StrongholdDungeon_Central2": {
+  "champion": [],
+  "wild": [
+   "Crackle Knight",
+   "G'rulu"
+  ]
+ },
+ "StrongholdDungeon_Central4": {
+  "champion": [],
+  "wild": [
+   "G'rulu",
+   "Mad Eye"
+  ]
+ },
+ "StrongholdDungeon_Central7": {
+  "champion": [],
+  "wild": [
+   "Mad Eye"
+  ]
+ },
+ "StrongholdDungeon_East1": {
+  "champion": [],
+  "wild": [
+   "Mad Eye",
+   "Toxiquus"
+  ]
+ },
+ "StrongholdDungeon_East3": {
+  "champion": [],
+  "wild": [
+   "Toxiquus"
+  ]
+ },
+ "StrongholdDungeon_North1": {
+  "champion": [],
+  "wild": [
+   "Crackle Knight",
+   "Grummy"
+  ]
+ },
+ "StrongholdDungeon_North3": {
+  "champion": [],
+  "wild": [
+   "Crackle Knight",
+   "Nightwing"
+  ]
+ },
+ "StrongholdDungeon_North5": {
+  "champion": [],
+  "wild": [
+   "Crackle Knight",
+   "Nightwing"
+  ]
+ },
+ "StrongholdDungeon_South2": {
+  "champion": [
+   "Beetloid"
+  ],
+  "wild": []
+ },
+ "StrongholdDungeon_South4": {
+  "champion": [],
+  "wild": [
+   "G'rulu"
+  ]
+ },
+ "StrongholdDungeon_South5": {
+  "champion": [],
+  "wild": [
+   "Mad Eye",
+   "Toxiquus"
+  ]
+ },
+ "StrongholdDungeon_SummonRoom": {
+  "champion": [
+   "Aazerach"
+  ],
+  "wild": []
+ },
+ "StrongholdDungeon_West1": {
+  "champion": [],
+  "wild": [
+   "G'rulu",
+   "Grummy"
+  ]
+ },
+ "StrongholdDungeon_West4": {
+  "champion": [],
+  "wild": [
+   "G'rulu",
+   "Grummy"
+  ]
+ },
+ "SunPalace_East1": {
+  "champion": [],
+  "wild": [
+   "Blade Widow",
+   "Vasuki"
+  ]
+ },
+ "SunPalace_East2": {
+  "champion": [],
+  "wild": [
+   "Blade Widow"
+  ]
+ },
+ "SunPalace_East3": {
+  "champion": [],
+  "wild": [
+   "Blade Widow",
+   "Ninki Nanka",
+   "Vasuki"
+  ]
+ },
+ "SunPalace_East4": {
+  "champion": [],
+  "wild": [
+   "Ninki Nanka",
+   "Vasuki"
+  ]
+ },
+ "SunPalace_East6": {
+  "champion": [
+   "Qilin"
+  ],
+  "wild": [
+   "Ninki Nanka"
+  ]
+ },
+ "SunPalace_EastChampion": {
+  "champion": [
+   "Diavola"
+  ],
+  "wild": []
+ },
+ "SunPalace_EastSewers1": {
+  "champion": [],
+  "wild": [
+   "Kame",
+   "Vasuki"
+  ]
+ },
+ "SunPalace_EastSewers2": {
+  "champion": [],
+  "wild": [
+   "Kame",
+   "Sycophantom"
+  ]
+ },
+ "SunPalace_EastSewers3": {
+  "champion": [],
+  "wild": [
+   "Sycophantom"
+  ]
+ },
+ "SunPalace_EastSewers5": {
+  "champion": [],
+  "wild": [
+   "Kame",
+   "Sycophantom"
+  ]
+ },
+ "SunPalace_North3": {
+  "champion": [
+   "Kanko"
+  ],
+  "wild": []
+ },
+ "SunPalace_South2": {
+  "champion": [],
+  "wild": [
+   "Imori",
+   "Sycophantom",
+   "Vasuki"
+  ]
+ },
+ "SunPalace_South3": {
+  "champion": [],
+  "wild": [
+   "Imori",
+   "Ninki Nanka"
+  ]
+ },
+ "SunPalace_West1": {
+  "champion": [],
+  "wild": [
+   "Blade Widow",
+   "Imori"
+  ]
+ },
+ "SunPalace_West2": {
+  "champion": [],
+  "wild": [
+   "Imori",
+   "Ninki Nanka"
+  ]
+ },
+ "SunPalace_West5": {
+  "champion": [],
+  "wild": [
+   "Blade Widow",
+   "Ninki Nanka"
+  ]
+ },
+ "SunPalace_WestSewers3": {
+  "champion": [],
+  "wild": [
+   "Imori",
+   "Kame"
+  ]
+ },
+ "Underworld_Center1": {
+  "champion": [],
+  "wild": [
+   "Mega Rock",
+   "Moccus"
+  ]
+ },
+ "Underworld_Center2": {
+  "champion": [],
+  "wild": [
+   "Mega Rock",
+   "Promethean"
+  ]
+ },
+ "Underworld_Center4": {
+  "champion": [],
+  "wild": [
+   "Arachlich",
+   "Argiope"
+  ]
+ },
+ "Underworld_East2": {
+  "champion": [],
+  "wild": [
+   "Argiope",
+   "Mega Rock"
+  ]
+ },
+ "Underworld_East3": {
+  "champion": [],
+  "wild": [
+   "Mega Rock",
+   "Moccus"
+  ]
+ },
+ "Underworld_East4": {
+  "champion": [],
+  "wild": [
+   "Argiope",
+   "Mega Rock"
+  ]
+ },
+ "Underworld_East5": {
+  "champion": [],
+  "wild": [
+   "Argiope",
+   "Moccus"
+  ]
+ },
+ "Underworld_EastCatacomb1": {
+  "champion": [],
+  "wild": [
+   "Arachlich",
+   "Moccus"
+  ]
+ },
+ "Underworld_EastCatacomb6": {
+  "champion": [],
+  "wild": [
+   "Arachlich",
+   "Argiope"
+  ]
+ },
+ "Underworld_EastCatacomb8": {
+  "champion": [],
+  "wild": [
+   "Arachlich",
+   "Moccus",
+   "Promethean"
+  ]
+ },
+ "Underworld_EastCatacomb9": {
+  "champion": [],
+  "wild": [
+   "Arachlich",
+   "Promethean"
+  ]
+ },
+ "Underworld_West4": {
+  "champion": [
+   "Spinner"
+  ],
+  "wild": []
+ },
+ "Underworld_WestCatacomb1": {
+  "champion": [],
+  "wild": [
+   "Arachlich",
+   "Moccus"
+  ]
+ },
+ "Underworld_WestCatacomb3": {
+  "champion": [],
+  "wild": [
+   "Mega Rock"
+  ]
+ },
+ "Underworld_WestCatacomb4": {
+  "champion": [],
+  "wild": [
+   "Argiope",
+   "Promethean"
+  ]
+ },
+ "Underworld_WestCatacomb6": {
+  "champion": [],
+  "wild": [
+   "Arachlich",
+   "Promethean"
+  ]
+ },
+ "Underworld_WestCatacomb9": {
+  "champion": [
+   "Draconoir"
+  ],
+  "wild": [
+   "Promethean"
+  ]
+ }
+}

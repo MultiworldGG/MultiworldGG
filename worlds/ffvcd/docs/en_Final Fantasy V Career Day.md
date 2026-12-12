@@ -1,5 +1,10 @@
 # Final Fantasy V Career Day
 
+## Where is the options page?
+
+The [player options page for this game](../player-options) contains all the options you
+need to configure and export a config file.
+
 ## What is Final Fantasy V Career Day? 
 
 Final Fantasy V Career Day is a randomized version of FFV that abstracts progress in the game. The player starts with an 
@@ -78,10 +83,6 @@ chest. Most Trapped Chests can be fled from, and the fight can be reattempted. T
 Some locations in the base game that would be missable are designed to be re-checkable. For example, 
 all of the Karnak escape sequence can be re-triggered by re-entering the Steamship after completing
 the first Karnak escape.
-
-## Where is the settings page?
-
-The settings page [can be found here](../player-options).
 
 ## When does a player receive items?
 

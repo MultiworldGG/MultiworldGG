@@ -1,13 +1,16 @@
 """This module provides handling of location objects"""
 
-from typing import Iterable, TYPE_CHECKING
+from typing import Iterable, Iterator, TYPE_CHECKING
 
 from worlds.rac3.constants.data.location import RAC3_LOCATION_DATA_TABLE, RAC3LOCATIONDATA
+from worlds.rac3.constants.event import BASE_PLANETS, RAC3EVENT
 from worlds.rac3.constants.locations.general import RAC3LOCATION
 from worlds.rac3.constants.locations.tags import RAC3TAG
 from worlds.rac3.constants.locations.trophies import RAC3TROPHY
 from worlds.rac3.constants.locations.vendors import RAC3VENDORLOCATION
 from worlds.rac3.constants.region import RAC3REGION
+from worlds.rac3.options.arena_options import Arena
+from worlds.rac3.options.rangers_options import Rangers
 
 if TYPE_CHECKING:
     from worlds.rac3.world import RaC3World
@@ -18,8 +21,10 @@ CHALLENGE_REGIONS = {
     RAC3REGION.METROPOLIS_RANGERS: RAC3REGION.METROPOLIS,
     RAC3REGION.COMMAND_CENTER_2: RAC3REGION.COMMAND_CENTER,
 }
+LOCATION_DATA_BY_REGION: dict[str, list[tuple[str, RAC3LOCATIONDATA]]] = {}
 CHALLENGE_LOCATIONS: dict[str, list[RAC3LOCATIONDATA]] = {}
-for location in RAC3_LOCATION_DATA_TABLE.values():
+for name, location in RAC3_LOCATION_DATA_TABLE.items():
+    LOCATION_DATA_BY_REGION.setdefault(location.REGION, []).append((name, location))
     if location.DESCRIPTION_TEXT_IDS:
         CHALLENGE_LOCATIONS.setdefault(location.REGION, []).append(location)
 
@@ -48,9 +53,23 @@ def get_from_tag(tag) -> set[str]:
     return {loc for loc in RAC3_LOCATION_DATA_TABLE.keys() if tag in RAC3_LOCATION_DATA_TABLE[loc].TAGS}
 
 
+def get_goal_planet_events(arena: int, rangers: int) -> list[str]:
+    """Return the planet completion events eligible for the goal."""
+    planets = BASE_PLANETS.copy()
+    if arena == Arena.option_all:
+        planets.append(RAC3EVENT.AN_COMPLETE[1])
+    if rangers in (Rangers.option_story_missions, Rangers.option_all):
+        planets.extend([
+            RAC3EVENT.MARCADIA_COMPLETE[1],
+            RAC3EVENT.BLACKWATER_CITY_COMPLETE[1],
+            RAC3EVENT.ARIDIA_COMPLETE[1],
+        ])
+    return planets
+
+
 def get_end_locations(world: "RaC3World") -> set[str]:
     """Returns a set of location names that must be after the goal is reachable"""
-    return get_end_location_names(bool(world.options.lock_command_center.value))
+    return get_end_location_names(world.command_center_locked)
 
 
 def get_end_location_names(lock_command_center: bool) -> set[str]:
@@ -123,8 +142,8 @@ location_groups: dict[str, set[str]] = {
     RAC3TAG.SHIP: get_from_tag(RAC3TAG.SHIP),
     RAC3TAG.GADGETS: get_from_tag(RAC3TAG.GADGETS),
     RAC3TAG.INFOBOT: get_from_tag(RAC3TAG.INFOBOT),
-    RAC3TAG.ONE_HP_UNSTABLE: get_from_tag(RAC3TAG.ONE_HP_UNSTABLE),
     RAC3TAG.NGPLUS: get_from_tag(RAC3TAG.NGPLUS),
+    RAC3TAG.MEGA_WEAPON_VENDOR: get_from_tag(RAC3TAG.MEGA_WEAPON_VENDOR),
     RAC3TAG.VR: get_from_tag(RAC3TAG.VR),
     RAC3TAG.WEAPON_LEVEL: get_from_tag(RAC3TAG.WEAPON_LEVEL),
     RAC3TAG.GOAL: get_from_tag(RAC3TAG.GOAL),
@@ -136,6 +155,6 @@ def get_region_locations(region: str) -> set[str]:
     return set(level[0] for level in get_region_location_data(region))
 
 
-def get_region_location_data(region: str) -> filter:
-    """Returns the location data table filtered to a specific region"""
-    return filter(lambda level: level[1].REGION == region, RAC3_LOCATION_DATA_TABLE.items())
+def get_region_location_data(region: str) -> Iterator[tuple[str, RAC3LOCATIONDATA]]:
+    """Return location data for a region in table order."""
+    return iter(LOCATION_DATA_BY_REGION.get(region, ()))

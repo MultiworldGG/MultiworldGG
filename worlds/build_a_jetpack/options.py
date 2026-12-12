@@ -9,6 +9,15 @@ class Fishsanity(Toggle):
 
     display_name = "Fishsanity"
 
+class APShop(Toggle):
+    """
+    Adds 12 extra shop locations based on the extra upgrades.
+    These shop items work like the raft items: they cost materials, and upgrades after Rapid Dive require Raft Expansions.
+    Extra Upgrades does not have to be enabled to use this option.
+    """
+
+    display_name = "AP Shop"
+
 class HarshPressure(Toggle):
     """
     Triples the oxygen penalty for diving deeper than your Diving Suit level allows for.
@@ -31,9 +40,10 @@ class ExtraUpgrades(Toggle):
     Rapid Dive: Hold down to dive faster
     Shield: Lose less oxygen when getting hurt by hostile fish
     Insurance: When drowning, fish are sold for a fraction of their normal sell price. Materials are still lost.
+    Green Paint: Makes you green for an amazing reason. Has no effect on gameplay.
     
-    Note: This adds 11 items. Fishsanity must be enabled for there to be enough space for these items.
-    If Fishsanity is not enabled, this option will be forced off.
+    Note: This adds 12 items. Fishsanity or AP Shop must be enabled for there to be enough space for these items.
+    If neither of these are enabled, this option will be forced off.
     """
 
     display_name = "Extra Upgrades"
@@ -70,6 +80,7 @@ class GoldStatue(Choice):
 class BuildJetpackOptions(PerGameCommonOptions):
     death_link: DeathLink
     fishsanity: Fishsanity
+    ap_shop: APShop
     harsh_pressure: HarshPressure
     nerf_sky_fish: NerfSkyFish
     extra_upgrades: ExtraUpgrades
@@ -78,19 +89,24 @@ class BuildJetpackOptions(PerGameCommonOptions):
 
 option_groups = [
     OptionGroup(
-        "Items and Locations",
-        [Fishsanity, ExtraUpgrades, TrapChance, GoldStatue]
+        "Extra Locations",
+        [Fishsanity, APShop]
+    ),
+    OptionGroup(
+        "Item Pool",
+        [ExtraUpgrades, TrapChance]
     ),
     OptionGroup(
         "Game Tweaks",
-        [HarshPressure, NerfSkyFish]
+        [HarshPressure, NerfSkyFish, GoldStatue]
     )
 ]
 
 option_presets = {
     "Painful": {
         "death_link": True,
-        "fishsanity": False,
+        "fishsanity": True,
+        "ap_shop": True,
         "harsh_pressure": True,
         "nerf_sky_fish": True,
         "extra_upgrades": False,
@@ -100,6 +116,7 @@ option_presets = {
     "Developers' Preference": {
         "death_link": False,
         "fishsanity": True,
+        "ap_shop": True,
         "harsh_pressure": True,
         "nerf_sky_fish": True,
         "extra_upgrades": True,
@@ -109,6 +126,7 @@ option_presets = {
     "Surprise Me": {
         "death_link": "random",
         "fishsanity": "random",
+        "ap_shop": "random",
         "harsh_pressure": "random",
         "nerf_sky_fish": "random",
         "extra_upgrades": "random",

@@ -1,6 +1,6 @@
 import asyncio
 import copy
-import orjson
+import meteorjson
 import random
 import time
 from typing import TYPE_CHECKING, Optional, Dict, Set, Tuple
@@ -575,7 +575,7 @@ class PokemonEmeraldClient(BizHawkClient):
                     # See if there are any available trades that were not sent by this player. If so, try to receive one.
                     if any(item[0] != ctx.slot
                             for key, item in ctx.stored_data.get(f"pokemon_wonder_trades_{ctx.team}", {}).items()
-                            if key != "_lock" and orjson.loads(item[1])["species"] <= 386):
+                            if key != "_lock" and meteorjson.loads(item[1])["species"] <= 386):
                         self.queued_received_trade = await self.wonder_trade_receive(ctx)
                         if self.queued_received_trade is None:
                             self.wonder_trade_cooldown_timer = self.wonder_trade_cooldown
@@ -695,7 +695,7 @@ class PokemonEmeraldClient(BizHawkClient):
             for slot in reply["value"]
             if slot != "_lock" \
                 and reply["value"][slot][0] != ctx.slot \
-                and orjson.loads(reply["value"][slot][1])["species"] <= 386
+                and meteorjson.loads(reply["value"][slot][1])["species"] <= 386
         ]
 
         if len(candidate_slots) == 0:

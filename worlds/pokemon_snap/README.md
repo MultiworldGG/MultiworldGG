@@ -26,9 +26,8 @@ See [Setup Instructions](docs/setup_en.md) for set up and [FAQ](docs/faq_en.md) 
   * Kingler Rock, Pinsir's Shadow, Koffing Smoke, Cubone Tree, The Mewtwo Constellation, and Dugtrio Mountain
   * Requires the Pokémon Sign Detector item
 * Taking the Secret Exits in Tunnel, River, and Valley
-* Receive Oak's rewards for your PKMN Report
-  * 3 Checks for Photo Count: 6, 22, and 40 photos
-  * 3 Checks for Report Score: 24,000, 72,500, and 130,000
+* Filling up the PKMN Report
+  * Customizable goals for number of Pokémon in the report and total score, akin to dexsanity
 
 ### Unlocks
 * The six courses: Beach, Tunnel, Volcano, River, Cave, and Valley (start with a random one)
@@ -39,11 +38,15 @@ See [Setup Instructions](docs/setup_en.md) for set up and [FAQ](docs/faq_en.md) 
 * Pokémon Sign Detector (custom AP item)
 * Film Capacity Upgrades
   * Start, Upgrade Amount, and Max Film are all customizable
-* "Good Technique" and "Multiple Pokemon" Scoring (optional)
+* "Good Technique" and "Multiple Pokémon" Scoring (optional)
 * Press L to Stop (custom, optional unlock)
 
 ### Win Condition
-* Unlock the Rainbow Cloud course by finding the required amount of Pokemon Sign Pictures or Pokemon Pictures (may be in others' worlds!)
+* Unlock the Rainbow Cloud course by achieving any combination of the following goals:
+  * Find X Pokémon Pictures
+  * Find X Sign Pictures
+  * Add X Pokémon to the PKMN Report
+  * Get X score in the PKMN Report
 * Submit a picture of Mew (requires the Pester Ball or Pokémon Food)
   * Optionally can require a "Good Technique" photo of Mew
 
@@ -52,14 +55,14 @@ See [Setup Instructions](docs/setup_en.md) for set up and [FAQ](docs/faq_en.md) 
 A decent guide to all the photos, poses, and signs can be [found here](https://strategywiki.org/wiki/Pok%C3%A9mon_Snap/Walkthrough).
 
 Need a hint? Categories have been set up to help:
- - `!hint Pokemon Pictures` and `!hint Sign Pictures` will give you hints specific to your goal condition (Default goal is Sign Pictures)
+ - `!hint Pokemon Pictures` and `!hint Sign Pictures` will give you hints specific to your goal condition (Default goal is Pokémon Pictures)
  - `!hint Courses` or `!hint Fragments` will tell you about your current courses and the next progression course
  - `!hint Tools` will tell you about your current tools and your next progression tool
  - `!hint Scoring` will tell you where your score upgrades can be found
+ - `/score_hints` will tell you how to improve your PKMN Report Score
 
 Stuck? Check out the [FAQ](docs/faq_en.md).
 
-Still stuck? Ask in the [Discord channel](https://discord.com/channels/731205301247803413/1528972845479100617)!
 
 ## Tracker
 

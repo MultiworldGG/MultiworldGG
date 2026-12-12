@@ -43,12 +43,12 @@ class BuildJetpackWorld(World):
 
     def fill_slot_data(self) -> dict[str, Any]:
         return {
-            "options": self.options.as_dict("death_link", "fishsanity", "harsh_pressure", "nerf_sky_fish", "extra_upgrades", "trap_chance", "gold_statue"),
+            "options": self.options.as_dict("death_link", "fishsanity", "ap_shop", "harsh_pressure", "nerf_sky_fish", "extra_upgrades", "trap_chance", "gold_statue"),
         }
     
     def generate_early(self) -> None:
         # don't allow settings combinations that will do horrible things to generation
-        if self.options.extra_upgrades and not self.options.fishsanity:
+        if self.options.extra_upgrades and not (self.options.fishsanity or self.options.ap_shop):
             logger.warning(f"Build a Jetpack ({self.player_name}): Extra Upgrades were enabled, but the item pool does not have the space to fit them. Extra Upgrades will be forced off.")
             self.options.extra_upgrades.value = False
 

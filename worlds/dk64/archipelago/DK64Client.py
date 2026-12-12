@@ -16,10 +16,6 @@ import sys
 import time
 import traceback
 import typing
-try:
-    from Utils import instance_name as apname
-except ImportError:
-    apname = "Archipelago"
 
 from archipelago.client.common import DK64MemoryMap, create_task_log_exception, check_version, get_ap_version
 from emu_loader import EmuLoaderClient
@@ -30,6 +26,9 @@ from archipelago.client.ap_check_ids import check_id_to_name, check_names_to_id
 from CommonClient import CommonContext, get_base_parser, gui_enabled, logger, server_loop, ClientCommandProcessor
 from NetUtils import ClientStatus
 from randomizer.Patching.ItemRando import normalize_location_name
+
+
+apname = getattr(Utils, "instance_name", None) or "Archipelago"
 
 # Constants
 MAX_DELIVER_COUNT = 10000

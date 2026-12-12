@@ -17,10 +17,8 @@ def upgrade_tier_requirement(world: BuildJetpackWorld, tier: int) -> Rule:
         return (Has("Diving Suit", count=tier-1) & Has("Oxygen Mask", count=tier-1)) | Has("Jetpack", count=tier-1)
     elif tier <= 6 and not world.options.nerf_sky_fish:
         return (Has("Diving Suit", count=tier-1) & Has("Oxygen Mask", count=tier-1)) | Has("Jetpack", count=tier//2)
-    elif tier <= 6:
-        return (Has("Diving Suit", count=tier-1) & Has("Oxygen Mask", count=tier-1))
     else:
-        return Has("Diving Suit", count=tier-1) & Has("Oxygen Mask", count=6) # you can survive depth 8 just fine with only 6 oxygen masks
+        return (Has("Diving Suit", count=tier-1) & Has("Oxygen Mask", count=tier-1))
 
 def set_shop_tier_rules(tier: int, world: BuildJetpackWorld):
     access: Rule = upgrade_tier_requirement(world, tier)
@@ -48,6 +46,21 @@ def set_all_location_rules(world: BuildJetpackWorld) -> None:
     world.set_rule(world.get_location("Radar 4"), Has("Gold") & Has("Raft Expansion", count=2))
     world.set_rule(world.get_location("Radar 5"), Has("Gold") & Has("Raft Expansion", count=2))
     world.set_rule(world.get_location("Gold Statue"), Has("More Gold") & Has("Raft Expansion", count=3))
+
+
+    if world.options.ap_shop:
+        # rapid dive 1 is sphere 1
+        world.set_rule(world.get_location("Rapid Dive 2"), Has("Strings"))
+        world.set_rule(world.get_location("Rapid Dive 3"), Has("More Strings") & Has("Rock"))
+        world.set_rule(world.get_location("Shield 1"), Has("Strings") & Has("Raft Expansion", count=1))
+        world.set_rule(world.get_location("Shield 2"), Has("Rock") & Has("Raft Expansion", count=1))
+        world.set_rule(world.get_location("Shield 3"), Has("Gold") & Has("Raft Expansion", count=1))
+        world.set_rule(world.get_location("Insurance 1"), Has("Rock") & Has("Raft Expansion", count=2))
+        world.set_rule(world.get_location("Insurance 2"), Has("More Strings") & Has("Rock") & Has("Raft Expansion", count=2))
+        world.set_rule(world.get_location("Insurance 3"), Has("Gold") & Has("Raft Expansion", count=2))
+        world.set_rule(world.get_location("Insurance 4"), Has("Gold") & Has("Raft Expansion", count=2))
+        world.set_rule(world.get_location("Insurance 5"), Has("More Gold") & Has("Raft Expansion", count=2))
+        world.set_rule(world.get_location("Green Paint"), Has("Gold") & Has("Raft Expansion", count=3))
 
     if world.options.gold_statue.value > 0:
         world.set_rule(world.get_location("Reach for the Stars"), Has("Gold Statue"))

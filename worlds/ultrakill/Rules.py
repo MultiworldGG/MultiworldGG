@@ -2252,12 +2252,15 @@ class UltrakillRules:
             # 3-2
             "Cleared 3-2":
                 lambda state: (
-                    (
-                        options.speedrunner_logic
-                        and rock0_fire2(state)
+                    good_weapon(state)
+                    and (
+                        (
+                            options.speedrunner_logic
+                            and rock0_fire2(state)
+                        )
+                        or slide(state)
+                        or naialt_any(state)
                     )
-                    or slide(state)
-                    or naialt_any(state)
                 ),
 
             "3-2: Drop Gabriel in a pit":
@@ -3168,6 +3171,7 @@ class UltrakillRules:
                         )
                     )
                     and can_break_gutterman_shield(state)
+                    and can_break_idol_or_deathcatcher(state)
                 ),
 
             "8-1: Secret #5":
@@ -3201,6 +3205,7 @@ class UltrakillRules:
                         or stamina(state, 2)
                     )
                     and can_break_gutterman_shield(state)
+                    and can_break_idol_or_deathcatcher(state)
                 ),
 
             "Cleared 8-1":
@@ -3227,6 +3232,7 @@ class UltrakillRules:
                         )
                     )
                     and can_break_gutterman_shield(state)
+                    and can_break_idol_or_deathcatcher(state)
                 ),
 
             "8-1: Parry a Providence":
@@ -3257,6 +3263,7 @@ class UltrakillRules:
                         or sho_any(state)
                     )
                     and can_break_gutterman_shield(state)
+                    and can_break_idol_or_deathcatcher(state)
                 ),
 
             "8-1: Perfect Rank":
@@ -3283,6 +3290,7 @@ class UltrakillRules:
                         )
                     )
                     and can_break_gutterman_shield(state)
+                    and can_break_idol_or_deathcatcher(state)
                 ),
 
             # 8-2
@@ -3409,6 +3417,7 @@ class UltrakillRules:
                 lambda state: (
                     good_weapon(state)
                     and slide(state)
+                    and can_break_idol_or_deathcatcher(state)
                     and can_break_gutterman_shield(state)
                 ),
 
@@ -3428,6 +3437,7 @@ class UltrakillRules:
                         and arm2(state)
                         and skull(state, "8-3", "Blue")
                     )
+                    and can_break_idol_or_deathcatcher(state)
                     and can_break_gutterman_shield(state)
                 ),
 
@@ -3447,6 +3457,7 @@ class UltrakillRules:
                         and arm2(state)
                         and skull(state, "8-3", "Blue")
                     )
+                    and can_break_idol_or_deathcatcher(state)
                     and can_break_gutterman_shield(state)
                 ),
 
@@ -3467,6 +3478,7 @@ class UltrakillRules:
                         and arm2(state)
                         and skull(state, "8-3", "Blue")
                     )
+                    and can_break_idol_or_deathcatcher(state)
                     and can_break_gutterman_shield(state)
                 ),
 
@@ -3484,6 +3496,7 @@ class UltrakillRules:
                     )
                     and arm2(state)
                     and skull(state, "8-3", "Blue")
+                    and can_break_idol_or_deathcatcher(state)
                     and can_break_gutterman_shield(state)
                 ),
 
@@ -3738,6 +3751,7 @@ class UltrakillRules:
                     )
                     or (
                         can_reach_level(state, "Enemy: Filth", "8-1")
+                        and can_break_gutterman_shield(state)
                         and good_weapon(state)
                     )
                     or (
@@ -3810,7 +3824,10 @@ class UltrakillRules:
                         and skull(state, "7-1", "Red")
                         and skull(state, "7-1", "Blue")
                     )
-                    or can_reach_level(state, "Enemy: Stray", "7-3")
+                    or (
+                        can_reach_level(state, "Enemy: Stray", "7-3")
+                        and can_break_gutterman_shield(state)
+                    )
                     or (
                         can_reach_level(state, "Enemy: Stray", "7-4")
                         and slide(state)
@@ -3884,6 +3901,7 @@ class UltrakillRules:
                     )
                     or (
                         can_reach_level(state, "Enemy: Schism", "8-1")
+                        and can_break_gutterman_shield(state)
                         and good_weapon(state)
                     )
                     or (
@@ -3971,6 +3989,7 @@ class UltrakillRules:
                     )
                     or (
                         can_reach_level(state, "Enemy: Soldier", "8-1")
+                        and can_break_gutterman_shield(state)
                         and good_weapon(state)
                     )
                     or (
@@ -4024,6 +4043,7 @@ class UltrakillRules:
                     )
                     or (
                         can_reach_level(state, "Enemy: Stalker", "8-3")
+                        and can_break_gutterman_shield(state)
                         and good_weapon(state)
                         and slide(state)
                     )
@@ -4079,6 +4099,7 @@ class UltrakillRules:
                     )
                     or (
                         can_reach_level(state, "Enemy: Insurrectionist", "8-1")
+                        and can_break_gutterman_shield(state)
                         and good_weapon(state)
                         and grab_item(state)
                         and skull(state, "8-1", "Blue")
@@ -4145,6 +4166,7 @@ class UltrakillRules:
                     )
                     or (
                         can_reach_level(state, "Boss: Ferryman", "8-3")
+                        and can_break_gutterman_shield(state)
                         and good_weapon(state)
                         and grab_item(state)
                         and slide(state)
@@ -4181,6 +4203,7 @@ class UltrakillRules:
                     )
                     and good_weapon(state)
                     and can_break_idol_or_deathcatcher(state)
+                    and can_break_gutterman_shield(state)
                     and skull(state, "8-2", "Red")
                     and can_break_glass(state)
                 ),
@@ -4216,6 +4239,7 @@ class UltrakillRules:
                     or can_reach_level(state, "Enemy: Swordsmachine", "7-S")
                     or (
                         can_reach_level(state, "Enemy: Swordsmachine", "8-1")
+                        and can_break_gutterman_shield(state)
                         and good_weapon(state)
                     )
                     or (
@@ -4231,6 +4255,7 @@ class UltrakillRules:
                     )
                     or (
                         can_reach_level(state, "Enemy: Swordsmachine", "8-3")
+                        and can_break_gutterman_shield(state)
                         and good_weapon(state)
                     )
                     or (
@@ -4313,6 +4338,7 @@ class UltrakillRules:
                     )
                     or (
                         can_reach_level(state, "Enemy: Drone", "8-1")
+                        and can_break_gutterman_shield(state)
                         and good_weapon(state)
                         and grab_item(state)
                         and skull(state, "8-1", "Blue")
@@ -4475,7 +4501,10 @@ class UltrakillRules:
                         and skull(state, "7-1", "Red")
                         and skull(state, "7-1", "Blue")
                     )
-                    or can_reach_level(state, "Enemy: Mindflayer", "7-3")
+                    or (
+                        can_reach_level(state, "Enemy: Mindflayer", "7-3")
+                        and can_break_gutterman_shield(state)
+                    )
                     or (
                         can_reach_level(state, "Enemy: Mindflayer", "7-S")
                         and (
@@ -4589,6 +4618,7 @@ class UltrakillRules:
                     )
                     or (
                         can_reach_level(state, "Enemy: Sentry", "8-1")
+                        and can_break_gutterman_shield(state)
                         and good_weapon(state)
                     )
                     or (
@@ -4733,6 +4763,7 @@ class UltrakillRules:
                     )
                     or (
                         can_reach_level(state, "Enemy: Guttertank", "8-1")
+                        and can_break_gutterman_shield(state)
                         and good_weapon(state)
                     )
                     or (
@@ -4848,7 +4879,10 @@ class UltrakillRules:
                             or can_rocket_ride(state)
                         )
                     )
-                    or can_reach_level(state, "Enemy: Malicious Face", "8-1")
+                    or (
+                        can_reach_level(state, "Enemy: Malicious Face", "8-1")
+                        and can_break_gutterman_shield(state)
+                    )
                     or (
                         can_reach_level(state, "Enemy: Malicious Face", "8-2")
                         and grab_item(state)
@@ -4943,6 +4977,7 @@ class UltrakillRules:
                     )
                     or (
                         can_reach_level(state, "Enemy: Cerberus", "7-2")
+                        and can_break_gutterman_shield(state)
                         and arm2(state)
                     )
                     or can_reach_level(state, "Enemy: Cerberus", "7-3")
@@ -4952,6 +4987,7 @@ class UltrakillRules:
                     )
                     or (
                         can_reach_level(state, "Enemy: Cerberus", "8-1")
+                        and can_break_gutterman_shield(state)
                         and good_weapon(state)
                     )
                     or (
@@ -4967,6 +5003,7 @@ class UltrakillRules:
                     )
                     or (
                         can_reach_level(state, "Enemy: Cerberus", "8-3")
+                        and can_break_gutterman_shield(state)
                         and good_weapon(state)
                     )
                     or can_reach_level(state, "Enemy: Cerberus", "0-E")
@@ -5029,6 +5066,7 @@ class UltrakillRules:
                     )
                     or (
                         can_reach_level(state, "Boss: Hideous Mass", "8-3")
+                        and can_break_gutterman_shield(state)
                         and good_weapon(state)
                     )
                     or (
@@ -5111,6 +5149,7 @@ class UltrakillRules:
                         )
                         or (
                             can_reach_level(state, "Enemy: Idol", "8-3")
+                            and can_break_gutterman_shield(state)
                             and good_weapon(state)
                             and grab_item(state)
                             and (
@@ -5189,6 +5228,7 @@ class UltrakillRules:
                     )
                     or (
                         can_reach_level(state, "Enemy: Mannequin", "8-1")
+                        and can_break_gutterman_shield(state)
                         and good_weapon(state)
                         and grab_item(state)
                         and skull(state, "8-1", "Blue")
@@ -5210,6 +5250,7 @@ class UltrakillRules:
                     )
                     or (
                         can_reach_level(state, "Enemy: Mannequin", "8-3")
+                        and can_break_gutterman_shield(state)
                         and good_weapon(state)
                     )
                     or (
@@ -5256,6 +5297,7 @@ class UltrakillRules:
                         )
                         or (
                             can_reach_level(state, "Enemy: Deathcatcher", "8-3")
+                            and can_break_gutterman_shield(state)
                             and good_weapon(state)
                             and (
                                 slide(state)
@@ -5348,6 +5390,7 @@ class UltrakillRules:
                     )
                     or (
                         can_reach_level(state, "Enemy: Virtue", "8-1")
+                        and can_break_gutterman_shield(state)
                         and good_weapon(state)
                     )
                     or (
@@ -5364,6 +5407,7 @@ class UltrakillRules:
                     )
                     or (
                         can_reach_level(state, "Enemy: Virtue", "8-3")
+                        and can_break_gutterman_shield(state)
                         and good_weapon(state)
                         and slide(state)
                     )
@@ -5461,6 +5505,7 @@ class UltrakillRules:
             "Enemy: Power":
                 lambda state: (
                     can_reach_level(state, "Enemy: Power", "8-3")
+                    and can_break_gutterman_shield(state)
                     and good_weapon(state)
                 ),
 

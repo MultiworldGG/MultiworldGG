@@ -72,7 +72,7 @@ Cela créera quelques artefacts visuels, mais cela ne devrait pas affecter le ga
 Pour vous aider à récupérer après un crash dans BizHawk, jouez avec le script BT_companion.lua chargé en faisant glisser le script Lua depuis data/lua/BT_companion.lua sur BizHawk.
 
 ### Démarrage - Émulateur
-- Lancez Launcher.exe et sélectionnez Banjo-Tooie Client
+- Lancez MultiworldGGLauncher.exe et sélectionnez Banjo-Tooie Client
 - Si c'est la première fois que vous exécutez cette version, le client vous demandera votre ROM Banjo-Tooie (US)
 - La ROM patchée se trouve par défaut dans le dossier racine de MultiworldGG
     - Le chemin exact est également affiché dans le client Banjo-Tooie

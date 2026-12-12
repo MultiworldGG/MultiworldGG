@@ -662,7 +662,7 @@ location_groups: Dict[str, Set[str]] = {
             "7-S: Cleaned Library",
             "7-S: Cleaned Lobby",
             "7-S: Cleaned Lounge",
-            "7-S: Side Room"},
+            "7-S: Cleaned Side Room"},
     "7-4": {"7-4: Don't fight the security system",
             "7-4: Perfect Rank"},
     "8-1": {"8-1: Secret #1",

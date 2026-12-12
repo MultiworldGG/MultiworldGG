@@ -1,6 +1,6 @@
 from typing import Any, TextIO
 from functools import partial
-import orjson
+import meteorjson
 import pkgutil
 
 from BaseClasses import Region, LocationProgressType, Tutorial
@@ -216,7 +216,7 @@ class FrogmonsterWorld(World):
     def fill_slot_data(self) -> dict[str, Any]:
         slot_data: dict[str, Any] = {}
 
-        apworld_manifest = orjson.loads(pkgutil.get_data(__name__, "archipelago.json").decode("utf-8"))
+        apworld_manifest = meteorjson.loads(pkgutil.get_data(__name__, "archipelago.json").decode("utf-8"))
         slot_data["apworld_version"] = apworld_manifest["world_version"]
 
         # Handling option: Shuffle Bug-Eating Effects

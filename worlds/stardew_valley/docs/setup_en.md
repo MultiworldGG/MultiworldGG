@@ -9,14 +9,17 @@
 
 ## Optional Software
 - MultiworldGG from the [MultiworldGG Releases Page](https://github.com/MultiworldGG/MultiworldGG/releases)
+    * This provides access to various built-in tools, text client, and local generation and hosting
+- [Universal Tracker](https://github.com/FarisTheAncient/Archipelago/releases?q=Tracker)
+    * Use Universal Tracker from the MultiworldGG Launcher to track Stardew Valley slots. You will still need your **resolved** (no randomness remaining) yaml file with it.
 - Other Stardew Valley Mods [Nexus Mods](https://www.nexusmods.com/stardewvalley)
     * Recommended Mods:
       * [Generic Mod Config Menu](https://www.nexusmods.com/stardewvalley/mods/5098): Allows customizing the in-game config for many mods, including Archipelago. A lot of tweaking is possible from the config file, even after a game is started.
       * [Visible Fish](https://www.nexusmods.com/stardewvalley/mods/8897): If using DataRandomization, this mod makes it much easier to track, than the vanilla tv channel FIBS.
-    * There are [supported mods](https://github.com/agilbert1412/StardewArchipelago/blob/8.x.x/Documentation/Supported%20Mods.md) 
+    * There are [supported mods](https://github.com/agilbert1412/StardewArchipelago/blob/8.x.x/Documentation/Supported%20Mods.md)
   that you can add to your yaml to include them with the MultiworldGG randomization
 
-    * It is **not** recommended to further mod Stardew Valley with unsupported mods, although it is possible to do so. 
+    * It is **not** recommended to further mod Stardew Valley with unsupported mods, although it is possible to do so.
   Mod interactions can be unpredictable, and no support will be offered for related bugs.
     * The more unsupported mods you have, and the bigger they are, the more likely things are to break.
 
@@ -37,7 +40,7 @@ A yaml file serves to configure your game in the multiworld. If you play a solo 
 
 If you intend to play in a multiworld, you will need to provide your yaml file to the person who is hosting the multiworld.
 
-See the guide on setting up a basic YAML at the Archipelago setup
+See the guide on setting up a basic YAML at the MultiworldGG setup
 guide: [Basic Multiworld Setup Guide](/tutorial/Archipelago/setup/en)
 
 ### Creating a room
@@ -46,12 +49,12 @@ If you hosted your own game, you can now click "Create Room" and your multiworld
 
 ## Joining a MultiWorld Game
 
-Note that even if you play a solo game, you still connect to a server to play. Hosting on archipelago.gg is free and the easiest option, but you can also host it locally.
+Note that even if you play a solo game, you still connect to a server to play. You can host through the [MultiworldGG upload page](/uploads) or host locally.
 
 ### Installing the mod
 
 - Install [SMAPI](https://www.nexusmods.com/stardewvalley/mods/2400?tab=files) by following the instructions on the mod page
-- Download and extract the [StardewArchipelago](https://github.com/agilbert1412/StardewArchipelago/releases) mod into 
+- Download and extract the [StardewArchipelago](https://github.com/agilbert1412/StardewArchipelago/releases) mod into
 your Stardew Valley "Mods" folder
 - *OPTIONAL*: If you want to launch your game through Steam, add the following to your Stardew Valley launch options: `"[PATH TO STARDEW VALLEY]\Stardew Valley\StardewModdingAPI.exe" %command%`
 - Otherwise just launch "StardewModdingAPI.exe" in your installation folder directly
@@ -61,7 +64,7 @@ your Stardew Valley "Mods" folder
 
 Launch Stardew Valley with SMAPI. Once you have reached the Stardew Valley title screen, create a new farm.
 
-On the new character creation page, you will see 3 new fields, used to link your new character to a MultiworldGG multiworld
+On the new character creation page, you will see 3 new fields, used to link your new character to a MultiworldGG room
 
 ![image](https://i.imgur.com/b8KZy2F.png)
 
@@ -82,19 +85,19 @@ If the room's ip or port **does** change, you will be prompted, after the connec
 
 ### Interacting with the MultiWorld from in-game
 
-When you connect, you should see a message in the chat informing you of the `!!help` command. This command will list other 
+When you connect, you should see a message in the chat informing you of the `!!help` command. This command will list other
 Stardew-exclusive chat commands you can use.
 
-Furthermore, you can use the in-game chat box to talk to other players in the multiworld, assuming they are using a game 
+Furthermore, you can use the in-game chat box to talk to other players in the multiworld, assuming they are using a game
 that supports chatting.
 
-Lastly, you can also run MultiworldGG commands `!help` from the in game chat box, allowing you to request hints on certain 
+Lastly, you can also run MultiworldGG commands `!help` from the in game chat box, allowing you to request hints on certain
 items, or check missing locations.
 
-It is important to note that the Stardew Valley chat is fairly limited in its capabilities. For example, it doesn't allow 
-scrolling up to see history that has been pushed off screen. The SMAPI console running alongside your game will have the 
+It is important to note that the Stardew Valley chat is fairly limited in its capabilities. For example, it doesn't allow
+scrolling up to see history that has been pushed off screen. The SMAPI console running alongside your game will have the
 full history as well and may be better suited to read older messages.
-For a better chat experience, you can also use the official MultiworldGG Text Client, although it will not allow you to run 
+For a better chat experience, you can also use the official MultiworldGG Text Client, although it will not allow you to run
 Stardew-exclusive commands.
 
 There are also a few StardewArchipelago "cheat codes" that can be used from SMAPI. For example, overriding Trap Difficulty to a lower one if you bit off more than you can chew, or disabling Deathlink.
@@ -105,4 +108,4 @@ See the [Supported mods documentation](https://github.com/agilbert1412/StardewAr
 
 ### Multiplayer
 
-You cannot play a MultiworldGG Slot in multiplayer at the moment. There are no short-term plans to support that feature.
+You cannot play a MultiworldGG slot in Stardew Valley multiplayer at the moment. There are no short-term plans to support that feature.

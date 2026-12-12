@@ -27,6 +27,9 @@ from ..options import FinalEggLocation, Goal
 from ..client.bean_patcher import BeanPatcher
 from ..client.logic_tracker import AnimalWellTracker, CheckStatus, candle_event_to_item, candle_locations
 
+
+apname = getattr(Utils, "instance_name", None) or "Archipelago"
+
 CONNECTION_ABORTED_STATUS = "Connection Aborted. Some unrecoverable error occurred."
 CONNECTION_REFUSED_STATUS = ("Connection Refused. Likely causes are your game not "
                              "being properly recognized or having multiple instances open.")
@@ -475,7 +478,7 @@ class AnimalWellContext(CommonContext):
                 ("Client", "Archipelago"),
                 ("BeanLogger", "Animal Well Log")
             ]
-            base_title = "Archipelago Animal Well Client"
+            base_title = f"{apname} Animal Well Client"
 
         self.ui = AnimalWellManager(self)
         self.ui_task = asyncio.create_task(self.ui.async_run(), name="UI")
@@ -1662,7 +1665,7 @@ def launch(*args):
         # handle if text client is launched using the "archipelago://name:pass@host:port" url from webhost
         if args.url:
             url = urllib.parse.urlparse(args.url)
-            if url.scheme == "archipelago" or url.scheme == "mwgg":
+            if url.scheme in {"archipelago", "mwgg"}:
                 args.connect = url.netloc
                 if url.username:
                     args.name = urllib.parse.unquote(url.username)

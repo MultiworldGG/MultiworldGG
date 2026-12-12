@@ -604,7 +604,7 @@ class MessengerWorld(World):
         out_path = output_path(multiworld.get_out_file_name_base(1) + ".aptm")
         if "Messenger\\Archipelago\\output" not in out_path:
             return
-        import orjson
+        import meteorjson
         data = {
             "name": multiworld.get_player_name(1),
             "slot_data": multiworld.worlds[1].fill_slot_data(),
@@ -612,7 +612,7 @@ class MessengerWorld(World):
                          for loc in multiworld.get_filled_locations() if loc.address},
         }
 
-        output = orjson.dumps(data, option=orjson.OPT_NON_STR_KEYS)
+        output = meteorjson.dumps(data, option=meteorjson.OPT_NON_STR_KEYS)
         with open(out_path, "wb") as f:
             f.write(output)
 

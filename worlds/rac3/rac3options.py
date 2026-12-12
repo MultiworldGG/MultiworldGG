@@ -45,6 +45,8 @@ from worlds.rac3.options.prog_weapons_options import ProgressiveWeapons
 from worlds.rac3.options.prog_wrench_options import ProgressiveWrench
 from worlds.rac3.options.rangers_options import Rangers
 from worlds.rac3.options.ratchet_skins_options import RatchetSkin
+from worlds.rac3.options.remove_bolt_diminishing_returns_options import RemoveBoltDiminishingReturns
+from worlds.rac3.options.remove_xp_diminishing_returns_options import RemoveXPDiminishingReturns
 from worlds.rac3.options.scout_vendors_options import ScoutVendors
 from worlds.rac3.options.sewer_limitation_options import SewerLimitation
 from worlds.rac3.options.sewer_options import SewerCrystals
@@ -66,6 +68,7 @@ from worlds.rac3.options.vendor_access_options import VendorAccess
 from worlds.rac3.options.vidcomic_health_options import VidComicHealthUpgrades
 from worlds.rac3.options.vidcomics_options import VidComics
 from worlds.rac3.options.vr_challenges_options import VRChallenges
+from worlds.rac3.options.weapon_balance_options import WeaponBalance
 from worlds.rac3.options.weapon_level_options import WeaponLevels
 from worlds.rac3.options.weapon_mods_options import WeaponMods
 from worlds.rac3.options.weapon_vendors_options import WeaponVendors
@@ -88,6 +91,9 @@ class RaC3Options(PerGameCommonOptions):
     generation_behavior: GenerationBehavior
     starting_weapons: StartingWeapons
     bolt_and_xp_multiplier: BoltAndXPMultiplier
+    remove_bolt_diminishing_returns: RemoveBoltDiminishingReturns
+    remove_xp_diminishing_returns: RemoveXPDiminishingReturns
+    weapon_balance: WeaponBalance
     progressive_weapons: ProgressiveWeapons
     weapon_mods: WeaponMods
     progressive_wrench: ProgressiveWrench
@@ -187,6 +193,9 @@ rac3_option_groups = [
         Shortcuts,
         Speedups,
         BoltAndXPMultiplier,
+        RemoveBoltDiminishingReturns,
+        RemoveXPDiminishingReturns,
+        WeaponBalance,
         OneHpChallenge,
         NGPlusStart,
     ]),
@@ -247,6 +256,9 @@ slot_data_options: list[str] = [
     RAC3OPTION.GENERATION_BEHAVIOR,
     RAC3OPTION.STARTING_WEAPONS,
     RAC3OPTION.BOLT_AND_XP_MULTIPLIER,
+    RAC3OPTION.REMOVE_BOLT_DIMINISHING_RETURNS,
+    RAC3OPTION.REMOVE_XP_DIMINISHING_RETURNS,
+    RAC3OPTION.WEAPON_BALANCE,
     RAC3OPTION.PROGRESSIVE_WEAPONS,
     RAC3OPTION.WEAPON_MODS,
     RAC3OPTION.PROGRESSIVE_WRENCH,

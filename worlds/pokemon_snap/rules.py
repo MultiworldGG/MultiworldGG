@@ -1,28 +1,21 @@
 from typing import TYPE_CHECKING, override
 from dataclasses import dataclass
 
-from rule_builder.rules import Rule, True_, False_, And, Or, Has, HasGroup, CanReachLocation, CollectionState, OptionFilter
-from .locations import wonderful, multiple, secret_exit, course, bonus, regular_pose, species_data_tables, \
-    PokemonSnapLocationCategory as Category, RNG_LOCATIONS, HARD_LOCATIONS, POKEMON_IN_MULTIPLE_LEVELS
+from rule_builder.rules import Rule, True_, And, Has, HasGroup, CanReachLocation, CollectionState, OptionFilter
+from .locations import wonderful, multiple, secret_exit, course, bonus, regular_pose, photo_event, goal_event, report_count_name, report_score_name,\
+    PokemonSnapLocationCategory as Category, POKEMON_NAME_TO_ID
 from .constants import *
 from .items import PokemonSnapItemCategory as ItemCategory, fragment, course as course_item
-from .options import GoalType, PhotoScoring, IncludeRNGPhotos, UseHardLogic
+from .options import RainbowCloudUnlocks, PhotoScoring, IncludeRNGPhotos, PhotoBonusChecks, UseHardLogic
 from .poses import *
 if TYPE_CHECKING:
     from . import PokemonSnapWorld
-
-try:
-    from rule_builder.rules import AtLeast # Added in 0.6.8
-except ImportError:
-    from .future_rules import AtLeast
 
 _NO_ITEMS   = True_()
 
 _SEPARATE_SCORING = OptionFilter(PhotoScoring, [PhotoScoring.option_separate, PhotoScoring.option_separate_unlocks], operator="in")
 _RNG_LOCATIONS_ON = OptionFilter(IncludeRNGPhotos, IncludeRNGPhotos.option_true)
 _HARD_LOGIC_ON    = OptionFilter(UseHardLogic, UseHardLogic.option_true)
-
-REPORT_EXCLUSIONS = RNG_LOCATIONS + HARD_LOCATIONS
 
 _identity = lambda s: s
 
@@ -80,17 +73,30 @@ def has(item_name: str, course_name: str):
 
 
 def set_rules(world: "PokemonSnapWorld"):
-    world.set_completion_rule(Has(VICTORY_ITEM_NAME))
+    if getattr(world.multiworld, "generation_is_fake", False):
+        if world.options.good_technique_mew_photo and world.options.photo_bonuses != PhotoBonusChecks.option_none:
+            world.set_completion_rule(CanReachLocation(wonderful(MEW)))
+        else:
+            world.set_completion_rule(CanReachLocation(MEW))
+    else:
+        world.set_completion_rule(Has(VICTORY_ITEM_NAME))
 
     for level in [LVL_BEACH, LVL_TUNNEL, LVL_VOLCANO, LVL_RIVER, LVL_CAVE, LVL_VALLEY]:
         world.set_rule(world.get_entrance(f'{START_GAME} -> {level}'), Has(level) | Has(fragment(level), world.options.map_fragments.value))
 
-    if world.options.goal_type == GoalType.option_signs:
-        world.set_rule(world.get_entrance(f'{START_GAME} -> {LVL_CLOUD}'),
-                       HasGroup(ItemCategory.SIGN_PIC.value, world.options.signs_required.value))
-    elif world.options.goal_type == GoalType.option_pokemon_pictures:
-        world.set_rule(world.get_entrance(f'{START_GAME} -> {LVL_CLOUD}'),
-                       HasGroup(ItemCategory.POKEMON_PIC.value, world.options.pokemon_required.value))
+    cloud_unlock = True_()
+    if RainbowCloudUnlocks.PKMN_REPORT_COUNT in world.options.rainbow_cloud_unlocks.value:
+        cloud_unlock &= Has(SPECIES_PHOTOGRAPHED, world.options.report_count_goal.value)
+    if RainbowCloudUnlocks.PKMN_REPORT_SCORE in world.options.rainbow_cloud_unlocks.value:
+        score_goal = world.options.report_score_goal.value * 1000
+        world.set_rule(world.get_location(goal_event(report_score_name(score_goal))), ReportScoreAchievable(score_goal))
+        cloud_unlock &= Has(REPORT_SCORE_GOAL_EVENT)
+    if RainbowCloudUnlocks.SIGN_PICTURES in world.options.rainbow_cloud_unlocks.value:
+        cloud_unlock &= HasGroup(ItemCategory.SIGN_PIC.value, world.options.sign_pictures_required.value)
+    if RainbowCloudUnlocks.POKEMON_PICTURES in world.options.rainbow_cloud_unlocks.value:
+        cloud_unlock &= HasGroup(ItemCategory.POKEMON_PIC.value, world.options.pokemon_pictures_required.value)
+
+    world.set_rule(world.get_entrance(f'{START_GAME} -> {LVL_CLOUD}'), cloud_unlock)
 
     # World location rules
     for name, categories in LOCATION_RULES.items():
@@ -102,94 +108,33 @@ def set_rules(world: "PokemonSnapWorld"):
             
             set_location_rule(world, name, category, rule)
 
+    # Pokemon Event rules
+    for pokemon in POKEMON_NAME_TO_ID:
+        world.set_rule(world.get_location(photo_event(pokemon)), CanReachLocation(pokemon))
+
 
 @dataclass()
-class ReportScoreAchievable(Rule["PokemonSnapWorld"], game="Pokemon Snap"):
-    """
-    This is hacky at best, but works for now. 
-
-    In _instantiate, for each pokemon, we create a list of location rules
-    that are independent of the world options (otherwise wonderful/multiple 
-    would be inaccessible). This list is passed to the Resolved rule. This
-    will probably need to be revisited when we add progressive lenses.
-
-    In the resolved rule, we heuristically estimate an upper bound for
-    the achievable score given the current game state, based on some
-    crude estimates for each line on the score sheet. Notably, we are
-    ignoring special poses. This is potentially a To-Do, but I think
-    the logic will actually be nicer without it.
-    """
-    score_goal: int
+class ReportScoreAchievable(Rule["PokemonSnapWorld"], game=GAME_NAME):
+    goal: int
 
     @override
-    def _instantiate(self, world: "PokemonSnapWorld") -> Rule.Resolved:
-        all_pokemon_rules = [
-            (self.build_rules_triplet(world, pokemon_name), ) # 1-tuple for pokemon only in one course
-            for pokemon_name in ALL_INGAME_POKEMON
-            if pokemon_name not in POKEMON_IN_MULTIPLE_LEVELS
-        ]
-
-        for pokemon_name in POKEMON_IN_MULTIPLE_LEVELS:
-            this_pokemon_rules = []
-            for level_name in ALL_MAIN_LEVELS:
-                location_name = course(pokemon_name, level_name)
-                if location_name not in LOCATION_RULES: continue
-
-                this_pokemon_rules.append(self.build_rules_triplet(world, location_name))
-            all_pokemon_rules.append(tuple(this_pokemon_rules))
-
-        return self.Resolved(self.score_goal, tuple(all_pokemon_rules), player=world.player)
-
-    def build_rules_triplet(self, world: "PokemonSnapWorld", location: str):
-        species_data = [species_data for region in species_data_tables for species_data in species_data_tables[region] if species_data.name == location][0]
-        
-        normal_rule = CanReachLocation(location_name(location, Category.NORMAL_PHOTO))
-
-        wonderful_rule = False_()
-        if species_data.wonderful and wonderful(location) not in REPORT_EXCLUSIONS:
-            if (location not in LOCATION_RULES or Category.WONDERFUL_PHOTO not in LOCATION_RULES[location]):
-                wonderful_rule = normal_rule
-            else:
-                wonderful_rule = And(normal_rule, LOCATION_RULES[location][Category.WONDERFUL_PHOTO], wonderful_requirement(world))
-
-        multiple_rule = False_()
-        if species_data.multiple and multiple(location) not in REPORT_EXCLUSIONS:
-            access_requirement = wonderful_rule | (normal_rule & _SEPARATE_SCORING)
-            if (location not in LOCATION_RULES or Category.MULTIPLE_PHOTO not in LOCATION_RULES[location]):
-                multiple_rule = access_requirement
-            else:
-                multiple_rule = And(access_requirement, LOCATION_RULES[location][Category.MULTIPLE_PHOTO], multiple_requirement(world))
-
-        return normal_rule.resolve(world), wonderful_rule.resolve(world), multiple_rule.resolve(world)
+    def _instantiate(self, world):
+        return self.Resolved(self.goal, player=world.player)
 
     class Resolved(Rule.Resolved):
-        score_goal: int
-        all_pokemon_rules: tuple[tuple[tuple[Rule.Resolved, Rule.Resolved, Rule.Resolved]]]
+        goal: int
 
         @override
-        def _evaluate(self, state: CollectionState) -> bool:
-            achievable_score_total = 0
-            for rule_set in self.all_pokemon_rules:
-                achievable_score_total += max((self.achievable_score(state, *rule_tuple) for rule_tuple in rule_set), default=0)
-                if achievable_score_total >= self.score_goal: return True
-            return False
+        def _evaluate(self, state):
+            return state.pokemon_snap_report_score(self.player) >= self.goal
 
-        def achievable_score(self, state: CollectionState, normal_rule: Rule.Resolved, wonderful_rule: Rule.Resolved, multiple_rule: Rule.Resolved):
-            # This is a heuristic, as it can change drastically between pokemon
-            if not normal_rule(state): return 0
-
-            score = 200
-            if wonderful_rule(state):
-                score += 900 # 150 more for size, and 750 more for pose
-                score *= 2
-            if multiple_rule(state):
-                score += 150
-
-            return score
+        @override
+        def region_dependencies(self) -> dict[str, set[int]]:
+            return {level: {id(self)} for level in ALL_MAIN_LEVELS}
 
 
 @dataclass()
-class HasFilm(Rule["PokemonSnapWorld"], game="Pokemon Snap"):
+class HasFilm(Rule["PokemonSnapWorld"], game=GAME_NAME):
     film_requirement: int
 
     @override
@@ -211,19 +156,6 @@ class HasFilm(Rule["PokemonSnapWorld"], game="Pokemon Snap"):
             upgrade_count = state.count(FILM_UPGRADE, self.player)
             total_film = min(self.film_cap, self.film_start + upgrade_count * self.film_step)
             return total_film >= self.film_requirement
-
-
-_CAN_REACH_ALL_POKEMON = [
-    CanReachLocation(pokemon_name)
-    for pokemon_name in ALL_INGAME_POKEMON
-    if pokemon_name not in POKEMON_IN_MULTIPLE_LEVELS
-] + [
-    Or(*[
-        CanReachLocation(course(pokemon_name, level))
-        for level in levels
-    ])
-    for pokemon_name, levels in POKEMON_IN_MULTIPLE_LEVELS.items()
-]
 
 
 LOCATION_RULES = {
@@ -354,7 +286,7 @@ LOCATION_RULES = {
         Category.NORMAL_PHOTO:    _NO_ITEMS,
         Category.WONDERFUL_PHOTO: _NO_ITEMS,
         # Without Zapdos you have to ignore the first Buzz and throw at the second - spoiler in doc
-        Category.MULTIPLE_PHOTO:  has(POKEMON_FOOD, LVL_TUNNEL) | has(PESTER_BALL, LVL_TUNNEL)
+        Category.MULTIPLE_PHOTO:  (has(POKEMON_FOOD, LVL_TUNNEL) & has(POKEFLUTE, LVL_TUNNEL)) | ((has(POKEMON_FOOD, LVL_TUNNEL) | has(PESTER_BALL, LVL_TUNNEL)) & _HARD_LOGIC_ON)
     },
     ZAPDOS: {
         Category.NORMAL_PHOTO:    has(POKEMON_FOOD, LVL_TUNNEL) & has(POKEFLUTE, LVL_TUNNEL),
@@ -571,7 +503,7 @@ LOCATION_RULES = {
     PORYGON_HAPPY:                { Category.REGULAR_POSE: CanReachLocation(PORYGON) & has(POKEMON_FOOD, LVL_RIVER) },
     PORYGON_LOOKS_JOLLY:          { Category.REGULAR_POSE: CanReachLocation(PORYGON) & has(POKEMON_FOOD, LVL_RIVER) },
     PORYGON_SURE_JOLLY:           { Category.REGULAR_POSE: CanReachLocation(PORYGON) & has(POKEMON_FOOD, LVL_RIVER) },
-    PIKACHU_RIVER_ZAPS_EVEN_ME:   { Category.REGULAR_POSE: CanReachLocation(SPEED_PIKACHU) & has(POKEFLUTE, LVL_RIVER) },
+    PIKACHU_RIVER_ZAPS_EVEN_ME:   { Category.REGULAR_POSE: (HasFilm(5) | (HasFilm(2) & _HARD_LOGIC_ON) | has(POKEMON_FOOD, LVL_RIVER) | has(PESTER_BALL, LVL_RIVER)) & has(POKEFLUTE, LVL_RIVER) },
 
 
     ##########
@@ -647,9 +579,9 @@ LOCATION_RULES = {
     MUK_HAPPY:                   { Category.REGULAR_POSE: has(PESTER_BALL, LVL_CAVE) & (HasFilm(4) | (HasFilm(2) & _HARD_LOGIC_ON)) },
     DITTO_HAPPY:                 { Category.REGULAR_POSE: has(PESTER_BALL, LVL_CAVE) & has(POKEMON_FOOD, LVL_CAVE) },
     KOFFING_WEIRD_DANCE:         { Category.REGULAR_POSE: has(POKEFLUTE, LVL_CAVE) },
-    JIGGLYPUFF_DANCE:            { Category.REGULAR_POSE: CanReachLocation(JIGGLYPUFF_TRIO) },
+    JIGGLYPUFF_DANCE:            { Category.REGULAR_POSE: has(POKEMON_FOOD, LVL_CAVE) | has(PESTER_BALL, LVL_CAVE) },
     JIGGLYPUFF_SHAME:            { Category.REGULAR_POSE: has(POKEMON_FOOD, LVL_CAVE) | has(PESTER_BALL, LVL_CAVE) },
-    JIGGLYPUFF_SINGING:          { Category.REGULAR_POSE: CanReachLocation(JIGGLYPUFF_ON_STAGE) },
+    JIGGLYPUFF_SINGING:          { Category.REGULAR_POSE: has(POKEMON_FOOD, LVL_CAVE) | has(PESTER_BALL, LVL_CAVE) },
     VICTREEBEL_LEAPING:          { Category.REGULAR_POSE: CanReachLocation(VICTREEBEL) },
     JYNX_JOLLY_DANCE:            { Category.REGULAR_POSE: has(POKEFLUTE, LVL_CAVE) },
     ARTICUNO_BEAUTIFUL:          { Category.REGULAR_POSE: CanReachLocation(ARTICUNO) },
@@ -674,7 +606,7 @@ LOCATION_RULES = {
     },
     SANDSLASH: {
         Category.NORMAL_PHOTO:    _NO_ITEMS,
-        Category.WONDERFUL_PHOTO: Has(DASH_ENGINE) | has(PESTER_BALL, LVL_VALLEY),
+        Category.WONDERFUL_PHOTO: has(PESTER_BALL, LVL_VALLEY) | _HARD_LOGIC_ON,
     },
     MANKEY: {
         Category.NORMAL_PHOTO:    _NO_ITEMS,
@@ -682,8 +614,8 @@ LOCATION_RULES = {
     },
     GEODUDE: {
         Category.NORMAL_PHOTO:    _NO_ITEMS,
-        Category.WONDERFUL_PHOTO: _NO_ITEMS,
-        Category.MULTIPLE_PHOTO:  _NO_ITEMS,
+        Category.WONDERFUL_PHOTO: has(PESTER_BALL, LVL_VALLEY) | _HARD_LOGIC_ON,
+        Category.MULTIPLE_PHOTO:  has(PESTER_BALL, LVL_VALLEY) | _HARD_LOGIC_ON,
     },
     GRAVELER: {
         Category.NORMAL_PHOTO:    _NO_ITEMS,
@@ -728,11 +660,11 @@ LOCATION_RULES = {
     VALLEY_SIGN:           { Category.POKEMON_SIGN: Has(SIGN_DETECTOR) },
     LVL_VALLEY:            { Category.SECRET_EXIT:  has(PESTER_BALL, LVL_VALLEY) },
     # Regular Poses
-    SQUIRTLE_SHELL:                { Category.REGULAR_POSE: _NO_ITEMS },
+    SQUIRTLE_SHELL:                { Category.REGULAR_POSE: has(POKEMON_FOOD, LVL_VALLEY) | has(PESTER_BALL, LVL_VALLEY) | _HARD_LOGIC_ON },
     SQUIRTLE_WITHDRAW:             { Category.REGULAR_POSE: _NO_ITEMS },
     SQUIRTLE_PESTER:               { Category.REGULAR_POSE: has(PESTER_BALL, LVL_VALLEY) },
     SQUIRTLE_COMING_OUT:           { Category.REGULAR_POSE: _NO_ITEMS },
-    SQUIRTLE_HAPPY:                { Category.REGULAR_POSE: has(POKEMON_FOOD, LVL_VALLEY) | Has(DASH_ENGINE) | _HARD_LOGIC_ON },
+    SQUIRTLE_HAPPY:                { Category.REGULAR_POSE: has(POKEMON_FOOD, LVL_VALLEY) | _HARD_LOGIC_ON },
     SANDSHREW_PESTER:              { Category.REGULAR_POSE: has(PESTER_BALL, LVL_VALLEY) },
     SANDSHREW_JOLLY:               { Category.REGULAR_POSE: has(PESTER_BALL, LVL_VALLEY) & has(POKEMON_FOOD, LVL_VALLEY) },
     SANDSHREW_POP_UP:              { Category.REGULAR_POSE: has(PESTER_BALL, LVL_VALLEY) },
@@ -769,6 +701,8 @@ LOCATION_RULES = {
         Category.NORMAL_PHOTO:    has(POKEMON_FOOD, LVL_CLOUD) | has(PESTER_BALL, LVL_CLOUD),
         Category.WONDERFUL_PHOTO: has(POKEMON_FOOD, LVL_CLOUD) | has(PESTER_BALL, LVL_CLOUD),
     },
+    # Special Poses
+    RARE_POKEMON_MEW: { Category.SPECIAL_POSE: CanReachLocation(MEW) },
     # Regular Poses
     MEW_SPINNING:  { Category.REGULAR_POSE: CanReachLocation(MEW) },
     MEW_WELL_DONE: { Category.REGULAR_POSE: CanReachLocation(MEW) },
@@ -777,11 +711,8 @@ LOCATION_RULES = {
     #################
     ## Oak Rewards ##
     #################
-    POKEMON_TOTAL_6:  { Category.PHOTO_COUNT: AtLeast(6,  *_CAN_REACH_ALL_POKEMON) },
-    POKEMON_TOTAL_22: { Category.PHOTO_COUNT: AtLeast(22, *_CAN_REACH_ALL_POKEMON) },
-    POKEMON_TOTAL_40: { Category.PHOTO_COUNT: AtLeast(40, *_CAN_REACH_ALL_POKEMON) },
-
-    REPORT_SCORE_24_000:  { Category.REPORT_SCORE: ReportScoreAchievable( 24_000) },
-    REPORT_SCORE_72_500:  { Category.REPORT_SCORE: ReportScoreAchievable( 72_500) },
-    REPORT_SCORE_130_000: { Category.REPORT_SCORE: ReportScoreAchievable(130_000) },
+} | {
+    report_count_name(n): { Category.PHOTO_COUNT: Has(SPECIES_PHOTOGRAPHED, n) } for n in range(1, 64)
+} | {
+    report_score_name(n): { Category.REPORT_SCORE: ReportScoreAchievable(n) } for n in (list(range(1_000, 250_000 + 1, 1_000)) + [72_500])
 }

@@ -21,7 +21,8 @@ from worlds.rac3.constants.options import RAC3OPTION
 from worlds.rac3.constants.player_type import ONE_HP_CHALLENGE_CHARACTERS
 from worlds.rac3.constants.region import RAC3REGION
 
-apname = Utils.instance_name if Utils.instance_name else "Archipelago"
+
+apname = getattr(Utils, "instance_name", None) or "Archipelago"
 
 # Load Universal Tracker modules with aliases
 tracker_loaded: bool = False
@@ -181,6 +182,16 @@ class CommandProcessor(ClientCommandProcessor):
                 status_msg = "Disabled."
             self.ctx.game_interface.enqueue_notification(
                 f"{RAC3TEXTFORMATSTRING.NORMAL}Death Tracker {status_msg}", RAC3BOXTHEME.DEATHLINK)
+
+    def _cmd_sewer_gravity(self) -> None:
+        """Toggles Gravity Boots in the Aquatos Sewers if owned."""
+        if not self.verify():
+            return
+        if isinstance(self.ctx, Rac3Context):
+            self.ctx.game_interface.sewer_gravity_boots_enabled = not self.ctx.game_interface.sewer_gravity_boots_enabled
+            status = "enabled" if self.ctx.game_interface.sewer_gravity_boots_enabled else "disabled"
+            self.ctx.game_interface.enqueue_notification(f"Aquatos Sewers Gravity Boots toggle {status}.", duration=5)
+            self.output(f"Aquatos Sewers Gravity Boots toggle {status}.")
 
     def _cmd_respawn(self) -> None:
         """Teleports Ratchet back to the ship. If used in an unusual place, forces a respawn instead.

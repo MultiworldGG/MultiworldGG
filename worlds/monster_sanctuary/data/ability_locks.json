@@ -1,0 +1,1208 @@
+{
+ "abilities": {
+  "Blob Form": {
+   "combo": [
+    [
+     "Combo Magic",
+     1
+    ]
+   ],
+   "progression": [
+    "Progressive Terrain",
+    2
+   ]
+  },
+  "Bubble Burst": {
+   "combo": [
+    [
+     "Combo Orbs",
+     1
+    ]
+   ],
+   "progression": [
+    "Progressive Water Orbs",
+    1
+   ]
+  },
+  "Charging Mount": {
+   "combo": [
+    [
+     "Combo Mount",
+     1
+    ],
+    [
+     "Combo Walls",
+     1
+    ]
+   ],
+   "progression": [
+    "Progressive Mount",
+    2
+   ]
+  },
+  "Claws": {
+   "combo": [
+    [
+     "Combo Walls",
+     1
+    ]
+   ],
+   "progression": [
+    "Progressive Walls",
+    1
+   ]
+  },
+  "Corrosive Jabs": {
+   "combo": [
+    [
+     "Combo Orbs",
+     1
+    ],
+    [
+     "Combo Walls",
+     1
+    ]
+   ],
+   "progression": [
+    "Progressive Water Orbs",
+    2
+   ]
+  },
+  "Crush": {
+   "combo": [
+    [
+     "Combo Walls",
+     2
+    ]
+   ],
+   "progression": [
+    "Progressive Walls",
+    2
+   ]
+  },
+  "Dual Mobility": {
+   "combo": [
+    [
+     "Combo Flight",
+     2
+    ],
+    [
+     "Combo Swimming",
+     2
+    ]
+   ],
+   "progression": [
+    "Progressive Mobility",
+    5
+   ]
+  },
+  "Fiery Shots": {
+   "combo": [
+    [
+     "Combo Orbs",
+     2
+    ]
+   ],
+   "progression": [
+    "Progressive Fire Orbs",
+    2
+   ]
+  },
+  "Flying": {
+   "combo": [
+    [
+     "Combo Flight",
+     1
+    ]
+   ],
+   "progression": [
+    "Progressive Mobility",
+    1
+   ]
+  },
+  "Freeze": {
+   "combo": [
+    [
+     "Combo Orbs",
+     1
+    ]
+   ],
+   "progression": [
+    "Progressive Ice Orbs",
+    1
+   ]
+  },
+  "Ghost Form": {
+   "combo": [
+    [
+     "Combo Shroud",
+     1
+    ]
+   ],
+   "progression": [
+    "Progressive Shroud",
+    1
+   ]
+  },
+  "Grapple": {
+   "combo": [
+    [
+     "Combo Flight",
+     1
+    ],
+    [
+     "Combo Mount",
+     1
+    ]
+   ],
+   "progression": [
+    "Progressive Terrain",
+    1
+   ]
+  },
+  "Heavy Punch": {
+   "combo": [
+    [
+     "Combo Walls",
+     1
+    ]
+   ],
+   "progression": [
+    "Progressive Walls",
+    1
+   ]
+  },
+  "Ignite": {
+   "combo": [
+    [
+     "Combo Orbs",
+     1
+    ]
+   ],
+   "progression": [
+    "Progressive Fire Orbs",
+    1
+   ]
+  },
+  "Improved Flying": {
+   "combo": [
+    [
+     "Combo Flight",
+     2
+    ]
+   ],
+   "progression": [
+    "Progressive Mobility",
+    3
+   ]
+  },
+  "Improved Swimming": {
+   "combo": [
+    [
+     "Combo Swimming",
+     2
+    ]
+   ],
+   "progression": [
+    "Progressive Mobility",
+    4
+   ]
+  },
+  "Jewel Blast": {
+   "combo": [
+    [
+     "Combo Orbs",
+     2
+    ]
+   ],
+   "progression": [
+    "Progressive Earth Orbs",
+    2
+   ]
+  },
+  "Levitate": {
+   "combo": [
+    [
+     "Combo Boulders",
+     2
+    ],
+    [
+     "Combo Magic",
+     2
+    ]
+   ],
+   "progression": [
+    "Progressive Boulders",
+    3
+   ]
+  },
+  "Light": {
+   "combo": [
+    [
+     "Combo Light",
+     1
+    ]
+   ],
+   "progression": [
+    "Progressive Light",
+    1
+   ]
+  },
+  "Light Crush": {
+   "combo": [
+    [
+     "Combo Walls",
+     2
+    ],
+    [
+     "Combo Light",
+     1
+    ]
+   ],
+   "progression": [
+    "Progressive Walls",
+    2
+   ]
+  },
+  "Lightning Bolt": {
+   "combo": [
+    [
+     "Combo Orbs",
+     1
+    ]
+   ],
+   "progression": [
+    "Progressive Lightning Orbs",
+    1
+   ]
+  },
+  "Lofty Mount": {
+   "combo": [
+    [
+     "Combo Mount",
+     1
+    ],
+    [
+     "Combo Flight",
+     2
+    ]
+   ],
+   "progression": [
+    "Progressive Mount",
+    3
+   ]
+  },
+  "Minnesang": {
+   "combo": [
+    [
+     "Combo Walls",
+     3
+    ]
+   ],
+   "progression": [
+    "Progressive Walls",
+    3
+   ]
+  },
+  "Morph Ball": {
+   "combo": [
+    [
+     "Combo Magic",
+     1
+    ]
+   ],
+   "progression": [
+    "Progressive Terrain",
+    2
+   ]
+  },
+  "Mount": {
+   "combo": [
+    [
+     "Combo Mount",
+     1
+    ]
+   ],
+   "progression": [
+    "Progressive Mount",
+    1
+   ]
+  },
+  "Secret Vision": {
+   "combo": [
+    [
+     "Combo Magic",
+     2
+    ]
+   ],
+   "progression": [
+    "Progressive Terrain",
+    3
+   ]
+  },
+  "Shock Freeze": {
+   "combo": [
+    [
+     "Combo Orbs",
+     3
+    ]
+   ],
+   "progression": [
+    "Progressive Lightning Orbs",
+    2
+   ]
+  },
+  "Slash": {
+   "combo": [
+    [
+     "Combo Walls",
+     1
+    ]
+   ],
+   "progression": [
+    "Progressive Walls",
+    1
+   ]
+  },
+  "Slime Shot": {
+   "combo": [
+    [
+     "Combo Orbs",
+     2
+    ]
+   ],
+   "progression": [
+    "Progressive Earth Orbs",
+    2
+   ]
+  },
+  "Snowball Toss": {
+   "combo": [
+    [
+     "Combo Orbs",
+     2
+    ]
+   ],
+   "progression": [
+    "Progressive Ice Orbs",
+    2
+   ]
+  },
+  "Sonar": {
+   "combo": [
+    [
+     "Combo Light",
+     1
+    ]
+   ],
+   "progression": [
+    "Progressive Light",
+    1
+   ]
+  },
+  "Sonar Mount": {
+   "combo": [
+    [
+     "Combo Mount",
+     1
+    ],
+    [
+     "Combo Light",
+     1
+    ]
+   ],
+   "progression": [
+    "Progressive Light",
+    2
+   ]
+  },
+  "Spore Shroud": {
+   "combo": [
+    [
+     "Combo Shroud",
+     2
+    ]
+   ],
+   "progression": [
+    "Progressive Shroud",
+    2
+   ]
+  },
+  "Summon Big Rock": {
+   "combo": [
+    [
+     "Combo Boulders",
+     2
+    ]
+   ],
+   "progression": [
+    "Progressive Boulders",
+    2
+   ]
+  },
+  "Summon Mushroom": {
+   "combo": [
+    [
+     "Combo Boulders",
+     1
+    ]
+   ],
+   "progression": [
+    "Progressive Boulders",
+    1
+   ]
+  },
+  "Summon Rock": {
+   "combo": [
+    [
+     "Combo Boulders",
+     1
+    ]
+   ],
+   "progression": [
+    "Progressive Boulders",
+    1
+   ]
+  },
+  "Swimming": {
+   "combo": [
+    [
+     "Combo Swimming",
+     1
+    ]
+   ],
+   "progression": [
+    "Progressive Mobility",
+    3
+   ]
+  },
+  "Tackle": {
+   "combo": [
+    [
+     "Combo Walls",
+     1
+    ],
+    [
+     "Combo Boulders",
+     1
+    ]
+   ],
+   "progression": [
+    "Progressive Walls",
+    1
+   ]
+  },
+  "Tar Mount": {
+   "combo": [
+    [
+     "Combo Mount",
+     1
+    ],
+    [
+     "Combo Swimming",
+     1
+    ]
+   ],
+   "progression": [
+    "Progressive Mount",
+    2
+   ]
+  },
+  "Toxic Freeze": {
+   "combo": [
+    [
+     "Combo Orbs",
+     3
+    ]
+   ],
+   "progression": [
+    "Progressive Earth Orbs",
+    3
+   ]
+  },
+  "Toxic Slam": {
+   "combo": [
+    [
+     "Combo Orbs",
+     1
+    ],
+    [
+     "Combo Walls",
+     1
+    ]
+   ],
+   "progression": [
+    "Progressive Earth Orbs",
+    1
+   ]
+  }
+ },
+ "monsters": {
+  "Aazerach": {
+   "ability": "Ability - Secret Vision",
+   "explore_ability": "Secret Vision",
+   "species": "Ahrimaaya",
+   "type": "Ahrimaaya"
+  },
+  "Akhlut": {
+   "ability": "Ability - Sonar Mount",
+   "explore_ability": "Sonar Mount",
+   "species": "Akhlut Saddle",
+   "type": "Fishing Lure"
+  },
+  "Amberlgna": {
+   "ability": "Ability - Spore Shroud",
+   "explore_ability": "Spore Shroud",
+   "species": "Amberlgna Pheromones",
+   "type": "Ancient Encyclopedia"
+  },
+  "Arachlich": {
+   "ability": "Ability - Grapple",
+   "explore_ability": "Grapple",
+   "species": "Phylactery",
+   "type": "Spellbook"
+  },
+  "Argiope": {
+   "ability": "Ability - Grapple",
+   "explore_ability": "Grapple",
+   "species": "Argiope Pheromones",
+   "type": "Insect Pheromones"
+  },
+  "Ascendant": {
+   "ability": "Ability - Secret Vision",
+   "explore_ability": "Secret Vision",
+   "species": "Nimbus Cloud",
+   "type": "Spellbook"
+  },
+  "Asura": {
+   "ability": "Ability - Crush",
+   "explore_ability": "Crush",
+   "species": "Asura's Girdle",
+   "type": "Ahrimaaya"
+  },
+  "Aurumtail": {
+   "ability": "Ability - Mount",
+   "explore_ability": "Mount",
+   "species": "Aurumtail Saddle",
+   "type": "Monster Treat"
+  },
+  "Bard": {
+   "ability": "Ability - Minnesang",
+   "explore_ability": "Minnesang",
+   "species": "Bard's Lute",
+   "type": "Bird Seed"
+  },
+  "Beetloid": {
+   "ability": "Ability - Lightning Bolt",
+   "explore_ability": "Lightning Bolt",
+   "species": "Lightning Rod",
+   "type": "Insect Pheromones"
+  },
+  "Blade Widow": {
+   "ability": "Ability - Slash",
+   "explore_ability": "Slash",
+   "species": "Blade Widow Pheromones",
+   "type": "Insect Pheromones"
+  },
+  "Blob": {
+   "ability": "Ability - Bubble Burst",
+   "explore_ability": "Bubble Burst",
+   "species": "Slime Snack",
+   "type": "Slime Treats"
+  },
+  "Brawlish": {
+   "ability": "Ability - Tackle",
+   "explore_ability": "Tackle",
+   "species": "Brawlish Lure",
+   "type": "Fishing Lure"
+  },
+  "Brutus": {
+   "ability": "Ability - Summon Big Rock",
+   "explore_ability": "Summon Big Rock",
+   "species": "Brutus Treat",
+   "type": "Training Dummy"
+  },
+  "Caraglow": {
+   "ability": "Ability - Light",
+   "explore_ability": "Light",
+   "species": "Caraglow Collar",
+   "type": "Monster Treat"
+  },
+  "Catzerker": {
+   "ability": "Ability - Slash",
+   "explore_ability": "Slash",
+   "species": "Catzerker's Blade",
+   "type": "Training Dummy"
+  },
+  "Changeling": {
+   "ability": "Ability - Morph Ball",
+   "explore_ability": "Morph Ball",
+   "species": "Power Suit",
+   "type": "Power Suit"
+  },
+  "Crackle Knight": {
+   "ability": "Ability - Lightning Bolt",
+   "explore_ability": "Lightning Bolt",
+   "species": "Knightly Shield",
+   "type": "Repair Kit"
+  },
+  "Crystal Snail": {
+   "ability": "Ability - Jewel Blast",
+   "explore_ability": "Jewel Blast",
+   "species": "Sign Language",
+   "type": "Ancient Encyclopedia"
+  },
+  "Darnation": {
+   "ability": "Ability - Crush",
+   "explore_ability": "Crush",
+   "species": "Darnation Pheromones",
+   "type": "Insect Pheromones"
+  },
+  "Diavola": {
+   "ability": "Ability - Levitate",
+   "explore_ability": "Levitate",
+   "species": "Big Plant Pot",
+   "type": "Ahrimaaya"
+  },
+  "Dodo": {
+   "ability": "Ability - Mount",
+   "explore_ability": "Mount",
+   "species": "Dodo Saddle",
+   "type": "Bird Seed"
+  },
+  "Dracogran": {
+   "ability": "Ability - Improved Flying",
+   "explore_ability": "Improved Flying",
+   "species": "Dracogran Harness",
+   "type": "Dragon Orb"
+  },
+  "Dracomer": {
+   "ability": "Ability - Improved Swimming",
+   "explore_ability": "Improved Swimming",
+   "species": "Dracomer Harness",
+   "type": "Dragon Orb"
+  },
+  "Draconoir": {
+   "ability": "Ability - Improved Flying",
+   "explore_ability": "Improved Flying",
+   "species": "Draconoir Harness",
+   "type": "Dragon Orb"
+  },
+  "Draconov": {
+   "ability": "Ability - Flying",
+   "explore_ability": "Flying",
+   "species": "Draconov Harness",
+   "type": "Dragon Orb"
+  },
+  "Dracozul": {
+   "ability": "Ability - Improved Flying",
+   "explore_ability": "Improved Flying",
+   "species": "Dracozul Harness",
+   "type": "Dragon Orb"
+  },
+  "Druid Oak": {
+   "ability": "Ability - Summon Rock",
+   "explore_ability": "Summon Rock",
+   "species": "Oaken Mask",
+   "type": "Green Thumb"
+  },
+  "Elderjel": {
+   "ability": "Ability - Improved Swimming",
+   "explore_ability": "Improved Swimming",
+   "species": "Elderjel Lure",
+   "type": "Ahrimaaya"
+  },
+  "Frosty": {
+   "ability": "Ability - Flying",
+   "explore_ability": "Flying",
+   "species": "Frigid Wisp",
+   "type": "Spirit Charm"
+  },
+  "Fumagus": {
+   "ability": "Ability - Spore Shroud",
+   "explore_ability": "Spore Shroud",
+   "species": "Strange Spores",
+   "type": "Spellbook"
+  },
+  "Fungi": {
+   "ability": "Ability - Summon Mushroom",
+   "explore_ability": "Summon Mushroom",
+   "species": "Odd Mushroom",
+   "type": "Green Thumb"
+  },
+  "G'rulu": {
+   "ability": "Ability - Bubble Burst",
+   "explore_ability": "Bubble Burst",
+   "species": "Alien Shard",
+   "type": "Ahrimaaya"
+  },
+  "Glowdra": {
+   "ability": "Ability - Light",
+   "explore_ability": "Light",
+   "species": "Glowfly Lantern",
+   "type": "Insect Pheromones"
+  },
+  "Glowfly": {
+   "ability": "Ability - Light",
+   "explore_ability": "Light",
+   "species": "Glowfly Lantern",
+   "type": "Insect Pheromones"
+  },
+  "Goblin Brute": {
+   "ability": "Ability - Toxic Slam",
+   "explore_ability": "Toxic Slam",
+   "species": "Goblin Club",
+   "type": "Goblin Charm"
+  },
+  "Goblin Hood": {
+   "ability": "Ability - Fiery Shots",
+   "explore_ability": "Fiery Shots",
+   "species": "Goblin Bow",
+   "type": "Goblin Charm"
+  },
+  "Goblin King": {
+   "ability": "Ability - Jewel Blast",
+   "explore_ability": "Jewel Blast",
+   "species": "Goblin Crown",
+   "type": "Goblin Charm"
+  },
+  "Goblin Miner": {
+   "ability": "Ability - Light Crush",
+   "explore_ability": "Light Crush",
+   "species": "Mining Helmet",
+   "type": "Goblin Charm"
+  },
+  "Goblin Pilot": {
+   "ability": "Ability - Crush",
+   "explore_ability": "Crush",
+   "species": "Pilot's License",
+   "type": "Goblin Charm"
+  },
+  "Goblin Warlock": {
+   "ability": "Ability - Lightning Bolt",
+   "explore_ability": "Lightning Bolt",
+   "species": "Goblin Staff",
+   "type": "Goblin Charm"
+  },
+  "Grummy": {
+   "ability": "Ability - Bubble Burst",
+   "explore_ability": "Bubble Burst",
+   "species": "Alien Shard",
+   "type": "Ahrimaaya"
+  },
+  "Gryphonix": {
+   "ability": "Ability - Lofty Mount",
+   "explore_ability": "Lofty Mount",
+   "species": "Gryphonix Saddle",
+   "type": "Bird Seed"
+  },
+  "Ice Blob": {
+   "ability": "Ability - Freeze",
+   "explore_ability": "Freeze",
+   "species": "Insulated Gloves",
+   "type": "Slime Treats"
+  },
+  "Imori": {
+   "ability": "Ability - Ignite",
+   "explore_ability": "Ignite",
+   "species": "Flaming Spear",
+   "type": "Training Dummy"
+  },
+  "Kame": {
+   "ability": "Ability - Summon Rock",
+   "explore_ability": "Summon Rock",
+   "species": "Kame Chi",
+   "type": "Training Dummy"
+  },
+  "Kanko": {
+   "ability": "Ability - Ghost Form",
+   "explore_ability": "Ghost Form",
+   "species": "Smoke Pipe",
+   "type": "Spirit Charm"
+  },
+  "King Blob": {
+   "ability": "Ability - Blob Form",
+   "explore_ability": "Blob Form",
+   "species": "Blob Crown",
+   "type": "Slime Treats"
+  },
+  "Koi": {
+   "ability": "Ability - Swimming",
+   "explore_ability": "Swimming",
+   "species": "Koi Lure",
+   "type": "Fishing Lure"
+  },
+  "Kongamato": {
+   "ability": "Ability - Improved Flying",
+   "explore_ability": "Improved Flying",
+   "species": "Kongamato Harness",
+   "type": "Ancient Encyclopedia"
+  },
+  "Krakaturtle": {
+   "ability": "Ability - Dual Mobility",
+   "explore_ability": "Dual Mobility",
+   "species": "Krakaturtle Harness",
+   "type": "Ancient Encyclopedia"
+  },
+  "Lava Blob": {
+   "ability": "Ability - Ignite",
+   "explore_ability": "Ignite",
+   "species": "Heat-Proof Gloves",
+   "type": "Slime Treats"
+  },
+  "Mad Eye": {
+   "ability": "Ability - Flying",
+   "explore_ability": "Flying",
+   "species": "Aqueous Humor",
+   "type": "Ahrimaaya"
+  },
+  "Mad Lord": {
+   "ability": "Ability - Secret Vision",
+   "explore_ability": "Secret Vision",
+   "species": "Mad Lord Contract",
+   "type": "Ahrimaaya"
+  },
+  "Magmamoth": {
+   "ability": "Ability - Ignite",
+   "explore_ability": "Ignite",
+   "species": "Magmamoth Pheromones",
+   "type": "Insect Pheromones"
+  },
+  "Magmapillar": {
+   "ability": "Ability - Ignite",
+   "explore_ability": "Ignite",
+   "species": "Magmamoth Pheromones",
+   "type": "Insect Pheromones"
+  },
+  "Manticorb": {
+   "ability": "Ability - Light",
+   "explore_ability": "Light",
+   "species": "Mana Crystal",
+   "type": "Spellbook"
+  },
+  "Mega Rock": {
+   "ability": "Ability - Summon Big Rock",
+   "explore_ability": "Summon Big Rock",
+   "species": "Pet Boulder",
+   "type": "Green Thumb"
+  },
+  "Megataur": {
+   "ability": "Ability - Freeze",
+   "explore_ability": "Freeze",
+   "species": "Giant Snowball",
+   "type": "Training Dummy"
+  },
+  "Mimic": {
+   "ability": "Ability - Fiery Shots",
+   "explore_ability": "Fiery Shots",
+   "species": "Lockpicks",
+   "type": "Spirit Charm"
+  },
+  "Minitaur": {
+   "ability": "Ability - Slash",
+   "explore_ability": "Slash",
+   "species": "Double-Headed Axe",
+   "type": "Training Dummy"
+  },
+  "Moccus": {
+   "ability": "Ability - Mount",
+   "explore_ability": "Mount",
+   "species": "Moccus Saddle",
+   "type": "Ahrimaaya"
+  },
+  "Mogwai": {
+   "ability": "Ability - Snowball Toss",
+   "explore_ability": "Snowball Toss",
+   "species": "Mogwai Rulebook",
+   "type": "Green Thumb"
+  },
+  "Molebear": {
+   "ability": "Ability - Claws",
+   "explore_ability": "Claws",
+   "species": "Digging Claws",
+   "type": "Monster Treat"
+  },
+  "Monk": {
+   "ability": "Ability - Heavy Punch",
+   "explore_ability": "Heavy Punch",
+   "species": "Small Reliquary",
+   "type": "Training Dummy"
+  },
+  "Nautilid": {
+   "ability": "Ability - Improved Swimming",
+   "explore_ability": "Improved Swimming",
+   "species": "Nautilid Lure",
+   "type": "Fishing Lure"
+  },
+  "Nightwing": {
+   "ability": "Ability - Sonar",
+   "explore_ability": "Sonar",
+   "species": "Sonar Detector",
+   "type": "Monster Treat"
+  },
+  "Ninki": {
+   "ability": "Ability - Slime Shot",
+   "explore_ability": "Slime Shot",
+   "species": "River Clay",
+   "type": "Dragon Orb"
+  },
+  "Ninki Nanka": {
+   "ability": "Ability - Slime Shot",
+   "explore_ability": "Slime Shot",
+   "species": "River Clay",
+   "type": "Dragon Orb"
+  },
+  "Oculus": {
+   "ability": "Ability - Grapple",
+   "explore_ability": "Grapple",
+   "species": "Mechanical Lens",
+   "type": "Repair Kit"
+  },
+  "Ornithopter": {
+   "ability": "Ability - Improved Flying",
+   "explore_ability": "Improved Flying",
+   "species": "Ornithopter Harness",
+   "type": "Repair Kit"
+  },
+  "Plague Egg": {
+   "ability": "Ability - Ignite",
+   "explore_ability": "Ignite",
+   "species": "Plague Mask",
+   "type": "Bird Seed"
+  },
+  "Polterofen": {
+   "ability": "Ability - Fiery Shots",
+   "explore_ability": "Fiery Shots",
+   "species": "Lump of Coal",
+   "type": "Spirit Charm"
+  },
+  "Promethean": {
+   "ability": "Ability - Summon Big Rock",
+   "explore_ability": "Summon Big Rock",
+   "species": "Promethean Battery",
+   "type": "Repair Kit"
+  },
+  "Qilin": {
+   "ability": "Ability - Mount",
+   "explore_ability": "Mount",
+   "species": "Qilin Saddle",
+   "type": "Monster Treat"
+  },
+  "Raduga": {
+   "ability": "Ability - Flying",
+   "explore_ability": "Flying",
+   "species": "Prismatic Shard",
+   "type": "Green Thumb"
+  },
+  "Rainbow Blob": {
+   "ability": "Ability - Blob Form",
+   "explore_ability": "Blob Form",
+   "species": "Rainbow Slime Snack",
+   "type": "Slime Treats"
+  },
+  "Rampede": {
+   "ability": "Ability - Charging Mount",
+   "explore_ability": "Charging Mount",
+   "species": "Rampede Saddle",
+   "type": "Ancient Encyclopedia"
+  },
+  "Rathops": {
+   "ability": "Ability - Charging Mount",
+   "explore_ability": "Charging Mount",
+   "species": "Rathops Saddle",
+   "type": "Ancient Encyclopedia"
+  },
+  "Rocky": {
+   "ability": "Ability - Summon Rock",
+   "explore_ability": "Summon Rock",
+   "species": "Pet Rock",
+   "type": "Green Thumb"
+  },
+  "Salahammer": {
+   "ability": "Ability - Crush",
+   "explore_ability": "Crush",
+   "species": "Sledgehammer",
+   "type": "Training Dummy"
+  },
+  "Shockhopper": {
+   "ability": "Ability - Shock Freeze",
+   "explore_ability": "Shock Freeze",
+   "species": "Shiny Pebble",
+   "type": "Bird Seed"
+  },
+  "Silvaero": {
+   "ability": "Ability - Improved Flying",
+   "explore_ability": "Improved Flying",
+   "species": "Silvaero Harness",
+   "type": "Bird Seed"
+  },
+  "Sizzle Knight": {
+   "ability": "Ability - Lightning Bolt",
+   "explore_ability": "Lightning Bolt",
+   "species": "Knightly Shield",
+   "type": "Repair Kit"
+  },
+  "Skorch": {
+   "ability": "Ability - Ignite",
+   "explore_ability": "Ignite",
+   "species": "Candle Wax",
+   "type": "Dragon Orb"
+  },
+  "Specter": {
+   "ability": "Ability - Ignite",
+   "explore_ability": "Ignite",
+   "species": "Black Flame",
+   "type": "Spellbook"
+  },
+  "Spectral Eagle": {
+   "ability": "Ability - Flying",
+   "explore_ability": "Flying",
+   "species": "Spectral Flame (Eagle)",
+   "type": "Spectral Flame"
+  },
+  "Spectral Lion": {
+   "ability": "Ability - Claws",
+   "explore_ability": "Claws",
+   "species": "Spectral Flame (Lion)",
+   "type": "Spectral Flame"
+  },
+  "Spectral Toad": {
+   "ability": "Ability - Tackle",
+   "explore_ability": "Tackle",
+   "species": "Spectral Flame (Toad)",
+   "type": "Spectral Flame"
+  },
+  "Spectral Wolf": {
+   "ability": "Ability - Claws",
+   "explore_ability": "Claws",
+   "species": "Spectral Flame (Wolf)",
+   "type": "Spectral Flame"
+  },
+  "Spinner": {
+   "ability": "Ability - Toxic Freeze",
+   "explore_ability": "Toxic Freeze",
+   "species": "Spare Outfit",
+   "type": "Insect Pheromones"
+  },
+  "Steam Golem": {
+   "ability": "Ability - Tackle",
+   "explore_ability": "Tackle",
+   "species": "Pneumatic Piston",
+   "type": "Repair Kit"
+  },
+  "Stolby": {
+   "ability": "Ability - Ghost Form",
+   "explore_ability": "Ghost Form",
+   "species": "Stolby's Spellbook",
+   "type": "Spellbook"
+  },
+  "Sutsune": {
+   "ability": "Ability - Secret Vision",
+   "explore_ability": "Secret Vision",
+   "species": "Sutsune's True Name",
+   "type": "Ahrimaaya"
+  },
+  "Sycophantom": {
+   "ability": "Ability - Ghost Form",
+   "explore_ability": "Ghost Form",
+   "species": "Quick Wits",
+   "type": "Spirit Charm"
+  },
+  "Tanuki": {
+   "ability": "Ability - Summon Mushroom",
+   "explore_ability": "Summon Mushroom",
+   "species": "Magic Bell",
+   "type": "Green Thumb"
+  },
+  "Tar Blob": {
+   "ability": "Ability - Tar Mount",
+   "explore_ability": "Tar Mount",
+   "species": "Tar Blob Saddle",
+   "type": "Slime Treats"
+  },
+  "Targoat": {
+   "ability": "Ability - Tackle",
+   "explore_ability": "Tackle",
+   "species": "Targoat Horn",
+   "type": "Monster Treat"
+  },
+  "Tengu": {
+   "ability": "Ability - Ignite",
+   "explore_ability": "Ignite",
+   "species": "Tengu Mask",
+   "type": "Spirit Charm"
+  },
+  "Terradrile": {
+   "ability": "Ability - Levitate",
+   "explore_ability": "Levitate",
+   "species": "Terradrile's Lodestone",
+   "type": "Ancient Encyclopedia"
+  },
+  "Thanatos": {
+   "ability": "Ability - Secret Vision",
+   "explore_ability": "Secret Vision",
+   "species": "Thanatos' Scythe",
+   "type": "Ahrimaaya"
+  },
+  "Thornish": {
+   "ability": "Ability - Improved Swimming",
+   "explore_ability": "Improved Swimming",
+   "species": "Thornish Lure",
+   "type": "Fishing Lure"
+  },
+  "Toxiquus": {
+   "ability": "Ability - Slime Shot",
+   "explore_ability": "Slime Shot",
+   "species": "Toxic Sludge",
+   "type": "Fishing Lure"
+  },
+  "Troll": {
+   "ability": "Ability - Corrosive Jabs",
+   "explore_ability": "Corrosive Jabs",
+   "species": "Troll Toll",
+   "type": "Monster Treat"
+  },
+  "Ucan": {
+   "ability": "Ability - Slash",
+   "explore_ability": "Slash",
+   "species": "Ucan Lure",
+   "type": "Fishing Lure"
+  },
+  "Vaero": {
+   "ability": "Ability - Flying",
+   "explore_ability": "Flying",
+   "species": "Vaero Harness",
+   "type": "Bird Seed"
+  },
+  "Vasuki": {
+   "ability": "Ability - Tackle",
+   "explore_ability": "Tackle",
+   "species": "Snake Stick",
+   "type": "Monster Treat"
+  },
+  "Vertraag": {
+   "ability": "Ability - Levitate",
+   "explore_ability": "Levitate",
+   "species": "Divine Hourglass",
+   "type": "Spellbook"
+  },
+  "Vodinoy": {
+   "ability": "Ability - Levitate",
+   "explore_ability": "Levitate",
+   "species": "Vodinoy's Trident",
+   "type": "Training Dummy"
+  },
+  "Worm": {
+   "ability": "Ability - Grapple",
+   "explore_ability": "Grapple",
+   "species": "Grapnel Launcher",
+   "type": "Training Dummy"
+  },
+  "Yowie": {
+   "ability": "Ability - Tackle",
+   "explore_ability": "Tackle",
+   "species": "Yowie Treat",
+   "type": "Monster Treat"
+  }
+ }
+}

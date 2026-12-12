@@ -34,6 +34,16 @@ DIALOG_PLAYED_FLAGS = _addr("symbols", "gDialogPlayedFlags")
 CAMERA_INVERSION = _addr("symbols", "gCameraInversionRequest")
 LEVEL_ID = _addr("symbols", "gLevelID")
 
+POKEMON_PIC_COUNT  = _addr("symbols", "gPokemonPicCount")
+SIGN_PIC_COUNT     = _addr("symbols", "gSignPicCount")
+REPORT_COUNT_TOTAL = _addr("symbols", "gReportCount")
+REPORT_SCORE_TOTAL = _addr("symbols", "gReportScore")
+
+POKEMON_PIC_GOAL  = _addr("symbols", "gPokemonPicGoal")
+SIGN_PIC_GOAL     = _addr("symbols", "gSignPicGoal")
+REPORT_COUNT_GOAL = _addr("symbols", "gReportCountGoal")
+REPORT_SCORE_GOAL = _addr("symbols", "gReportScoreGoal")
+
 # Camera inversion constants from the ROM
 CAMERA_INVERSION_OPTION_INVERTED = 0
 CAMERA_INVERSION_OPTION_NORMAL   = 1
@@ -44,6 +54,7 @@ CAMERA_INVERSION_ACK_FLAG     = 0x04
 SAVE_BASE = _addr("save", "saveBase")
 RANK = _addr("save", "rank")
 REPORT_SCORES = _addr("save", "reportScores")
+PHOTO_DATA = _addr("save", "registeredPhotos")
 SPECIES_SCORES = _addr("symbols", "speciesScores")
 RAW_SCORES = _addr("symbols", "rawPhotoScores")
 ROLL_COUNT = _addr("symbols", "photoRollCount")
@@ -53,6 +64,10 @@ RUN_EVENT_COUNT = _addr("symbols", "runEventCount")
 SIGN_FLAGS = _addr("symbols", "signsFound")
 SECRET_EXIT_FLAGS = _addr("symbols", "secretExits")
 
+RESTORE_SLOT  = _addr("symbols", "gRestoreSlot")
+RESTORE_SCORE = _addr("symbols", "gRestoreScore")
+RESTORE_DATA  = _addr("symbols", "gRestoreData")
+
 # Per-seed auth token: RAM addr (read), ROM offset (write), length.
 AUTH_ADDR, AUTH_ROM, AUTH_LEN = _ident("auth")
 UNPATCHED_AUTH = b"PSAP-UNPATCHED!!"
@@ -60,6 +75,8 @@ UNPATCHED_AUTH = b"PSAP-UNPATCHED!!"
 # gExpansionMagic reads as 'OKAY' once the expansion segment has booted.
 EXPANSION_LOADED = 0x4F4B4159
 
+NUM_REPORT_SCORES = 63
+PHOTO_DATA_SIZE = 0x3A0
 # 63 snappable Pokemon + 10 extra for pokemon that appear in multiple levels
 NUM_SPECIES_SCORES = 73
 NUM_SIGNS = 6

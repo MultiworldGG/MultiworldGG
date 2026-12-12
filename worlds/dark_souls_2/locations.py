@@ -74,8 +74,11 @@ class LocationData:
         self.address = LocationData.next_address
         LocationData.next_address += 1
 
-
 # TODO check comments in sheet and fix it here
+"""Static dictionary of locations grouped by region.
+key: str - name of region & subregion if applicable
+value: List[LocationData] - list of LocationData in that region.
+"""
 locations_by_region: Dict[str, List[LocationData]] = {
     "Menu": [],
     "Aldia's Keep": [
@@ -600,6 +603,12 @@ locations_by_region: Dict[str, List[LocationData]] = {
         # LocationData(OTHER, 2006013, "Drangleic: Xanthous Overcoat - Reward for Rank 3 Darklurker covenant"),
         # LocationData(OTHER, 2006013, "Drangleic: Xanthous Gloves - Reward for Rank 3 Darklurker covenant"),
         # LocationData(OTHER, 2006013, "Drangleic: Xanthous Waistcloth - Reward for Rank 3 Darklurker covenant"),
+        LocationData(OTHER, 10326220, "ShadedWoods: Repair - behind ruined gate, right after Shrine of Winter", version=VANILLA),
+        LocationData(OTHER, 10326220, "ShadedWoods: Soul of a Hero - behind ruined gate, right after Shrine of Winter", version=SOTFS),
+        LocationData(OTHER, 10326220, "ShadedWoods: Large Soul of a Lost Undead - behind ruined gate, right after Shrine of Winter", version=VANILLA),
+        LocationData(OTHER, 10326250, "ShadedWoods: Divine Blessing - path after Shrine of Winter"),
+        LocationData(OTHER, 10326260, "ShadedWoods: Large Soul of a Nameless Soldier - wall along path after Shrine of Winter"),
+        LocationData(OTHER, 10326260, "ShadedWoods: Human Effigy - wall along path after Shrine of Winter"),
         LocationData(OTHER, 20215000, "Drangleic: Hunter's Blackbow - go down from hidden bonfire, chest"),
         LocationData(OTHER, 20215000, "Drangleic: Iron Arrow x20 - go down from hidden bonfire, chest"),
         LocationData(OTHER, 20215010, "Drangleic: Corrosive Urn x3 - acid pool, chest"),
@@ -813,6 +822,7 @@ locations_by_region: Dict[str, List[LocationData]] = {
         LocationData(OTHER, 10106100, "FOFG: Soul of a Nameless Soldier - seashore hall on huge sword"),
         LocationData(OTHER, 10106110, "FOFG: Homeward Bone - watery cave, corpse"),
         LocationData(OTHER, 10106110, "FOFG: Soul of a Lost Undead - watery cave, corpse"),
+        LocationData(OTHER, 10106130, "FOFG: Titanite Shard - portcullis near ruined house below Cale, corpse"),
         LocationData(OTHER, 10106140, "FOFG: Buckler - near rubble before ladder to Cardinal Tower, corpse"),
         LocationData(OTHER, 10106150, "FOFG: Human Effigy - before Cale boulder path"),
         LocationData(OTHER, 10106160, "FOFG: Aromatic Ooze x3 - corridor after gate trap"),
@@ -862,7 +872,7 @@ locations_by_region: Dict[str, List[LocationData]] = {
         LocationData(OTHER, 10106590, "FOFG: Green Blossom - circular room before first fog gate, corpse", version=SOTFS),
         LocationData(OTHER, 10106600, "FOFG: Prism Stone x4 - tree above small tunnel near salamander tunnel", version=SOTFS),
         LocationData(OTHER, 60008000, "FOFG: Soul of the Pursuer - boss on platform near Cardinal Tower, drop", missable=True),
-        LocationData(OTHER, 60008000, "FOFG: Ring of Blades - boss on platform near Cardinal Tower, drop"),
+        LocationData(OTHER, 60008000, "FOFG: Ring of Blades - boss on platform near Cardinal Tower, drop", missable=True),
         LocationData(SHOP, 75400000, "FOFG: Broken Straight Sword - Melentia shop", shop_price=400.0),
         LocationData(SHOP, 75400001, "FOFG: Hand Axe - Melentia shop", shop_price=700.0),
         LocationData(SHOP, 75400002, "FOFG: Club - Melentia shop", shop_price=800.0),
@@ -961,7 +971,6 @@ locations_by_region: Dict[str, List[LocationData]] = {
         LocationData(OTHER, 10106080, "FOFG: Torch - tunnel to Soldier's Rest, second corpse"),
         LocationData(OTHER, 10106120, "FOFG: Bastard Sword - stone house across Soldier's Rest gap, corpse", version=VANILLA),
         LocationData(OTHER, 10106120, "FOFG: Human Effigy - stone house across Soldier's Rest gap, corpse", version=SOTFS),
-        LocationData(OTHER, 10106130, "FOFG: Titanite Shard - portcullis near ruined house below Cale, corpse"),
         LocationData(OTHER, 10106290, "FOFG: Drangleic Sword - crevasse after second boss"),
         LocationData(OTHER, 10106290, "FOFG: Drangleic Shield - crevasse after second boss"),
         LocationData(OTHER, 10106290, "FOFG: Drangleic Mail - crevasse after second boss"),
@@ -1859,17 +1868,11 @@ locations_by_region: Dict[str, List[LocationData]] = {
         LocationData(OTHER, 10326180, "ShadedWoods: Skeptic's Spice - collapsed stairs in right tower before boss"),
         LocationData(OTHER, 10326190, "ShadedWoods: Lifegem - near big collapsing floor, corpse"),
         # LocationData(OTHER, 10326191, "ShadedWoods: Divine Blessing - Corpse next to the big collapsing floor in NG+"),
-        LocationData(OTHER, 10326200, "ShadedWoods: Flame Butterfly - on tree in boss arena", missable=True),
+        LocationData(OTHER, 10326200, "ShadedWoods: Flame Butterfly - on tree in boss arena"),
         LocationData(OTHER, 10326210, "ShadedWoods: Soul of a Brave Warrior - lower floor, building leading to Manscorpion Tark"),
         LocationData(OTHER, 10326210, "ShadedWoods: Pharros' Lockstone - lower floor, building leading to Manscorpion Tark"),
-        LocationData(OTHER, 10326220, "ShadedWoods: Repair - behind ruined gate, right after Shrine of Winter", version=VANILLA),
-        LocationData(OTHER, 10326220, "ShadedWoods: Soul of a Hero - behind ruined gate, right after Shrine of Winter", version=SOTFS),
-        LocationData(OTHER, 10326220, "ShadedWoods: Large Soul of a Lost Undead - behind ruined gate, right after Shrine of Winter", version=VANILLA),
         LocationData(OTHER, 10326230, "ShadedWoods: Torch - passage past Manscorpion Tark"),
         LocationData(OTHER, 10326240, "ShadedWoods: Fire Seed - behind Head of Vengarl's stone circle"),
-        LocationData(OTHER, 10326250, "ShadedWoods: Divine Blessing - path after Shrine of Winter"),
-        LocationData(OTHER, 10326260, "ShadedWoods: Large Soul of a Nameless Soldier - wall along path after Shrine of Winter"),
-        LocationData(OTHER, 10326260, "ShadedWoods: Human Effigy - wall along path after Shrine of Winter"),
         LocationData(OTHER, 10326270, "ShadedWoods: Soul of a Proud Knight - corpse just before Ruined Fork Road bonfire", version=SOTFS),
         LocationData(OTHER, 10326280, "ShadedWoods: Human Effigy - corpse just before Ruined Fork Road bonfire", version=SOTFS),
         LocationData(OTHER, 60009000, "ShadedWoods: Fang Key - petrified enemy by Shaded Ruins bonfire, drop", missable=True),
@@ -3051,6 +3054,7 @@ locations_by_region: Dict[str, List[LocationData]] = {
     # ],
 }
 
+"""Static list of locations that should be kept unrandomized."""
 locations_to_keep_unrandomized: Set[int] = {
     # straid trades
     376801000, 376801001, 376801002, 376801003, 376801004, 376801005,
@@ -3109,57 +3113,51 @@ locations_to_keep_unrandomized: Set[int] = {
     370400501, 370400603, 370400604, 370400605
 }
 
-regions_by_location: dict[str, str] = {}
+"""Inverted and flattened dictionary of locations_by_region.
+key: str - location name
+value: str - region name
+"""
+regions_by_location: dict[str, str] = {
+    location.name: region_name
+    for region_name, locations in locations_by_region.items()
+    for location in locations
+}
 
-for region_name, locations in locations_by_region.items():
-    for location in locations:
-        regions_by_location[location.name] = region_name
-
+"""Dictionary of Locations by game-logical group.
+key: str - group name (e.g. region name, item category, etc.)
+value: Set[str] - set of location names that belong to that group
+"""
 location_name_groups: Dict[str, Set[str]] = {
     "Bosses": set(),
     "Shops": set()
 }
+regions_with_subregions: set[str] = set(region_name.split(" - ")[0] for region_name in locations_by_region if " - " in region_name)
 for region_name in locations_by_region:
-    actual_region_name = region_name
-
-    # check if region has subregions
-    has_subregions = any(
-        other.startswith(f"{region_name} - ") and other != region_name
-        for other in locations_by_region
-    )
-
-    if " - " in region_name:
-        actual_region_name = region_name.split(" - ")[0]
-    elif has_subregions:
-        actual_region_name = f"{region_name} - Main"
+    # if a main region has subregions, add - Main suffix to main region
+    region_name_with_sub = f"{region_name} - Main" if region_name in regions_with_subregions else region_name
+    parent_region_name = region_name.split(" - ")[0]
 
     locations: List[LocationData] = locations_by_region[region_name]
     for location in locations:
         if location.is_event: continue
 
-        # make a location group for each region
-        if region_name not in location_name_groups:
-            location_name_groups[region_name] = {location.name}
-        else:
-            location_name_groups[region_name].add(location.name)
+        # add locations of subregion to subregion group if applicable
+        location_name_groups.setdefault(region_name_with_sub, set()).add(location.name)
 
-        if actual_region_name not in location_name_groups:
-            location_name_groups[actual_region_name] = {location.name}
-        else:
-            location_name_groups[actual_region_name].add(location.name)
+        # add locations of subregion to parent region group (including ... - Main if applicable)
+        location_name_groups.setdefault(parent_region_name, set()).add(location.name)
 
         # make a location group for each item category
         if location.original_item_name and location.original_item_name in item_dictionary:
             item_data = item_dictionary[location.original_item_name]
             category_name = item_data.category.value
-            if category_name not in location_name_groups:
-                location_name_groups[category_name] = {location.name}
-            else:
-                location_name_groups[category_name].add(location.name)
+
+            location_name_groups.setdefault(category_name, set()).add(location.name)
 
         # boss locations
         if " - " not in location.name or "boss drop" in location.name:
             location_name_groups["Bosses"].add(location.name)
 
+        # shop locations
         if location.is_shop:
             location_name_groups["Shops"].add(location.name)

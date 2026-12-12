@@ -77,6 +77,18 @@ LOCATION_NAME_TO_ID = {
     "Spacefish": 65,
     "Skyfish": 66,
     "Cloudswim": 67,
+    "Rapid Dive 1": 68,
+    "Rapid Dive 2": 69,
+    "Rapid Dive 3": 70,
+    "Shield 1": 71,
+    "Shield 2": 72,
+    "Shield 3": 73,
+    "Insurance 1": 74,
+    "Insurance 2": 75,
+    "Insurance 3": 76,
+    "Insurance 4": 77,
+    "Insurance 5": 78,
+    "Green Paint": 79,
 }
 
 class BuildJetpackLocation(Location):
@@ -85,7 +97,7 @@ class BuildJetpackLocation(Location):
 def get_location_names_with_ids(location_names: list[str]) -> dict[str, int | None]:
     return {location_name: LOCATION_NAME_TO_ID[location_name] for location_name in location_names}
 
-def get_all_shop_locations() -> dict[str, int | None]:
+def get_all_shop_locations(world: BuildJetpackWorld) -> dict[str, int | None]:
     shop_locations = ["Gold Statue"]
 
     for i in range(8):
@@ -100,6 +112,14 @@ def get_all_shop_locations() -> dict[str, int | None]:
     for i in range(3):
         shop_locations.append("Raft Expansion "+str(i+1))
         shop_locations.append("Jetpack "+str(i+1))
+
+    if world.options.ap_shop:
+        for i in range(5):
+            shop_locations.append("Insurance "+str(i+1))
+        for i in range(3):
+            shop_locations.append("Rapid Dive "+str(i+1))
+            shop_locations.append("Shield "+str(i+1))
+        shop_locations.append("Green Paint")
     
     return get_location_names_with_ids(shop_locations)
 
@@ -108,7 +128,7 @@ def create_all_locations(world: BuildJetpackWorld) -> None:
     create_events(world)
 
 def create_regular_locations(world: BuildJetpackWorld) -> None:
-    world.get_region("Raft").add_locations(get_all_shop_locations(), BuildJetpackLocation)
+    world.get_region("Raft").add_locations(get_all_shop_locations(world), BuildJetpackLocation)
 
     if world.options.fishsanity:
         world.get_region("Sky 2").add_locations(get_location_names_with_ids(["Spacefish"]), BuildJetpackLocation)

@@ -15,7 +15,10 @@ import warnings
 import zipfile
 from collections.abc import Callable, Iterable, Sequence
 from hashlib import sha3_512
+from importlib.metadata import distribution
+from importlib.util import find_spec
 from pathlib import Path
+from site import addsitedir
 
 
 SNI_VERSION = "latest"  # change back to "latest" once tray icon issues are fixed
@@ -61,7 +64,7 @@ if __name__ == "__main__":
 import worlds as worlds_module
 from worlds import ensure_worlds_loaded
 from worlds.LauncherComponents import components, icon_paths
-from Utils import version_tuple, instance_name, archipelago_guid, is_windows, is_linux
+from Utils import version_tuple, core_version_tuple, instance_name, archipelago_guid, is_windows, is_linux
 from Cython.Build import cythonize
 
 def _install_cxfreeze_world_progress_logging() -> Callable[[], None]:
@@ -424,6 +427,10 @@ class BuildExeCommand(cx_Freeze.command.build_exe.build_exe):
         import ModuleUpdate
         ModuleUpdate.update(yes=self.yes)
 
+        # A fresh pywin32 install adds its .pth file after this process starts.
+        if is_windows and find_spec("pywintypes") is None:
+            addsitedir(str(distribution("pywin32").locate_file("")))
+
         # auto-build cython modules
         build_ext = self.distribution.get_command_obj("build_ext")
         build_ext.inplace = False
@@ -536,7 +543,7 @@ class BuildExeCommand(cx_Freeze.command.build_exe.build_exe):
                 zip_path = self.libfolder / "worlds" / (file_name + ".apworld")
                 apworld = APWorldContainer(str(zip_path))
                 apworld.minimum_ap_version = version_tuple
-                apworld.maximum_ap_version = version_tuple
+                apworld.maximum_ap_version = core_version_tuple
                 apworld.game = worldtype.game
                 manifest.update(apworld.get_manifest())
                 apworld.manifest_path = f"{file_name}/archipelago.json"

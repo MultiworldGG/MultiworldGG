@@ -4,9 +4,9 @@
 
 ### How do I enable BizHawk instead of Project64?
 
-1. Find your `host.yaml` file in your Archipelago install folder. You can use the `Open host.yaml` button in the Archipelago launcher.
+1. Find your `host.yaml` file in your MultiworldGG install folder. You can use the `Open host.yaml` button in the MultiworldGG Launcher.
 2. Change the line `use_pj64: true` to `use_pj64: false`
-3. Restart your Archipelago launcher.
+3. Restart the MultiworldGG Launcher.
 4. If you're using the Mupen core in BizHawk, you may need to enable the Expansion Pak. After loading any N64 game, enable the option under `N64 -> Use Expansion Slot`. Then reboot the core (`Emulation -> Reboot Core`).
 
 ## Troubleshooting
@@ -35,14 +35,17 @@
 
 **Solution: Troubleshoot your emulator**
 
-This likely isn't related to the AP and is an issue with Project 64. 
+This likely isn't related to the AP and is an issue with your emulator.
 Confirm by attempting to submit photos in your base ROM. The following steps have all been known to help:
 
+#### If you're on BizHawk
+- Change your "Active Video Plugin" to Angrylion. If you have performance issues with this, try using Project64.
+
+#### If you're on Project64
  - Ensure you are using Project64 `3.0.x` NOT `4.0`
  - Swap to a different graphics plugin. Both the [angrylion-plus](https://github.com/ata4/angrylion-rdp-plus/releases) and [Parallel RDP Plugin](https://github.com/ariahiro64/pj64-parallelrdp/releases/tag/1.4) have been reported to work with Parallel having better performance.
 
 <img width="666" height="511" alt="image" src="https://github.com/user-attachments/assets/cbc57f23-8ae3-46bc-a49e-cb075f9065ee" />
-
 
 ---
 
@@ -54,10 +57,10 @@ An unknown error occurred while runing Pokemon Snap's Client.
 Additional details:
 [Win Error 5] Access is denied: `C:\\Program Files [x86]\\Project64 3.0\\Scripts'
 ```
-**Solution: Run the Archipelago Launcher as Admin**
+**Solution: Run the MultiworldGG Launcher as Admin**
 
-1. Close the Archipelago Launcher
-2. Reopen the Archipelago Launcher as administrator (`Right Click` > `Run as administrator`)
+1. Close the MultiworldGG Launcher
+2. Reopen the MultiworldGG Launcher as administrator (`Right Click` > `Run as administrator`)
 
 ---
 
@@ -142,79 +145,39 @@ Dash and Snap at the same time! This wasn't required in the base game but is nee
 The locations below default to using "soft logic" in a normal playthrough, but can actually be photographed
 with fewer items. Some of them are quite difficult, and have had the soft logic applied to keep the randomizer fun.
 
-The soft and hard logic requirements are listed below.
+Soft logic reduces the PKMN Report challenge, and caps the maximum score at 200,000.
 
-#### Beach
-- Lapras: Good Technique / Multiple
-  - Soft Logic: 5 Film
-  - Hard Logic: 2 Film
+The soft and hard logic requirements for photos are listed below.
 
-#### Tunnel
-- Pikachu on a Ball
-  - Soft Logic: 5 Film
-  - Hard Logic: 3 Film
-- Kakuna: Multiple
-  - Soft Logic: Pester Balls, Pokemon Food, or the Dash Engine
-  - Hard Logic: Nothing
-- Dugtrio: Normal / Good Technique
-  - Soft Logic: 5 Film
-  - Hard Logic: 4 Film
-- Dugtrio: Multiple
-  - Soft Logic: 7 Film
-  - Hard Logic: 5 Film
-
-#### Volcano
-- Vulpix: Multiple
-  - Soft Logic: Pokemon Food
-  - Hard Logic: Dash Engine
-- Charmander: Multiple
-  - Soft Logic: Pokemon Food
-  - Hard Logic: Nothing
-
-#### River
-- Poliwag
-  - Soft Logic: Pokemon Food or Pester Ball
-  - Hard Logic: Nothing
-- Shellder: Good Technique / Multiple
-  - Soft Logic: Dash Engine
-  - Hard Logic: Nothing
-- Metapod: Good Technique / Multiple
-  - Soft Logic: Pester Ball
-  - Hard Logic: Nothing
-- Speed Pikachu
-  - Soft Logic: 5 Film, Pokemon Food, or Pester Ball
-  - Hard Logic: 2 Film
-
-#### Cave
-- Grimer: Good Technique
-  - Soft Logic: 4 Film
-  - Hard Logic: 2 Film
-- Muk: Normal / Good Technique
-  - Soft Logic: Pester Ball and 4 Film
-  - Hard Logic: Pester Ball and 2 Film
-- Pikachu: Normal / Good Technique
-  - Soft Logic: Pokemon Food or Pester Ball
-  - Hard Logic: Nothing
-
-#### Valley
-- Squirtle: Good Technique
-  - Soft Logic: Pester Ball
-  - Hard Logic: Nothing
-- Squirtle: Multiple
-  - Soft Logic: Pester Ball
-  - Hard Logic: Dash Engine
-- Graveler: Good Technique
-  - Soft Logic: Pester Ball or PokeFlute
-  - Hard Logic: Nothing
-- Graveler: Multiple
-  - Soft Logic: PokeFlute
-  - Hard Logic: Nothing
-- Starmie
-  - Soft Logic: 5 Film
-  - Hard Logic: 2 Film
-- Starmie: Good Technique
-  - Soft Logic: 7 Film
-  - Hard Logic: 2 Film
-- Starmie: Multiple
-  - Soft Logic: 9 Film
-  - Hard Logic: 3 Film
+| | Soft Logic | Hard Logic |
+|---|---|---|
+| **BEACH** | | |
+| Lapras | 5 Film | 2 Film |
+| **TUNNEL** | | |
+| Pikachu on a Ball | 5 Film | 3 Film |
+| Kakuna: Multiple | Pester Balls, Pokemon Food, or the Dash Engine | Nothing |
+| Dugtrio: Normal / Good Technique | 5 Film | 4 Film |
+| Dugtrio: Multiple | 7 Film | 5 Film |
+| Electabuzz: Multiple | Pester Balls and PokéFlute (to hatch Zapdos) | Pester Balls or Pokemon Food (see above) |
+| **VOLCANO** | | |
+| Vulpix: Multiple | Pokemon Food | Dash Engine |
+| Charmander: Multiple | Pokemon Food | Nothing |
+| **RIVER** | | |
+| Poliwag | Pokemon Food or Pester Balls | Nothing |
+| Shellder: Good Technique / Multiple | Dash Engine | Nothing |
+| Metapod: Good Technique / Multiple | Pester Balls | Nothing |
+| Speed Pikachu | 5 Film, Pokemon Food, or Pester Balls | 2 Film |
+| **CAVE** | | |
+| Grimer: Good Technique | 4 Film | 2 Film |
+| Muk: Normal / Good Technique | Pester Balls and 4 Film | Pester Balls and 2 Film |
+| Pikachu: Normal / Good Technique | Pokemon Food or Pester Balls | Nothing |
+| **VALLEY** | | |
+| Squirtle: Good Technique | Pester Balls | Nothing |
+| Squirtle: Multiple | Pester Balls | Dash Engine |
+| Sandslash: Good Technique | Pester Ball | Nothing |
+| Geodude: Multiple | Pester Balls | Nothing |
+| Graveler: Good Technique | Pester Balls or PokéFlute | Nothing |
+| Graveler: Multiple | PokéFlute | Nothing |
+| Starmie | 5 Film | 2 Film |
+| Starmie: Good Technique | 7 Film | 2 Film |
+| Starmie: Multiple | 9 Film | 3 Film |

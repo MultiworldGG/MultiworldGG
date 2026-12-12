@@ -4,6 +4,7 @@ from BaseClasses import CollectionState
 from worlds.rac3.constants.event import RAC3EVENT
 from worlds.rac3.constants.items import RAC3ITEM
 from worlds.rac3.constants.locations.tags import RAC3TAG
+from worlds.rac3.constants.locations.tbolts import RAC3TBOLT
 from worlds.rac3.constants.locations.trophies import RAC3TROPHY
 from worlds.rac3.options.arena_options import Arena
 from worlds.rac3.options.ngplus_item_options import NGPlusItems
@@ -172,12 +173,13 @@ class TestTBoltLocs(RAC3TestBase):
 
     def test_locations_start(self):
         for loc in self.world.location_name_groups[RAC3TAG.T_BOLT]:
-            with self.subTest(f"Test {loc} exists and is not reachable"):
+            with self.subTest(location=loc):
                 try:
                     self.world.get_location(loc)
                 except KeyError:
                     self.fail(f"{loc} should exist, but it doesn't.")
-                self.assertFalse(self.can_reach_location(loc), f"{loc} was reached with no items")
+                # Phoenix is precollected in this setup, so Nerves of Titanium is immediately in logic.
+                self.assertEqual(self.can_reach_location(loc), loc == RAC3TBOLT.PHOENIX_VR_NERVES)
 
     def test_tbolt_trophy(self):
         with self.subTest("Test there are 40 Titanium Bolts in the pool"):

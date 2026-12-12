@@ -16,6 +16,13 @@ class RaC3Web(WebWorld):
         "setup_en.md",
         "setup/en",
         ["TheBreadstick", "Taoshi", "Myth197"]
+    ), Tutorial(
+        "マルチワールド セットアップガイド",
+        "『ラチェット＆クランク3』をMultiworldGGで遊ぶための日本語ガイドです。ソロプレイとマルチワールドに対応しています。",
+        "日本語",
+        "setup_ja.md",
+        "setup/ja",
+        ["Taoshi"]
     )]
     bug_report_page = "https://github.com/Taoshix/Archipelago-RaC3/issues"
     rich_text_options_doc = True

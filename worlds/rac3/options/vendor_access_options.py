@@ -12,6 +12,7 @@ class VendorAccess(Choice):
     Infobot:  Vendor items are available when the infobot is collected.
     ------------------------------------------------------------------------------
     The Holo-shield glove is normally accessible after defeating the Noid Queen on Tyhrranosis instead of just visiting.
+    Agents of Doom is available after collecting either Annihilation Nation Infobot.
     """
     display_name = RAC3OPTION.VENDOR_ACCESS
     option_visit = 0

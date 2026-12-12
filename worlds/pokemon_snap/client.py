@@ -1,18 +1,24 @@
-from typing import NamedTuple
-import json, os, uuid
-from collections import defaultdict
-from datetime import datetime, timezone
-
+import base64
+import json
+import os
 import Utils
-from NetUtils import ClientStatus
+import uuid
+import zlib
+
+from collections import defaultdict
 from CommonClient import logger, CommonContext
+from datetime import datetime, timezone
+from NetUtils import ClientStatus
+from typing import NamedTuple
 from worlds.AutoWorld import AutoWorldRegister
 
-from .constants import *
-from .locations import wonderful_id as wdfl_id, multiple_id as mult_id, special_pose_id, regular_pose_id as pose_id, secret_exit_id, sign_id, bonus_id, oak_reward_id, OAK_REWARDS, POKEMON_TO_SLOTS, POKEMON_IN_MULTIPLE_LEVELS
-from .items import item_dictionary, SIGN_PIC_NAMES, POKEMON_PIC_NAMES, fragment, unfragment
-from .options import PhotoScoring, PressLToStop, PhotoBonusChecks, GoalType
 from . import addresses as addr
+from .constants import *
+from .emu import PokemonSnapGenericEmuClient
+from .items import item_dictionary, SIGN_PIC_NAMES, POKEMON_PIC_NAMES, fragment, unfragment
+from .locations import wonderful_id as wdfl_id, multiple_id as mult_id, special_pose_id, regular_pose_id as pose_id, secret_exit_id, sign_id, bonus_id, report_count_id, report_score_id, POKEMON_TO_SLOTS, POKEMON_IN_MULTIPLE_LEVELS
+from .options import PhotoScoring, PressLToStop, PhotoBonusChecks, RainbowCloudUnlocks
+from .report_score import achievable_pokemon_scores
 
 class PokemonSnapReportScore(NamedTuple):
     special_bonus: int
@@ -99,21 +105,11 @@ class PokemonSnapClient:
     photo_log_path: str | None = None
     photo_rolls_logged: int = 0
 
-    OAK_REWARD_CHECK_FUNCTIONS = {
-        POKEMON_TOTAL_6:  (lambda slot_data, count, _: count >= 6  and slot_data["report_photo_count"]),
-        POKEMON_TOTAL_22: (lambda slot_data, count, _: count >= 22 and slot_data["report_photo_count"]),
-        POKEMON_TOTAL_40: (lambda slot_data, count, _: count >= 40 and slot_data["report_photo_count"]),
-
-        REPORT_SCORE_24_000:  (lambda slot_data, _, score: score >= 24_000  and slot_data["report_score_total"]),
-        REPORT_SCORE_72_500:  (lambda slot_data, _, score: score >= 72_500  and slot_data["report_score_total"]),
-        REPORT_SCORE_130_000: (lambda slot_data, _, score: score >= 130_000 and slot_data["report_score_total"]),
-    }
-
     def __init__(self):
         self.photo_log_session = str(uuid.uuid4())
         self.photo_log_path = Utils.user_path("pokemon_snap", f"photo_scores_{self.photo_log_session}.jsonl")
 
-    async def check_snap_locations(self, emu: "PokemonSnapGenericEmuClient", ctx: CommonContext):
+    async def check_snap_locations(self, emu: PokemonSnapGenericEmuClient, ctx: CommonContext):
         ((level_id, ), report_scores, sign_flags, (secret_exit_flags, ), (photo_roll_count, )) = await emu.read(ctx, [
             (addr.LEVEL_ID, 4, 's32'),
             (addr.SPECIES_SCORES, addr.NUM_SPECIES_SCORES * SPECIES_DATA_SIZE * 2, 'u16'),
@@ -148,98 +144,115 @@ class PokemonSnapClient:
         
         all_checks |= {sign_id(i) for i, f in enumerate(sign_flags) if f != 0}
         all_checks |= {secret_exit_id(i) for i in range(6) if (secret_exit_flags & (1 << i)) != 0}
+
+        # PKMN Report Checks
+        pkmn_report = await self.update_pkmn_report(emu, ctx)
+        pokemon_count = sum(1 for value in pkmn_report.values() if value['score'] > 0)
+        report_score = sum(value['score'] for value in pkmn_report.values())
+
+        all_checks |= {report_count_id(n) for n in range(1, pokemon_count + 1)}
+        all_checks |= {report_score_id(a) for a in range(1_000, report_score + 1, 1_000)}
+        if report_score >= 72_500: all_checks.add(report_score_id(72_500))
+
         all_checks |= {bonus_id(id) for id in all_checks}
-
-        all_checks |= await self.do_oak_reward_checks(scores, emu, ctx)
-
         await ctx.check_locations(all_checks)
 
-    async def do_oak_reward_checks(self, scores, emu: "PokemonSnapGenericEmuClient", ctx: CommonContext):
-        # TODO: holy, we gotta clean this up
-        REPORT_KEY = f'POKEMON_SNAP_PKMN_REPORT_{ctx.team}_{ctx.slot}'
-        REWARD_FLAGS_KEY = f'POKEMON_SNAP_OAK_REWARD_KEYS_{ctx.team}_{ctx.slot}'
-
-        if REPORT_KEY not in ctx.stored_data or len(ctx.stored_data[REPORT_KEY]) == 0 or \
-            REWARD_FLAGS_KEY not in ctx.stored_data or len(ctx.stored_data[REWARD_FLAGS_KEY]) == 0:
+    async def update_pkmn_report(self, emu: PokemonSnapGenericEmuClient, ctx: CommonContext):
+        report_key = f'POKEMON_SNAP_PKMN_REPORT_{ctx.team}_{ctx.slot}'
+        if report_key not in ctx.stored_data:
             # Gate updating here to make sure we restore after disconnect
-            await ctx.send_msgs([
-                {
-                    "cmd": "Set",
-                    "key": REPORT_KEY,
-                    "default": {pokemon_name: 0 for pokemon_name in ALL_INGAME_POKEMON},
-                    "want_reply": True,
-                    "operations": []
-                },
-                {
-                    "cmd": "Set",
-                    "key": REWARD_FLAGS_KEY,
-                    "default": {x: [False, False] for x in OAK_REWARDS},
-                    "want_reply": True,
-                    "operations": []
-                }])
-            return set() # Return nothing
+            await ctx.send_msgs([{
+                "cmd": "Set",
+                "key": report_key,
+                "default": {name: {'score': 0, 'pic': None} for name in ALL_INGAME_POKEMON},
+                "want_reply": True,
+                "operations": []
+            }])
+            return {}
+        prev_report = ctx.stored_data[report_key]
 
-        # Update the report on the server
-        prev_report = ctx.stored_data[REPORT_KEY]
-        pkmn_report = {
-            pokemon_name: max(
-                prev_report.get(pokemon_name, 0), 
-                max(scores[slot-1].total_score for slot in POKEMON_TO_SLOTS[pokemon_name])
-            )
-            for pokemon_name in ALL_INGAME_POKEMON
-        }
+        photo_data_len = addr.NUM_REPORT_SCORES * addr.PHOTO_DATA_SIZE
+        # Separated into two reads because asyncio has a 64KiB limit
+        (scores, photo_data1) = await emu.read(ctx, [
+            (addr.REPORT_SCORES, addr.NUM_REPORT_SCORES * 4, 'u32'),
+            (addr.PHOTO_DATA, photo_data_len // 2, 's32'),
+        ])
+        (photo_data2, ) = await emu.read(ctx, [
+            (addr.PHOTO_DATA + photo_data_len // 2, photo_data_len // 2, 's32'),
+        ])
+
+        photo_data_raw = photo_data1 + photo_data2
+        photo_data_int_count = addr.PHOTO_DATA_SIZE // 4
+        photo_data = [photo_data_raw[i:i+photo_data_int_count] for i in range(0, len(photo_data_raw), photo_data_int_count)]
+
+        pkmn_report = {}
+        mailbox_busy = False
+        for pokemon_name in ALL_INGAME_POKEMON:
+            slot = POKEMON_TO_SLOTS[pokemon_name][0] - 1
+            prev_info = prev_report.get(pokemon_name, {'score': 0, 'pic': None})
+            slot_empty = photo_data[slot][1] == -1
+
+            if slot_empty:
+                # The game does not have a photo
+                pkmn_report[pokemon_name] = prev_info
+                if prev_info['score'] <= 0 or prev_info['pic'] is None: continue
+
+                if mailbox_busy: continue
+                mailbox_busy = (await emu.read(ctx, [(addr.RESTORE_SLOT, 4, 's32')]))[0][0] != -1
+                if mailbox_busy: continue
+
+                try:
+                    photo_data_ints = self.decode_photo_data(prev_info['pic'])
+                except Exception as ex:
+                    logger.error(f'Stored photo data for slot {slot} could not be decoded: {ex}')
+                    pkmn_report[pokemon_name] = {'score': 0, 'pic': None}
+                    continue
+                
+                if len(photo_data_ints) * 4 != addr.PHOTO_DATA_SIZE:
+                    logger.error(f'Stored photo data for slot {slot} mismatched with expected photo data size: {len(photo_data_ints)*4} != {addr.PHOTO_DATA_SIZE}')
+                    pkmn_report[pokemon_name] = {'score': 0, 'pic': None}
+                    continue
+
+                await emu.write(ctx, [
+                    (addr.RESTORE_SCORE, [prev_info['score']], 'u32'),
+                    (addr.RESTORE_DATA,  photo_data_ints, 's32'),
+                    (addr.RESTORE_SLOT,  [slot], 's32'),
+                ])
+                mailbox_busy = True  # one restore per tick
+            else:
+                # The game has a photo
+                try:
+                    prev_ints = self.decode_photo_data(prev_info['pic']) if prev_info['pic'] is not None else None
+                except Exception as ex:
+                    logger.error(f'Stored photo data for slot {slot} could not be decoded: {ex}')
+                    pkmn_report[pokemon_name] = {'score': 0, 'pic': None}
+                    continue
+                    
+                if scores[slot] != prev_info['score'] or photo_data[slot] != prev_ints:
+                    pkmn_report[pokemon_name] = {'score': scores[slot], 'pic': self.encode_photo_data(photo_data[slot])}
+                else:
+                    pkmn_report[pokemon_name] = prev_info
 
         if pkmn_report != prev_report:
             await ctx.send_msgs([{
                 "cmd": "Set",
-                "key": REPORT_KEY,
-                "default": {pokemon_name: 0 for pokemon_name in ALL_INGAME_POKEMON},
+                "key": report_key,
+                "default": {},
                 "want_reply": True,
                 "operations": [{"operation": "update", "value": pkmn_report}]
             }])
-        
-        prev_dialog_flags = ctx.stored_data[REWARD_FLAGS_KEY]
-        dialog_flags = {x: flags[:] for x, flags in prev_dialog_flags.items()}
 
-        # Trigger dialog and update trigger flags
-        pokemon_count = sum(1 for value in pkmn_report.values() if value > 0)
-        report_score = sum(value for value in pkmn_report.values())
+        return pkmn_report
 
-        # Update what flags have been marked as played
-        dialog_request_flags = 0
-        dialog_played_flags = (await emu.read(ctx, [(addr.DIALOG_PLAYED_FLAGS, 4, "u32")]))[0][0]
-        for reward, flags in dialog_flags.items():
-            # if dialog triggered and flag cleared
-            if flags[0] and (dialog_played_flags & (1 << OAK_REWARDS[reward])) != 0:
-                flags[1] = True # mark dialog as played
+    def encode_photo_data(self, photo_data: list[int]) -> str:
+        bytes = b''.join(x.to_bytes(4, 'big', signed=True) for x in photo_data)
+        return base64.b64encode(zlib.compress(bytes)).decode('utf-8')
 
-        oak_checks = set()
-        for oak_reward, reward_index in OAK_REWARDS.items():
-            reward_check_func = self.OAK_REWARD_CHECK_FUNCTIONS[oak_reward]
-            if not reward_check_func(ctx.slot_data, pokemon_count, report_score): continue
-            
-            triggered, played = dialog_flags[oak_reward]
-            if not triggered:
-                dialog_request_flags |= (1 << reward_index)
-                dialog_flags[oak_reward][0] = True
-            if triggered and played:
-                oak_checks.add(oak_reward_id(reward_index))
+    def decode_photo_data(self, pic_str: str) -> list[int]:
+        bytes = zlib.decompress(base64.b64decode(pic_str.encode('utf-8')))
+        return [int.from_bytes(bytes[i:i+4], 'big', signed=True) for i in range(0, len(bytes), 4)]
 
-        if dialog_flags != prev_dialog_flags:
-            await ctx.send_msgs([{
-                "cmd": "Set",
-                "key": REWARD_FLAGS_KEY,
-                "default": {x: [False, False] for x in OAK_REWARDS},
-                "want_reply": True,
-                "operations": [{"operation": "update", "value": dialog_flags}]
-            }])
-
-        stored_request_flags = (await emu.read(ctx, [(addr.DIALOG_REQUEST_FLAGS, 4, "u32")]))[0][0]
-        await emu.write(ctx, [(addr.DIALOG_REQUEST_FLAGS, [dialog_request_flags | stored_request_flags], "u32")])
-        
-        return oak_checks
-
-    async def receive_snap_items(self, emu: "PokemonSnapGenericEmuClient", ctx: CommonContext):
+    async def receive_snap_items(self, emu: PokemonSnapGenericEmuClient, ctx: CommonContext):
         await emu.write(ctx, [
             (addr.CAN_USE_OVERRIDE, [0], "u32"),
             (addr.COURSE_OVERRIDE, [0], "u32")
@@ -286,10 +299,19 @@ class PokemonSnapClient:
             elif name == PROG_SCORING:
                 prog_scoring_count += 1
 
-        met_sign_goal    = ctx.slot_data["goal_type"] == GoalType.option_signs            and sign_pic_count >= ctx.slot_data["signs_required"]
-        met_pokemon_goal = ctx.slot_data["goal_type"] == GoalType.option_pokemon_pictures and pokemon_pic_count >= ctx.slot_data["pokemon_required"]
+        REPORT_KEY = f'POKEMON_SNAP_PKMN_REPORT_{ctx.team}_{ctx.slot}'
+        pkmn_report = ctx.stored_data.get(REPORT_KEY, {})
+        report_count = sum(1 for value in pkmn_report.values() if value['score'] > 0)
+        report_score = sum(value['score'] for value in pkmn_report.values())
 
-        if met_sign_goal or met_pokemon_goal:
+        can_reach_rainbow_cloud = (
+            (RainbowCloudUnlocks.POKEMON_PICTURES not in ctx.slot_data['rainbow_cloud_unlocks']  or pokemon_pic_count >= ctx.slot_data["pokemon_pictures_required"]) and
+            (RainbowCloudUnlocks.SIGN_PICTURES not in ctx.slot_data['rainbow_cloud_unlocks']     or sign_pic_count >= ctx.slot_data["sign_pictures_required"]) and
+            (RainbowCloudUnlocks.PKMN_REPORT_COUNT not in ctx.slot_data['rainbow_cloud_unlocks'] or report_count >= ctx.slot_data["report_count_goal"]) and
+            (RainbowCloudUnlocks.PKMN_REPORT_SCORE not in ctx.slot_data['rainbow_cloud_unlocks'] or report_score >= ctx.slot_data["report_score_goal"] * 1000)
+        )
+
+        if can_reach_rainbow_cloud:
             course_mask |= 1 << addr.COURSE_IDS[LVL_CLOUD]
             if self.should_play_cloud_dialog:
                 self.should_play_cloud_dialog = False
@@ -326,7 +348,35 @@ class PokemonSnapClient:
             (addr.COURSE_UNLOCK_MASK, [course_mask], "u32"),
             (addr.MAX_FILM, [film], "u32"),
             (addr.CAMERA_INVERSION, [camera_inversion_flags], "u32"),
+            (addr.POKEMON_PIC_COUNT,  [pokemon_pic_count], "u32"),
+            (addr.SIGN_PIC_COUNT,     [sign_pic_count], "u32"),
+            (addr.REPORT_COUNT_TOTAL, [report_count], "u32"),
+            (addr.REPORT_SCORE_TOTAL, [report_score], "u32"),
+            (addr.POKEMON_PIC_GOAL,  [ctx.slot_data['pokemon_pictures_required'] if RainbowCloudUnlocks.POKEMON_PICTURES  in ctx.slot_data['rainbow_cloud_unlocks'] else 0], "u32"),
+            (addr.SIGN_PIC_GOAL,     [ctx.slot_data['sign_pictures_required']    if RainbowCloudUnlocks.SIGN_PICTURES     in ctx.slot_data['rainbow_cloud_unlocks'] else 0], "u32"),
+            (addr.REPORT_COUNT_GOAL, [ctx.slot_data['report_count_goal']         if RainbowCloudUnlocks.PKMN_REPORT_COUNT in ctx.slot_data['rainbow_cloud_unlocks'] else 0], "u32"),
+            (addr.REPORT_SCORE_GOAL, [ctx.slot_data['report_score_goal'] * 1000  if RainbowCloudUnlocks.PKMN_REPORT_SCORE in ctx.slot_data['rainbow_cloud_unlocks'] else 0], "u32"),
         ])
+
+    def get_photo_hints(self, ctx: CommonContext) -> list[tuple[str, int]]:
+        # Logic lives in Universal Tracker's regenerated world; without UT there is nothing to compare against
+        tracker_core = getattr(ctx, 'tracker_core', None)
+        world = tracker_core.get_current_world() if tracker_core is not None else None
+        if world is None:
+            logger.info('Photo hints require Universal Tracker with your YAML installed.')
+            return []
+        state = ctx.updateTracker().state
+        if state is None:
+            return []
+
+        REPORT_KEY = f'POKEMON_SNAP_PKMN_REPORT_{ctx.team}_{ctx.slot}'
+        pkmn_report = ctx.stored_data.get(REPORT_KEY) or {}
+        achievable_scores = achievable_pokemon_scores(world, state)
+        deltas = []
+        for species, max_score in achievable_scores.items():
+            current_score = pkmn_report.get(species, {}).get('score', 0)
+            deltas.append((species, max_score - current_score))
+        return deltas
     
     def append_photo_log(self, record: dict) -> None:
         if self.photo_log_path is None: return
@@ -352,7 +402,7 @@ class PokemonSnapClient:
             "photos": [photo_record(i, raw_score, run_log) for i, raw_score in enumerate(raw_scores) if raw_score.species_slot > 0],
         }
 
-    async def log_photo_roll(self, emu: "PokemonSnapGenericEmuClient", ctx: CommonContext):
+    async def log_photo_roll(self, emu: PokemonSnapGenericEmuClient, ctx: CommonContext):
         photo_count = min((await emu.read(ctx, [(addr.PHOTO_COUNT, 4, 'u32')]))[0][0], NUM_ROLL_PHOTOS)
         raw_scores = []
         if photo_count > 0:

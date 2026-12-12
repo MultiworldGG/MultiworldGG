@@ -38,6 +38,7 @@ class CrossCodeWebWorld(WebWorld):
     """
 
     theme="ocean"
+
     setup_en = Tutorial(
         "Multiworld Setup Guide",
         "A guide to setting up the CrossCode randomizer connected to a MultiworldGG Multiworld.",

@@ -344,6 +344,18 @@ class HereComesNikoWorld(World):
         loc = self.multiworld.find_item("Swim Course", self.player)
         return [{"player": loc.player, "location": loc.address}]
 
+    def scout_bug_net(self) -> Any:
+        if not self.options.bug_catching.value:
+            return None
+        loc = self.multiworld.find_item("Bug Net", self.player)
+        return [{"player": loc.player, "location": loc.address}]
+
+    def scout_basket(self) -> Any:
+        if not self.options.applebasket.value:
+            return None
+        loc = self.multiworld.find_item("Apple Basket", self.player)
+        return [{"player": loc.player, "location": loc.address}]
+
     def write_spoiler_header(self, spoiler_handle: TextIO):
         if self.options.start_with_ticket.value:
             spoiler_handle.write(f"Starting Ticket: {self.selected_ticket}\n")
@@ -428,6 +440,8 @@ class HereComesNikoWorld(World):
             "theregoesniko_trapweight": self.options.theregoesniko_trapweight.value,
             "custom_goal": self.custom_goal_required,
             "hint_swim": self.scout_swim_course(),
+            "hint_net": self.scout_bug_net(),
+            "hint_basket": self.scout_basket(),
         }
 
     # for the universal tracker, doesn't get called in standard gen
