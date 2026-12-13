@@ -1,13 +1,17 @@
 import json
+import pickle
 import zipfile
+import zlib
 from io import BytesIO
 
-from flask import send_file, Response, render_template
+from flask import abort, render_template, Response, send_file, session
 from pony.orm import select
 
+from MultiServer import Context
+from Utils import restricted_loads
 from worlds.Files import AutoPatchRegister
-from . import app, cache
-from .models import Slot, Room, Seed
+from . import app, cache, to_url
+from .models import GameDataPackage, Room, Seed, Slot
 
 
 @app.route("/dl_patch/<suuid:room_id>/<int:patch_id>")
@@ -43,6 +47,37 @@ def download_patch(room_id, patch_id):
             return send_file(new_file, as_attachment=True, download_name=fname)
         else:
             return "Old Patch file, no longer compatible."
+
+
+@app.get("/room/<suuid:room_id>/archipelago")
+def download_room_multidata(room_id):
+    room = Room.get(id=room_id)
+    if room is None:
+        abort(404)
+    # A shared seed link lets anyone create a room, but multidata contains item placements.
+    if room.owner != session.get("_id") or room.seed.owner != room.owner:
+        abort(403)
+
+    data = room.seed.multidata
+    multidata = Context.decompress(data)
+    datapackage = multidata.get("datapackage", {})
+    restored_packages = {}
+    for game, package in datapackage.items():
+        if "item_name_to_id" in package or "checksum" not in package:
+            continue
+        stored_package = GameDataPackage.get(checksum=package["checksum"])
+        if stored_package is None:
+            abort(409, description=f"The seed's data package for {game} is unavailable.")
+        restored_packages[game] = restricted_loads(stored_package.data)
+
+    if restored_packages:
+        datapackage.update(restored_packages)
+        data = data[:1] + zlib.compress(pickle.dumps(multidata), 9)
+
+    response = send_file(BytesIO(data), as_attachment=True, mimetype="application/octet-stream",
+                         download_name=f"AP_{to_url(room.seed.id)}.archipelago")
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
 
 
 @app.route("/dl_spoiler/<suuid:seed_id>")
