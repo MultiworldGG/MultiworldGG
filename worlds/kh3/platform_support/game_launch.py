@@ -15,6 +15,7 @@ from ..installer_support.platform_config import (
 )
 from .game_discovery import (
     _steam_root_for_executable,
+    is_epic_kh3_root_dir,
     resolve_epic_launch_uri_for_kh3_executable,
     resolve_kh3_executable_path,
     resolve_steam_launch_uri_for_kh3_executable,
@@ -184,6 +185,14 @@ def launch_kh3_game(kh3_dir: Path) -> None:
     if steam_launch_uri and _launch_kh3_through_steam_exe(executable_path, steam_launch_uri):
         return
     if steam_launch_uri and _open_launch_uri(steam_launch_uri, description="Steam"):
+        return
+
+    if not steam_launch_uri and is_epic_kh3_root_dir(kh3_dir):
+        logger.error(
+            "Epic has no completed KH3 installation matching %s. In the Epic Games Library, "
+            "choose Repair for KH3 and wait for Play to appear. Then check KH3 Dir and try again.",
+            executable_path,
+        )
         return
 
     creationflags = 0

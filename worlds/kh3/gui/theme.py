@@ -116,9 +116,17 @@ class Theme:
         self.style.element_create(element, "image", normal, ("disabled", disabled), ("pressed", pressed),
                                   ("active", hover), border=radius, padding=0,
                                   width=32, height=32, sticky="nsew")
-        self.style.layout(name, [(element, {"sticky": "nsew", "children": [
-            ("Button.padding", {"sticky": "nsew", "children": [("Button.label", {"sticky": "nsew"})]}),
-        ]})])
+        children = [("Button.padding", {"sticky": "nsew", "children": [("Button.label", {"sticky": "nsew"})]})]
+        if name == "Compact.Launch.TButton":
+            # Paint inside the button so the dot shares its hover and click target.
+            off = tk.PhotoImage(master=self.root, width=13, height=13)
+            on = off.copy()
+            for y, inset in enumerate((3, 1, 1, 0, 0, 0, 1, 1, 3), start=4):
+                on.put("#53ed89", to=(inset, y, 9 - inset, y + 1))
+            self.images.extend((off, on))
+            self.style.element_create("KH3.GameConnection", "image", off, ("selected", on))
+            children.append(("KH3.GameConnection", {"sticky": "ne"}))
+        self.style.layout(name, [(element, {"sticky": "nsew", "children": children})])
         self.style.configure(name, foreground=foreground, padding=(16, 8), anchor="center", width=0)
         self.style.map(name, foreground=[("disabled", MUTED), ("!disabled", foreground)],
                        background=[("disabled", SURFACE), ("!disabled", SURFACE)])

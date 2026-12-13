@@ -1100,7 +1100,8 @@ _LOCATION_TABLE_SOURCE_UNNORMALIZED: tuple[tuple[str, str], ...] = tuple(
 )
 
 from .boss_journal import ITEM_BY_LOCATION as JOURNAL_ITEMS
-_LOCATION_TABLE_SOURCE_UNNORMALIZED += tuple((name, "Journal") for name in JOURNAL_ITEMS)
+_SPARRING_JOURNAL_LOCATIONS = ("Journal: Garmond and Zaza", "Journal: Shakra")
+_LOCATION_TABLE_SOURCE_UNNORMALIZED += tuple((name, "Journal") for name in JOURNAL_ITEMS if name not in _SPARRING_JOURNAL_LOCATIONS)
 _LOCATION_TABLE_SOURCE_UNNORMALIZED += tuple((source.location_name, LORE_TABLET_CATEGORY) for source in ADDITIONAL_LORE_TABLET_SOURCES[:1])
 _LOCATION_TABLE_SOURCE_UNNORMALIZED += (("Boss: Lace (Deep Docks)", "Boss"),)
 _LOCATION_TABLE_SOURCE_UNNORMALIZED += tuple((source.location_name, LORE_TABLET_CATEGORY) for source in ADDITIONAL_LORE_TABLET_SOURCES[1:2])
@@ -1124,6 +1125,13 @@ _LOCATION_TABLE_SOURCE_UNNORMALIZED += tuple((name, "QuestCollectible") for name
 _LOCATION_TABLE_SOURCE_UNNORMALIZED += tuple((source.location_name, LORE_TABLET_CATEGORY) for source in ADDITIONAL_LORE_TABLET_SOURCES[2:])
 
 _LOCATION_TABLE_SOURCE_UNNORMALIZED += (("Swift rosary necklace", "Resource"),)
+
+_LOCATION_TABLE_SOURCE_UNNORMALIZED += (("hornet statuette", "Resource"),)
+from .journal_randomization import BASE_ENEMY_ITEMS, APPENDED_ENEMY_ITEMS
+_LOCATION_TABLE_SOURCE_UNNORMALIZED += tuple((name, 'Journal') for name in BASE_ENEMY_ITEMS)
+_LOCATION_TABLE_SOURCE_UNNORMALIZED += (("Boss: Garmond and Zaza", "Boss"), ("Boss: Shakra", "Boss"))
+_LOCATION_TABLE_SOURCE_UNNORMALIZED += tuple((name, "Journal") for name in _SPARRING_JOURNAL_LOCATIONS)
+_LOCATION_TABLE_SOURCE_UNNORMALIZED += tuple((name, 'Journal') for name in APPENDED_ENEMY_ITEMS)
 
 WISH_REWARD_LOCATION_BY_COMPLETION: Mapping[str, str] = {
     "Wish: Pinmaster's Oil": canonicalize_location_name('Pinmaster Plinney: Shining Needle'),

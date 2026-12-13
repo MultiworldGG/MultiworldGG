@@ -14,6 +14,14 @@ from pathlib import Path
 
 MAGIC = 0x9E2A83C1
 _FNAME = struct.Struct("<ii")
+_PROPERTY_TAG = struct.Struct("<iiii")  # Type FName, payload size, array index
+_SCALARS = {
+    "IntProperty": struct.Struct("<i"),
+    "UInt32Property": struct.Struct("<I"),
+    "FloatProperty": struct.Struct("<f"),
+    "Int64Property": struct.Struct("<q"),
+    "DoubleProperty": struct.Struct("<d"),
+}
 
 
 @lru_cache(maxsize=32)
@@ -61,6 +69,9 @@ class Reader:
 
     def name(self):
         index, number = self._unpack_struct(_FNAME)
+        return self.resolve_name(index, number)
+
+    def resolve_name(self, index, number):
         if not 0 <= index < len(self.asset.names) or number < 0:
             raise AssetError(f"Invalid FName {index}:{number}")
         base = self.asset.names[index]
@@ -68,7 +79,7 @@ class Reader:
             # The package name table already indexed every unnumbered name.
             return base
         value = f"{base}_{number - 1}"
-        self.asset.name_indexes.setdefault(value, (index, number))
+        self.asset.encoded_names.setdefault(value, _FNAME.pack(index, number))
         return value
 
 
@@ -128,15 +139,8 @@ class Property:
             elif self.kind == "BoolProperty":
                 extra = bytes([bool(self.value)]) + extra[1:]
                 payload = b""
-            elif self.kind in ("IntProperty", "UInt32Property", "FloatProperty", "Int64Property", "DoubleProperty"):
-                fmt = {
-                    "IntProperty": "i",
-                    "UInt32Property": "I",
-                    "FloatProperty": "f",
-                    "Int64Property": "q",
-                    "DoubleProperty": "d",
-                }[self.kind]
-                payload = struct.pack("<" + fmt, self.value)
+            elif self.kind in _SCALARS:
+                payload = _SCALARS[self.kind].pack(self.value)
             elif self.kind == "ArrayProperty" and self.inner in ("NameProperty", "EnumProperty"):
                 payload = struct.pack("<i", len(self.value)) + b"".join(
                     asset.name(str(v).rstrip("\0")) for v in self.value
@@ -231,13 +235,13 @@ class Asset:
         offset()
         if r.pos != self.name_offset:
             raise AssetError(f"Unsupported package summary: {r.pos} != {self.name_offset}")
-        self.names, self.name_bytes, self.name_indexes = [], [], {}
+        self.names, self.name_bytes, self.encoded_names = [], [], {}
         for index in range(name_count):
             start = r.pos
             value = r.string()
             r.take(4)
             self.names.append(value)
-            self.name_indexes.setdefault(value, (index, 0))
+            self.encoded_names.setdefault(value, _FNAME.pack(index, 0))
             self.name_bytes.append(primary[start : r.pos])
         self.original_name_count = name_count
         self.name_end = r.pos
@@ -280,11 +284,11 @@ class Asset:
 
     def name(self, value):
         value = value.rstrip("\0")
-        if value not in self.name_indexes:
-            self.name_indexes[value] = (len(self.names), 0)
+        if value not in self.encoded_names:
+            self.encoded_names[value] = _FNAME.pack(len(self.names), 0)
             self.names.append(value)
             self.name_bytes.append(fstring(value) + struct.pack("<I", name_hash(value)))
-        return struct.pack("<ii", *self.name_indexes[value])
+        return self.encoded_names[value]
 
     def read_properties(self, r):
         props = []
@@ -292,9 +296,8 @@ class Asset:
             name = r.name()
             if name == "None":
                 return props
-            kind = r.name()
-            size = r.unpack("i")
-            index = r.unpack("i")
+            kind_index, kind_number, size, index = r._unpack_struct(_PROPERTY_TAG)
+            kind = r.resolve_name(kind_index, kind_number)
             start = r.pos
             inner = None
             if kind == "StructProperty":
@@ -315,23 +318,17 @@ class Asset:
             extra = r.data[start : r.pos]
             payload = r.take(size)
             prop = Property(name, kind, payload, extra, index, inner=inner)
-            pr = Reader(payload, self)
             if kind in ("NameProperty", "EnumProperty"):
-                prop.value = pr.name()
+                prop.value = Reader(payload, self).name()
             elif kind in ("StrProperty", "AssetObjectProperty"):
-                prop.value = pr.string()
+                prop.value = Reader(payload, self).string()
             elif kind == "BoolProperty":
                 prop.value = bool(extra[0])
-            elif kind in ("IntProperty", "FloatProperty", "Int64Property", "UInt32Property", "DoubleProperty"):
-                prop.value = pr.unpack(
-                    {
-                        "IntProperty": "i",
-                        "FloatProperty": "f",
-                        "Int64Property": "q",
-                        "UInt32Property": "I",
-                        "DoubleProperty": "d",
-                    }[kind]
-                )
+            elif kind in _SCALARS:
+                layout = _SCALARS[kind]
+                if len(payload) < layout.size:
+                    raise AssetError(f"Truncated {kind} payload in {name}")
+                prop.value = layout.unpack_from(payload)[0]
             elif kind == "StructProperty" and inner not in (
                 "Vector",
                 "Vector2D",
@@ -341,15 +338,18 @@ class Asset:
                 "Quat",
                 "Guid",
             ):
+                pr = Reader(payload, self)
                 prop.value = self.read_properties(pr)
                 if pr.pos != len(payload):
                     raise AssetError(f"Unparsed struct bytes in {name}")
             elif kind == "ArrayProperty" and inner in ("NameProperty", "EnumProperty"):
+                pr = Reader(payload, self)
                 count = pr.unpack("i")
                 if count < 0 or count > len(payload) // 8:
                     raise AssetError("Invalid name array count")
                 prop.value = [pr.name() for _ in range(count)]
             elif kind == "ArrayProperty" and inner == "StructProperty":
+                pr = Reader(payload, self)
                 count = pr.unpack("i")
                 tag_start = pr.pos
                 pr.name()

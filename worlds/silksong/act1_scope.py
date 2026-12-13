@@ -18,6 +18,11 @@ ACT_ONE_GOAL_KEY = "act_1"
 ACT_ONE_TOOL_POUCH_SUPPLY = 3
 _BONE_BOTTOM_REPAIRS_LOCATION_NAME = "Wish: Bone Bottom Repairs"
 _LIFESAVING_BRIDGE_LOCATION_NAME = "Wish: A Lifesaving Bridge"
+_UNSHUFFLED_DELIVERY_LOCATIONS = frozenset((
+    "Wish: Bone Bottom Supplies",
+    "Wish: Pilgrim's Rest Supplies",
+    "Wish: Queen's Egg",
+))
 
 _POST_ACT_ONE_SOURCE_ACTS = frozenset(("Act 2", "Act 3"))
 _UNTAGGED_POST_ACT_ONE_LOCATION_NAMES = frozenset(
@@ -41,6 +46,8 @@ _UNTAGGED_POST_ACT_ONE_LOCATION_NAMES = frozenset(
         "Beastling Call",
         "Craw Summons",
         "Boss: Broodmother",
+        "Boss: Garmond and Zaza",
+        "Boss: Shakra",
         "Broodmother's Eye",
         "Grass Doll",
         "Boss: Second Sentinel",
@@ -183,6 +190,7 @@ _ACT_ONE_DEPENDENCY_EXCLUDED_LOCATION_NAMES = frozenset(
         "Deep Docks - Shell Shard Cache #9",
         "Far Fields - Deep Entrance -Queen's Pearls of Hero",
         "Far Fields - Rosary Cache #18",
+        "Far Fields - Rosary Cache #19",
         "Far Fields - Shell Shard Cache #2",
         "Far Fields - Shell Shard Cache #3",
         "Far Fields - Shell Shard Cache #8",
@@ -270,6 +278,8 @@ def get_act_one_excluded_location_names(
     boss_mode: str = "anywhere",
     donation_tool_pouch_requirements: Mapping[str, int] | None = None,
     starting_crest_item: str | None = None,
+    restored_locations: frozenset[str] = frozenset(),
+    shuffle_wish_offers: bool = False,
 ) -> frozenset[str]:
     if major_key_mode not in {"vanilla", "anywhere"}:
         raise ValueError(
@@ -282,12 +292,14 @@ def get_act_one_excluded_location_names(
     if any(requirement < 0 for requirement in requirements.values()):
         raise ValueError("Tool Pouch requirements cannot be negative")
 
-    excluded = ACT_ONE_EXCLUDED_LOCATION_NAMES - (
+    excluded = ACT_ONE_EXCLUDED_LOCATION_NAMES - restored_locations - (
         _POST_ACT_ONE_CREST_SLOT_LOCATION_NAMES_BY_CREST.get(
             starting_crest_item,
             frozenset(),
         )
     )
+    if not shuffle_wish_offers:
+        excluded |= _UNSHUFFLED_DELIVERY_LOCATIONS
     if (
         requirements.get(_BONE_BOTTOM_REPAIRS_LOCATION_NAME, 0)
         > ACT_ONE_TOOL_POUCH_SUPPLY

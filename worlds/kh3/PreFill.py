@@ -5,7 +5,12 @@ from BaseClasses import LocationProgressType
 from Fill import FillError
 from Options import OptionError
 
-from .Data import HEART_PIECE_ITEM_NAME
+from .Data import (
+    CLASSIC_KINGDOM_ALL_GAMES_LOCATION_NAME,
+    HEART_PIECE_ITEM_NAME,
+    THE_CARIBBEAN_PORTAL_LOGIC_REQUIREMENTS,
+    TWILIGHT_TOWN_PORTAL_LOGIC_REQUIREMENTS,
+)
 
 
 def validate_junk_capacity(multiworld, fill_locations, filler_count):
@@ -38,6 +43,11 @@ def validate_fixed_junk_rewards(multiworld):
         for location in multiworld.get_filled_locations(world.player):
             if (location.address is not None and location.progress_type == LocationProgressType.EXCLUDED
                     and not location.item.excludable):
+                if location.name in world.options.exclude_locations.value and location.locked:
+                    raise OptionError(
+                        f"{location} has a fixed reward ({location.item}). "
+                        "Remove that check from exclude_locations or disable the fixed reward."
+                    )
                 raise FillError(
                     f"KH3 junk check {location} has a fixed reward that requires a normal check "
                     f"({location.item}). Change the junk, exclusion or fixed reward setting.",
@@ -45,14 +55,78 @@ def validate_fixed_junk_rewards(multiworld):
                 )
 
 
-def _preserve_opening_portal_checks(world, state, reachable, fill_locations, progression_items):
+def _opening_route(world, state, portals, progression_items, reachable, opening, locations):
+    """Find a portal that opens a check for another portal, optionally using a level-up."""
+    later = [loc for loc in locations if loc not in opening]
+
+    def opens_checks(portal, ability=None):
+        after = state.copy()
+        after.collect(portal, True)
+        if ability is not None:
+            after.collect(ability, True)
+        return any(loc.can_reach(after) and any(
+            other is not portal and loc.can_fill(after, other, check_access=False) for other in portals.values()
+        ) for loc in later)
+
+    for portal in portals.values():
+        if opens_checks(portal):
+            return (portal,)
+
+    # Some portals require a second item before any checks become available.
+    # Only try items that can actually go in a separate starting check.
+    extra = [loc for loc in reachable if loc not in opening or len(opening) > 1]
+    if len(opening) == 1 and not any(
+        loc.can_fill(state, item, check_access=False) for loc in extra for item in progression_items
+    ):
+        # A lone check cannot supply both a portal and its prerequisite.
+        # Follow forced steps (e.g. Wall Run unlocking a minigame) until
+        # there is a choice, or every possible next item is a dead end.
+        location = next(iter(opening))
+        for item in {item.name: item for item in progression_items}.values():
+            if not location.can_fill(state, item, check_access=False):
+                continue
+            after = state.copy()
+            after.collect(item)
+            if state.multiworld.has_beaten_game(after):
+                return (item,)
+            remaining = [other for other in progression_items if other is not item]
+            unlocked = [loc for loc in later if loc.can_reach(after)
+                        and any(loc.can_fill(after, other, check_access=False) for other in remaining)]
+            if not unlocked:
+                continue
+            next_portals = {name: key for name, key in portals.items() if key is not item}
+            available = {loc for loc in unlocked if any(
+                loc.can_fill(after, key, check_access=False) for key in next_portals.values()
+            )}
+            if not available:
+                return (item,)
+            tail = _opening_route(world, after, next_portals, remaining, unlocked, available, later)
+            if tail is not None:
+                return (item, *tail)
+        return None
+    for region, routes in (
+        ("The Caribbean", THE_CARIBBEAN_PORTAL_LOGIC_REQUIREMENTS),
+        ("Twilight Town", TWILIGHT_TOWN_PORTAL_LOGIC_REQUIREMENTS),
+    ):
+        portal = portals.get(world.portal_unlock_items[region])
+        if portal is None:
+            continue
+        helpers = {name for route in routes for clause in route for name in clause}
+        for item in progression_items:
+            if (item.name in helpers and any(loc.can_fill(state, item, check_access=False) for loc in extra)
+                    and opens_checks(portal, item)):
+                return portal, item
+    return ()
+
+
+def _preserve_opening_portal_checks(world, state, reachable, locations, fill_locations, progression_items):
     portal_names = set(world.portal_unlock_items.values())
     portals = {item.name: item for item in progression_items
                if item.player == world.player and item.name in portal_names
                and not state.has(item.name, world.player)}
     heart_count = sum(item.player == world.player and item.name == HEART_PIECE_ITEM_NAME
                       for item in progression_items)
-    if not portals or not heart_count:
+    if not portals or not reachable:
         return
     opening = set()
     for location in reachable:
@@ -66,6 +140,26 @@ def _preserve_opening_portal_checks(world, state, reachable, fill_locations, pro
         # later checks so the opening can hold the keys needed to reach them.
         fill_locations.sort(key=opening.__contains__)
         progression_items.sort(key=lambda item: item.player == world.player and item.name == HEART_PIECE_ITEM_NAME)
+    else:
+        # Reverse fill also assumes enough items for Yozora and all Classic
+        # Kingdom games, even when the opening has too few levels for either.
+        fill_locations.sort(key=lambda loc: (
+            loc.parent_region.name == "Unreality" or loc.name == CLASSIC_KINGDOM_ALL_GAMES_LOCATION_NAME
+        ))
+
+    if len(opening) < len(portals):
+        # Prefer a portal that opens more placements, including when its
+        # first possible check needs movement from a level-up.
+        route = _opening_route(world, state, portals, progression_items, reachable, opening, locations)
+        if route is None:
+            raise OptionError(
+                f"{next(iter(opening))} is the only starting check that accepts progression, "
+                "and every placement leads to a dead end. Randomize a starting world's pool, "
+                "raise level_up_limit, or make another starting check available."
+            )
+        if route:
+            priority = {id(item): i for i, item in enumerate(route)}
+            progression_items.sort(key=lambda item: priority.get(id(item), len(route)))
 
 
 def prepare_solo_progression_fill(multiworld, fill_locations, progression_items):
@@ -83,7 +177,7 @@ def prepare_solo_progression_fill(multiworld, fill_locations, progression_items)
 
         reachable = [loc for loc in locations if loc.can_reach(state)]
         if remaining is progression_items:
-            _preserve_opening_portal_checks(multiworld.worlds[1], state, reachable,
+            _preserve_opening_portal_checks(multiworld.worlds[1], state, reachable, locations,
                                             fill_locations, progression_items)
         # Let each reachable check supply every progression item it accepts.
         # A dead end even with this allowance is impossible in an actual fill.

@@ -16,10 +16,24 @@ def race_slot_data(slot_data: dict) -> dict:
     from .SlotData import ASSIGNMENT_FIELDS
 
     result = copy_json(slot_data)
-    for location in result.get("bridge", {}).get("locations", []):
+    bridge = result.get("bridge", {})
+    shop_count = 0
+    for location in bridge.get("locations", []):
         for field in ASSIGNMENT_FIELDS:
             location.pop(field, None)
         location["bridge_delivery_required"] = True
+        if location.get("type") == "shop":
+            # Both the native Buy menu and the bridge use this price. A tiered
+            # price reveals the hidden classification even with a generic name.
+            location["shop_price"] = result["moogle_shop_economy"]["effective_base_price"]
+            shop_count += 1
+    if shop_count:
+        economy = result["moogle_shop_economy"]
+        price = economy["effective_base_price"]
+        economy["actual_shop_cost"] = price * shop_count
+        economy["price_tiers"] = dict.fromkeys(economy["price_tiers"], price)
+        result["moogle_shop_price_tiers"] = economy["price_tiers"].copy()
+        bridge["moogle_shop_economy"] = copy_json(economy)
     result.get("kh3_seed", {}).pop("secret_reports", None)
     if "kh3_randomizer" in result:
         result["kh3_randomizer"]["hint"] = {"type": "None", "checks": []}
@@ -62,6 +76,10 @@ def validate_race_export(metadata: dict) -> None:
         for row in rows
     )):
         raise ValueError("KH3 race generation requires generic AP rewards without hidden placements.")
+    price = metadata["slot_data"].get("moogle_shop_economy", {}).get("effective_base_price")
+    if any(row.get("location_type") == "shop" and (price is None or row.get("shop_price") != price)
+           for row in summary.get("locations", [])):
+        raise ValueError("KH3 race shop checks must all use the effective base price.")
 
 
 def remove_race_spoilers(directory: Path, seed: str) -> None:

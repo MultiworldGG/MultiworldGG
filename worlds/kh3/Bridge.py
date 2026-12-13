@@ -8,7 +8,6 @@ from .Battlegates import BRIDGE_ONLY_BATTLEGATE_EVENT_IDS
 
 from .Data import goal_required_item_counts, validate_locations
 from .Locations import COMPLETION_LOCATION_NAME, location_name_to_id
-from .Items import item_name_to_id
 
 BRIDGE_PROTOCOL_VERSION = 1
 BRIDGE_PROTOCOL_NAME = "kh3_ap_file_bridge"
@@ -95,7 +94,6 @@ def build_conditional_checks(bridge_locations: list[dict]) -> list[dict]:
         "trigger_bridge_key": row["trigger_bridge_key"],
         "ap_location_id": row["ap_location_id"],
         "ap_location_name": row["ap_location_name"],
-        **({"required_item_ids": row["required_item_ids"]} if "required_item_ids" in row else {}),
     } for row in bridge_locations if "trigger_bridge_key" in row
         and row.get("type") in {"music_chest_bonus", "vbonus_extra", "character_unlock"}]
 
@@ -125,10 +123,6 @@ def build_bridge_slot_data(
             bridge_location["bridge_delivery_required"] = True
         if location["type"] == "character_unlock":
             bridge_location["bridge_delivery_required"] = True
-            if location.get("required_item_names"):
-                bridge_location["required_item_ids"] = [
-                    item_name_to_id[name] for name in location["required_item_names"]
-                ]
         if location["type"] in {"space", "olympus_coliseum", "level_up", "ingredient", "adversary", "melody_of_memory", "kh02_chest", "kh02_boss", "kh02_objective", "music_chest_bonus", "vbonus_extra", "minigame_reward", "synthesis", "photo_mission", "keyblade_upgrade"}:
             # These checks have no native item reward in the generated pak.
             # Every local assignment therefore has to use the runtime bridge.

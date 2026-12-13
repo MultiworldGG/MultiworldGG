@@ -15,6 +15,7 @@ from .file_ops import (
     _unique_backup_path,
 )
 from .paths import (
+    has_epic_install_metadata,
     kh3_win64_dir,
     proton_user_registry_path_for_kh3_root,
 )
@@ -258,10 +259,18 @@ def ensure_proton_kh02_dwmapi_override(kh3_root_dir: Path, timestamp: str) -> di
     )
 
 
+def _known_xinput(path: Path) -> bool:
+    try:
+        return path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == LEGACY_XINPUT_SHA256
+    except OSError:
+        return False
+
+
 def xinput_runtime_status(kh3_root_dir: Path) -> dict[str, Any]:
     if os.name == "nt":
         status = windows_xinput_status()
-        if (kh3_win64_dir(kh3_root_dir) / "xinput1_3.dll").exists():
+        local = kh3_win64_dir(kh3_root_dir) / "xinput1_3.dll"
+        if local.exists() and not (has_epic_install_metadata(kh3_root_dir) and _known_xinput(local)):
             return {**status, "ready": False, "reason": "local_xinput_requires_migration"}
         return status
     status = _proton_override_status(kh3_root_dir, KH3_PROTON_XINPUT_OVERRIDE_NAME, KH3_PROTON_XINPUT_OVERRIDE_VALUE)
@@ -271,7 +280,7 @@ def xinput_runtime_status(kh3_root_dir: Path) -> dict[str, Any]:
 def prepare_xinput_runtime(kh3_root_dir: Path, timestamp: str) -> dict[str, Any]:
     """Complete prerequisites and migrate only the known former AP runtime DLL."""
     legacy = kh3_win64_dir(kh3_root_dir) / "xinput1_3.dll"
-    known_legacy = legacy.is_file() and hashlib.sha256(legacy.read_bytes()).hexdigest() == LEGACY_XINPUT_SHA256
+    known_legacy = _known_xinput(legacy)
     if os.name == "nt" and legacy.exists() and not known_legacy:
         raise ValueError(
             f"An unrecognized local XInput DLL would shadow the system runtime: {legacy}. "
@@ -302,7 +311,11 @@ def prepare_xinput_runtime(kh3_root_dir: Path, timestamp: str) -> dict[str, Any]
     if not result.get("ready"):
         raise ValueError("The XInput prerequisite is not ready")
     backup = None
-    if known_legacy:
+    # Epic ships the same Microsoft DLL as the old AP bundle. Removing it
+    # makes the Preview launcher mark the entire game incomplete on import.
+    epic_file = os.name == "nt" and known_legacy and has_epic_install_metadata(kh3_root_dir)
+    if known_legacy and not epic_file:
         backup = _unique_backup_path(legacy, timestamp)
         legacy.replace(backup)
-    return {**result, "legacy_backup": str(backup) if backup else None, "custom_local_dll_preserved": legacy.exists()}
+    return {**result, "legacy_backup": str(backup) if backup else None,
+            "custom_local_dll_preserved": legacy.exists() and not epic_file}

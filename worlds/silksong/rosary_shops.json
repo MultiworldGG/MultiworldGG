@@ -27,7 +27,7 @@
       ]
     },
     {
-      "node": "Room Node: far-fields/far-fields-map-shop#room",
+      "node": "Room Node: far-fields/far-fields-map-shop#shakra-s-far-off-bazaar",
       "prices": [
         "shop:Mapper Bench Map Pin"
       ]
@@ -121,7 +121,7 @@
       ]
     },
     {
-      "node": "Room Node: far-fields/far-fields-map-shop#room",
+      "node": "Room Node: far-fields/far-fields-map-shop#shakra-s-far-off-bazaar",
       "prices": [
         "shop:Mapper Tube Map Pin"
       ]
@@ -187,9 +187,9 @@
       ]
     }
   ],
-  "Pilgrim's Rest - Tool Pouch": [
+  "Far Fields - Pilgrim's Rest Shop - Mort's Door Tools Pouch": [
     {
-      "node": "Room Node: far-fields/far-fields-pilgrims-rest-shop#room",
+      "node": "Room Node: far-fields/far-fields-pilgrims-rest-shop#mort-is-in-the-shop",
       "prices": [
         "shop:Pilgrims Rest Tool Pouch"
       ]
@@ -239,7 +239,7 @@
       ]
     },
     {
-      "node": "Room Node: far-fields/far-fields-map-shop#room",
+      "node": "Room Node: far-fields/far-fields-map-shop#shakra-s-far-off-bazaar",
       "prices": [
         "shop:Mapper Bellhart Map"
       ]
@@ -349,7 +349,7 @@
       ]
     },
     {
-      "node": "Room Node: far-fields/far-fields-map-shop#room",
+      "node": "Room Node: far-fields/far-fields-map-shop#shakra-s-far-off-bazaar",
       "prices": [
         "shop:Mapper Bellway Map Pin"
       ]
@@ -435,7 +435,7 @@
       ]
     },
     {
-      "node": "Room Node: far-fields/far-fields-map-shop#room",
+      "node": "Room Node: far-fields/far-fields-map-shop#shakra-s-far-off-bazaar",
       "prices": [
         "shop:Mapper Moss Grotto Map"
       ]
@@ -591,7 +591,7 @@
   ],
   "Weighted Belt": [
     {
-      "node": "Room Node: far-fields/far-fields-pilgrims-rest-shop#room",
+      "node": "Room Node: far-fields/far-fields-pilgrims-rest-shop#mort-is-in-the-shop",
       "prices": [
         "shop:Pilgrims Rest Weighted Anklet Tool"
       ]
@@ -649,7 +649,7 @@
       ]
     },
     {
-      "node": "Room Node: far-fields/far-fields-map-shop#room",
+      "node": "Room Node: far-fields/far-fields-map-shop#shakra-s-far-off-bazaar",
       "prices": [
         "shop:Mapper Shop Map Pin"
       ]
@@ -717,7 +717,7 @@
   ],
   "Far Fields - Map Purchase": [
     {
-      "node": "Room Node: far-fields/far-fields-map-shop#room",
+      "node": "Room Node: far-fields/far-fields-map-shop#shakra-s-far-off-bazaar",
       "prices": [
         "shop:Mapper Wilds Map"
       ]
@@ -767,7 +767,7 @@
       ]
     },
     {
-      "node": "Room Node: far-fields/far-fields-map-shop#room",
+      "node": "Room Node: far-fields/far-fields-map-shop#shakra-s-far-off-bazaar",
       "prices": [
         "shop:Mapper Quill"
       ]
@@ -833,9 +833,9 @@
       ]
     }
   ],
-  "Pilgrim's Rest Shop - Memory Locket": [
+  "Far Fields - Pilgrim's Rest Shop - Mort's Sin Memory Locket": [
     {
-      "node": "Room Node: far-fields/far-fields-pilgrims-rest-shop#room",
+      "node": "Room Node: far-fields/far-fields-pilgrims-rest-shop#mort-is-in-the-shop",
       "prices": [
         "shop:Pilgrims Rest Crest Socket Unlocker"
       ]
@@ -971,7 +971,7 @@
       ]
     },
     {
-      "node": "Room Node: far-fields/far-fields-map-shop#room",
+      "node": "Room Node: far-fields/far-fields-map-shop#shakra-s-far-off-bazaar",
       "prices": [
         "shop:Mapper Boneforest Map"
       ]
@@ -1073,7 +1073,7 @@
       ]
     },
     {
-      "node": "Room Node: far-fields/far-fields-map-shop#room",
+      "node": "Room Node: far-fields/far-fields-map-shop#shakra-s-far-off-bazaar",
       "prices": [
         "shop:Mapper Compass Tool"
       ]

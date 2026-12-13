@@ -122,6 +122,7 @@ class SilkSupply:
                     self.region_conditions[name].add(index)
             return condition_ids[resolved]
 
+        self.weavelight_condition = condition((req('Usable Weavelight', crest=False),))
         for node, index in self.nodes.items():
             refill = 'Silk refill: ' + node.removeprefix('Room Node: ')
             if original[refill]:
@@ -250,7 +251,7 @@ class SilkSupply:
                       for items, regions in dependencies]
         bits = []
         for i in range(len(self.node_names)):
-            value = 0
+            value = conditions[self.weavelight_condition] if self.weavelight_condition is not None else 0
             for predicate in self.source_conditions[i]:
                 value |= conditions[predicate]
             for source, target, cost, predicate in self.incoming[i]:
@@ -370,6 +371,11 @@ class SilkSupply:
                 continue
             active[predicate] = 1
             activated.append(predicate)
+        regeneration = min(3, state.count('Progressive Silkheart', self.player)) + int(
+            self.weavelight_condition is not None and active[self.weavelight_condition])
+        if regeneration != cached.regeneration:
+            cached.regeneration = regeneration
+            refresh = True
         cached.entry_nodes.update(cached.entries)
         key = (bytes(active), cached.regeneration, cached.capacity, frozenset(cached.entry_nodes))
         solution = self._solutions.get(key)

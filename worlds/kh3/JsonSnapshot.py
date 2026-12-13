@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from itertools import chain
 from typing import Any
 
 
@@ -34,6 +35,11 @@ class JsonArray(list):
 
     def __deepcopy__(self, _memo):
         return self
+
+    @property
+    def chunks(self) -> tuple[JsonArray, ...]:
+        """Expose immutable receipt batches, including a single restored snapshot."""
+        return getattr(self, "_json_chunks", (self,))
 
 
 def freeze_json(value: Any) -> Any:
@@ -74,7 +80,7 @@ def chunked_json_array(chunks: tuple[JsonArray, ...]) -> JsonArray:
     not predecessor snapshots, so retaining a history does not retain every old
     full list or recursively encode a long chain of single-item appends.
     """
-    result = JsonArray(item for chunk in chunks for item in chunk)
+    result = JsonArray(chain.from_iterable(chunks))
     result._json_chunks = chunks
     return result
 

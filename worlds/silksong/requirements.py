@@ -117,6 +117,7 @@ BROODFEAST_SHREDDED_TOOL_ITEMS: tuple[str, ...] = (
 BROODFEAST_SKEWERED_TOOL_ITEMS: tuple[str, ...] = (
     'Tool: Sting Shard',
     'Tool: Longpin',
+    'Tool: Needle Phial',
 )
 SPOOL_FRAGMENT_ITEM_NAMES = ('Spool Fragment',)
 RED_TOOL_SLOT = 'Red'
@@ -291,6 +292,7 @@ SKILL_ITEMS: tuple[str, ...] = tuple(
 CLOAK_REQUIRED_SKILL_ITEMS = frozenset({'Silk Soar', 'Clawline', 'Faydown Cloak', "Drifter's Cloak", 'Needolin', 'Needle Strike'})
 
 SILK_HEART_ITEM = 'Progressive Silkheart'
+SILK_RECOVERY_REQUIREMENT = 'Passive silk regeneration'
 SWIFT_STEP_ITEM = 'Swift Step'
 PROGRESSIVE_SWIFT_STEP_ITEM = 'Progressive Swift Step'
 PROGRESSIVE_NEEDLE_UPGRADE_ITEM = 'Progressive Needle Upgrade'
@@ -367,7 +369,7 @@ def _canonicalize_compiled_checks(
     )
 
 
-MAPPER_GRAPH_ENABLED = load_room_graph().assumptions.get("mapper_schema") == 3
+MAPPER_GRAPH_ENABLED = load_room_graph().assumptions.get("mapper_schema") in (3, 4)
 _SOURCE_COMPILED_ROOM_GRAPH = compile_room_graph()
 (
     _CANONICAL_ROOM_GRAPH_CHECK_REQUIREMENTS,
@@ -418,9 +420,10 @@ _quest_item_clauses = {
     'Seeker Soul': (CompiledRoomClause(all_of=(
         room_node_name('bilewater/bilewater-arena-shack#room'),
     )),),
-    'Pollen Heart': COMPILED_ROOM_GRAPH.check_requirements['Boss: Nyleth'],
-    "Hunter's Heart": COMPILED_ROOM_GRAPH.check_requirements['Boss: Skarrsinger Karmelita'],
+    'Pollen Heart': COMPILED_ROOM_GRAPH.check_requirements.get('Boss: Nyleth', ()),
+    "Hunter's Heart": COMPILED_ROOM_GRAPH.check_requirements.get('Boss: Skarrsinger Karmelita', ()),
 }
+_quest_item_clauses = {name: clauses for name, clauses in _quest_item_clauses.items() if clauses}
 _quest_item_nodes = {
     'Loddie - Heavy Rosary Necklace': 'the-marrow/the-marrow-jail#ground-floor',
     'Maiden Soul': 'bone-bottom/bone-bottom-town#ground-level',
@@ -547,12 +550,14 @@ SHELLWOOD_LONGPIN_MOVEMENT_ITEMS: tuple[str, ...] = (
 SILK_HEART_TRAVERSAL_ITEMS: frozenset[str] = frozenset(
     (
         'Clawline',
+        'Clawline (Left)',
+        'Clawline (Right)',
         'Silk Soar',
         'Needolin',
     )
 )
 LOGIC_ITEM_DEPENDENCIES: Mapping[str, tuple[str, ...]] = {
-    item_name: (SILK_HEART_ITEM,)
+    item_name: (SILK_RECOVERY_REQUIREMENT,)
     for item_name in SILK_HEART_TRAVERSAL_ITEMS
 }
 
@@ -1000,7 +1005,7 @@ VERIFIED_MINOR_PICKUP_LOCATIONS: frozenset[str] = (
         canonicalize_location_name(location_name)
         for location_name in (
             'Deep Docks - Beast Shard',
-            'Wormways - Frayed Rosary String',
+            "Wormways Shaft - Unheard Prayer's Rosary String",
             'Shellwood - Shard Bundle',
         )
     )
@@ -1072,9 +1077,9 @@ MANUALLY_VERIFIED_MINOR_CACHE_LOCATIONS: frozenset[str] = frozenset(
         'Greymoor - Shell Shard Cache next to the pit with with fat fuck',
         'Greymoor - The other Shell Shard Cache in the pit with the fat fuck',
         # Deep Docks #1-3 share Bone_East_13 and require Magma Bell.
-        'Deep Docks - Shell Shard Cache #1',
-        'Deep Docks - Shell Shard Cache #2',
-        'Deep Docks - Shell Shard Cache #3',
+        'Deep Docks - ouch my feet shell shard',
+        'Deep Docks - floor is lava shell shard',
+        'Deep Docks - ever heard of Firewalking? shell shard',
     )
 ) | (
     ROOM_GRAPH_CANONICAL_CHECK_NAMES
@@ -1282,6 +1287,7 @@ class LocationRequirement:
     path_name: str = ""
     item_counts: tuple[ItemCountRequirement, ...] = field(default_factory=tuple)
     rosary_prices: tuple[str, ...] = ()
+    guides: tuple[tuple[str, str], ...] = ()
 
     def as_slot_data(self) -> dict[str, object]:
         return {
@@ -1323,6 +1329,7 @@ def req(
     path_name: str = "",
     item_counts: Iterable[ItemCountRequirement] = (),
     rosary_prices: Iterable[str] = (),
+    guides: Iterable[tuple[str, str]] = (),
 ) -> LocationRequirement:
     return LocationRequirement(
         all_of=tuple(all_of),
@@ -1339,6 +1346,7 @@ def req(
         path_name=path_name,
         item_counts=tuple(item_counts),
         rosary_prices=tuple(rosary_prices),
+        guides=tuple(guides),
     )
 
 
@@ -1451,6 +1459,7 @@ def _compiled_room_clause_requirement(
         silk_spear=clause.require_silk_spear,
         skip_tier=clause.minimum_skip_tier,
         rosary_prices=clause.rosary_prices,
+        guides=clause.guides,
         item_counts=(
             item_count(
                 minimum,
@@ -1547,7 +1556,10 @@ BUGS_OF_PHARLOOM_REWARD_LOCATIONS = frozenset((
 for _room in load_room_graph().rooms:
     for _event in _room.events:
         if canonicalize_location_name(_event.label) in BUGS_OF_PHARLOOM_REWARD_LOCATIONS:
-            ROOM_EVENT_REQUIREMENTS[room_event_name(_event.id)] = ()
+            ROOM_EVENT_REQUIREMENTS[room_event_name(_event.id)] = tuple(
+                replace(source, all_of=(*source.all_of, 'Event: Bugs of Pharloom Completed'))
+                for source in ROOM_EVENT_REQUIREMENTS[room_event_name(_event.id)]
+            )
 for _journal_reward in BUGS_OF_PHARLOOM_REWARD_LOCATIONS:
     if _journal_reward in ROOM_CHECK_REQUIREMENTS:
         ROOM_CHECK_REQUIREMENTS[_journal_reward] = tuple(
@@ -1618,6 +1630,14 @@ EQUIPPED_SILK_SKILL_REQUIREMENTS: Mapping[
     str,
     tuple[LocationRequirement, ...],
 ] = {
+    **{f'Usable {skill}': tuple(req(skill, crest, crest=False) for crest in sorted(NON_ARCHITECT_CREST_ITEMS))
+       for skill in ('Silkspear', 'Cross Stitch')},
+    **{f'Usable Skill: {skill}': tuple(req(skill, crest, crest=False) for crest in sorted(NON_ARCHITECT_CREST_ITEMS))
+       for skill in ('Silkspear', 'Cross Stitch', 'Pale Nails', 'Sharpdart', 'Rune Rage', 'Thread Storm')},
+    'Usable Pale Nails': tuple(
+        req('Pale Nails', crest, crest=False)
+        for crest in sorted(NON_ARCHITECT_CREST_ITEMS)
+    ),
     # Architect has no Silk Skill slot. Explicit crest alternatives keep this
     # equipped-skill rule data-driven for both AP generation and the client map.
     USABLE_SHARPDART_REQUIREMENT: tuple(
@@ -1647,6 +1667,8 @@ def _build_equipped_colored_tool_requirements(
     tool_item_names = tuple(
         item_name for item_name, _slot_color in tool_items_with_colors
     ) + tuple(additional_required_items)
+    if 'Tool: Rosary Cannon' in tool_item_names:
+        tool_item_names += ('Renewable Rosaries',)
     required_colors = tuple(
         slot_color for _item_name, slot_color in tool_items_with_colors
     )
@@ -1708,9 +1730,16 @@ COLORED_TOOL_LOADOUTS: Mapping[
     USABLE_SCUTTLEBRACE_REQUIREMENT: (
         ('Tool: Scuttlebrace', YELLOW_TOOL_SLOT),
     ),
+    'Usable Shaman Scuttle Slide': (('Tool: Scuttlebrace', YELLOW_TOOL_SLOT),),
+    'Usable Shell Satchel': (('Tool: Shell Satchel', YELLOW_TOOL_SLOT),),
+    'Usable Curveclaw': (('Progressive Curveclaw', RED_TOOL_SLOT),),
+    'Usable Curvesickle': (('Progressive Curveclaw', RED_TOOL_SLOT),),
     'Usable Plasmium Phial': (('Tool: Plasmium Phial', RED_TOOL_SLOT),),
     'Usable Silkspeed Anklets': (('Tool: Silkspeed Anklets', YELLOW_TOOL_SLOT),),
     'Usable Longclaw': (('Tool: Longclaw', BLUE_TOOL_SLOT),),
+    'Usable Pin Badge': (('Tool: Pin Badge', BLUE_TOOL_SLOT),),
+    'Usable Weavelight': (('Tool: Weavelight', BLUE_TOOL_SLOT),),
+    'Usable Reserve Bind': (('Tool: Reserve Bind', BLUE_TOOL_SLOT),),
     'Usable Drill Crystal Pogo Loadout': (
         ("Tool: Delver's Drill", RED_TOOL_SLOT),
         ('Tool: Memory Crystal', BLUE_TOOL_SLOT),
@@ -1755,9 +1784,11 @@ COLORED_TOOL_ACTIVATION_ITEMS: Mapping[str, tuple[str, ...]] = (
 )
 
 def _build_route_loadout_requirements(randomized_crest_slots_enabled: bool):
+    from .journal_randomization import enemy_graph
     names = {name for table in (COMPILED_ROOM_GRAPH.node_requirements,
                                COMPILED_ROOM_GRAPH.event_requirements,
-                               COMPILED_ROOM_GRAPH.check_requirements)
+                               COMPILED_ROOM_GRAPH.check_requirements,
+                               enemy_graph())
              for clauses in table.values() for clause in clauses for name in clause.all_of
              if name.startswith("Loadout: ")}
     result = {}
@@ -1769,12 +1800,17 @@ def _build_route_loadout_requirements(randomized_crest_slots_enabled: bool):
         for part in parts:
             if part in CREST_ITEMS:
                 allowed_crests.intersection_update((part,))
+            elif part == 'Usable Air Bind':
+                allowed_crests.intersection_update(NON_SHAMAN_CREST_ITEMS)
             elif part in COLORED_TOOL_LOADOUTS:
                 tools.update(COLORED_TOOL_LOADOUTS[part])
                 extras.update(COLORED_TOOL_ACTIVATION_ITEMS.get(part, ()))
+                if part == 'Usable Shaman Scuttle Slide':
+                    allowed_crests.intersection_update(('Crest: Shaman',))
+                    extras.update(('Yellow Vesticrest', 'Ancestral Art: Swift Step'))
             elif part in EQUIPPED_SILK_SKILL_REQUIREMENTS:
                 allowed_crests.intersection_update(NON_ARCHITECT_CREST_ITEMS)
-                extras.add(part.removeprefix("Usable "))
+                extras.add(part.removeprefix("Usable Skill: ").removeprefix("Usable "))
             else:
                 raise ValueError(f"Unknown route equipment requirement: {part}")
         alternatives = (_build_equipped_colored_tool_requirements(
@@ -1792,6 +1828,7 @@ EQUIPPED_COLORED_TOOL_REQUIREMENTS: Mapping[
     str,
     tuple[LocationRequirement, ...],
 ] = MappingProxyType({
+    'Usable Air Bind': tuple(req(crest, crest=False) for crest in sorted(NON_SHAMAN_CREST_ITEMS)),
     **VOLT_SKILL_REQUIREMENTS,
     **_build_route_loadout_requirements(True),
     **{requirement_name: _build_equipped_colored_tool_requirements(
@@ -1807,6 +1844,7 @@ VANILLA_CREST_SLOT_COLORED_TOOL_REQUIREMENTS: Mapping[
     str,
     tuple[LocationRequirement, ...],
 ] = MappingProxyType({
+    'Usable Air Bind': tuple(req(crest, crest=False) for crest in sorted(NON_SHAMAN_CREST_ITEMS)),
     **VANILLA_VOLT_SKILL_REQUIREMENTS,
     **_build_route_loadout_requirements(False),
     **{requirement_name: _build_equipped_colored_tool_requirements(
@@ -2245,7 +2283,7 @@ PATH_REQUIREMENTS: Dict[str, tuple[LocationRequirement, ...]] = {
         req('Path: Putrified Ducts - Huntress'),
     ),
     'Path: The Slab - Bellway': (
-        req(room_node_name("the-slab/slab-bellway#room")),
+        req(room_node_name("the-slab/slab-bellway#bellway")),
     ),
     'Path: The Slab - Window': (
         req(room_node_name("the-slab/slab-window#left")),
@@ -3019,13 +3057,15 @@ EVENT_REQUIREMENTS.update({
 ABSTRACT_REQUIREMENTS = _VersionedRequirementMap(
     {
         PROFICIENT_COMBAT_REQUIREMENT: (),
+        'Renewable Rosaries': (),
+        'Capability: Bind': tuple(req(crest, crest=False) for crest in sorted(CREST_ITEMS)),
         "Option: Proficient Movement": (),
         "Option: Elite Ball Knowledge": (),
         **directional_requirements(req),
         "Option: Flea Brew Jump Logic": (),
         **{f"Technique: {technique} {tier}": ()
-           for technique in ("Damage Boost", "Heal Stall", "Hazard Respawn", "Scuttlebrace", "Crest Pogo", "Needle Strike", "Enemy Pogo", "Drill Crystal Pogo", 'Flea Brew Stall', 'Flintslate Stall', 'Plasmium Phial Stall', 'Voltvessels Stall')
-           for tier in (1, 2, 3)},
+           for technique in ("Damage Boost", "Heal Stall", "Hazard Respawn", "Scuttlebrace", "Crest Pogo", "Naked Pogo", "Needle Strike", "Enemy Pogo", "Drill Crystal Pogo", 'Flea Brew Stall', 'Flintslate Stall', 'Plasmium Phial Stall', 'Voltvessels Stall', 'Smart Tool Usage', 'Smart Skill Usage', 'Silk Skill Stall', 'Shaman Scuttle Slide', "Delver's Drill Stall", 'Silkshot (Original) Stall', 'Voltvessel Water Pogo', 'Silk Soar Cancel')
+           for tier in (1, 2, 3, 4)},
         "Capability: Has Any Map": tuple(req("Map: " + area, crest=False) for area in (
             "Mosslands", "The Marrow", "Deep Docks", "Far Fields", "Wormways", "Hunter's March",
             "Greymoor", "Bellhart", "Shellwood", "Blasted Steps", "Sinner's Road", "Mount Fay",
@@ -3048,6 +3088,10 @@ ABSTRACT_REQUIREMENTS = _VersionedRequirementMap(
         **build_combat_requirements(req, item_count, CREST_ITEMS),
         **EQUIPPED_SILK_SKILL_REQUIREMENTS,
         **EQUIPPED_COLORED_TOOL_REQUIREMENTS,
+        SILK_RECOVERY_REQUIREMENT: (
+            req(crest=False, item_counts=(item_count(1, SILK_HEART_ITEM),)),
+            req('Usable Weavelight', crest=False),
+        ),
         **{
             f'Damage: {kind}': tuple(
                 req(
@@ -3105,8 +3149,8 @@ STARTING_LOCATION_BONE_BOTTOM = 'bone_bottom'
 ADDITIONAL_START_NODES = {
     'bellhart': 'bellhart/belltown#lower-area',
     'songclave': 'choral-chambers/bellshrine-enclave#room',
-    'wormways': 'wormways/wormways-laboratory#room',
-    'pilgrims_rest': 'far-fields/far-fields-pilgrims-rest-shop#room',
+    'wormways': 'wormways/wormways-laboratory#zyolotl-lab',
+    'pilgrims_rest': 'far-fields/far-fields-pilgrims-rest-shop#mort-is-in-the-shop',
     'deep_docks': 'deep-docks/deep-docks-bench-shaft#room',
     'shellwood': 'shellwood/shellwood-bellshrine#room',
     'blasted_steps': 'blasted-steps/blasted-steps-bellway#room',
@@ -3190,15 +3234,10 @@ def combat_requirement_overrides(proficient_combat: int):
         overrides = {
             name: alternatives
             for name, alternatives in build_combat_requirements(
-                req, item_count, CREST_ITEMS, tier_reduction=1
+                req, item_count, CREST_ITEMS, bind_threshold=2
             ).items()
-            if name.endswith(' Damage') or name.startswith('Combat: ')
+            if name.startswith('Combat: ') and not name.endswith(' Damage')
         }
-        overrides['Event: Hunt Combat Ready'] = (
-            req(PROFICIENT_COMBAT_REQUIREMENT),
-            req('Ancestral Art: Swift Step', 'Ability: Faydown Cloak',
-                item_counts=(item_count(2, 'Progressive Needle Upgrade'),)),
-        )
         return overrides
     return {}
 
@@ -3209,10 +3248,17 @@ def technique_requirement_overrides(
     scuttlebrace_tier: int,
     red_tool_stall_tier: int,
     crest_pogo_tier: int,
+    naked_pogo_tier: int,
     needle_strike_tier: int,
     enemy_pogo_tier: int,
     drill_crystal_pogo_tier: int = 0,
     damage_boost_tier: int = 0,
+    smart_tool_usage_tier: int = 0,
+    smart_skill_usage_tier: int = 0,
+    silk_skill_stall_tier: int = 0,
+    shaman_scuttle_slide_tier: int = 0,
+    voltvessel_water_pogo_tier: int = 0,
+    silk_soar_cancel_tier: int = 0,
 ) -> dict[str, tuple[LocationRequirement, ...]]:
     return {
         f"Technique: {name} {tier}": (
@@ -3225,6 +3271,7 @@ def technique_requirement_overrides(
             ("Hazard Respawn", hazard_respawn_tier),
             ("Scuttlebrace", scuttlebrace_tier),
             ("Crest Pogo", crest_pogo_tier),
+            ("Naked Pogo", naked_pogo_tier),
             ("Needle Strike", needle_strike_tier),
             ("Enemy Pogo", enemy_pogo_tier),
             ("Drill Crystal Pogo", drill_crystal_pogo_tier),
@@ -3232,8 +3279,16 @@ def technique_requirement_overrides(
             ("Flintslate Stall", red_tool_stall_tier),
             ("Plasmium Phial Stall", red_tool_stall_tier),
             ("Voltvessels Stall", red_tool_stall_tier),
+            ("Delver's Drill Stall", red_tool_stall_tier),
+            ("Silkshot (Original) Stall", red_tool_stall_tier),
+            ("Smart Tool Usage", smart_tool_usage_tier),
+            ("Smart Skill Usage", smart_skill_usage_tier),
+            ("Silk Skill Stall", silk_skill_stall_tier),
+            ("Shaman Scuttle Slide", shaman_scuttle_slide_tier),
+            ("Voltvessel Water Pogo", voltvessel_water_pogo_tier),
+            ("Silk Soar Cancel", silk_soar_cancel_tier),
         )
-        for tier in (1, 2, 3)
+        for tier in (1, 2, 3, 4)
     }
 
 
@@ -3252,7 +3307,14 @@ def get_abstract_requirements(
     flea_brew_jump_logic: bool = False,
     sharpdart_logic: bool = True,
     red_tool_stall_tier: int = 0,
+    smart_tool_usage_tier: int = 0,
+    smart_skill_usage_tier: int = 0,
+    silk_skill_stall_tier: int = 0,
+    shaman_scuttle_slide_tier: int = 0,
+    voltvessel_water_pogo_tier: int = 0,
+    silk_soar_cancel_tier: int = 0,
     crest_pogo_tier: int = 0,
+    naked_pogo_tier: int = 0,
     needle_strike_tier: int = 0,
     enemy_pogo_tier: int = 0,
     drill_crystal_pogo_tier: int = 0,
@@ -3300,7 +3362,14 @@ def get_abstract_requirements(
         and not hazard_respawn_tier
         and not scuttlebrace_tier
         and not red_tool_stall_tier
+        and not smart_tool_usage_tier
+        and not smart_skill_usage_tier
+        and not silk_skill_stall_tier
+        and not shaman_scuttle_slide_tier
+        and not voltvessel_water_pogo_tier
+        and not silk_soar_cancel_tier
         and not crest_pogo_tier
+        and not naked_pogo_tier
         and not needle_strike_tier
         and not enemy_pogo_tier
         and not drill_crystal_pogo_tier
@@ -3332,7 +3401,8 @@ def get_abstract_requirements(
         adjusted_requirements["Option: Bellshrinesanity Off"] = ()
     adjusted_requirements.update(technique_requirement_overrides(
         heal_stall_tier, hazard_respawn_tier, scuttlebrace_tier,
-        red_tool_stall_tier, crest_pogo_tier, needle_strike_tier, enemy_pogo_tier, drill_crystal_pogo_tier, damage_boost_tier,
+        red_tool_stall_tier, crest_pogo_tier, naked_pogo_tier, needle_strike_tier, enemy_pogo_tier, drill_crystal_pogo_tier, damage_boost_tier,
+        smart_tool_usage_tier, smart_skill_usage_tier, silk_skill_stall_tier, shaman_scuttle_slide_tier, voltvessel_water_pogo_tier, silk_soar_cancel_tier,
     ))
     adjusted_requirements.update(combat_requirement_overrides(proficient_combat))
     if randomize_ledge_grab and "Ledge Grab" not in directional_abilities:
@@ -3560,9 +3630,9 @@ def _minor_cache_requirement(location_name: str) -> LocationRequirement:
     if scene_name == 'bone_east_24':
         return area(3, 'Far Fields - Sprintmaster')
     if source_location_name in {
-        'Deep Docks - Shell Shard Cache #1',
-        'Deep Docks - Shell Shard Cache #2',
-        'Deep Docks - Shell Shard Cache #3',
+        'Deep Docks - ouch my feet shell shard',
+        'Deep Docks - floor is lava shell shard',
+        'Deep Docks - ever heard of Firewalking? shell shard',
     }:
         return area(
             1,
@@ -5506,7 +5576,7 @@ REQUIREMENT_ROW_SOURCE: tuple[tuple[str, LocationRequirement], ...] = (
         ),
     ),
     (
-        'Wormways - Frayed Rosary String',
+        "Wormways Shaft - Unheard Prayer's Rosary String",
         area(
             1,
             'Wormways Middle',
@@ -5584,8 +5654,8 @@ _ROOM_GRAPH_ESTABLISHED_ONLY_LOCATIONS: frozenset[str] = frozenset(
         'Bone Bottom - Rosary Cache #8',
         'Bone Bottom - Rosary Cache #9',
         # Their graph records are not yet connected by a complete route.
-        'Deep Docks - Rosary Cache #1',
-        'Deep Docks - Rosary Cache #2',
+        "Deep Docks - That bomb thrower's rosary stash",
+        "Deep Docks - That bomb thrower's bombs budget",
     )
 )
 
@@ -5601,6 +5671,9 @@ _ROOM_GRAPH_PRESERVED_LOCAL_GATES: Mapping[
             room_node_name('bellhart/belltown#lower-area'),
             crest=False,
         ),
+    ),
+    'Boss: Shakra': (
+        req("Event: Trail's End Completed", crest=False),
     ),
     'Needolin': (
         req('Path: Bellhart - Widow', crest=False),
@@ -5659,15 +5732,6 @@ _ROOM_GRAPH_PRESERVED_LOCAL_GATES: Mapping[
             'Event: Lifesaving Bridge Completed',
             crest=False,
             act='Act 2',
-        ),
-    ),
-    'Wish: Garb of the Pilgrims': (
-        req(
-            'Act: 1',
-            'Path: The Marrow - Mosshome Gate',
-            'Event: Bell Beast Defeated',
-            crest=False,
-            act='Act 1',
         ),
     ),
     'Wish: Volatile Flintbeetles': (
@@ -5806,8 +5870,8 @@ _ROOM_GRAPH_EXTERNAL_SOURCE_ALTERNATIVES: Mapping[
     "Hunter's March - Map Purchase": (
         req('Event: Act 2 Started', crest=False),
     ),
-    "Pilgrim's Rest Shop - Memory Locket": grindle_access(3),
-    "Pilgrim's Rest - Tool Pouch": grindle_access(3),
+    "Far Fields - Pilgrim's Rest Shop - Mort's Sin Memory Locket": grindle_access(3),
+    "Far Fields - Pilgrim's Rest Shop - Mort's Door Tools Pouch": grindle_access(3),
     'Pin Purchase: Vendor Pins': (
         req('Path: Greymoor - Halfway House', crest=False),
     ),
@@ -5987,6 +6051,9 @@ REQUIREMENT_ROWS: tuple[tuple[str, LocationRequirement], ...] = tuple(
 REQUIREMENTS: Dict[str, tuple[LocationRequirement, ...]] = _compile_requirements(REQUIREMENT_ROWS)
 from .boss_journal import base_requirements as journal_requirements
 REQUIREMENTS.update(journal_requirements(REQUIREMENTS, req))
+from .journal_randomization import base_graph as journal_graph, base_requirements as enemy_journal_requirements
+REQUIREMENTS.update(enemy_journal_requirements())
+ABSTRACT_REQUIREMENTS.update(journal_graph(REQUIREMENTS))
 
 # Locations stay in the pool but cannot hold required progression until their
 # omitted vanilla key, quest, mode or movement condition is represented.
@@ -6016,7 +6083,6 @@ UNVERIFIED_PROGRESSION_LOCATIONS: frozenset[str] = frozenset(
         # but not required progression.
         'Curvesickle',
         # Their minimum room traversal requirements are not represented.
-        'Tool Pouch: Bugs of Pharloom',
         "Beast Shard: Pilgrim's Rest",
         'Beast Shard: Memorium',
         'Beast Shard: Sprintmaster',
@@ -6080,7 +6146,7 @@ if MAPPER_GRAPH_ENABLED:
     JUNK_ONLY_LOCATIONS = frozenset(ALWAYS_JUNK_ONLY_MISSABLE_LOCATIONS & location_data_table.keys())
     LOGIC_UNKNOWN_LOCATIONS = UNVERIFIED_PROGRESSION_LOCATIONS
 
-LOGIC_UNKNOWN_LOCATIONS |= BUGS_OF_PHARLOOM_REWARD_LOCATIONS
+LOGIC_UNKNOWN_LOCATIONS -= BUGS_OF_PHARLOOM_REWARD_LOCATIONS
 
 LOGIC_PASS_A_PROGRESSION_LOCATIONS: frozenset[str] = (
     _LOGIC_PASS_A_PROGRESSION_CANDIDATES - LOGIC_UNKNOWN_LOCATIONS - JUNK_ONLY_LOCATIONS
@@ -6112,7 +6178,7 @@ def get_mapper_option_quarantines(unavailable_items=frozenset(), vanilla_station
         for name in reached:
             del pending[name]
     return frozenset(
-        name for name in ROOM_GRAPH_CANONICAL_CHECK_NAMES
+        name for name in ROOM_GRAPH_CANONICAL_CHECK_NAMES | enemy_journal_requirements().keys()
         if not make_requirements_rule(get_location_requirements(name), 1, **options)(state)
     )
 
@@ -6186,7 +6252,14 @@ def _get_static_abstract_requirement_items(
     flea_brew_jump_logic: bool = False,
     sharpdart_logic: bool = True,
     red_tool_stall_tier: int = 0,
+    smart_tool_usage_tier: int = 0,
+    smart_skill_usage_tier: int = 0,
+    silk_skill_stall_tier: int = 0,
+    shaman_scuttle_slide_tier: int = 0,
+    voltvessel_water_pogo_tier: int = 0,
+    silk_soar_cancel_tier: int = 0,
     crest_pogo_tier: int = 0,
+    naked_pogo_tier: int = 0,
     needle_strike_tier: int = 0,
     enemy_pogo_tier: int = 0,
     drill_crystal_pogo_tier: int = 0,
@@ -6265,7 +6338,8 @@ def _get_static_abstract_requirement_items(
 
     technique_overrides = technique_requirement_overrides(
         heal_stall_tier, hazard_respawn_tier, scuttlebrace_tier,
-        red_tool_stall_tier, crest_pogo_tier, needle_strike_tier, enemy_pogo_tier, drill_crystal_pogo_tier, damage_boost_tier,
+        red_tool_stall_tier, crest_pogo_tier, naked_pogo_tier, needle_strike_tier, enemy_pogo_tier, drill_crystal_pogo_tier, damage_boost_tier,
+        smart_tool_usage_tier, smart_skill_usage_tier, silk_skill_stall_tier, shaman_scuttle_slide_tier, voltvessel_water_pogo_tier, silk_soar_cancel_tier,
     )
     requirement_items = tuple((name, technique_overrides.get(name, alternatives)) for name, alternatives in requirement_items)
 
@@ -6379,6 +6453,11 @@ def _iter_abstract_references_for_worklist(
         for reference in (*requirement.all_of, *requirement.any_of)
         if reference in known_requirements
     )
+    for reference in (*requirement.all_of, *requirement.any_of):
+        yield from (
+            dependency for dependency in LOGIC_ITEM_DEPENDENCIES.get(clean_item_display_name(reference), ())
+            if dependency in known_requirements
+        )
     for location_name in requirement.required_locations:
         canonical_name = canonicalize_location_name(location_name)
         if canonical_name in active_locations:
@@ -6449,7 +6528,14 @@ def _compile_static_abstract_worklist_plan(
     flea_brew_jump_logic: bool = False,
     sharpdart_logic: bool = True,
     red_tool_stall_tier: int = 0,
+    smart_tool_usage_tier: int = 0,
+    smart_skill_usage_tier: int = 0,
+    silk_skill_stall_tier: int = 0,
+    shaman_scuttle_slide_tier: int = 0,
+    voltvessel_water_pogo_tier: int = 0,
+    silk_soar_cancel_tier: int = 0,
     crest_pogo_tier: int = 0,
+    naked_pogo_tier: int = 0,
     needle_strike_tier: int = 0,
     enemy_pogo_tier: int = 0,
     drill_crystal_pogo_tier: int = 0,
@@ -6476,7 +6562,14 @@ def _compile_static_abstract_worklist_plan(
         flea_brew_jump_logic=flea_brew_jump_logic,
         sharpdart_logic=sharpdart_logic,
         red_tool_stall_tier=red_tool_stall_tier,
+        smart_tool_usage_tier=smart_tool_usage_tier,
+        smart_skill_usage_tier=smart_skill_usage_tier,
+        silk_skill_stall_tier=silk_skill_stall_tier,
+        shaman_scuttle_slide_tier=shaman_scuttle_slide_tier,
+        voltvessel_water_pogo_tier=voltvessel_water_pogo_tier,
+        silk_soar_cancel_tier=silk_soar_cancel_tier,
         crest_pogo_tier=crest_pogo_tier,
+        naked_pogo_tier=naked_pogo_tier,
         needle_strike_tier=needle_strike_tier,
         enemy_pogo_tier=enemy_pogo_tier,
         drill_crystal_pogo_tier=drill_crystal_pogo_tier,
@@ -6510,7 +6603,14 @@ def _matches_static_abstract_requirements(
     flea_brew_jump_logic: bool = False,
     sharpdart_logic: bool = True,
     red_tool_stall_tier: int = 0,
+    smart_tool_usage_tier: int = 0,
+    smart_skill_usage_tier: int = 0,
+    silk_skill_stall_tier: int = 0,
+    shaman_scuttle_slide_tier: int = 0,
+    voltvessel_water_pogo_tier: int = 0,
+    silk_soar_cancel_tier: int = 0,
     crest_pogo_tier: int = 0,
+    naked_pogo_tier: int = 0,
     needle_strike_tier: int = 0,
     enemy_pogo_tier: int = 0,
     drill_crystal_pogo_tier: int = 0,
@@ -6539,7 +6639,14 @@ def _matches_static_abstract_requirements(
         flea_brew_jump_logic=flea_brew_jump_logic,
         sharpdart_logic=sharpdart_logic,
         red_tool_stall_tier=red_tool_stall_tier,
+        smart_tool_usage_tier=smart_tool_usage_tier,
+        smart_skill_usage_tier=smart_skill_usage_tier,
+        silk_skill_stall_tier=silk_skill_stall_tier,
+        shaman_scuttle_slide_tier=shaman_scuttle_slide_tier,
+        voltvessel_water_pogo_tier=voltvessel_water_pogo_tier,
+        silk_soar_cancel_tier=silk_soar_cancel_tier,
         crest_pogo_tier=crest_pogo_tier,
+        naked_pogo_tier=naked_pogo_tier,
         needle_strike_tier=needle_strike_tier,
         enemy_pogo_tier=enemy_pogo_tier,
         drill_crystal_pogo_tier=drill_crystal_pogo_tier,
@@ -6580,7 +6687,14 @@ def _compute_abstract_values(
     flea_brew_jump_logic: bool = False,
     sharpdart_logic: bool = True,
     red_tool_stall_tier: int = 0,
+    smart_tool_usage_tier: int = 0,
+    smart_skill_usage_tier: int = 0,
+    silk_skill_stall_tier: int = 0,
+    shaman_scuttle_slide_tier: int = 0,
+    voltvessel_water_pogo_tier: int = 0,
+    silk_soar_cancel_tier: int = 0,
     crest_pogo_tier: int = 0,
+    naked_pogo_tier: int = 0,
     needle_strike_tier: int = 0,
     enemy_pogo_tier: int = 0,
     drill_crystal_pogo_tier: int = 0,
@@ -6637,7 +6751,14 @@ def _compute_abstract_values(
             flea_brew_jump_logic,
             sharpdart_logic,
             red_tool_stall_tier,
+            smart_tool_usage_tier,
+            smart_skill_usage_tier,
+            silk_skill_stall_tier,
+            shaman_scuttle_slide_tier,
+            voltvessel_water_pogo_tier,
+            silk_soar_cancel_tier,
             crest_pogo_tier,
+            naked_pogo_tier,
             needle_strike_tier,
             enemy_pogo_tier,
             drill_crystal_pogo_tier,
@@ -6709,7 +6830,14 @@ def _compute_abstract_values(
         flea_brew_jump_logic=flea_brew_jump_logic,
         sharpdart_logic=sharpdart_logic,
         red_tool_stall_tier=red_tool_stall_tier,
+        smart_tool_usage_tier=smart_tool_usage_tier,
+        smart_skill_usage_tier=smart_skill_usage_tier,
+        silk_skill_stall_tier=silk_skill_stall_tier,
+        shaman_scuttle_slide_tier=shaman_scuttle_slide_tier,
+        voltvessel_water_pogo_tier=voltvessel_water_pogo_tier,
+        silk_soar_cancel_tier=silk_soar_cancel_tier,
         crest_pogo_tier=crest_pogo_tier,
+        naked_pogo_tier=naked_pogo_tier,
         needle_strike_tier=needle_strike_tier,
         enemy_pogo_tier=enemy_pogo_tier,
         drill_crystal_pogo_tier=drill_crystal_pogo_tier,
@@ -6737,7 +6865,14 @@ def _compute_abstract_values(
         flea_brew_jump_logic=flea_brew_jump_logic,
         sharpdart_logic=sharpdart_logic,
         red_tool_stall_tier=red_tool_stall_tier,
+        smart_tool_usage_tier=smart_tool_usage_tier,
+        smart_skill_usage_tier=smart_skill_usage_tier,
+        silk_skill_stall_tier=silk_skill_stall_tier,
+        shaman_scuttle_slide_tier=shaman_scuttle_slide_tier,
+        voltvessel_water_pogo_tier=voltvessel_water_pogo_tier,
+        silk_soar_cancel_tier=silk_soar_cancel_tier,
         crest_pogo_tier=crest_pogo_tier,
+        naked_pogo_tier=naked_pogo_tier,
         needle_strike_tier=needle_strike_tier,
         enemy_pogo_tier=enemy_pogo_tier,
         drill_crystal_pogo_tier=drill_crystal_pogo_tier,
@@ -6764,7 +6899,14 @@ def _compute_abstract_values(
             flea_brew_jump_logic=flea_brew_jump_logic,
             sharpdart_logic=sharpdart_logic,
             red_tool_stall_tier=red_tool_stall_tier,
+            smart_tool_usage_tier=smart_tool_usage_tier,
+            smart_skill_usage_tier=smart_skill_usage_tier,
+            silk_skill_stall_tier=silk_skill_stall_tier,
+            shaman_scuttle_slide_tier=shaman_scuttle_slide_tier,
+            voltvessel_water_pogo_tier=voltvessel_water_pogo_tier,
+            silk_soar_cancel_tier=silk_soar_cancel_tier,
             crest_pogo_tier=crest_pogo_tier,
+            naked_pogo_tier=naked_pogo_tier,
             needle_strike_tier=needle_strike_tier,
             enemy_pogo_tier=enemy_pogo_tier,
             drill_crystal_pogo_tier=drill_crystal_pogo_tier,
@@ -6857,7 +6999,7 @@ def _has_named_requirement_with_values(
         has_item(item_or_requirement_name)
         and (canonical_name not in CLOAK_REQUIRED_SKILL_ITEMS or any(has_item(crest) for crest in CREST_ITEMS))
         and all(
-            has_item(dependency_name)
+            abstract_values[dependency_name] if dependency_name in abstract_values else has_item(dependency_name)
             for dependency_name in logic_item_dependencies.get(
                 canonical_name,
                 (),
@@ -6992,7 +7134,14 @@ def _has_named_requirement(
     flea_brew_jump_logic: bool = False,
     sharpdart_logic: bool = True,
     red_tool_stall_tier: int = 0,
+    smart_tool_usage_tier: int = 0,
+    smart_skill_usage_tier: int = 0,
+    silk_skill_stall_tier: int = 0,
+    shaman_scuttle_slide_tier: int = 0,
+    voltvessel_water_pogo_tier: int = 0,
+    silk_soar_cancel_tier: int = 0,
     crest_pogo_tier: int = 0,
+    naked_pogo_tier: int = 0,
     needle_strike_tier: int = 0,
     enemy_pogo_tier: int = 0,
     drill_crystal_pogo_tier: int = 0,
@@ -7032,7 +7181,14 @@ def _has_named_requirement(
         flea_brew_jump_logic=flea_brew_jump_logic,
         sharpdart_logic=sharpdart_logic,
         red_tool_stall_tier=red_tool_stall_tier,
+        smart_tool_usage_tier=smart_tool_usage_tier,
+        smart_skill_usage_tier=smart_skill_usage_tier,
+        silk_skill_stall_tier=silk_skill_stall_tier,
+        shaman_scuttle_slide_tier=shaman_scuttle_slide_tier,
+        voltvessel_water_pogo_tier=voltvessel_water_pogo_tier,
+        silk_soar_cancel_tier=silk_soar_cancel_tier,
         crest_pogo_tier=crest_pogo_tier,
+        naked_pogo_tier=naked_pogo_tier,
         needle_strike_tier=needle_strike_tier,
         enemy_pogo_tier=enemy_pogo_tier,
         drill_crystal_pogo_tier=drill_crystal_pogo_tier,
@@ -7075,7 +7231,14 @@ def _satisfies_requirement(
     flea_brew_jump_logic: bool = False,
     sharpdart_logic: bool = True,
     red_tool_stall_tier: int = 0,
+    smart_tool_usage_tier: int = 0,
+    smart_skill_usage_tier: int = 0,
+    silk_skill_stall_tier: int = 0,
+    shaman_scuttle_slide_tier: int = 0,
+    voltvessel_water_pogo_tier: int = 0,
+    silk_soar_cancel_tier: int = 0,
     crest_pogo_tier: int = 0,
+    naked_pogo_tier: int = 0,
     needle_strike_tier: int = 0,
     enemy_pogo_tier: int = 0,
     drill_crystal_pogo_tier: int = 0,
@@ -7116,7 +7279,14 @@ def _satisfies_requirement(
             flea_brew_jump_logic=flea_brew_jump_logic,
             sharpdart_logic=sharpdart_logic,
             red_tool_stall_tier=red_tool_stall_tier,
+            smart_tool_usage_tier=smart_tool_usage_tier,
+            smart_skill_usage_tier=smart_skill_usage_tier,
+            silk_skill_stall_tier=silk_skill_stall_tier,
+            shaman_scuttle_slide_tier=shaman_scuttle_slide_tier,
+            voltvessel_water_pogo_tier=voltvessel_water_pogo_tier,
+            silk_soar_cancel_tier=silk_soar_cancel_tier,
             crest_pogo_tier=crest_pogo_tier,
+            naked_pogo_tier=naked_pogo_tier,
             needle_strike_tier=needle_strike_tier,
             enemy_pogo_tier=enemy_pogo_tier,
             drill_crystal_pogo_tier=drill_crystal_pogo_tier,
@@ -7163,7 +7333,14 @@ def make_requirements_rule(
     flea_brew_jump_logic: bool = False,
     sharpdart_logic: bool = True,
     red_tool_stall_tier: int = 0,
+    smart_tool_usage_tier: int = 0,
+    smart_skill_usage_tier: int = 0,
+    silk_skill_stall_tier: int = 0,
+    shaman_scuttle_slide_tier: int = 0,
+    voltvessel_water_pogo_tier: int = 0,
+    silk_soar_cancel_tier: int = 0,
     crest_pogo_tier: int = 0,
+    naked_pogo_tier: int = 0,
     needle_strike_tier: int = 0,
     enemy_pogo_tier: int = 0,
     drill_crystal_pogo_tier: int = 0,
@@ -7203,7 +7380,14 @@ def make_requirements_rule(
                 flea_brew_jump_logic=flea_brew_jump_logic,
                 sharpdart_logic=sharpdart_logic,
                 red_tool_stall_tier=red_tool_stall_tier,
+                smart_tool_usage_tier=smart_tool_usage_tier,
+                smart_skill_usage_tier=smart_skill_usage_tier,
+                silk_skill_stall_tier=silk_skill_stall_tier,
+                shaman_scuttle_slide_tier=shaman_scuttle_slide_tier,
+                voltvessel_water_pogo_tier=voltvessel_water_pogo_tier,
+                silk_soar_cancel_tier=silk_soar_cancel_tier,
                 crest_pogo_tier=crest_pogo_tier,
+                naked_pogo_tier=naked_pogo_tier,
                 needle_strike_tier=needle_strike_tier,
                 enemy_pogo_tier=enemy_pogo_tier,
                 drill_crystal_pogo_tier=drill_crystal_pogo_tier,
@@ -7256,7 +7440,14 @@ def make_rule(
     flea_brew_jump_logic: bool = False,
     sharpdart_logic: bool = True,
     red_tool_stall_tier: int = 0,
+    smart_tool_usage_tier: int = 0,
+    smart_skill_usage_tier: int = 0,
+    silk_skill_stall_tier: int = 0,
+    shaman_scuttle_slide_tier: int = 0,
+    voltvessel_water_pogo_tier: int = 0,
+    silk_soar_cancel_tier: int = 0,
     crest_pogo_tier: int = 0,
+    naked_pogo_tier: int = 0,
     needle_strike_tier: int = 0,
     enemy_pogo_tier: int = 0,
     drill_crystal_pogo_tier: int = 0,
@@ -7295,7 +7486,14 @@ def make_rule(
         flea_brew_jump_logic=flea_brew_jump_logic,
         sharpdart_logic=sharpdart_logic,
         red_tool_stall_tier=red_tool_stall_tier,
+        smart_tool_usage_tier=smart_tool_usage_tier,
+        smart_skill_usage_tier=smart_skill_usage_tier,
+        silk_skill_stall_tier=silk_skill_stall_tier,
+        shaman_scuttle_slide_tier=shaman_scuttle_slide_tier,
+        voltvessel_water_pogo_tier=voltvessel_water_pogo_tier,
+        silk_soar_cancel_tier=silk_soar_cancel_tier,
         crest_pogo_tier=crest_pogo_tier,
+        naked_pogo_tier=naked_pogo_tier,
         needle_strike_tier=needle_strike_tier,
         enemy_pogo_tier=enemy_pogo_tier,
         drill_crystal_pogo_tier=drill_crystal_pogo_tier,
@@ -7555,7 +7753,14 @@ def make_goal_rule(
     flea_brew_jump_logic: bool = False,
     sharpdart_logic: bool = True,
     red_tool_stall_tier: int = 0,
+    smart_tool_usage_tier: int = 0,
+    smart_skill_usage_tier: int = 0,
+    silk_skill_stall_tier: int = 0,
+    shaman_scuttle_slide_tier: int = 0,
+    voltvessel_water_pogo_tier: int = 0,
+    silk_soar_cancel_tier: int = 0,
     crest_pogo_tier: int = 0,
+    naked_pogo_tier: int = 0,
     needle_strike_tier: int = 0,
     enemy_pogo_tier: int = 0,
     drill_crystal_pogo_tier: int = 0,
@@ -7593,7 +7798,14 @@ def make_goal_rule(
         flea_brew_jump_logic=flea_brew_jump_logic,
         sharpdart_logic=sharpdart_logic,
         red_tool_stall_tier=red_tool_stall_tier,
+        smart_tool_usage_tier=smart_tool_usage_tier,
+        smart_skill_usage_tier=smart_skill_usage_tier,
+        silk_skill_stall_tier=silk_skill_stall_tier,
+        shaman_scuttle_slide_tier=shaman_scuttle_slide_tier,
+        voltvessel_water_pogo_tier=voltvessel_water_pogo_tier,
+        silk_soar_cancel_tier=silk_soar_cancel_tier,
         crest_pogo_tier=crest_pogo_tier,
+        naked_pogo_tier=naked_pogo_tier,
         needle_strike_tier=needle_strike_tier,
         enemy_pogo_tier=enemy_pogo_tier,
         drill_crystal_pogo_tier=drill_crystal_pogo_tier,
@@ -7794,7 +8006,14 @@ def export_abstract_requirements(
     flea_brew_jump_logic: bool = False,
     sharpdart_logic: bool = True,
     red_tool_stall_tier: int = 0,
+    smart_tool_usage_tier: int = 0,
+    smart_skill_usage_tier: int = 0,
+    silk_skill_stall_tier: int = 0,
+    shaman_scuttle_slide_tier: int = 0,
+    voltvessel_water_pogo_tier: int = 0,
+    silk_soar_cancel_tier: int = 0,
     crest_pogo_tier: int = 0,
+    naked_pogo_tier: int = 0,
     needle_strike_tier: int = 0,
     enemy_pogo_tier: int = 0,
     drill_crystal_pogo_tier: int = 0,
@@ -7833,7 +8052,14 @@ def export_abstract_requirements(
             flea_brew_jump_logic=flea_brew_jump_logic,
             sharpdart_logic=sharpdart_logic,
             red_tool_stall_tier=red_tool_stall_tier,
+            smart_tool_usage_tier=smart_tool_usage_tier,
+            smart_skill_usage_tier=smart_skill_usage_tier,
+            silk_skill_stall_tier=silk_skill_stall_tier,
+            shaman_scuttle_slide_tier=shaman_scuttle_slide_tier,
+            voltvessel_water_pogo_tier=voltvessel_water_pogo_tier,
+            silk_soar_cancel_tier=silk_soar_cancel_tier,
             crest_pogo_tier=crest_pogo_tier,
+            naked_pogo_tier=naked_pogo_tier,
             needle_strike_tier=needle_strike_tier,
             enemy_pogo_tier=enemy_pogo_tier,
             drill_crystal_pogo_tier=drill_crystal_pogo_tier,
@@ -8086,6 +8312,7 @@ def get_logic_item_references() -> frozenset[str]:
         dependency_name
         for item_name in tuple(references)
         for dependency_name in all_logic_item_dependencies.get(item_name, ())
+        if dependency_name not in ABSTRACT_REQUIREMENTS
     )
     if any(requirement.require_any_crest for requirement in all_requirements):
         references.update(CREST_ITEMS)

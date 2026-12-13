@@ -33,13 +33,30 @@ def location_overrides(world, overrides):
 def atom_cost(atoms, clause):
     if is_wish_menu(clause):
         return 0
-    counts = {'clawline': 0, 'sharpdart': 0}
+    counts = {'clawline': 0, 'sharpdart': 0, 'silk-soar': 0}
+    skill_cost = 0
+    bind_uses = 0
     for atom in atoms:
+        if atom == 'capability:bind':
+            skill_cost += 9
+        elif atom.startswith(('mapper:smart-skill:', 'mapper:skill-stall:')):
+            skill_cost += 4 * int(atom.rsplit(':', 1)[1])
+        elif atom.startswith(('mapper:smart-tool:Silkshot (', 'mapper:tool-stall:Silkshot (')):
+            skill_cost += int(atom.rsplit(':', 1)[1])
+        elif atom.startswith('mapper:air-bind-stall:'):
+            bind_uses += int(atom.rsplit(':', 1)[1])
+        elif atom.startswith('mapper:reserve-bind-stall:'):
+            bind_uses += 1
+        elif atom.startswith('mapper:heal-stall:') or (atom.startswith('mapper:') and '-crest-heal-stall:' in atom):
+            bind_uses += 1
+        elif atom.startswith('mapper:silk-soar-cancel:'):
+            counts['silk-soar'] += int(atom.rsplit(':', 1)[1])
         for name in counts:
             if atom.startswith('mapper:' + name + ':'):
-                counts[name] = max(counts[name], int(atom.rsplit(':', 1)[1]))
-    return (rule_cost(clause) + max(0, counts['clawline'] - 1)
-            + 4 * max(0, counts['sharpdart'] - 1))
+                counts[name] += int(atom.rsplit(':', 1)[1])
+    return (rule_cost(clause) + max(0, counts['clawline'] - int('Ancestral Art: Clawline' in clause.all_of))
+            + 4 * max(0, counts['sharpdart'] - 1)
+            + max(0, counts['silk-soar'] - 1) + skill_cost + 9 * max(0, bind_uses - 1))
 
 
 def is_wish_menu(rule):
@@ -166,7 +183,7 @@ def prepare_world(world, graph):
     if not enabled(world):
         return graph
     from .requirements import req, item_count
-    from .rosary_economy import gate as rosary_gate
+    from .rosary_economy import FARM, gate as rosary_gate
 
     original = {owner: rosary_gate(world, rules, owner) for owner, rules in graph.items()}
     graph = {owner: tuple(gate(rule) if source_node(rule) else clean(rule) for rule in rules)
@@ -177,13 +194,19 @@ def prepare_world(world, graph):
     graph['Silk capacity: above maximum'] = ()
     for amount in range(1, MAX_SILK + 1):
         graph[f'Silk capacity: {amount}'] = (capacity(amount),)
-        graph[f'Silk regeneration: {amount}'] = (req(crest=False, item_counts=(item_count(amount, 'Progressive Silkheart'),)),) if amount <= 3 else ()
-    impossible = {name for name, rules in original.items() if not rules and name not in nodes}
+        regeneration = [req(crest=False, item_counts=(item_count(amount, 'Progressive Silkheart'),))] if amount <= 3 else []
+        if amount <= 4:
+            regeneration.append(req('Usable Weavelight', crest=False,
+                item_counts=(item_count(amount - 1, 'Progressive Silkheart'),) if amount > 1 else ()))
+        graph[f'Silk regeneration: {amount}'] = tuple(regeneration)
+    external = set(world._progression_events) | {FARM}
+    impossible = {name for name, rules in original.items() if not rules and name not in nodes and name not in external}
     skip = int(getattr(getattr(world.options, 'skips', 0), 'value', 0))
     def possible(rule):
         return rule.minimum_skip_tier <= skip and not impossible.intersection(rule.all_of)
     while True:
-        added = {name for name, rules in original.items() if name not in impossible and name not in nodes and not any(possible(rule) for rule in rules)}
+        added = {name for name, rules in original.items() if name not in impossible and name not in nodes
+                 and name not in external and not any(possible(rule) for rule in rules)}
         if not added:
             break
         impossible.update(added)
@@ -206,7 +229,7 @@ def prepare_world(world, graph):
         for amount in range(1, MAX_SILK + 1):
             rules = []
             if node not in impossible:
-                if amount <= 3:
+                if amount <= 4:
                     rules.append(req(node, f'Silk regeneration: {amount}', crest=False))
                 if graph[refill]:
                     rules.append(req(node, refill, f'Silk capacity: {amount}', crest=False))

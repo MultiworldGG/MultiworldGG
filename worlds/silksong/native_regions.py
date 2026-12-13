@@ -33,7 +33,14 @@ def native_rule_options(world) -> dict[str, object]:
         "flea_brew_jump_logic": bool(getattr(getattr(world.options, "flea_brew_jump_logic", None), "value", 0)),
         "sharpdart_logic": bool(getattr(getattr(world.options, "sharpdart_logic", None), "value", 0)),
         "red_tool_stall_tier": int(world.options.red_tool_stall_logic.value),
+        "smart_tool_usage_tier": int(world.options.smart_tool_usage_logic.value),
+        "smart_skill_usage_tier": int(world.options.smart_skill_usage_logic.value),
+        "silk_skill_stall_tier": int(world.options.silk_skill_stall_logic.value),
+        "shaman_scuttle_slide_tier": int(world.options.shaman_scuttle_slide_logic.value),
+        "voltvessel_water_pogo_tier": int(world.options.voltvessel_water_pogo.value),
+        "silk_soar_cancel_tier": int(world.options.silk_soar_cancel_logic.value),
         "crest_pogo_tier": int(world.options.crest_pogo_logic.value),
+        "naked_pogo_tier": int(world.options.naked_pogo_logic.value),
         "needle_strike_tier": int(world.options.needle_strike_logic.value),
         "enemy_pogo_tier": int(world.options.enemy_pogo_logic.value),
         "drill_crystal_pogo_tier": int(world.options.drill_crystal_pogo_logic.value),
@@ -84,7 +91,14 @@ def get_native_abstract_requirements(world):
         flea_brew_jump_logic=bool(getattr(getattr(world.options, "flea_brew_jump_logic", None), "value", 0)),
         sharpdart_logic=bool(getattr(getattr(world.options, "sharpdart_logic", None), "value", 0)),
         red_tool_stall_tier=int(world.options.red_tool_stall_logic.value),
+        smart_tool_usage_tier=int(world.options.smart_tool_usage_logic.value),
+        smart_skill_usage_tier=int(world.options.smart_skill_usage_logic.value),
+        silk_skill_stall_tier=int(world.options.silk_skill_stall_logic.value),
+        shaman_scuttle_slide_tier=int(world.options.shaman_scuttle_slide_logic.value),
+        voltvessel_water_pogo_tier=int(world.options.voltvessel_water_pogo.value),
+        silk_soar_cancel_tier=int(world.options.silk_soar_cancel_logic.value),
         crest_pogo_tier=int(world.options.crest_pogo_logic.value),
+        naked_pogo_tier=int(world.options.naked_pogo_logic.value),
         needle_strike_tier=int(world.options.needle_strike_logic.value),
         enemy_pogo_tier=int(world.options.enemy_pogo_logic.value),
         drill_crystal_pogo_tier=int(world.options.drill_crystal_pogo_logic.value),
@@ -101,6 +115,10 @@ def get_native_abstract_requirements(world):
     ))
     from .game_modes import RESTING_SITES_VISITED, resting_site_requirements
     requirements[RESTING_SITES_VISITED] = resting_site_requirements(world._steel_soul_sites)
+    from .weavenest_doors import prepare
+    prepare(world, requirements)
+    from .tracker.tricks import apply_trick_rules
+    apply_trick_rules(world, requirements)
     return requirements
 
 

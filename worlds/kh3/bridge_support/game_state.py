@@ -69,16 +69,19 @@ class GameStateService:
             if bridge_key not in checked:
                 checked.add(bridge_key)
                 newly_reported_keys.append(bridge_key)
+        if not newly_reported_keys:
+            return 0
         game_state["seq"] = int(game_state.get("seq", 0)) + 1
         game_state["checked_locations"] = sorted(checked)
-        if newly_reported_keys:
-            game_state["last_newly_reported_keys"] = sorted(newly_reported_keys)
-            game_state["last_newly_reported_at_utc"] = utc_now_text(self.clock)
+        game_state["last_newly_reported_keys"] = sorted(newly_reported_keys)
+        game_state["last_newly_reported_at_utc"] = utc_now_text(self.clock)
         self.save(game_state)
         return len(newly_reported_keys)
 
     def set_goal_complete(self, complete: bool) -> None:
         game_state = self.load()
+        if game_state.get("goal_complete") == complete:
+            return
         game_state["seq"] = int(game_state.get("seq", 0)) + 1
         game_state["goal_complete"] = complete
         self.save(game_state)

@@ -1,10 +1,8 @@
-from Options import DeathLink, OptionCounter, OptionDict, OptionGroup, Range, Toggle
+from Options import DeathLink, OptionCounter, OptionGroup, Range, Toggle
 from dataclasses import dataclass
 
-from Options import PerGameCommonOptions, Range, Choice, OptionSet, Removed, Visibility
-import collections
-from schema import Schema, And
-from Options import OptionDict, OptionError
+from Options import PerGameCommonOptions, Range, Choice, Removed
+from schema import Schema, Optional
 
 class AmountOfGrass(Range):
     """In this randomizer, your goal is to collect enough grass and go to the final platform.
@@ -87,11 +85,12 @@ class NumberOfMinigames(Range):
     """
     Refunct allows for adding several minigames to your game, which you have to unlock first.
     This options sets how many minigames are included in the game.
-    Set this to -1 if you want all minigames. Set this to 0 if you don't want any minigames.
+    Set this to -1 if you want all minigames. This even includes minigames not in your yaml, but excludes minigames with likeliness 0.
+    Set this to 0 if you don't want any minigames.
     Another option allows you to tweak how likely each minigame is to be included, but the default is probably OK!
     """
     display_name = "Number of Minigames"
-    default = 7
+    default = 8
     range_start = -1
     range_end = 18
     
@@ -115,6 +114,25 @@ class NumberOfUnlocksPerMinigame(Range):
     default = 1
     range_start = 1
     range_end = 2
+
+
+class ObjectRando(Choice):
+    """
+    The Object Rando (OR) gamemode starts you out in a world with only the starting platform.
+    Collect "Object Rando Objects" to make a path towards platforms and cubes.
+    Every platform is worth 1 point, every cube is worth 5.
+    Reach certain scores to get your checks. There are 50 checks.
+
+    No - Object Rando is not included
+    Isolated - There is one OR unlock item in the multiworld that unlocks the minigame and from there you can beat the entire gamemode in one go.
+    Shuffled - 15 OR unlocks item are shuffled in the multiworld. With every item you can get checks, and if you have 10 you can beat the gamemode.
+    """
+
+    display_name = "Object Rando"
+    option_no = 0
+    option_isolated = 1
+    option_shuffled = 2
+    default = 2
 
 
 class MinigamesLikeliness(OptionCounter):
@@ -203,37 +221,37 @@ class MinigamesLikeliness(OptionCounter):
     display_name = "Likeliness of minigames"
     # all keys must be present and values must be integers >= 0
     schema = Schema({
-        "Vanilla Minigame": int,
-        "Seeker Minigame": int,
-        "Button Galore Minigame": int,
-        "OG Randomizer Minigame": int,
-        "Block Brawl Minigame": int,
-        "Climb Line Minigame": int,
-        "Climb Spiral Minigame": int,
-        "Climb Chaos Minigame": int,
-        "Climb Narrow Minigame": int,
-        "Block Blub Minigame": int,
-        "Refunct Mountain Minigame": int,
-        "Rando Mountain Minigame": int,
-        "Funny Bridge Game Minigame": int,
-        "Clique": int,
-        "Custom Minigame": int,
-        "Defunct Minigame": int,
-        "Defunct Rando Minigame": int,
-        "Relocate Minigame": int,
+        Optional("Vanilla Minigame"): int,
+        Optional("Seeker Minigame"): int,
+        Optional("Button Galore Minigame"): int,
+        Optional("OG Randomizer Minigame"): int,
+        Optional("Block Brawl Minigame"): int,
+        Optional("Climb Line Minigame"): int,
+        Optional("Climb Spiral Minigame"): int,
+        Optional("Climb Chaos Minigame"): int,
+        Optional("Climb Narrow Minigame"): int,
+        Optional("Block Blub Minigame"): int,
+        Optional("Refunct Mountain Minigame"): int,
+        Optional("Rando Mountain Minigame"): int,
+        Optional("Funny Bridge Game Minigame"): int,
+        Optional("Clique"): int,
+        Optional("Custom Minigame"): int,
+        Optional("Defunct Minigame"): int,
+        Optional("Defunct Rando Minigame"): int,
+        Optional("Relocate Minigame"): int,
     })
     min = 0
     default = {
         "Vanilla Minigame": 2,
         "Seeker Minigame": 2,
-        "Button Galore Minigame": 1,
+        "Button Galore Minigame": 2,
         "OG Randomizer Minigame": 5,
         "Block Brawl Minigame": 5,
         "Climb Line Minigame": 1,
         "Climb Spiral Minigame": 1,
         "Climb Chaos Minigame": 1,
         "Climb Narrow Minigame": 1,
-        "Block Blub Minigame": 2,
+        "Block Blub Minigame": 3,
         "Refunct Mountain Minigame": 2,
         "Rando Mountain Minigame": 5,
         "Funny Bridge Game Minigame": 1,
@@ -241,7 +259,7 @@ class MinigamesLikeliness(OptionCounter):
         "Custom Minigame": 1,
         "Defunct Minigame": 2,
         "Defunct Rando Minigame": 4,
-        "Relocate Minigame": 2,
+        "Relocate Minigame": 4,
     }
     
 
@@ -331,6 +349,7 @@ class RefunctOptions(PerGameCommonOptions):
     cubes: Cubes
     extra_cubes: ExtraCubes
     
+    object_rando: ObjectRando
     number_of_minigames: NumberOfMinigames
     nerf_minigame_checks: NerfMinigameChecks
     number_of_unlocks_per_minigame: NumberOfUnlocksPerMinigame
@@ -360,8 +379,9 @@ refunct_option_groups = [
         ],
     ),
     OptionGroup(
-        "Minigames",
+        "Objects & Minigames",
         [
+            ObjectRando,
             NumberOfMinigames,
             NerfMinigameChecks,
             NumberOfUnlocksPerMinigame,

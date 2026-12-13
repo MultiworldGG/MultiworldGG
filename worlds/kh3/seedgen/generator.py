@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-import copy
 import hashlib
 import importlib.resources
 import json
@@ -96,21 +95,28 @@ def generate_seed(root: Path, output: Path, seed: str, config: dict, items: dict
     root, output = Path(root).resolve(), Path(output).resolve()
     if not seed or not isinstance(items, dict) or not isinstance(metadata, dict):
         raise ValueError("KH3 generation requires a seed, exact rewards and AP metadata")
-    metadata = copy.deepcopy(metadata)
-    items = copy.deepcopy(items)
+    if metadata.get("seed") != seed or int(metadata["slot"]) <= 0 or not isinstance(metadata.get("slot_data"), dict):
+        raise ValueError("AP metadata seed/player does not match the requested generation")
+    # Only these two maps receive generated metadata. Placement and catalog
+    # rows are read-only, so avoid duplicating them for every player.
+    metadata = dict(metadata)
     race_mode = bool(metadata.get("slot_data", {}).get("race_mode"))
     if race_mode:
         from ..RaceMode import race_slot_data, validate_race_export
         validate_race_export(metadata)
         metadata["slot_data"] = race_slot_data(metadata["slot_data"])
-    if metadata.get("seed") != seed or int(metadata["slot"]) <= 0 or not isinstance(metadata.get("slot_data"), dict):
-        raise ValueError("AP metadata seed/player does not match the requested generation")
+    else:
+        metadata["slot_data"] = dict(metadata["slot_data"])
     # The export may contain the public generic placeholder; the native bridge uses this token.
-    for rows in items.values():
-        for fields in rows.values():
-            for key, token in fields.items():
-                if isinstance(token, str) and token.rstrip("\0") == "ARCHIPELAGO_ITEM":
-                    fields[key] = "AP_ITEM_000"
+    # Randomization edits individual fields, so detach each row as we translate it.
+    items = {
+        table: {
+            row: {key: "AP_ITEM_000" if isinstance(token, str) and token.rstrip("\0") == "ARCHIPELAGO_ITEM"
+                  else token for key, token in fields.items()}
+            for row, fields in rows.items()
+        }
+        for table, rows in items.items()
+    }
     defaults = json.loads((root / "wwwroot/DefaultKH3.json").read_text(encoding="utf-8-sig"))
     metadata["slot_data"]["runtime_reward_bundles"] = runtime_reward_bundles(items, defaults, metadata["slot_data"])
     randomize_options(seed, items, config, defaults)

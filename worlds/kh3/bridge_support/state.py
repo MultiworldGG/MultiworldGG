@@ -95,8 +95,9 @@ class BridgeState:
                 cached = self._views[name] = revision, view
             return cached[1]
 
-    def write(self, name, payload):
-        value = encode_json(payload)
+    def write(self, name, payload, *, encoded: bytes | None = None):
+        # Seed documents already have validated, canonical UTF-8 bytes.
+        value = encoded if encoded is not None else encode_json(payload)
         with self.lock:
             try:
                 old = self._load(name)[0]

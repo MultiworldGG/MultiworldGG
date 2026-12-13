@@ -28,10 +28,11 @@ class LoreTabletSource:
     path_name: str
     identities: tuple[LoreTabletIdentity, ...]
     requires_needolin: bool = False
+    item_name_override: str = ''
 
     @property
     def item_name(self) -> str:
-        return f"Lore: {self.location_name}"
+        return self.item_name_override or f"Lore: {self.location_name}"
 
 
 def _identity(
@@ -270,7 +271,7 @@ LORE_TABLET_SOURCES: tuple[LoreTabletSource, ...] = (
         ),),
     ),
     LoreTabletSource(
-        "Whispering Vaults - Theatre Desk",
+        "Whispering Vaults - Quill Lore 2",
         "Library_13b", 21.91, 7.37, 73.0, 25.0,
         2, "Outlying Citadel - Library",
         (
@@ -287,6 +288,7 @@ LORE_TABLET_SOURCES: tuple[LoreTabletSource, ...] = (
                 "LIBRARY_THEATRE_LINES_ACT3",
             ),
         ),
+        item_name_override='Lore: Whispering Vaults - Theatre Desk',
     ),
     LoreTabletSource(
         "Mosshome - Moss Plaque",
@@ -544,7 +546,7 @@ LORE_TABLET_COMMUNITY_BACKED_LOCATION_NAMES: frozenset[str] = frozenset((
     "The Marrow - Pilgrim Diary",
     "Deep Docks - Forge Note",
     "Blasted Steps - Judge Nursery Record",
-    "Whispering Vaults - Theatre Desk",
+    "Whispering Vaults - Quill Lore 2",
     "Whiteward - Oath",
     "Weavenest Atla - Archive Inscription",
     "Mosshome - Moss Plaque",

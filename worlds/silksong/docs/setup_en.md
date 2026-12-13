@@ -16,7 +16,7 @@ This project is currently being tested and improved. Expect occasional bugs or l
   - [Manual Installation](#manually)
 - [MultiworldGG Setup](#multiworldgg-setup)
 - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq)
-- [Support and Additional Information](#support-and-additional-information)
+- [Feedback and Bug Reports](#feedback-and-bug-reports)
 - [Credits](#credits)
   - [Logic Mapping](#logic-mapping)
   - [Contributors](#contributors)
@@ -25,7 +25,7 @@ This project is currently being tested and improved. Expect occasional bugs or l
 
 The world can randomize Silksong checks and progression items, including movement abilities, tools, crests, maps, mask shards, silk skills, fleas, and other useful or filler items. Traps may also be enabled depending on the generation settings.
 
-The exact checks and options available can change as the randomizer develops. Use the generated YAML template and the release notes for the current version.
+The exact checks and options available can change as the randomizer develops. Use the generated YAML template and the release notes for the current version. See the [features guide](features) for more about the randomizer.
 
 
 ## Requirements and Installation
@@ -52,7 +52,7 @@ The profile code contains the Archipelago Randomizer Mod, Custom Music Randomize
 
 **NOTE: Please make sure to press "Update Mods" when installing or when new versions release and it'll automatically update you to the latest version of the mod.**
 
-**Cogfly Import Code:** `01a199f2-e780-ee3e-dcf9-9cdff4c98dce` (Same as R2Modman)
+**Cogfly Import Code:** `01a1bd74-2ab1-af6c-d1e3-7d4c97d62492` (Same as R2Modman)
 
 ### Using R2Modman (3.2.18+) / Thunderstore Manager (1.123.1+)
 1.) First start off by installing [R2Modman](https://r2modman.com/download-latest/) to the latest version for your preferred operating system.
@@ -65,7 +65,7 @@ The profile code contains the Archipelago Randomizer Mod, Custom Music Randomize
 
 **NOTE: Please make sure to press "Update Mods" when installing or when new versions release and it'll automatically update you to the latest version of the mod.**
 
-**R2Modman Import Code:** `01a199f2-e780-ee3e-dcf9-9cdff4c98dce` (Same as Cogfly)
+**R2Modman Import Code:** `01a1bd74-2ab1-af6c-d1e3-7d4c97d62492` (Same as Cogfly)
 
 ### Manually
 1.) Find your Hollow Knight: Silksong installation folder based on your Silksong storefront.
@@ -101,21 +101,21 @@ The resulting folder structure should look something like:
 
 1.) Download the [MultiworldGG Launcher](https://github.com/MultiworldGG/MultiworldGG/releases/latest) for your preferred operating system.
 
-2.) If you want to use AP: Download the Silksong Randomizer's [latest release](https://github.com/Batatvideogames/silksong-archipelago-randomizer/releases/latest) .apworld file.
+2.) MultiworldGG includes Silksong. If you use Archipelago, download the Silksong Randomizer's [latest APWorld](https://github.com/Batatvideogames/silksong-archipelago-randomizer/releases/latest), install it through the Archipelago Launcher, and restart the launcher.
 
-2a.) Launch the Archipelago Launcher and drag the .apworld file into the client. Restart the Archipelago Launcher after installing the apworld.
+3.) Create a YAML configuration using one of these methods:
 
-4.) You can then generate a options configuration for yourself using one of the following two methods:
+  - Use the [player options page](/games/Hollow%20Knight%3A%20Silksong/player-options) to configure and download a YAML file.
 
   - Press the "Options Creator" on the Launcher. Select Hollow Knight: Silksong on the left hand side of the screen that pops up and select all your preferred options. Finally, press export options and save it.
 
   - Press the "Generate Template Options" on the Launcher which will create .yaml's for all your installed .apworlds. Look for the 'Hollow Knight Silksong.yaml' file, this will be the file you edit for your options.
 
-5.) Take the file that you generated in step 4 and place it in your MultiworldGG 'Players' folder alongside any other yaml that you will be using for your multiworld.
+4.) Take the file that you generated in step 3 and place it in your MultiworldGG 'Players' folder alongside any other yaml that you will be using for your multiworld.
 
-6.) Go back to the MultiworldGG Launcher and press generate. A script will run that will generate your multiworld seed and place a .zip file into your MultiworldGG 'output' folder.
+5.) Go back to the MultiworldGG Launcher and press generate. A script will run that will generate your multiworld seed and place a .zip file into your MultiworldGG 'output' folder.
 
-7.) You can then upload the zip to host the game as you wish. MultiworldGG's upload hosting page can be found [here](/uploads).
+6.) You can then upload the zip to host the game as you wish. MultiworldGG's upload hosting page can be found [here](/uploads).
 
 ## Frequently Asked Questions (FAQ)
 
@@ -163,6 +163,8 @@ Alternatively, you can always replace Cogfly with a different mod manager that a
 
 #### Old Import Codes
 
+[**v0.5.5**](https://github.com/Batatvideogames/silksong-archipelago-randomizer/releases/tag/v0.5.5) Import Code: `01a1bd74-2ab1-af6c-d1e3-7d4c97d62492`
+
 [**v0.5.4**](https://github.com/Batatvideogames/silksong-archipelago-randomizer/releases/tag/v0.5.4) Import Code: `01a199f2-e780-ee3e-dcf9-9cdff4c98dce`
 
 [**v0.5.3**](https://github.com/Batatvideogames/silksong-archipelago-randomizer/releases/tag/v0.5.3) Import Code: `01a18ae7-61f6-2d35-4c42-ed7578c6fc75`
@@ -183,12 +185,12 @@ Worst case scenario, delete your Silksong folder, reinstall it using Verify Inte
 ### Cogfly - Getting a Server Returned HTTP Response Code 502 Error
 This has been happening for a little bit where it seems that Cogfly is having a connection issue with Thunderstore. 
 Try manually installing the mod list using the photo below, [swap to R2Modman](https://github.com/Batatvideogames/silksong-archipelago-randomizer#using-r2modman-3218--thunderstore-manager-11231) using the same code, or try a [manual install](https://github.com/Batatvideogames/silksong-archipelago-randomizer#manually).
-<img width="1377" height="506" alt="image" src="https://github.com/user-attachments/assets/dcc2824c-d762-4300-8aac-1493a651054d" />
+![Silksong randomizer mod list](https://pandora.auroramoonlight.xyz/gFX2I9VqSNGd.png)
 
 ### Additional common issues or troubleshooting steps to take
 
 - If Silksong does not connect, confirm that BepInEx is installed correctly and that the plugin is in the `BepInEx/plugins` folder.
-- If the Silksong world does not appear in Archipelago, confirm that the `.apworld` is in `custom_worlds` and restart the Archipelago launcher.
+- If you use Archipelago and the Silksong world does not appear, confirm that the `.apworld` is in `custom_worlds` and restart the Archipelago Launcher.
 - If items or checks appear out of sync, reconnect the client or use the client's resynchronization command if available.
 - If reporting a bug, include the randomizer version, Archipelago version, relevant YAML settings, and the BepInEx log.
 
@@ -199,12 +201,6 @@ Please report bugs and logic issues through the repository's [issues](https://gi
 A second place to give this feedback can be this [Google Form](https://forms.gle/bAsQ2o453eccpL2i7).
 
 A [Trello board](https://trello.com/b/as8YLuLA/skonging) is also available to post known bugs, what's been fixed, and what's upcoming.
-
-## Support and Additional Information
-
-The best place to get any further support would be [Archipelago's Discord](https://discord.gg/archipelago) where you can access the [Hollow Knight: Silksong (Batsong Implementation)](https://discord.com/channels/731205301247803413/1540758118361727056) channel. 
-
-This is a reminder that this is a passion project and people will try to help to the best of their ability but as always, please be respectful.
 
 ## Credits
 

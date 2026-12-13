@@ -11,7 +11,7 @@ from collections import Counter
 from typing import Iterable, Mapping
 
 from .eva import EVA_CREST_SLOTS, EVA_REWARDS
-from .location_display_names import location_first_name
+from .locations import canonicalize_location_name
 
 from .lore_tablets import (
     LORE_TABLET_ACT_THREE_LOCATION_NAMES,
@@ -25,12 +25,9 @@ CURSED_ENDING_GOAL_KEY = "cursed_ending"
 # These sources are reserved for Act 3 content scopes.
 ACT_THREE_ONLY_GOAL_LOCATION_NAMES: frozenset[str] = frozenset(
     (
-        "Bellhart Roof - Memory Locket",
         "Pollen Heart",
         "Everbloom",
         "Farsight",
-        "Crow bell",
-        "Magnetite Outcrop",
         "Ruined Chapel - Rosary Cache",
         "Sprintmaster's Memento",
         "Guardian's Memento",
@@ -51,8 +48,6 @@ ACT_THREE_ONLY_GOAL_LOCATION_NAMES: frozenset[str] = frozenset(
         "Boss: Plasmified Zango",
         "Boss: Lost Garmond",
         "Boss: Pinstress",
-        "Boss: Shrine Guardian Seth",
-        "Boss: Watcher at the Edge",
     )
 )
 
@@ -73,11 +68,11 @@ ACT_TWO_HAND_TESTED_UNAVAILABLE_LOCATION_NAMES: frozenset[str] = frozenset(
         "Silk Soar",
         "Pale Nails",
         "Pin Badge",
-        "Brightvein - Mask Shard",
         "Relic: Rune Harp (High Halls)",
         "Far Fields - Deep Entrance -Queen's Pearls of Hero",
         "Elegy of the Deep",
         "Craw Summons",
+        "Crow bell",
         "Boss: Crawfather",
         'Greymoor - craw court rosary vault stash',
         'Greymoor - the other craw court rosary vault stash',
@@ -136,7 +131,12 @@ ACT_TWO_SHAMAN_SLOT_LOCATION_NAMES: frozenset[str] = frozenset(
 
 
 
-ACT_TWO_SILK_SOAR_LOCATION_NAMES: frozenset[str] = frozenset(location_first_name(name) for name in (
+ACT_TWO_SILK_SOAR_LOCATION_NAMES: frozenset[str] = frozenset(canonicalize_location_name(name) for name in (
+    "Bellhart Roof - Memory Locket",
+    "Magnetite Outcrop",
+    "Brightvein - Mask Shard",
+    "Boss: Shrine Guardian Seth",
+    "Boss: Watcher at the Edge",
     "Grey Memento",
     *(f"Far Fields - Rosary Cache #{number}" for number in (18, 20, 21)),
     *(f"Far Fields - Shell Shard Cache #{number}" for number in range(2, 8)),
@@ -161,16 +161,20 @@ def get_act_two_excluded_location_names(
     cursed_ending: bool = False,
     silk_soar_begone: bool = False,
     retained_items: tuple[str, ...] = (),
+    starting_silk_soar: bool = False,
+    craw_summons_available: bool = False,
 ) -> frozenset[str]:
     """Exclude later-act sources in every Skill randomization mode."""
 
     excluded = ACT_TWO_EXCLUDED_LOCATION_NAMES
+    if craw_summons_available:
+        excluded -= {'Crow bell'}
     if starting_crest_item != "Crest: Shaman" and "Crest: Shaman" not in retained_items:
         excluded |= ACT_TWO_SHAMAN_SLOT_LOCATION_NAMES
 
     if skill_mode not in {"vanilla", "anywhere"}:
         raise ValueError(f"Unknown Skill randomization mode: {skill_mode!r}")
-    if skill_mode != "anywhere" or silk_soar_begone:
+    if silk_soar_begone or skill_mode != "anywhere" and not starting_silk_soar:
         excluded |= ACT_TWO_SILK_SOAR_LOCATION_NAMES
     if cursed_ending:
         excluded |= {"Crest: Witch"}
@@ -198,7 +202,6 @@ ACT_TWO_POOL_REMOVALS_BY_SOURCE_CATEGORY: Mapping[
     "Everbloom": {"Everbloom": 1},
     "Farsight": {"Farsight": 1},
     "Bellhome": {"Crawbell": 1},
-    "Materium": {"Magnetite": 1},
     "Memento": {"Sprintmaster's Memento": 1, "Guardian's Memento": 1, "Hero's Memento": 1, 'Surface Memento': 1, 'Craw Memento': 1},
     "Map": {
         "Map: The Abyss": 1,
@@ -212,17 +215,16 @@ ACT_TWO_POOL_REMOVALS_BY_SOURCE_CATEGORY: Mapping[
     "Tool": {"Progressive Claw Mirror": 1, "Progressive Curveclaw": 1, "Pin Badge": 1},
     "Spell": {"Pale Nails": 1},
     "Melody": {"Elegy of the Deep": 1, "Beastling Call": 1},
-    "MemoryLocket": {"Memory Locket": 1},
     "MajorKey": {"Craw Summons": 1},
     "Resource:pale_rosary_necklace": {"Pale Rosary Necklace": 1},
-    "MaskShard": {"Mask Shard": 3},
+    "MaskShard": {"Mask Shard": 2},
     "NeedleUpgrade": {"Progressive Needle Upgrade": 1},
     "PaleOil": {"Pale Oil": 1},
     "Resource:rosary_cache": {"Rosaries (10)": 4, "Rosaries (8)": 1},
     "Resource:shell_shard_cache": {"Shell Shards (10)": 9},
     "Boss": {
-        "Rosaries (60)": 9,
-        "Shell Shards (80)": 6,
+        "Rosaries (60)": 8,
+        "Shell Shards (80)": 5,
     },
     "Quest": {
         "Rosaries (60)": 3,
@@ -243,6 +245,8 @@ def trim_act_two_pool_entries(
     cursed_ending: bool = False,
     silk_soar_begone: bool = False,
     retained_items: tuple[str, ...] = (),
+    starting_silk_soar: bool = False,
+    craw_summons_available: bool = False,
 ):
     remaining = list(entries)
     removals = {
@@ -250,17 +254,23 @@ def trim_act_two_pool_entries(
         for category, item_counts in
         ACT_TWO_POOL_REMOVALS_BY_SOURCE_CATEGORY.items()
     }
+    if craw_summons_available:
+        removals.pop('Bellhome')
     from .items import get_vanilla_reward_name
     from .locations import LOCATION_NAMES_BY_CATEGORY
     excluded = get_act_two_excluded_location_names(
-        starting_crest_item, skill_mode, cursed_ending, silk_soar_begone, retained_items)
+        starting_crest_item, skill_mode, cursed_ending, silk_soar_begone, retained_items, starting_silk_soar,
+        craw_summons_available)
     removals['QuestCollectible'] = Counter(
         get_vanilla_reward_name(name, 'QuestCollectible')
         for name in LOCATION_NAMES_BY_CATEGORY['QuestCollectible'] if name in excluded)
-    if skill_mode != "anywhere" or silk_soar_begone:
+    if silk_soar_begone or skill_mode != "anywhere" and not starting_silk_soar:
         for category, item_counts in {
             "Memento": {"Grey Memento": 1},
-            "MemoryLocket": {"Memory Locket": 1},
+            "MemoryLocket": {"Memory Locket": 2},
+            "Materium": {"Magnetite": 1},
+            "MaskShard": {"Mask Shard": 1},
+            "Boss": {"Rosaries (60)": 1, "Shell Shards (80)": 1},
             "Resource:rosary_cache": {"Rosaries (10)": 3},
             "Resource:shell_shard_cache": {"Shell Shards (10)": 10},
         }.items():
@@ -283,7 +293,8 @@ def trim_act_two_pool_entries(
 
     if cursed_ending:
         excluded = get_act_two_excluded_location_names(
-            starting_crest_item, skill_mode, cursed_ending, silk_soar_begone, retained_items)
+            starting_crest_item, skill_mode, cursed_ending, silk_soar_begone, retained_items, starting_silk_soar,
+            craw_summons_available)
         removals.setdefault("Eva", Counter()).update(
             reward for name, (reward, _, _) in EVA_REWARDS.items() if name in excluded)
 

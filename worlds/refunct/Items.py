@@ -1,7 +1,7 @@
 import typing
 
 from BaseClasses import Item, ItemClassification
-
+from .Locations import number_platforms_per_cluster, cube_clusters, pipe_clusters, lift_clusters, jumppad_clusters
 
 class ItemData(typing.NamedTuple):
     code: typing.Optional[int]
@@ -63,6 +63,8 @@ item_table["Defunct Minigame"] = ItemData(9999880, ItemClassification.progressio
 item_table["Defunct Rando Minigame"] = ItemData(9999870, ItemClassification.progression)
 
 item_table["Relocate Minigame"] = ItemData(9999860, ItemClassification.progression)
+
+item_table["Object Rando Objects"] = ItemData(9999850, ItemClassification.progression)
 
 
 # for i in range(0, 101):

@@ -832,7 +832,7 @@ cx_Freeze.setup(
     ext_modules=cythonize("_speedups.pyx"),
     options={
         "build_exe": {
-            "packages": ["worlds", "kivy", "cymem", "websockets", "kivymd", "werkzeug", "gclib"], # include gclib to also include newer bundled scripts
+            "packages": ["worlds", "kivy", "cymem", "websockets", "kivymd", "werkzeug", "gclib", "orjson"], # include gclib to also include newer bundled scripts, and orjson for compatibility for now
             "includes": ["rule_builder.cached_world"],
             "excludes": ["Cython", "PySide2"],
             "zip_includes": [],

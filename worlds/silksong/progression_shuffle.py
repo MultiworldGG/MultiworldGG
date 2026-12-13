@@ -653,6 +653,8 @@ def prepare_world(world, graph):
     world._progression_location_rules = silk_locations(world, world._progression_location_rules)
     from .boss_journal import location_overrides as journal_locations
     world._progression_location_rules = journal_locations(world, world._progression_location_rules)
+    from .journal_randomization import prepare_world as journal_graph
+    graph = journal_graph(world, graph)
     from .rosary_economy import prepare as rosary_graph
     graph = rosary_graph(world, silk_graph(world, {**graph, **world._progression_events}))
     world._progression_location_rules = bind_locations(world, world._progression_location_rules)

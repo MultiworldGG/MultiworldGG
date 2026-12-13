@@ -72,12 +72,6 @@
   "location_border_thickness": 3
  },
  {
-  "name": "Mosshome Side Room",
-  "img": "01-geometry/b6b04eb2-b81b-458d-9c1e-0736d8d55ca4.webp",
-  "location_size": 19,
-  "location_border_thickness": 3
- },
- {
   "name": "Mosshome Druid",
   "img": "01-geometry/11e7436e-89dd-4fbf-9e8b-cf0544108920.webp",
   "location_size": 19,
@@ -98,6 +92,12 @@
  {
   "name": "Mosshome Lower",
   "img": "01-geometry/44cf6090-3a7d-463a-b816-fde425075806.webp",
+  "location_size": 19,
+  "location_border_thickness": 3
+ },
+ {
+  "name": "Mosshome Side Room",
+  "img": "01-geometry/b6b04eb2-b81b-458d-9c1e-0736d8d55ca4.webp",
   "location_size": 19,
   "location_border_thickness": 3
  },
@@ -344,7 +344,7 @@
  {
   "name": "Wormways Lower West",
   "img": "01-geometry/d2a00bba-bcf6-4785-b810-3c976c497f2b.webp",
-  "location_size": 20,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
@@ -446,7 +446,7 @@
  {
   "name": "Deep Docks Lower West Shaft",
   "img": "01-geometry/a639f597-ac29-4e12-8f6d-ff98649907f0.webp",
-  "location_size": 20,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
@@ -458,7 +458,7 @@
  {
   "name": "Deep Docks Church",
   "img": "01-geometry/ac697211-8e03-48da-a888-c6098d83b509.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
@@ -482,8 +482,8 @@
  {
   "name": "Deep Docks Chains Upper East",
   "img": "01-geometry/ed7ce3aa-050f-4579-8076-057084832039.webp",
-  "location_size": 12,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Deep Docks Chains Lower East",
@@ -494,20 +494,20 @@
  {
   "name": "Deep Docks Forebrothers",
   "img": "01-geometry/6b89a223-fd52-402f-900c-f718b01c4f98.webp",
-  "location_size": 16,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Deep Docks Lower East Shaft",
   "img": "01-geometry/1023581a-c725-45a6-bc72-36c406563ec0.webp",
-  "location_size": 20,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Deep Docks Sauna",
   "img": "01-geometry/70214191-adfd-4f11-bcd2-ec8667a629c4.webp",
-  "location_size": 7,
-  "location_border_thickness": 1
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Deep Docks Memory Hole",
@@ -518,7 +518,7 @@
  {
   "name": "Deep Docks Silkeater Room",
   "img": "01-geometry/11b72e39-f203-4874-842f-f86b5e12b7c7.webp",
-  "location_size": 22,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
@@ -530,14 +530,14 @@
  {
   "name": "Deep Docks Diving Bell Room",
   "img": "01-geometry/ec358239-2966-4355-9b03-68f9f7b985e5.webp",
-  "location_size": 15,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Deep Docks Diving Bell Interior",
   "img": "01-geometry/f8f2ede0-c435-4bf7-809b-7915a14b32a3.webp",
-  "location_size": 10,
-  "location_border_thickness": 1
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Far Fields Entrance East",
@@ -608,25 +608,25 @@
  {
   "name": "Far Fields Pinstress Attic",
   "img": "01-geometry/d3c55fee-2ad1-4456-848a-321b85079c7c.webp",
-  "location_size": 14,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Far Fields Pinstress Room",
   "img": "01-geometry/ccc8af18-a103-48e2-91cb-70d8966927f0.webp",
-  "location_size": 20,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Far Fields Pinstress Hut Interior",
   "img": "01-geometry/604afcb4-4b4f-4322-ac02-3c4492927f2b.webp",
-  "location_size": 17,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Far Fields Pinstress Mask Shard",
   "img": "01-geometry/e61a65c9-3352-4f93-804c-93d1e5f879bc.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
@@ -656,7 +656,7 @@
  {
   "name": "Far Fields Deep Docks Backdoor",
   "img": "01-geometry/cc5aa691-e3e1-4d2e-8138-b99e3ac6f09a.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
@@ -680,13 +680,13 @@
  {
   "name": "Weavenest Cindril",
   "img": "01-geometry/153c050d-86d9-42bf-ae15-f0b203eeed83.webp",
-  "location_size": 9,
-  "location_border_thickness": 1
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Far Fields Deep Entrance",
   "img": "01-geometry/51af5440-91c2-465f-b33b-d593eb5e4784.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
@@ -698,19 +698,19 @@
  {
   "name": "Far Fields Pilgrim's Rest Deep Passage",
   "img": "01-geometry/8148e13e-ebc1-4032-803b-e7f4c3413d4c.webp",
-  "location_size": 11,
-  "location_border_thickness": 1
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Far Fields Deep Lower West",
   "img": "01-geometry/f3f59737-6f72-4c16-b9fc-c1571fc0cdac.webp",
-  "location_size": 20,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Far Fields Deep Fort Passage",
   "img": "01-geometry/b65957e1-33db-47a2-be1d-fad978b7a1bd.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
@@ -722,8 +722,8 @@
  {
   "name": "Far Fields Deep Fort",
   "img": "01-geometry/71b504cd-1758-4cae-98c4-a50517d85c5c.webp",
-  "location_size": 17,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Current Karmelita",
@@ -830,68 +830,68 @@
  {
   "name": "Cling Grip Room",
   "img": "01-geometry/92018175-ae34-4e54-b0f7-7e3cfd29a63c.webp",
-  "location_size": 17,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Cling Grip Side Room",
   "img": "01-geometry/17fd42dd-3371-45f1-89d7-e7aaa49bfd4e.webp",
-  "location_size": 11,
-  "location_border_thickness": 1
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Greyroot",
   "img": "01-geometry/59ded786-5b51-4e66-a579-d37a8afb1dd0.webp",
-  "location_size": 23,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Long Pin",
   "img": "01-geometry/8488df6a-9452-42ab-ad5b-f12fa261ef1e.webp",
-  "location_size": 14,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Shellgrave",
   "img": "01-geometry/f2d3ecc8-f94e-40f3-9ded-81824ca713e1.webp",
-  "location_size": 27,
-  "location_border_thickness": 4
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Shellwood Bellshrine",
   "img": "01-geometry/7b793905-d776-403b-9239-1ea02117ab58.webp",
-  "location_size": 17,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Shellwood Bellway\n",
   "img": "01-geometry/e61fd69c-914a-46ab-a378-a56a2d24619d.webp",
-  "location_size": 27,
-  "location_border_thickness": 4
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Shellwood Big Room Left",
   "img": "01-geometry/56cb9c20-4986-4bf8-81ff-d2acd1a93f40.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Shellwood Connection To Blasted steps",
   "img": "01-geometry/34414be5-9966-487d-83aa-7d741778f4ab.webp",
-  "location_size": 25,
-  "location_border_thickness": 4
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Shellwood Diddy Basement Main",
   "img": "01-geometry/e5534b07-5999-4053-bdc5-9c12d744cdba.webp",
-  "location_size": 17,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Greyroots Basement Tall room",
   "img": "01-geometry/a8e428a1-9450-49ef-97d0-070e818db41c.webp",
-  "location_size": 17,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "shellwood Far Left Tall Room",
@@ -902,14 +902,14 @@
  {
   "name": "Shellwood Flower Pogo Upper Hall",
   "img": "01-geometry/f4bb7e8b-d1b1-4b5c-a2de-f19db4d96b28.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Shellwood Greyroot Entrance",
   "img": "01-geometry/a3a0718f-0620-4694-95cc-b11cae5a9983.webp",
-  "location_size": 14,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Shellwood Hidden Bellhart Connection",
@@ -920,7 +920,7 @@
  {
   "name": "Shellwood Left Side Long Pond Room",
   "img": "01-geometry/5ee7abfd-ba6e-41fb-a279-6103cc5159b4.webp",
-  "location_size": 22,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
@@ -932,13 +932,13 @@
  {
   "name": "Shellwood Lower Toll bench",
   "img": "01-geometry/333f6a96-06c4-4e5e-b5c2-a40daaddf0d7.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Shellwood Mask Shard Room",
   "img": "01-geometry/b480f45f-0e63-470e-bc22-4196bfd01c80.webp",
-  "location_size": 21,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
@@ -950,8 +950,8 @@
  {
   "name": "shellwood Shakra",
   "img": "01-geometry/2e266fd3-0988-4c6f-a2be-2928e91ce2a5.webp",
-  "location_size": 17,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Shellwood Sister Splinter Bench",
@@ -962,8 +962,8 @@
  {
   "name": "Shellwood Top Room",
   "img": "01-geometry/92e4b411-0464-4b85-bac3-4d9d8ae40eaa.webp",
-  "location_size": 11,
-  "location_border_thickness": 1
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Shellwood Upper Bellhart Entrance",
@@ -974,8 +974,8 @@
  {
   "name": "Sister Splinter",
   "img": "01-geometry/8455afba-3401-4254-9374-cf37d2216105.webp",
-  "location_size": 14,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Witch Chapel",
@@ -992,8 +992,8 @@
  {
   "name": "Bellhart Hallway to Shellwood",
   "img": "01-geometry/feeee28e-ebda-4001-a38f-409db8808abc.webp",
-  "location_size": 11,
-  "location_border_thickness": 1
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Bellhart Lower",
@@ -1016,26 +1016,26 @@
  {
   "name": "Bellhart Right Entrance",
   "img": "01-geometry/0db8aa29-48fa-4f92-b96b-ded98d1a270d.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Belltown",
   "img": "01-geometry/62edac7e-ec3f-4f05-a99c-f82d49b270e4.webp",
-  "location_size": 17,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Upper Bellhart",
   "img": "01-geometry/bb148972-9611-4247-804e-614a1d73f8bd.webp",
-  "location_size": 20,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Widow Boss Fight",
   "img": "01-geometry/032134c2-92d0-4c7f-a531-e71b4b48676c.webp",
-  "location_size": 15,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Bellhome",
@@ -1460,31 +1460,31 @@
  {
   "name": "Grand Bridge",
   "img": "01-geometry/c2aa3020-8440-4b10-b989-3d9150e5c6cd.webp",
-  "location_size": 15,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Grand Gate Maintenance Room",
   "img": "01-geometry/e8683201-42d5-41c1-960e-a638e9412fe0.webp",
-  "location_size": 19,
-  "location_border_thickness": 3
+  "location_size": 96,
+  "location_border_thickness": 16
  },
  {
   "name": "Grand Gate Courtroom",
   "img": "01-geometry/205b19ef-859b-41a8-b288-2bbc789e5423.webp",
-  "location_size": 19,
-  "location_border_thickness": 3
+  "location_size": 48,
+  "location_border_thickness": 8
  },
  {
   "name": "Grand Elevator",
   "img": "01-geometry/7375a001-b243-45a8-a047-8167aa5ba637.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Entrance to Nyleth",
   "img": "01-geometry/78e0cbf3-c06d-461a-9394-2d1ec0a689ff.webp",
-  "location_size": 20,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
@@ -1584,10 +1584,64 @@
   "location_border_thickness": 3
  },
  {
+  "name": "Mist Entrance",
+  "img": "01-geometry/38ab74db-aac5-493e-ba0e-d53c4dc24d25.webp",
+  "location_size": 96,
+  "location_border_thickness": 16
+ },
+ {
+  "name": "M1",
+  "img": "01-geometry/2a803188-fb25-4c11-a5ba-218113940229.webp",
+  "location_size": 24,
+  "location_border_thickness": 4
+ },
+ {
+  "name": "M2",
+  "img": "01-geometry/f1958eb9-3c83-4162-a95b-a7c5fd051d14.webp",
+  "location_size": 48,
+  "location_border_thickness": 8
+ },
+ {
+  "name": "M3",
+  "img": "01-geometry/15ca3220-ceb2-4554-b928-4a99cc757cc1.webp",
+  "location_size": 48,
+  "location_border_thickness": 8
+ },
+ {
+  "name": "M4",
+  "img": "01-geometry/1034dd75-ee57-42d5-9ae2-0f36f3493da5.webp",
+  "location_size": 48,
+  "location_border_thickness": 8
+ },
+ {
+  "name": "M5",
+  "img": "01-geometry/81681927-d834-4b16-9f7b-20e52ae18403.webp",
+  "location_size": 48,
+  "location_border_thickness": 8
+ },
+ {
+  "name": "M6",
+  "img": "01-geometry/495f61b1-af47-4e3b-b12a-7e51cb203999.webp",
+  "location_size": 48,
+  "location_border_thickness": 8
+ },
+ {
+  "name": "M7",
+  "img": "01-geometry/91a59160-2df0-4b1e-a562-c0731a235407.webp",
+  "location_size": 96,
+  "location_border_thickness": 16
+ },
+ {
+  "name": "M8",
+  "img": "01-geometry/19bb3132-b0ef-4d7f-be66-eeb88be0742c.webp",
+  "location_size": 48,
+  "location_border_thickness": 8
+ },
+ {
   "name": "Vaults & Bellway Cauldron Entrance",
   "img": "01-geometry/0851a174-cea4-44bb-8608-4a491042e6d6.webp",
-  "location_size": 14,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Chapel of the Architect",
@@ -1598,25 +1652,25 @@
  {
   "name": "Underworks Below Vaultkeeper",
   "img": "01-geometry/85be8340-46a4-4758-b6bd-8a75249311dc.webp",
-  "location_size": 16,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Underworks Clawline Entrance",
   "img": "01-geometry/5c5108c9-3384-4b90-8f5b-d013eccd8559.webp",
-  "location_size": 20,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Underworks Clawline Room",
   "img": "01-geometry/1425bf66-8966-4840-88fa-c5a64f6dba95.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Underworks Craftmetal Corridor",
   "img": "01-geometry/24de5596-0d92-4c8a-85e1-5ce31b375e4d.webp",
-  "location_size": 23,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
@@ -1634,37 +1688,37 @@
  {
   "name": "Underworks Exhaust Organ Transit",
   "img": "01-geometry/7655e543-ac2b-4b37-b391-b1e0b5d2efbb.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Underworks Flea Room",
   "img": "01-geometry/8b2fa996-d0e3-459a-a4f5-38a8da715eb2.webp",
-  "location_size": 17,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Underworks Lava Flow Corridor",
   "img": "01-geometry/ab585ec1-7052-469a-95ad-4f35be09e680.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Underworks Lever Spike Corridor",
   "img": "01-geometry/184bb958-69b3-4bff-bf73-dcc7af6ece7b.webp",
-  "location_size": 20,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Underworks Rosary Room",
   "img": "01-geometry/2ac6d1c9-0886-4c21-8eab-f071926902ce.webp",
-  "location_size": 29,
-  "location_border_thickness": 4
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Underworks Silk Spool",
   "img": "01-geometry/631516fa-63b8-4137-9adb-ead265f5f24a.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
@@ -1676,32 +1730,32 @@
  {
   "name": "Underworks Ventrica",
   "img": "01-geometry/14d786f1-cd3e-43e0-87b6-5a086bc80e46.webp",
-  "location_size": 25,
-  "location_border_thickness": 4
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Broken Elevator",
   "img": "01-geometry/2fa1668d-4beb-4b52-8ad4-b41f1c7b8fa1.webp",
-  "location_size": 17,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Confession Toll",
   "img": "01-geometry/b0206180-8fb3-4e19-8f81-a68b322b8307.webp",
-  "location_size": 15,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Underworks Below Confession",
   "img": "01-geometry/e24fbed4-19c7-4d78-b0ce-6ecb43f249be.webp",
-  "location_size": 20,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Underworks Map Room",
   "img": "01-geometry/2614ab6d-01de-44bc-bfb2-c622197e4c32.webp",
-  "location_size": 13,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Underworks Outside Choral Chambers",
@@ -1718,7 +1772,7 @@
  {
   "name": "Underworks Western Gauntlet",
   "img": "01-geometry/4bbfde76-c0b4-4507-9997-f6c06900e8e6.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
@@ -1730,14 +1784,14 @@
  {
   "name": "Underworks Crushing Path",
   "img": "01-geometry/f51049d4-3b6e-48ce-8eba-d029a2e75741.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Underworks Delver's Drill",
   "img": "01-geometry/5cec439a-ac65-4d73-8769-0d37e3e80442.webp",
-  "location_size": 26,
-  "location_border_thickness": 4
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Underworks Gym",
@@ -1748,8 +1802,8 @@
  {
   "name": "Underworks Saw Intro",
   "img": "01-geometry/fb94774a-79f4-4e3c-ac2f-1254be20430a.webp",
-  "location_size": 11,
-  "location_border_thickness": 1
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Underworks Saw Shaft",
@@ -1760,14 +1814,14 @@
  {
   "name": "Underworks Shard Room",
   "img": "01-geometry/b43b39ac-35c0-4311-9812-cd6ef24b24c9.webp",
-  "location_size": 10,
-  "location_border_thickness": 1
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Underworks Wisp Thicket Passage",
   "img": "01-geometry/866ffb82-cff1-430a-bb33-3de4e3e76f9f.webp",
-  "location_size": 17,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "High Halls Entrance",
@@ -1976,8 +2030,8 @@
  {
   "name": "Cog Dancers",
   "img": "01-geometry/03fecc52-6713-4999-b9eb-5b0c2610a67e.webp",
-  "location_size": 16,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Cogwork Core Architect's Melody",
@@ -1988,14 +2042,14 @@
  {
   "name": "Cogwork Core Architect's Melody (Act 3)",
   "img": "01-geometry/d25ad294-9eee-4b47-9cc0-17a7f56248fa.webp",
-  "location_size": 14,
-  "location_border_thickness": 2
+  "location_size": 48,
+  "location_border_thickness": 8
  },
  {
   "name": "Cogwork Core Bench & Map",
   "img": "01-geometry/214220b9-8ee1-4650-8d08-8245a6d8993b.webp",
-  "location_size": 192,
-  "location_border_thickness": 32
+  "location_size": 96,
+  "location_border_thickness": 16
  },
  {
   "name": "Cogwork Core Breakable Walls",
@@ -2006,14 +2060,14 @@
  {
   "name": "Cogwork Core East Choral Entrance",
   "img": "01-geometry/65d49423-8b8a-43a5-87cb-e530f9213213.webp",
-  "location_size": 11,
-  "location_border_thickness": 1
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Cogwork Core East Silk Spool & Gauntlet",
   "img": "01-geometry/cbf31989-81d0-4643-9d0b-07a5ea65dad1.webp",
-  "location_size": 14,
-  "location_border_thickness": 2
+  "location_size": 48,
+  "location_border_thickness": 8
  },
  {
   "name": "Cogwork Core Main Connection",
@@ -2030,8 +2084,8 @@
  {
   "name": "Cogwork Core Second Sentinel",
   "img": "01-geometry/8e1543e1-dc3a-4695-ad33-3efcf4f36518.webp",
-  "location_size": 9,
-  "location_border_thickness": 1
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Cogwork Core South Main",
@@ -2042,25 +2096,25 @@
  {
   "name": "Cogwork Core West Gauntlet",
   "img": "01-geometry/0023bd8c-8516-4e5f-aed6-3931d34dde19.webp",
-  "location_size": 20,
-  "location_border_thickness": 3
+  "location_size": 48,
+  "location_border_thickness": 8
  },
  {
   "name": "Vaultkeeper Cauldron Entrance",
   "img": "01-geometry/8444106d-8adf-49c6-b356-ad2400709a30.webp",
-  "location_size": 22,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Whispering Vaults Below Bench",
   "img": "01-geometry/323505ec-a7dc-436f-89a1-3368d82c6cd9.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Whispering Vaults Bench",
   "img": "01-geometry/2f828f35-e9e5-4a32-8985-bbad35ecf224.webp",
-  "location_size": 20,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
@@ -2072,7 +2126,7 @@
  {
   "name": "Whispering Vaults Flea Shaft",
   "img": "01-geometry/0f5966b9-bdc1-4f7b-8036-90c914ec387f.webp",
-  "location_size": 20,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
@@ -2090,8 +2144,8 @@
  {
   "name": "Whispering Vaults Totally Not White Palace",
   "img": "01-geometry/0e287a4b-75c3-450d-b1a3-9394616b9046.webp",
-  "location_size": 15,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Whispering Vaults Silkeater",
@@ -2114,25 +2168,25 @@
  {
   "name": "Songclave Steam Tunnel",
   "img": "01-geometry/fa7a7480-9a65-4f63-b5dd-60c8b7a2aedc.webp",
-  "location_size": 17,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Trobbio",
   "img": "01-geometry/a93a27dc-dd85-4b9f-b322-7955d1922b67.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Trobbio Entrance",
   "img": "01-geometry/097777d8-1214-410f-b778-53eb5e900b37.webp",
-  "location_size": 13,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Whispering Vaults Music Box",
   "img": "01-geometry/6ce5acee-62b0-444d-872f-87a52da7abc9.webp",
-  "location_size": 21,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
@@ -2144,8 +2198,8 @@
  {
   "name": "Whiteward Sherma Gauntlet",
   "img": "01-geometry/ffe09fec-0947-4f05-8fe5-e8820ef65a63.webp",
-  "location_size": 192,
-  "location_border_thickness": 32
+  "location_size": 96,
+  "location_border_thickness": 16
  },
  {
   "name": "Whiteward Descent Connection",
@@ -2168,7 +2222,7 @@
  {
   "name": "Whiteward Long Horizontal",
   "img": "01-geometry/c405f716-eb4f-489c-be2c-b70de1c5b397.webp",
-  "location_size": 20,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
@@ -2298,7 +2352,7 @@
   "location_border_thickness": 3
  },
  {
-  "name": "Bilewater Bullshit Bench",
+  "name": "Bilewater Fake Bench",
   "img": "01-geometry/67c4c84d-798c-443b-8da7-42ae3f37de2b.webp",
   "location_size": 19,
   "location_border_thickness": 3
@@ -2474,14 +2528,14 @@
  {
   "name": "BEEG flea",
   "img": "01-geometry/a4da652f-9607-445b-a0db-e7c30ad40e0c.webp",
-  "location_size": 15,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Memorium Bench",
   "img": "01-geometry/c837412d-1e99-49f8-8833-c3677803abcd.webp",
-  "location_size": 14,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Memorium Karak",
@@ -2492,146 +2546,56 @@
  {
   "name": "Memorium Mossy",
   "img": "01-geometry/a936eaee-431a-4cca-9908-09fbc92892be.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Memorium Puzzle",
   "img": "01-geometry/e6a36e12-4434-450d-a154-b295dc80ad1d.webp",
-  "location_size": 14,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Memorium Rhino Room",
   "img": "01-geometry/b2d40eec-c234-4791-b34d-fc058c68e621.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Memorium Start Shaft",
   "img": "01-geometry/9587b67c-f0b0-4848-b7a4-5142e9e0f9c8.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Memorium Ventrica",
   "img": "01-geometry/9c1b7f40-e4fe-4232-a2af-06b056f09ea6.webp",
-  "location_size": 20,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Memorium Voltnest",
   "img": "01-geometry/b44f3921-2e11-4f1f-8cde-9daf6cd728aa.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Memorium Water Room",
   "img": "01-geometry/d7eb652c-1764-41c0-9dda-98574eeb8896.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
-  "name": "Seed Shooty Memorium",
+  "name": "Memorium Seed Shooty",
   "img": "01-geometry/2ec3db9b-1276-40f5-a23f-43aaefb2f507.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Shopkeeper Hides",
   "img": "01-geometry/2aac6be4-84d6-4b96-a011-232f7f73ed18.webp",
-  "location_size": 17,
-  "location_border_thickness": 2
- },
- {
-  "name": "Coral Tower",
-  "img": "01-geometry/1c5e9155-a421-4831-ad3b-e1279f9fe927.webp",
-  "location_size": 20,
-  "location_border_thickness": 3
- },
- {
-  "name": "Coral Tower Entrance",
-  "img": "01-geometry/fcfea10f-3d5f-4da9-b12d-3c6fa26f8e01.webp",
-  "location_size": 25,
+  "location_size": 24,
   "location_border_thickness": 4
- },
- {
-  "name": "Crustnut",
-  "img": "01-geometry/7b6f3598-0b64-4022-9dcf-5c43c944c0a2.webp",
-  "location_size": 19,
-  "location_border_thickness": 3
- },
- {
-  "name": "Sands of Karak Bellshrine",
-  "img": "01-geometry/a5cfb1f7-5c90-48a1-9d7c-72caf7a501b1.webp",
-  "location_size": 9,
-  "location_border_thickness": 1
- },
- {
-  "name": "Sands of Karak Elevator to Blasted Steps",
-  "img": "01-geometry/fbc39a3f-5254-48ce-8389-04b8101ac7cb.webp",
-  "location_size": 18,
-  "location_border_thickness": 3
- },
- {
-  "name": "Sands of Karak Entrance",
-  "img": "01-geometry/3c74440a-2605-4038-b7cd-9377bbe1c570.webp",
-  "location_size": 20,
-  "location_border_thickness": 3
- },
- {
-  "name": "Sands of Karak Lower Left Long Room",
-  "img": "01-geometry/fd6b9a48-863e-4a6a-b92c-cfaa7d195b21.webp",
-  "location_size": 17,
-  "location_border_thickness": 2
- },
- {
-  "name": "Sands of Karak Lower Right Long Room",
-  "img": "01-geometry/68bf558a-5d45-411a-9c69-bc12f1789505.webp",
-  "location_size": 20,
-  "location_border_thickness": 3
- },
- {
-  "name": "Sands of Karak Right Side Tall room",
-  "img": "01-geometry/fd94c69b-0b93-4e9e-bf6e-c12e48c55d6e.webp",
-  "location_size": 16,
-  "location_border_thickness": 2
- },
- {
-  "name": "Sands of Karak Tall Centre Room",
-  "img": "01-geometry/fb066c88-5baa-4cd5-8234-70637518a90d.webp",
-  "location_size": 18,
-  "location_border_thickness": 3
- },
- {
-  "name": "Sands of Karak Upper Left Long Room",
-  "img": "01-geometry/824f73f3-e920-4757-834d-058b58ab8c78.webp",
-  "location_size": 18,
-  "location_border_thickness": 3
- },
- {
-  "name": "Sands of Karak Upper Right Long Room",
-  "img": "01-geometry/c7c5dd8c-d5f8-4bb3-9962-1073409b7b26.webp",
-  "location_size": 19,
-  "location_border_thickness": 3
- },
- {
-  "name": "Sands of Shakra",
-  "img": "01-geometry/0300ddb1-2c3f-40a9-b4db-f9203974fc42.webp",
-  "location_size": 16,
-  "location_border_thickness": 2
- },
- {
-  "name": "Watcher at the Edge",
-  "img": "01-geometry/1258db2a-f923-4735-8c35-68d346b10992.webp",
-  "location_size": 26,
-  "location_border_thickness": 4
- },
- {
-  "name": "Voltnest",
-  "img": "01-geometry/15f51dc2-e60f-4fb3-bb64-cae69fae43a6.webp",
-  "location_size": 19,
-  "location_border_thickness": 3
  },
  {
   "name": "Slab Bridge",
@@ -2804,8 +2768,8 @@
  {
   "name": "Brightvein Entrance",
   "img": "01-geometry/bc985e92-5d06-4e3a-bc49-380ce5b5500d.webp",
-  "location_size": 12,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "FayForn",
@@ -2816,14 +2780,14 @@
  {
   "name": "Mask Maker",
   "img": "01-geometry/610a16dd-987d-4d50-9057-79ad38c24c6b.webp",
-  "location_size": 13,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Mask Maker Passage",
   "img": "01-geometry/3a587e03-be79-461a-9841-f8a8bd251026.webp",
-  "location_size": 6,
-  "location_border_thickness": 1
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Memory Crystal",
@@ -2834,37 +2798,37 @@
  {
   "name": "Mount Fay Bench Toll",
   "img": "01-geometry/d86e0311-f2fd-43a9-8d5d-411b8b9fdf76.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Mount Fay Frozen Flea",
   "img": "01-geometry/df467765-f041-4fd1-b4ce-4f6ce44d6179.webp",
-  "location_size": 16,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Mount Fay Ice Lake Platforming Room",
   "img": "01-geometry/d1407df4-a034-4da4-b55f-b517786e59e3.webp",
-  "location_size": 16,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Mount Fay Large Servitor Hallway",
   "img": "01-geometry/a3deb0b6-fa7c-450e-99c1-a47513c46c8f.webp",
-  "location_size": 15,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Mount Fay Lore Room",
   "img": "01-geometry/6aacaa92-a5ab-4803-bcff-5d6a469ce64e.webp",
-  "location_size": 8,
-  "location_border_thickness": 1
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Mount Fay Lower Slope",
   "img": "01-geometry/24c2b211-ad66-448e-817a-dd559c6eda91.webp",
-  "location_size": 21,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
@@ -2876,7 +2840,7 @@
  {
   "name": "Mount Fay Mask Shard",
   "img": "01-geometry/8caec539-1af2-4cd6-9fd4-e92022fdecbb.webp",
-  "location_size": 22,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
@@ -2894,18 +2858,108 @@
  {
   "name": "Mount Fay Shakra",
   "img": "01-geometry/5824406c-fd6e-47a4-a795-3e1b85169107.webp",
-  "location_size": 20,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Mount Fay Upper Slope",
   "img": "01-geometry/ff1f7cbc-23d6-4cf2-ba17-ecc08a6712e9.webp",
-  "location_size": 20,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
-  "name": "Fleatopia",
-  "img": "01-geometry/0a17580d-f70f-4d97-a439-1701aca67723.webp",
+  "name": "Coral Tower",
+  "img": "01-geometry/1c5e9155-a421-4831-ad3b-e1279f9fe927.webp",
+  "location_size": 19,
+  "location_border_thickness": 3
+ },
+ {
+  "name": "Coral Tower Entrance",
+  "img": "01-geometry/fcfea10f-3d5f-4da9-b12d-3c6fa26f8e01.webp",
+  "location_size": 19,
+  "location_border_thickness": 3
+ },
+ {
+  "name": "Crustnut",
+  "img": "01-geometry/7b6f3598-0b64-4022-9dcf-5c43c944c0a2.webp",
+  "location_size": 19,
+  "location_border_thickness": 3
+ },
+ {
+  "name": "Sands of Karak Bellshrine",
+  "img": "01-geometry/a5cfb1f7-5c90-48a1-9d7c-72caf7a501b1.webp",
+  "location_size": 19,
+  "location_border_thickness": 3
+ },
+ {
+  "name": "Sands of Karak Elevator to Blasted Steps",
+  "img": "01-geometry/fbc39a3f-5254-48ce-8389-04b8101ac7cb.webp",
+  "location_size": 19,
+  "location_border_thickness": 3
+ },
+ {
+  "name": "Sands of Karak Entrance",
+  "img": "01-geometry/3c74440a-2605-4038-b7cd-9377bbe1c570.webp",
+  "location_size": 19,
+  "location_border_thickness": 3
+ },
+ {
+  "name": "Sands of Karak Lower Left Long Room",
+  "img": "01-geometry/fd6b9a48-863e-4a6a-b92c-cfaa7d195b21.webp",
+  "location_size": 19,
+  "location_border_thickness": 3
+ },
+ {
+  "name": "Sands of Karak Lower Right Long Room",
+  "img": "01-geometry/68bf558a-5d45-411a-9c69-bc12f1789505.webp",
+  "location_size": 19,
+  "location_border_thickness": 3
+ },
+ {
+  "name": "Sands of Karak Right Side Tall room",
+  "img": "01-geometry/fd94c69b-0b93-4e9e-bf6e-c12e48c55d6e.webp",
+  "location_size": 19,
+  "location_border_thickness": 3
+ },
+ {
+  "name": "Sands of Karak Tall Centre Room",
+  "img": "01-geometry/fb066c88-5baa-4cd5-8234-70637518a90d.webp",
+  "location_size": 19,
+  "location_border_thickness": 3
+ },
+ {
+  "name": "Sands of Karak Upper Left Long Room",
+  "img": "01-geometry/824f73f3-e920-4757-834d-058b58ab8c78.webp",
+  "location_size": 19,
+  "location_border_thickness": 3
+ },
+ {
+  "name": "Sands of Karak Upper Right Long Room",
+  "img": "01-geometry/c7c5dd8c-d5f8-4bb3-9962-1073409b7b26.webp",
+  "location_size": 19,
+  "location_border_thickness": 3
+ },
+ {
+  "name": "Sands of Shakra",
+  "img": "01-geometry/0300ddb1-2c3f-40a9-b4db-f9203974fc42.webp",
+  "location_size": 19,
+  "location_border_thickness": 3
+ },
+ {
+  "name": "Watcher at the Edge",
+  "img": "01-geometry/1258db2a-f923-4735-8c35-68d346b10992.webp",
+  "location_size": 19,
+  "location_border_thickness": 3
+ },
+ {
+  "name": "Voltnest",
+  "img": "01-geometry/15f51dc2-e60f-4fb3-bb64-cae69fae43a6.webp",
+  "location_size": 19,
+  "location_border_thickness": 3
+ },
+ {
+  "name": "Coral Tower Memory",
+  "img": "01-geometry/6133e10a-57ee-4798-843c-56f86d955a67.webp",
   "location_size": 19,
   "location_border_thickness": 3
  },
@@ -2960,6 +3014,12 @@
  {
   "name": "Putrified Ducts Tall Room",
   "img": "01-geometry/c96cf740-a8a6-463f-9220-bb593e121e47.webp",
+  "location_size": 19,
+  "location_border_thickness": 3
+ },
+ {
+  "name": "Fleatopia",
+  "img": "01-geometry/0a17580d-f70f-4d97-a439-1701aca67723.webp",
   "location_size": 19,
   "location_border_thickness": 3
  },
@@ -3050,8 +3110,8 @@
  {
   "name": "Abyss Collapsing Hallway",
   "img": "01-geometry/1b528c7e-5f4c-412b-9883-a729920f99ff.webp",
-  "location_size": 25,
-  "location_border_thickness": 4
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Abyss Diving Bell Broken",
@@ -3062,20 +3122,20 @@
  {
   "name": "Abyss Diving Bell Fixed",
   "img": "01-geometry/bcad5304-34dc-4e65-8c73-73a7dce741f6.webp",
-  "location_size": 9,
-  "location_border_thickness": 1
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Abyss Drop Down From Escape Hall",
   "img": "01-geometry/b03547e0-d806-4032-bbde-ae674ae2385e.webp",
-  "location_size": 20,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Abyss Escape",
   "img": "01-geometry/fc42071a-7c4f-45b2-8119-d8068b07c444.webp",
-  "location_size": 48,
-  "location_border_thickness": 8
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Abyss Escape Hallway",
@@ -3086,37 +3146,37 @@
  {
   "name": "Abyss Final Bench",
   "img": "01-geometry/6f4af52c-a3a5-4960-8f26-6729746f42fa.webp",
-  "location_size": 17,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Abyss Hallway To Upper Big Room",
   "img": "01-geometry/ca1fe766-3687-40f9-8ee1-f7b54dc2696d.webp",
-  "location_size": 17,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Abyss Landing Zone",
   "img": "01-geometry/526c2bb4-1a05-4f2a-a2ad-8b50beae8fd5.webp",
-  "location_size": 21,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Abyss Lower Big Room",
   "img": "01-geometry/aa3091f2-7558-414b-9657-5a6fe11ace87.webp",
-  "location_size": 20,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {
   "name": "Abyss Tall Room",
   "img": "01-geometry/217b76f3-c884-414e-b692-0380cdd1f854.webp",
-  "location_size": 16,
-  "location_border_thickness": 2
+  "location_size": 19,
+  "location_border_thickness": 3
  },
  {
   "name": "Abyss Upper Big Room",
   "img": "01-geometry/6ac3dd65-6f75-4dc5-be3d-6c8f8da0494a.webp",
-  "location_size": 18,
+  "location_size": 19,
   "location_border_thickness": 3
  },
  {

@@ -38,7 +38,7 @@ class ClientBridgeLifecycleMixin:
         return self._client_api.BridgeSyncService(
             protocol_name=self._client_api.BRIDGE_PROTOCOL_NAME,
             protocol_version=self._client_api.BRIDGE_PROTOCOL_VERSION,
-            load_optional_json=self._client_api.load_optional_json_file,
+            load_optional_json=lambda path: self._client_api.load_optional_json_file(path, share_snapshot=True),
             poll_json=self._client_api.load_optional_json_file_once,
             validate_protocol=self._client_api.validate_protocol_payload,
             validate_slot_data=self._client_api.validate_slot_data_payload,

@@ -66,7 +66,7 @@ def atomic_write_json(
         return
     state = state_for(path)
     if state:
-        value = state.write(path.name, payload)
+        value = state.write(path.name, payload, encoded=seed_bytes)
         if transport:
             transport.write_encoded(path.name, value, payload)
         return
@@ -75,14 +75,15 @@ def atomic_write_json(
     # Machine-owned seed metadata and checkpoints can grow to several MiB.
     # Compact encoding uses the C encoder instead of the Python pretty printer;
     # the atomic replacement and persist-before-pipe-publication order stay the same.
-    compact = path.name == "ap_items.json"
-    serialized = seed_bytes.decode("utf-8") if seed_bytes is not None else json.dumps(payload, sort_keys=True, **(
-        {"separators": (",", ":")} if compact else {"indent": 2}
-    ))
-    if path.name in INCREMENTAL and path.with_suffix(path.suffix + ".wal").exists():
-        temp_path.write_bytes(snapshot_bytes(path, serialized.encode("utf-8")))
+    if seed_bytes is not None:
+        temp_path.write_bytes(seed_bytes)
+    elif path.name in INCREMENTAL:
+        value = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        if path.with_suffix(path.suffix + ".wal").exists():
+            value = snapshot_bytes(path, value)
+        temp_path.write_bytes(value)
     else:
-        temp_path.write_text(serialized, encoding="utf-8")
+        temp_path.write_text(json.dumps(payload, sort_keys=True, indent=2), encoding="utf-8")
     last_error: PermissionError | None = None
     for attempt in range(attempts):
         try:
@@ -125,11 +126,12 @@ def load_json_file(path: Path) -> dict[str, Any]:
     raise last_decode_error
 
 
-def load_optional_json_file(path: Path) -> dict[str, Any] | None:
+def load_optional_json_file(path: Path, *, share_snapshot: bool = False) -> dict[str, Any] | None:
+    """Optionally reuse a read-only live view while retaining offline read retries."""
     transport = transport_for(path) or state_for(path)
     if transport:
         try:
-            return transport.read(path.name)
+            return transport.read_view(path.name) if share_snapshot else transport.read(path.name)
         except (FileNotFoundError, PermissionError, UnicodeError, json.JSONDecodeError):
             return None
     if not path.exists():

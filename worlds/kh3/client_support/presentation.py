@@ -8,23 +8,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .replay_slot_presentation import ReplaySlotSummary
-
 logger = logging.getLogger(__name__)
 Payload = Mapping[str, Any]
-
-
-@dataclass(frozen=True, slots=True)
-class ClientStatusSnapshot:
-    replay_slots: tuple[ReplaySlotSummary, ...]
-    received_items: str
-    highest_ap_index: str
-    pending_items: str
-    applied_items: str
-
-    @property
-    def item_counts(self) -> str:
-        return f"{self.received_items} / {self.pending_items} / {self.applied_items}"
 
 
 @dataclass(frozen=True, slots=True)
@@ -33,21 +18,6 @@ class InstalledRuntimeSummary:
     ue4ss_status: str
     patch_tooltip: str
     goa_version: str
-
-
-def describe_highest_ap_index(payload: Any) -> str:
-    summary = payload.get("native_delivery_summary") if isinstance(payload, dict) else None
-    if not isinstance(summary, dict):
-        return "-"
-    index = summary["highest_received_index"]
-    return str(index) if index >= 0 else "-"
-
-
-def display_pending_item_count(delivery: Any) -> str:
-    if (not isinstance(delivery, dict) or not delivery.get("native_delivery_ready")
-            or not isinstance(delivery.get("native_delivery_summary"), dict)):
-        return "Waiting for KH3"
-    return str(delivery["native_delivery_summary"]["pending_count"])
 
 
 def format_probe_dll_status(runtime: Payload) -> str:

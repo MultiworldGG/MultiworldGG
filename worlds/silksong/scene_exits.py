@@ -99,6 +99,10 @@ def scene_exits(world, graph=None):
         result = tuple(replace(exit, requirements=bone_bottom_bellway_requirements(
             exit.requirements, world.get_starting_location_key()))
             if exit.destination == BONE_BOTTOM_BELLWAY_NODE else exit for exit in result)
+        from .weavenest_doors import enabled as weavenest_exemption, door_pairs, door_requirement
+        if weavenest_exemption(world):
+            result = tuple(replace(exit, requirements=tuple(door_requirement(rule) for rule in exit.requirements))
+                           if (exit.source, exit.destination) in door_pairs() else exit for exit in result)
         world._scene_exit_definitions = result
     return result
 

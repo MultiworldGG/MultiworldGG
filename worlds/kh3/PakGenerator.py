@@ -13,7 +13,7 @@ import zipfile
 import zlib
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import Utils
 
@@ -21,6 +21,9 @@ from .ap_archive import ArchiveValidationError, archive_report_location_lookup, 
 from .PackageResources import safe_file_fragment
 from .installer_support.release_archive import verified_archive
 from .platform_support.download_tls import create_download_ssl_context
+
+if TYPE_CHECKING:
+    from .export_ap_kh3_randomized_options import ExportResult
 
 ROOT = Path(Utils.local_path()).resolve()
 KH3_LOOSE_WORLD_ROOT = ROOT / "worlds" / "kh3"
@@ -253,14 +256,11 @@ def ensure_kh3_generation_tools_available() -> dict[str, Any]:
 
 
 def generate_python_seed(randomizer_root: Path, output: Path, seed: str,
-                         config_path: Path, options_path: Path, metadata_path: Path) -> tuple[Path, Path | None]:
+                         config: dict, options: dict, metadata: dict) -> tuple[Path, Path | None]:
     from .seedgen.generator import generate_seed
 
     try:
-        return generate_seed(randomizer_root, output, seed,
-                      json.loads(config_path.read_text(encoding="utf-8")),
-                      json.loads(options_path.read_text(encoding="utf-8")),
-                      json.loads(metadata_path.read_text(encoding="utf-8")))
+        return generate_seed(randomizer_root, output, seed, config, options, metadata)
     except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:
         raise KH3PakGenerationError(f"KH3 Python seed generation failed: {exc}") from exc
 
@@ -522,7 +522,7 @@ def export_exact_randomized_options_from_container(
     seed: str,
     randomizer_root: Path,
     extracted_data_path: Path,
-) -> Path:
+) -> ExportResult:
     from .export_ap_kh3_randomized_options import export_randomized_options_from_bridge_data
 
     slot_data = container_data.get("slot_data")
@@ -532,9 +532,6 @@ def export_exact_randomized_options_from_container(
     if not isinstance(bridge, dict) or not isinstance(bridge.get("locations"), list):
         raise KH3PakGenerationError("KH3 container slot_data is missing bridge locations.")
 
-    randomized_options_path = output_dir / f"{seed}.randomized-options.json"
-    foreign_item_manifest_path = output_dir / f"{seed}.foreign-items.json"
-    placement_summary_path = output_dir / f"{seed}.placement-summary.json"
     result = export_randomized_options_from_bridge_data(
         default_kh3=randomizer_root / "wwwroot" / "DefaultKH3.json",
         default_kh3_overrides=randomizer_root / "wwwroot" / "DefaultKH3.ArchipelagoOverrides.json",
@@ -548,20 +545,24 @@ def export_exact_randomized_options_from_container(
         event_reward_override=[],
         race_mode=bool(slot_data.get("race_mode")),
     )
-    randomized_options_path.write_text(json.dumps(result.randomized_options, indent=2), encoding="utf-8")
-    foreign_item_manifest_path.write_text(json.dumps(result.foreign_item_manifest, indent=2), encoding="utf-8")
-    placement_summary_path.write_text(json.dumps(result.placement_summary, indent=2), encoding="utf-8")
-    return randomized_options_path
+    # Retain the audit fixtures, but pass the same data directly to seedgen.
+    for suffix, data in (
+        ("randomized-options", result.randomized_options),
+        ("foreign-items", result.foreign_item_manifest),
+        ("placement-summary", result.placement_summary),
+    ):
+        path = output_dir / f"{seed}.{suffix}.json"
+        path.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
+    return result
 
 
 def write_container_seed_metadata(
     kh3_output_dir: Path,
     container_data: dict[str, Any],
     seed: str,
-) -> Path:
+    export: ExportResult,
+) -> dict[str, Any]:
     from .RaceMode import race_slot_data
-    foreign_manifest_path = kh3_output_dir / f"{seed}.foreign-items.json"
-    placement_summary_path = kh3_output_dir / f"{seed}.placement-summary.json"
     metadata_path = kh3_output_dir / f"{seed}.archipelago-seed-metadata.json"
     metadata = {
         "format": "kh3_ap_seed_metadata",
@@ -571,11 +572,11 @@ def write_container_seed_metadata(
         "slot": int(container_data["slot"]),
         "slot_name": str(container_data["slot_name"]),
         "slot_data": race_slot_data(container_data["slot_data"]),
-        "foreign_item_manifest": json.loads(foreign_manifest_path.read_text(encoding="utf-8")),
-        "placement_summary": json.loads(placement_summary_path.read_text(encoding="utf-8")),
+        "foreign_item_manifest": export.foreign_item_manifest,
+        "placement_summary": export.placement_summary,
     }
-    metadata_path.write_text(json.dumps(metadata, indent=2, sort_keys=True), encoding="utf-8")
-    return metadata_path
+    metadata_path.write_text(json.dumps(metadata, separators=(",", ":"), sort_keys=True), encoding="utf-8")
+    return metadata
 
 
 def generate_kh3_pak_from_container(
@@ -617,33 +618,33 @@ def _generate_player_pak(container_data: dict[str, Any], output_dir: Path, work_
     seed = safe_file_fragment(container_data["pak_seed"])
     config_path = work_dir / f"{seed}.json"
     config_payload["seed"] = seed
-    config_path.write_text(json.dumps(config_payload, indent=2, sort_keys=True), encoding="utf-8")
+    config_json = json.dumps(config_payload, separators=(",", ":"), sort_keys=True)
+    config_path.write_text(config_json, encoding="utf-8")
+    # Preserve the same nested key order in SpoilerLog.json for both AP
+    # archives and player files, regardless of the source dictionary order.
+    config_payload = json.loads(config_json)
 
-    randomized_options_path = export_exact_randomized_options_from_container(
+    export = export_exact_randomized_options_from_container(
         container_data,
         work_dir,
         seed,
         randomizer_root,
         extracted_data_path,
     )
-    metadata_path = write_container_seed_metadata(work_dir, container_data, seed)
+    metadata = write_container_seed_metadata(work_dir, container_data, seed, export)
     pak_path, spoiler_path = generate_python_seed(
-        randomizer_root, work_dir, seed, config_path, randomized_options_path, metadata_path,
+        randomizer_root, work_dir, seed, config_payload, export.randomized_options, metadata,
     )
     validate_generated_seed_staging(randomizer_root, seed, slot_name)
-    destination = output_dir / pak_path.name
-    with tempfile.TemporaryDirectory(dir=output_dir) as temporary:
-        copy = Path(temporary) / pak_path.name
-        shutil.copy2(pak_path, copy)
-        copy.replace(destination)
+    # Work is staged under output_dir. Publish the verified files atomically.
+    destination = pak_path.replace(output_dir / pak_path.name)
 
     if container_data["slot_data"].get("race_mode"):
         from .RaceMode import remove_race_spoilers
         remove_race_spoilers(output_dir, seed)
     spoiler_destination = None
     if spoiler_path is not None:
-        spoiler_destination = output_dir / spoiler_path.name
-        shutil.copy2(spoiler_path, spoiler_destination)
+        spoiler_destination = spoiler_path.replace(output_dir / spoiler_path.name)
 
     return KH3PakResult(
         slot=slot_id,

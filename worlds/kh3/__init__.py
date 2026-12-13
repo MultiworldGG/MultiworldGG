@@ -51,6 +51,7 @@ from .Data import (
     KEYBLADE_STYLE_ITEM_NAMES,
     LARGE_MUNNY_POUCH_ITEM_NAME,
     LARGE_MUNNY_POUCH_MUNNY_AMOUNT,
+    LEVEL_UP_XP_SOURCE_REGION_NAMES,
     LUCKY_EMBLEM_LOGIC_REQUIREMENTS_BY_WORLD,
     MUNNY_POUCH_ITEM_NAMES,
     MUNNY_POUCH_MUNNY_AMOUNT_BY_NAME,
@@ -138,7 +139,7 @@ from .SlotData import (
     SERVER_SEED_FORMAT_VERSION, decode_slot_data, encode_slot_data, seed_reward_assignment,
     seed_reward_fingerprint, server_slot_data,
 )
-from .Space import ENDYMION, set_space_rules
+from .Space import ENDYMION, SPACE_COSMETICS, set_space_rules
 from .universal_tracker import (
     KH3_UNIVERSAL_TRACKER_SLOT_DATA_KEY,
     build_universal_tracker_slot_data,
@@ -312,7 +313,7 @@ class KH3Container(APPlayerContainer):
 
     def write_contents(self, opened_zipfile: zipfile.ZipFile) -> None:
         super().write_contents(opened_zipfile)
-        opened_zipfile.writestr(KH3_CONTAINER_PAYLOAD, json.dumps(self.data, indent=2, sort_keys=True))
+        opened_zipfile.writestr(KH3_CONTAINER_PAYLOAD, json.dumps(self.data, separators=(",", ":"), sort_keys=True))
 
 
 KH3_HOST_ONLY = json.loads(read_package_text("archipelago.json", module_file=__file__)).get("package_variant") == "host"
@@ -573,7 +574,6 @@ class KH3World(World):
         self._add_party_member_unlock_item_pool_items(item_pool)
         self._add_secondary_vbonus_item_pool_items(item_pool)
         self._ensure_required_goal_items_in_pool(item_pool)
-        self._add_trap_items(item_pool)
         self._add_moogle_shop_funding_items(item_pool)
         self._add_ultima_weapon_mode_items(item_pool)
         self._replace_removable_item_pool_items(
@@ -582,17 +582,19 @@ class KH3World(World):
             "KH3 additional stat bonus pool items",
             set(MUNNY_POUCH_ITEM_NAMES) if self._moogle_shop_funding_plan.shop_check_count > 0 else set(),
         )
+        self._replace_removable_item_pool_items(
+            item_pool, ["Gate Opener"] * self.options.gate_opener_count.value,
+            "Gate Openers",
+            set(MUNNY_POUCH_ITEM_NAMES) if self._moogle_shop_funding_plan.shop_check_count > 0 else set(),
+        )
         if self.options.include_space.value:
             from .Space import SPACE_POOL_ITEMS
             self._replace_removable_item_pool_items(
                 item_pool, SPACE_POOL_ITEMS, "Gummi space rewards",
                 set(MUNNY_POUCH_ITEM_NAMES) if self._moogle_shop_funding_plan.shop_check_count > 0 else set(),
             )
-        self._replace_removable_item_pool_items(
-            item_pool, ["Gate Opener"] * self.options.gate_opener_count.value,
-            "Gate Openers",
-            set(MUNNY_POUCH_ITEM_NAMES) if self._moogle_shop_funding_plan.shop_check_count > 0 else set(),
-        )
+        # Convert only the filler left after all requested rewards have a slot.
+        self._add_trap_items(item_pool)
         self.multiworld.itempool.extend(item_pool)
 
     def _place_fixed_rewards(self) -> None:
@@ -667,6 +669,7 @@ class KH3World(World):
             index
             for index, item in enumerate(item_pool)
             if item.classification == ItemClassification.filler
+            and item.name not in SPACE_COSMETICS
             and (not protect_munny_pouches or item.name not in MUNNY_POUCH_ITEM_NAMES)
         ]
         trap_count = len(filler_indices) * int(self.options.trap_percentage.value) // 100
@@ -710,6 +713,19 @@ class KH3World(World):
 
         for index in self.random.sample(removable_filler_indices, plan.large_pouch_count):
             item_pool[index] = self.create_item(LARGE_MUNNY_POUCH_ITEM_NAME)
+
+        # AP places early filler before our fill hook. In solo, keep the only
+        # opening for a portal free even if that means farming the first purchase.
+        if self.multiworld.players == 1 and shop_check_count == 1:
+            portal_names = set(self.portal_unlock_items.values())
+            portal = next((item for item in item_pool if item.name in portal_names), None)
+            if portal is not None and not any(
+                loc.name not in self.options.exclude_locations.value
+                and loc.can_fill(self.multiworld.state, portal)
+                for loc in self.multiworld.get_unfilled_locations(self.player)
+                if loc.parent_region.name != "Moogle Shop"
+            ):
+                return
 
         # At least one funding pouch belongs in the early multiworld sphere.
         # It may still be hosted by another game, which keeps cross-world seeds
@@ -891,20 +907,43 @@ class KH3World(World):
             if not starting_state.has(name, self.player):
                 starting_state.collect(self.create_item(name), True)
 
-        def can_place_next_portal(index):
+        def can_place_next_portal(index, *, with_wall_run=False):
             starter = item_pool[index]
             state = starting_state.copy()
             state.collect(starter, True)
+            if with_wall_run:
+                region = next(name for name, portal in self.portal_unlock_items.items() if portal == starter.name)
+                ability = WORLD_WALL_RUN_ITEMS[region] if self.options.wall_run_mode == "split" else WALL_RUN
+                state.collect(self.create_item(ability), True)
             # A check already open in the hub (such as 100 Acre Wood) says
             # nothing about whether this portal opens a way forward.
-            return any(loc.can_reach(state) and not loc.can_reach(starting_state) and any(
-                name != starter.name and loc.item_rule(item) for name, item in next_portals.items()
-            ) for loc in checks)
+            required = 2 if with_wall_run else 1
+            for loc in checks:
+                if loc.can_reach(state) and not loc.can_reach(starting_state) and any(
+                    name != starter.name and loc.item_rule(item) for name, item in next_portals.items()
+                ):
+                    required -= 1
+                    if not required:
+                        return True
+            return False
 
         if not can_place_next_portal(item_index):
             alternatives = [i for i in candidates if item_pool[i].name != item_pool[item_index].name]
             self.random.shuffle(alternatives)
-            item_index = next((i for i in alternatives if can_place_next_portal(i)), item_index)
+            viable = next((i for i in alternatives if can_place_next_portal(i)), None)
+            if viable is not None:
+                item_index = viable
+            elif self.multiworld.players == 1 and self.options.level_up_limit.value > 1:
+                # Even a junk world can provide a level-up for the movement
+                # ability needed alongside a portal from a hub check.
+                xp_portals = {self.portal_unlock_items[name] for name in LEVEL_UP_XP_SOURCE_REGION_NAMES}
+                if item_pool[item_index].name not in xp_portals:
+                    item_index = next((i for i in alternatives if item_pool[i].name in xp_portals), item_index)
+            elif self.multiworld.players == 1 and self.options.moogle_shop_checks.value == 1:
+                # With no level-ups, Wall Run from the shop can still open a
+                # minigame with room for both a portal and a movement item.
+                item_index = next((i for i in [item_index, *alternatives]
+                                   if can_place_next_portal(i, with_wall_run=True)), item_index)
         item = item_pool.pop(item_index)
         self.multiworld.push_precollected(item)
         self.kh3_starting_inventory_items.append(item.name)
@@ -1027,6 +1066,10 @@ class KH3World(World):
                     else randomized_item_counts[keyblade_name] > 0
                 )
             }
+            # Starting Keyblades still need their levels to reach Workshop checks.
+            protected_item_names.update(
+                row["keyblade_name"] for row in self.active_locations if row["type"] == "keyblade_upgrade"
+            )
             upgrade_sanity_keyblade_names = (
                 protected_item_names
                 | STATIC_KEYBLADE_UPGRADE_SANITY_KEYBLADE_NAMES
@@ -1054,9 +1097,8 @@ class KH3World(World):
             conflicts = sorted(name for name, count in getattr(self.options, option).value.items()
                                if count > 0 and name in disabled_items)
             if conflicts:
-                raise ValueError(f"{option} includes disabled Combat Ally items: {', '.join(conflicts)}. "
-                                 "Enable ally_characters, "
-                                 "or remove these starting items.")
+                raise OptionError(f"{option} includes disabled Combat Ally items: {', '.join(conflicts)}. "
+                                  "Enable ally_characters or remove these starting items.")
 
     def _character_style_pool_items(self) -> tuple[str, ...]:
         if not self.options.ally_characters.value:

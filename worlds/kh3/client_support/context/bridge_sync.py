@@ -247,6 +247,7 @@ class ClientBridgeSyncMixin:
                 bridge_dir=self.bridge_dir,
                 location_key_to_id=self.location_key_to_id,
                 check_reporting_enabled=bool(getattr(self, "kh3_check_reporting_enabled", False)),
+                server_checked=getattr(self, "checked_locations", frozenset()),
             )
         )
 

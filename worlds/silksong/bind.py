@@ -76,6 +76,10 @@ def gate_graph(world, graph):
         if name.startswith('Technique: Heal Stall ') and rules:
             result[name] = tuple(req(crest, crest.removeprefix('Crest: ') + ' Bind', crest=False)
                                  for crest in sorted(NON_SHAMAN_CREST_ITEMS)) if per_crest else gate(rules)
+        elif name == 'Usable Air Bind' or (name.startswith('Loadout: ') and 'Usable Air Bind' in name):
+            result[name] = tuple(replace(rule, all_of=tuple(dict.fromkeys((*rule.all_of,
+                *(crest.removeprefix('Crest: ') + ' Bind' for crest in CREST_ITEMS.intersection(rule.all_of))))))
+                for rule in rules) if per_crest else gate(rules)
     return result
 
 
@@ -100,7 +104,8 @@ def export_world(world, slot_data):
         return
     from .requirements import _export_requirement_group
     for name, rules in world._silksong_native_abstract_requirements.items():
-        if name == CAPABILITY or name in EVENTS or name.startswith('Technique: Heal Stall '):
+        if (name == CAPABILITY or name in EVENTS or name.startswith('Technique: Heal Stall ')
+                or name == 'Usable Air Bind' or (name.startswith('Loadout: ') and 'Usable Air Bind' in name)):
             slot_data['abstract_requirements'][name] = _export_requirement_group(rules)
     for name, rules in world._progression_location_rules.items():
         if name in LOCATIONS or (name in REQUIREMENTS and

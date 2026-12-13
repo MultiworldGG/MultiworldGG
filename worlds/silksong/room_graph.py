@@ -34,6 +34,7 @@ class RequirementSpec:
     annotations: tuple[str, ...]
     unresolved_reasons: tuple[str, ...]
     minimum_skip_tier: int
+    branch_guides: tuple[tuple[tuple[str, str], ...], ...] = ()
 
     @property
     def is_compilable(self) -> bool:
@@ -304,6 +305,9 @@ def _mapping(value: Mapping[str, Any]) -> Mapping[str, Any]:
 
 
 def _requirement_from_json(value: Mapping[str, Any]) -> RequirementSpec:
+    guides = tuple(tuple(tuple(guide) for guide in branch) for branch in value.get('branch_guides', ()))
+    if guides and (len(guides) != len(value['dnf']) or any(len(guide) != 2 for branch in guides for guide in branch)):
+        raise ValueError('Requirement guides must match its alternatives.')
     minimum_skip_tier = int(value["minimum_skip_tier"])
     if minimum_skip_tier not in range(4):
         raise ValueError(
@@ -316,6 +320,7 @@ def _requirement_from_json(value: Mapping[str, Any]) -> RequirementSpec:
         annotations=tuple(str(note) for note in value["annotations"]),
         unresolved_reasons=tuple(str(reason) for reason in value["unresolved_reasons"]),
         minimum_skip_tier=minimum_skip_tier,
+        branch_guides=guides,
     )
 
 

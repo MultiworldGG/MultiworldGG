@@ -192,7 +192,7 @@
     "group": "left"
   },
   {
-    "id": "bilewater/bilewater-bullshit-bench@ur",
+    "id": "bilewater/bilewater-fake-bench@ur",
     "name": "Bilewater Bullshit Bench - right1",
     "scene": "Shadow_15",
     "gate": "right1",
@@ -264,18 +264,6 @@
     "target_gate": "right3",
     "is_door": false,
     "group": "left"
-  },
-  {
-    "id": "bilewater/bilewater-groal-arena@r",
-    "name": "Bilewater Groal Arena - right1",
-    "scene": "Shadow_18",
-    "gate": "right1",
-    "direction": "right",
-    "vanilla": "bilewater/bilewater-upper-trap-gauntlet-hall@l",
-    "target_scene": "Shadow_12",
-    "target_gate": "left1",
-    "is_door": false,
-    "group": "right"
   },
   {
     "id": "bilewater/bilewater-hanging-corpse-room@l",
@@ -607,7 +595,7 @@
     "scene": "Shadow_01",
     "gate": "left1",
     "direction": "left",
-    "vanilla": "bilewater/bilewater-bullshit-bench@ur",
+    "vanilla": "bilewater/bilewater-fake-bench@ur",
     "target_scene": "Shadow_15",
     "target_gate": "right1",
     "is_door": false,
@@ -674,30 +662,6 @@
     "group": "right"
   },
   {
-    "id": "bilewater/bilewater-upper-trap-gauntlet-hall@l",
-    "name": "Bilewater Upper Trap Gauntlet Hall - left1",
-    "scene": "Shadow_12",
-    "gate": "left1",
-    "direction": "left",
-    "vanilla": "bilewater/bilewater-groal-arena@r",
-    "target_scene": "Shadow_18",
-    "target_gate": "right1",
-    "is_door": false,
-    "group": "left"
-  },
-  {
-    "id": "bilewater/bilewater-upper-trap-gauntlet-hall@r",
-    "name": "Bilewater Upper Trap Gauntlet Hall - right1",
-    "scene": "Shadow_12",
-    "gate": "right1",
-    "direction": "right",
-    "vanilla": "bilewater/bilewater-vertical-sac-pogo-room@ul",
-    "target_scene": "Shadow_19",
-    "target_gate": "left1",
-    "is_door": false,
-    "group": "right"
-  },
-  {
     "id": "bilewater/bilewater-upper-west-column@lr",
     "name": "Bilewater Upper West Column - right2",
     "scene": "Shadow_14",
@@ -744,18 +708,6 @@
     "target_gate": "left1",
     "is_door": false,
     "group": "right"
-  },
-  {
-    "id": "bilewater/bilewater-vertical-sac-pogo-room@ul",
-    "name": "Bilewater Vertical Sac Pogo Room - left1",
-    "scene": "Shadow_19",
-    "gate": "left1",
-    "direction": "left",
-    "vanilla": "bilewater/bilewater-upper-trap-gauntlet-hall@r",
-    "target_scene": "Shadow_12",
-    "target_gate": "right1",
-    "is_door": false,
-    "group": "left"
   },
   {
     "id": "bilewater/bilewater-weavenest-murglin@l",

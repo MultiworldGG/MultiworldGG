@@ -56,7 +56,7 @@ class ClientNotificationsMixin:
         return self._client_api.ItemSyncService(
             protocol_name=self._client_api.BRIDGE_PROTOCOL_NAME,
             protocol_version=self._client_api.BRIDGE_PROTOCOL_VERSION,
-            load_optional_json=self._client_api.load_optional_json_file,
+            load_optional_json=lambda path: self._client_api.load_optional_json_file(path, share_snapshot=True),
             validate_protocol=self._client_api.validate_protocol_payload,
             protocol_error=self._client_api.BridgeProtocolError,
             resolve_item_display_name=self._client_api.resolve_item_display_name,

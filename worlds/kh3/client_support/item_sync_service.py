@@ -77,7 +77,7 @@ class ItemSyncService:
                 source.slot_data, source.location_id_to_bridge_key,
             )
             self._slot_location_index = self.build_slot_location_index(source.slot_data)
-        if received == self._received_prefix and self._cached_items_payload is not None:
+        if len(received) == len(self._received_prefix) and self._cached_items_payload is not None:
             return self._cached_items_payload
         added = []
         seen_sources = set(self._seen_sources)
@@ -87,9 +87,13 @@ class ItemSyncService:
                 added.append(self._build_received_item(
                     index, item, source, self._slot_location_index,
                 ))
+        if not added and self._cached_items_payload is not None:
+            # A duplicate source advances the AP index without changing the
+            # published receipt history. Preserve its cached encoding.
+            self._received_prefix = received
+            return self._cached_items_payload
         if added:
-            chunk = freeze_json(added)
-            self._item_chunks += (chunk,)
+            self._item_chunks += (freeze_json(added),)
         self._seen_sources = seen_sources
         self._received_prefix = received
         self._cached_items_payload = freeze_json({
@@ -146,7 +150,7 @@ class ItemSyncService:
                 return self.empty_payload()
             payload = {**payload, "kh3_seed": dict(expected_seed)}
         if not isinstance(payload.get("items"), list):
-            payload["items"] = []
+            return {**payload, "items": []}
         return payload
 
     def payload_for_refresh(
@@ -181,10 +185,15 @@ class ItemSyncService:
         ap_connected: bool,
         received_items_snapshot_ready: bool = False,
         expected_seed: dict[str, Any] | None = None,
+        selected_payload: dict[str, Any] | None = None,
     ) -> int:
         count = len(received_items) if hasattr(received_items, "__len__") else sum(1 for _ in received_items)
         if count == 0 and (not ap_connected or not received_items_snapshot_ready):
-            count = len(self.load_cached_payload(bridge_dir, expected_seed=expected_seed).get("items", []))
+            # Publication already selected a seed-checked snapshot. Use it for
+            # the count too, even if the underlying history changes mid-refresh.
+            if selected_payload is None:
+                selected_payload = self.load_cached_payload(bridge_dir, expected_seed=expected_seed)
+            count = len(selected_payload.get("items", []))
         return count
 
     def build_items_payload(

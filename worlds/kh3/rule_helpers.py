@@ -4,7 +4,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 
 from rule_builder.options import OptionFilter
-from rule_builder.rules import And, HasFromListUnique, NestedRule, Or, True_
+from rule_builder.rules import And, Has, HasAll, HasFromListUnique, NestedRule, Or, True_
 
 from .Logic import CountedRequirement, requirement_clause_item_names
 
@@ -37,6 +37,7 @@ def requirement_rule(requirement_routes, starting_item_names=frozenset(), region
     routes = []
     for route in requirement_routes:
         clauses = []
+        required = set()
         for requirement in route:
             names = frozenset(requirement_clause_item_names(requirement))
             if regional_wall_run and "Unlock: Wall Run" in names:
@@ -45,12 +46,18 @@ def requirement_rule(requirement_routes, starting_item_names=frozenset(), region
             count -= len(names & starting_item_names)
             names -= starting_item_names
             if count <= 0:
-                clauses.append(True_())
+                continue
+            if count == len(names):
+                required.update(names)
             else:
                 clauses.append(HasFromListUnique(*names, count=count))
-        # Empty routes are satisfied; Rule Builder's bare And() resolves false.
-        routes.append(And(True_(), *clauses))
-    return Or(*routes)
+        # Combine mandatory items once, before Rule Builder resolves the route.
+        if required:
+            clauses.append(Has(*required) if len(required) == 1 else HasAll(*required))
+        if not clauses:
+            return True_()
+        routes.append(clauses[0] if len(clauses) == 1 else And(*clauses))
+    return routes[0] if len(routes) == 1 else Or(*routes)
 
 
 @dataclass(init=False)

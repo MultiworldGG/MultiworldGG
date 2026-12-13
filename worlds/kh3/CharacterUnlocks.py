@@ -14,7 +14,6 @@ CHARACTER_UNLOCK_ITEM_ALIASES = {
 }
 CHARACTER_UNLOCK_LOCATION_ID_BASE = 0x4B4D3600
 DATA_BATTLE_COMPLETION_SOURCE_KEYS = tuple(("Event", f"EVENT_DATAB_{index:03}") for index in range(1, 14))
-ROXAS_REQUIRED_KEYBLADES = ("Oblivion", "Oathkeeper")
 CHARACTER_UNLOCK_REWARDS = (
     ("Re Mind - Unlock Kairi", "Re Mind", "Kairi", "VBonus:VBonus_DLC_015"),
     ("Keyblade Graveyard - Unlock Roxas", "Keyblade Graveyard", "Roxas", "VBonus:Vbonus_075"),
@@ -35,8 +34,6 @@ def character_unlock_locations(*, kh02_enabled: bool) -> list[dict]:
     ) for index, (name, world, character, trigger) in enumerate(CHARACTER_UNLOCK_REWARDS)
         if character != "Aqua" or kh02_enabled]
     for row in locations:
-        if row["source_id"] == "Roxas":
-            row["required_item_names"] = ROXAS_REQUIRED_KEYBLADES
         if row["trigger_bridge_key"] is None:
             # Native check reconciliation earns CharacterUnlock:Riku only
             # after observing every Data battle completion event.

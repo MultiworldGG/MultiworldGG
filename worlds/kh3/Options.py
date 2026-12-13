@@ -31,6 +31,7 @@ from .Data import (
 
 RUNTIME_SLOT_OPTION_NAMES = (
     "portal_unlocks",
+    "level_lock",
     "ally_characters",
     "gate_opener_count",
     "include_space",
@@ -710,11 +711,10 @@ class FlashTracerCourseBMaxRank(FestivalDanceMaxRank):
 
 
 class AllyCharacters(DefaultOnToggle):
-    """Award playable Roxas after Keyblade Graveyard with Oblivion and Oathkeeper
-    owned, Kairi after Re Mind,
+    """Award playable Roxas after Keyblade Graveyard, Kairi after Re Mind,
     Riku after all Data battles, and Aqua after 0.2 (when enabled).
-    Off disables Combat Allies and
-    removes their completion rewards and dedicated style items.
+    Off disables Combat Allies and removes their completion rewards and
+    dedicated style items.
     """
     display_name = "Ally Characters"
 
@@ -1082,6 +1082,19 @@ class KH3NumericChoice(Choice):
         return str(value)
 
 
+class LevelLock(DefaultOnToggle):
+    """
+    For each world unlocked, Sora's level cap is raised by 7 levels.
+    The sixth world lifts the cap through level 99.
+    Experience is banked, so if you are capped you are still gaining xp.
+    The qualifying worlds are Toy Box, Kingdom of Corona, Monstropolis,
+    Arendelle, The Caribbean, and San Fransokyo.
+    This allows level spheres to be balanced a bit better.
+    """
+
+    display_name = "Level Lock"
+
+
 class LevelUpLimit(Range):
     """
     Highest Sora level eligible for non-junk AP items. Levels above this limit contain
@@ -1143,9 +1156,10 @@ class MoogleShopChecks(Range):
 class MoogleShopPrice(Range):
     """
     Base Munny price for Archipelago items in the Moogle Shop Buy menu.
-    Filler uses this price, useful items cost 5x, progression items cost 10x,
-    and traps cost half. The seed may lower the base if its item pool cannot
-    provide enough Munny Pouches for the planned shop budget.
+    In race seeds, every purchase costs the same base price. In normal seeds,
+    filler costs the base price, useful items cost 5x, progression items cost
+    10x, and traps cost half. The seed may lower the base if its item pool
+    cannot provide enough Munny Pouches for the planned shop budget.
     """
 
     display_name = "Moogle Shop Base Price"
@@ -1800,6 +1814,7 @@ class KH3Options(PerGameCommonOptions):
     default_yozora_battle: DefaultYozoraBattle
     enemy_chaos: EnemyChaos
     party_chaos: PartyChaos
+    level_lock: LevelLock
     level_up_limit: LevelUpLimit
     lucky_emblem_limit: LuckyEmblemLimit
     moogle_synthesis_limit: MoogleSynthesisLimit
@@ -1967,6 +1982,7 @@ option_groups = [
         StartWithLinks,
         StartWithAttractionFlow,
         JunkGoldenHercRewards,
+        LevelLock,
         LevelUpLimit,
     ], start_collapsed=True),
     OptionGroup("KH3 Stat Pools", [

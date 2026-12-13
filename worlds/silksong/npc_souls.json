@@ -385,10 +385,10 @@
     ],
     "item_id": 839010,
     "alternatives": {
-      "Pilgrim's Rest - Tool Pouch": [
+      "Far Fields - Pilgrim's Rest Shop - Mort's Door Tools Pouch": [
         "Room Event: event:mapper/d9d1cfb2-bf89-4b1b-a645-8b425c5e30ec"
       ],
-      "Pilgrim's Rest Shop - Memory Locket": [
+      "Far Fields - Pilgrim's Rest Shop - Mort's Sin Memory Locket": [
         "Room Event: event:mapper/7348fc90-fd71-4444-aef6-734afb7b5984"
       ]
     }
@@ -629,10 +629,10 @@
       "Bone Bottom Shop - Simple Key (Grindle in Act 3)": [
         "Room Event: event:mapper/0f83ac9d-e2ba-4280-b538-9cf2a2612b7a"
       ],
-      "Pilgrim's Rest - Tool Pouch": [
+      "Far Fields - Pilgrim's Rest Shop - Mort's Door Tools Pouch": [
         "Room Event: event:mapper/25b01feb-9972-467c-87b8-d263b5d0c001"
       ],
-      "Pilgrim's Rest Shop - Memory Locket": [
+      "Far Fields - Pilgrim's Rest Shop - Mort's Sin Memory Locket": [
         "Room Event: event:mapper/5d0c984a-77a6-4c1e-8cd5-a0c827bbec78"
       ],
       "Magnetite Dice": [
@@ -669,7 +669,6 @@
     ],
     "checks": [
       "Loddie - Tool Pouch",
-      "Straight Pin",
       "Loddie - Heavy Rosary Necklace"
     ],
     "events": [
@@ -1013,7 +1012,9 @@
         "path": "Mr Mushroom NPC"
       }
     ],
-    "checks": [],
+    "checks": [
+      "Wish: Passing of the Age"
+    ],
     "events": [
       "Room Event: event:mapper/f2776bae-525b-49a3-834d-54bf40d4c347",
       "Room Event: event:mapper/53854fef-f387-40ce-b4c3-1cb8451d9116",
@@ -1021,7 +1022,14 @@
       "Room Event: event:mapper/f279fd42-b44a-4f75-b0c0-1f994b378d52",
       "Room Event: event:mapper/2d04ae0c-d9a8-4ada-b104-dd5f494dd25f",
       "Room Event: event:mapper/e1527a0b-50cb-4261-a93d-c8782090ad4d",
-      "Room Event: event:mapper/023fc748-69fa-495c-b1ea-1523ff0922a2"
+      "Room Event: event:mapper/023fc748-69fa-495c-b1ea-1523ff0922a2",
+      "Room Event: event:mapper/reviewed:herald-visit-1",
+      "Room Event: event:mapper/reviewed:herald-visit-2",
+      "Room Event: event:mapper/reviewed:herald-visit-3",
+      "Room Event: event:mapper/reviewed:herald-visit-4",
+      "Room Event: event:mapper/reviewed:herald-visit-5",
+      "Room Event: event:mapper/reviewed:herald-visit-6",
+      "Room Event: event:mapper/reviewed:herald-visit-7"
     ],
     "item_id": 839028,
     "act": 1
@@ -1373,7 +1381,8 @@
       "Wish: A Lifesaving Bridge",
       "Wish: An Icon of Hope",
       "Wish: Survivor's Camp Supplies",
-      "Wish: Bone Bottom Supplies"
+      "Wish: Bone Bottom Supplies",
+      "Hornet Statuette"
     ],
     "events": [
       "Room Event: event:mapper/reviewed:bone-bottom-repairs-completed",

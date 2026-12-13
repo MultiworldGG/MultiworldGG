@@ -251,14 +251,15 @@ def _early_sweep_locations(world):
 
 def _early_item_assignment(world):
     state = CollectionState(world.multiworld)
-    state.sweep_for_advancements(locations=(
-        location for location in _early_sweep_locations(world)
-        if location.address is None or location in getattr(world, '_soul_opening_locations', ())
-    ))
+    state.sweep_for_advancements(_early_sweep_locations(world))
     pending = dict(world.multiworld.local_early_items[world.player])
+    for location in state.advancements:
+        item = location.item
+        if location.player == world.player and item.player == world.player and pending.get(item.name, 0) > 0:
+            pending[item.name] -= 1
     items = []
     for item in world.multiworld.itempool:
-        if item.player == world.player and pending.get(item.name, 0) > 0:
+        if item.location is None and item.player == world.player and pending.get(item.name, 0) > 0:
             items.append(item)
             pending[item.name] -= 1
     locations = [location for location in world.get_locations()
@@ -289,7 +290,7 @@ def _has_early_item_space(world):
     if world.multiworld.completion_condition[world.player](state):
         return True
     pending = [item for item in world.multiworld.itempool
-               if item.player == world.player and item.advancement and item not in items]
+               if item.location is None and item.player == world.player and item.advancement and item not in items]
     remaining = [location for location in world.get_locations()
                  if location.item is None and location not in assigned]
     reachable = [location for location in remaining if location.can_reach(state)
@@ -456,9 +457,19 @@ def _randomize_group(world, exits):
                                   'Generate with a different seed.') from error
 
 
-def _has_reachable_exits(world, exits):
-    state = world.multiworld.get_all_state(perform_sweep=False)
+def _entrance_all_state(world):
+    state = CollectionState(world.multiworld)
+    for item in world.multiworld.itempool:
+        if item.player == world.player:
+            world.collect(state, item)
+    for item in world.get_pre_fill_items():
+        world.collect(state, item)
     state.sweep_for_advancements(world.get_locations())
+    return state
+
+
+def _has_reachable_exits(world, exits):
+    state = _entrance_all_state(world)
     return all(entrance.can_reach(state) for entrance in exits.values())
 
 
@@ -683,7 +694,7 @@ def connect_exits(world):
     else:
         from .category_fill import _placement_category
 
-        all_state = world.multiworld.get_all_state()
+        all_state = _entrance_all_state(world)
         blocked = sorted(location.name for location in world.get_locations()
                          if _placement_category(location) and not location.can_reach(all_state))
         if blocked:
@@ -703,7 +714,7 @@ def connect_exits(world):
 
             def goal_is_possible():
                 nonlocal candidate_state
-                candidate_state = world.multiworld.get_all_state()
+                candidate_state = _entrance_all_state(world)
                 return world.multiworld.has_beaten_game(candidate_state, world.player)
 
             if not _with_entrance_candidates(world, exits, goal_is_possible):

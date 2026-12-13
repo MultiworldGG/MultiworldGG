@@ -30,7 +30,7 @@ def load(path):
 
 
 def is_spatial(name):
-    return not name.startswith(("First Kill: ", "Crest Slot: ")) and name not in {"Crest: Hunter", "Goal"}
+    return not name.startswith("Crest Slot: ") and name not in {"Crest: Hunter", "Goal"}
 
 
 def scene_point(x, y, room, width, height, entrance=False):
@@ -73,6 +73,7 @@ def build(geometry_path, image_root, output, world, catalogue_path=None, pack_pa
     pool = load(world / "entrance_pool.json")
     catalogue = set(load(world / "map_logic.json")["logic"]["requirements"])
     expected = {name for name in catalogue if is_spatial(name)}
+    enemy_journals = [dict(name=row['name'], **row['journal']) for row in load(world / 'enemy_souls.json')]
     positions = LOCATION_POSITIONS
     by_scene = defaultdict(list)
     for position in positions:
@@ -197,6 +198,14 @@ def build(geometry_path, image_root, output, world, catalogue_path=None, pack_pa
                 continue
             children.append(marker(room, [name], point))
             positioned.add(name)
+        for journal in enemy_journals:
+            if (scene or '').casefold() not in journal['scene_sources']:
+                continue
+            journal_names = [prefix + journal['name'] for prefix in ('Journal: ', 'Journal Completion: ')
+                             if prefix + journal['name'] in expected]
+            if journal_names:
+                children.append(marker(room, journal_names, (width / 2, height / 2)))
+                positioned.update(journal_names)
         positioned_checks.update(positioned)
 
         for entrance in room.get("transitions", []):

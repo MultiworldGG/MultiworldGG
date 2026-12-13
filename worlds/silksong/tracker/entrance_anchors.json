@@ -14,13 +14,13 @@
  "moss-grotto/moss-grotto-center@lr": {
   "scene": "Tut_01",
   "gate": "right2",
-  "x": 0.670833,
+  "x": 0.676471,
   "y": 0.316667
  },
  "moss-grotto/moss-grotto-center@ur": {
   "scene": "Tut_01",
   "gate": "right1",
-  "x": 0.670833,
+  "x": 0.676471,
   "y": 0.758333
  },
  "moss-grotto/moss-grotto-west@ur": {
@@ -113,18 +113,6 @@
   "x": 0.0,
   "y": 0.113553
  },
- "bone-bottom/mosshome-side-room@l": {
-  "scene": "Bone_05b",
-  "gate": "left1",
-  "x": 0.0,
-  "y": 0.235294
- },
- "bone-bottom/mosshome-side-room@c": {
-  "scene": "Bone_05b",
-  "gate": "top1",
-  "x": 0.4375,
-  "y": 1.0
- },
  "bone-bottom/mosshome-druid@l": {
   "scene": "Mosstown_02c",
   "gate": "left2",
@@ -190,6 +178,18 @@
   "gate": "left1",
   "x": 0.0,
   "y": 0.709677
+ },
+ "bone-bottom/mosshome-side-room@l": {
+  "scene": "Bone_05b",
+  "gate": "left1",
+  "x": 0.0,
+  "y": 0.235294
+ },
+ "bone-bottom/mosshome-side-room@c": {
+  "scene": "Bone_05b",
+  "gate": "top1",
+  "x": 0.4375,
+  "y": 1.0
  },
  "bone-bottom/mosshome-basement-passage@ll": {
   "scene": "Bone_01b",
@@ -680,20 +680,20 @@
  "wormways/wormways-upper-east@l": {
   "scene": "Crawl_01",
   "gate": "left1",
-  "x": 0.0,
-  "y": 0.169231
+  "x": 0.003268,
+  "y": 0.144737
  },
  "wormways/wormways-upper-east@r": {
   "scene": "Crawl_01",
   "gate": "right1",
-  "x": 1.0,
-  "y": 0.846154
+  "x": 0.990196,
+  "y": 0.723684
  },
  "wormways/wormways-laboratory@f": {
   "scene": "Crawl_08",
   "gate": "bot1",
-  "x": 0.854167,
-  "y": 0.159091
+  "x": 0.904412,
+  "y": 0.075
  },
  "wormways/wormways-lower-east@c": {
   "scene": "Crawl_07",
@@ -716,14 +716,14 @@
  "wormways/wormways-lower-west@r": {
   "scene": "Crawl_09",
   "gate": "right1",
-  "x": 1.0,
-  "y": 0.827586
+  "x": 0.996479,
+  "y": 0.872727
  },
  "wormways/wormways-weavenest@wd": {
   "scene": "Crawl_05",
   "gate": "right1",
-  "x": 0.98,
-  "y": 0.471429
+  "x": 0.997738,
+  "y": 0.413043
  },
  "deep-docks/deep-docks-entrance@ul": {
   "scene": "Dock_08",
@@ -795,7 +795,7 @@
   "scene": "Bellway_02",
   "gate": "right1",
   "x": 1.0,
-  "y": 0.820513
+  "y": 0.888889
  },
  "deep-docks/deep-docks-lace-intro@l": {
   "scene": "Bone_East_12",
@@ -879,7 +879,7 @@
   "scene": "Bone_East_13",
   "gate": "left1",
   "x": 0.003906,
-  "y": 0.285714
+  "y": 0.193548
  },
  "deep-docks/deep-docks-chains-west@ll": {
   "scene": "Dock_02",
@@ -939,13 +939,13 @@
   "scene": "Dock_03",
   "gate": "left1",
   "x": 0.0,
-  "y": 0.891667
+  "y": 0.704545
  },
  "deep-docks/deep-docks-chains-east@f": {
   "scene": "Dock_03",
   "gate": "bot1",
-  "x": 0.738095,
-  "y": 0.633333
+  "x": 0.932331,
+  "y": 0.0
  },
  "deep-docks/deep-docks-chains-lower-east@rc": {
   "scene": "Dock_03c",
@@ -963,55 +963,55 @@
   "scene": "Dock_09",
   "gate": "right1",
   "x": 1.0,
-  "y": 0.714286
+  "y": 0.666667
  },
  "deep-docks/deep-docks-forebrothers@l": {
   "scene": "Dock_09",
   "gate": "left1",
   "x": 0.0,
-  "y": 0.228571
+  "y": 0.1
  },
  "deep-docks/deep-docks-lower-east-shaft@ul": {
   "scene": "Dock_15",
   "gate": "left1",
   "x": 0.0,
-  "y": 0.662338
+  "y": 0.653333
  },
  "deep-docks/deep-docks-lower-east-shaft@ll": {
   "scene": "Dock_15",
   "gate": "left2",
   "x": 0.0,
-  "y": 0.402597
+  "y": 0.386667
  },
  "deep-docks/deep-docks-lower-east-shaft@ur": {
   "scene": "Dock_15",
   "gate": "right1",
   "x": 1.0,
-  "y": 0.792208
+  "y": 0.786667
  },
  "deep-docks/deep-docks-lower-east-shaft@mr": {
   "scene": "Dock_15",
   "gate": "right2",
   "x": 1.0,
-  "y": 0.532468
+  "y": 0.52
  },
  "deep-docks/deep-docks-lower-east-shaft@lr": {
   "scene": "Dock_15",
   "gate": "right3",
   "x": 1.0,
-  "y": 0.116883
+  "y": 0.093333
  },
  "deep-docks/deep-docks-sauna@l": {
   "scene": "Dock_10",
   "gate": "left1",
   "x": 0.001714,
-  "y": 0.516667
+  "y": 0.235294
  },
  "deep-docks/deep-docks-sauna@r": {
   "scene": "Dock_10",
   "gate": "right1",
   "x": 0.985714,
-  "y": 0.516667
+  "y": 0.235294
  },
  "deep-docks/deep-docks-memory-hole@r": {
   "scene": "Dock_13",
@@ -1023,7 +1023,7 @@
   "scene": "Dock_14",
   "gate": "left1",
   "x": 0.0,
-  "y": 0.352941
+  "y": 0.266667
  },
  "deep-docks/deep-docks-magma-slug-tunnels@l": {
   "scene": "Dock_11",
@@ -1041,7 +1041,7 @@
   "scene": "Dock_12",
   "gate": "left1",
   "x": 0.0,
-  "y": 0.447761
+  "y": 0.306122
  },
  "far-fields/far-fields-entrance@r": {
   "scene": "Bone_East_02",
@@ -1185,13 +1185,13 @@
   "scene": "Bone_East_09b",
   "gate": "left1",
   "x": 0.0,
-  "y": 0.178571
+  "y": 0.144231
  },
  "far-fields/far-fields-pinstress-attic@c": {
   "scene": "Bone_East_09b",
   "gate": "top1",
-  "x": 0.213415,
-  "y": 0.977679
+  "x": 0.175,
+  "y": 1.0
  },
  "far-fields/far-fields-pinstress-room@ul": {
   "scene": "Bone_East_09",
@@ -1226,8 +1226,8 @@
  "far-fields/far-fields-pinstress-hut-interior@l": {
   "scene": "Bone_East_Umbrella",
   "gate": "left1",
-  "x": 0.190909,
-  "y": 0.307692
+  "x": 0.053571,
+  "y": 0.285714
  },
  "far-fields/far-fields-pinstress-mask-shard@r": {
   "scene": "Bone_East_20",
@@ -1245,7 +1245,7 @@
   "scene": "Bone_East_21",
   "gate": "left1",
   "x": 0.0,
-  "y": 0.3
+  "y": 0.428571
  },
  "far-fields/far-fields-bellway@r": {
   "scene": "Bellway_03",
@@ -1298,19 +1298,19 @@
  "far-fields/far-fields-skull-room-east@ul": {
   "scene": "Bone_East_14b",
   "gate": "left1",
-  "x": 0.438511,
+  "x": 0.002874,
   "y": 0.826667
  },
  "far-fields/far-fields-skull-room-east@d": {
   "scene": "Bone_East_14b",
   "gate": "door1",
-  "x": 0.606893,
+  "x": 0.301897,
   "y": 0.314667
  },
  "far-fields/far-fields-skull-room-east@r": {
   "scene": "Bone_East_14b",
   "gate": "right1",
-  "x": 0.991909,
+  "x": 0.985632,
   "y": 0.16
  },
  "far-fields/far-fields-skull-arena@l": {
@@ -1322,8 +1322,8 @@
  "far-fields/weavenest-cindril@l": {
   "scene": "Bone_East_Weavehome",
   "gate": "left1",
-  "x": 0.05122,
-  "y": 0.8
+  "x": 0.002564,
+  "y": 0.652174
  },
  "far-fields/far-fields-deep-entrance@f": {
   "scene": "Bone_East_24",
@@ -1359,18 +1359,18 @@
   "scene": "Bone_East_18c",
   "gate": "right1",
   "x": 1.0,
-  "y": 0.48
+  "y": 0.416667
  },
  "far-fields/far-fields-deep-lower-west@c": {
   "scene": "Bone_East_18",
   "gate": "top1",
-  "x": 0.617978,
+  "x": 0.39823,
   "y": 1.0
  },
  "far-fields/far-fields-deep-lower-west@l": {
   "scene": "Bone_East_18",
   "gate": "left1",
-  "x": 0.367978,
+  "x": 0.004425,
   "y": 0.193548
  },
  "far-fields/far-fields-deep-lower-west@r": {
@@ -1413,13 +1413,13 @@
   "scene": "Bone_East_25",
   "gate": "left1",
   "x": 0.0,
-  "y": 0.296296
+  "y": 0.24
  },
  "far-fields/far-fields-deep-fort@d": {
   "scene": "Bone_East_25",
   "gate": "door1",
   "x": 0.380191,
-  "y": 0.251481
+  "y": 0.1916
  },
  "far-fields/current-karmelita@l": {
   "scene": "Ant_Queen",
@@ -1634,14 +1634,14 @@
  "shellwood/cling-grip-side-room@lr": {
   "scene": "Shellwood_11",
   "gate": "right2",
-  "x": 1.0,
-  "y": 0.230769
+  "x": 0.995146,
+  "y": 0.333333
  },
  "shellwood/cling-grip-side-room@ur": {
   "scene": "Shellwood_11",
   "gate": "right1",
-  "x": 1.0,
-  "y": 0.423077
+  "x": 0.995146,
+  "y": 0.690476
  },
  "shellwood/greyroot@l": {
   "scene": "Room_Witch",
@@ -1652,7 +1652,7 @@
  "shellwood/shellgrave@f": {
   "scene": "Shellgrave",
   "gate": "bot1",
-  "x": 0.884058,
+  "x": 0.838384,
   "y": 0.022727
  },
  "shellwood/shellwood-bellshrine@l": {
@@ -1851,13 +1851,13 @@
   "scene": "Shellwood_26",
   "gate": "left1",
   "x": 0.0,
-  "y": 0.461538
+  "y": 0.090909
  },
  "shellwood/shellwood-top-room@f": {
   "scene": "Shellwood_26",
   "gate": "bot1",
   "x": 0.792593,
-  "y": 0.419231
+  "y": 0.019481
  },
  "shellwood/shellwood-upper-bellhart-entrance@ul": {
   "scene": "Shellwood_13",
@@ -1916,13 +1916,13 @@
  "bellhart/bellhart-lower@c": {
   "scene": "Belltown_basement_03",
   "gate": "top1",
-  "x": 0.906667,
+  "x": 0.862745,
   "y": 1.0
  },
  "bellhart/bellhart-lower@l": {
   "scene": "Belltown_basement_03",
   "gate": "left1",
-  "x": 0.386667,
+  "x": 0.098039,
   "y": 0.04
  },
  "bellhart/bellhart-right-entrance@ul": {
@@ -1941,19 +1941,19 @@
   "scene": "Belltown",
   "gate": "left3",
   "x": 0.188073,
-  "y": 0.133333
+  "y": 0.097222
  },
  "bellhart/belltown@r": {
   "scene": "Belltown",
   "gate": "right2",
   "x": 1.0,
-  "y": 0.133333
+  "y": 0.097222
  },
  "bellhart/belltown@bd": {
   "scene": "Belltown",
   "gate": "door1",
   "x": 0.776419,
-  "y": 0.088715
+  "y": 0.050745
  },
  "bellhart/upper-bellhart@f": {
   "scene": "Belltown_04",
@@ -1965,7 +1965,7 @@
   "scene": "Belltown_Shrine",
   "gate": "right1",
   "x": 1.0,
-  "y": 0.236842
+  "y": 0.147059
  },
  "bellhart/widow-boss-fight@c": {
   "scene": "Belltown_Shrine",
@@ -2486,7 +2486,7 @@
  "blasted-steps/blasted-steps-bellway@l": {
   "scene": "Bellway_08",
   "gate": "left1",
-  "x": 0.426667,
+  "x": 0.0,
   "y": 0.484848
  },
  "blasted-steps/blasted-steps-grindle@r": {
@@ -2673,19 +2673,19 @@
   "scene": "Song_19_entrance",
   "gate": "right2",
   "x": 1.0,
-  "y": 0.049296
+  "y": 0.037736
  },
  "grand-gate/grand-elevator@tl": {
   "scene": "Under_01",
   "gate": "left1",
   "x": 0.0,
-  "y": 0.775
+  "y": 0.764706
  },
  "grand-gate/grand-elevator@r": {
   "scene": "Under_01",
   "gate": "right1",
   "x": 1.0,
-  "y": 0.06875
+  "y": 0.026144
  },
  "grand-gate/entrance-to-nyleth@l": {
   "scene": "Under_27",
@@ -2835,49 +2835,49 @@
   "scene": "Library_11",
   "gate": "left1",
   "x": 0.0,
-  "y": 0.952555
+  "y": 0.940092
  },
  "underworks/vaults-bellay-cauldron-entrance@lr": {
   "scene": "Library_11",
   "gate": "right2",
   "x": 1.0,
-  "y": 0.255474
+  "y": 0.059908
  },
  "underworks/vaults-bellay-cauldron-entrance@ur": {
   "scene": "Library_11",
   "gate": "right1",
   "x": 1.0,
-  "y": 0.576642
+  "y": 0.465438
  },
  "underworks/underworks-below-vaultkeeper@t": {
   "scene": "Library_12b",
   "gate": "top1",
-  "x": 0.782178,
+  "x": 0.505618,
   "y": 1.0
  },
  "underworks/underworks-clawline-entrance@bl": {
   "scene": "Under_19c",
   "gate": "left2",
   "x": 0.0,
-  "y": 0.234375
+  "y": 0.183333
  },
  "underworks/underworks-clawline-entrance@b": {
   "scene": "Under_19c",
   "gate": "bot1",
-  "x": 0.5,
-  "y": 0.0
+  "x": 0.524094,
+  "y": 0.028999
  },
  "underworks/underworks-clawline-room@l": {
   "scene": "Under_18",
   "gate": "left1",
   "x": 0.0,
-  "y": 0.36
+  "y": 0.288462
  },
  "underworks/underworks-clawline-room@tl": {
   "scene": "Under_18",
   "gate": "top1",
-  "x": 0.16875,
-  "y": 1.0
+  "x": 0.173077,
+  "y": 0.913462
  },
  "underworks/underworks-craftmetal-corridor@r": {
   "scene": "Under_19b",
@@ -2889,43 +2889,43 @@
   "scene": "Under_13",
   "gate": "left3",
   "x": 0.0,
-  "y": 0.084615
+  "y": 0.085938
  },
  "underworks/underworks-east-shaft@br": {
   "scene": "Under_13",
   "gate": "right3",
-  "x": 1.0,
-  "y": 0.130769
+  "x": 0.9375,
+  "y": 0.132812
  },
  "underworks/underworks-east-shaft@tl": {
   "scene": "Under_13",
   "gate": "left1",
   "x": 0.0,
-  "y": 0.769231
+  "y": 0.78125
  },
  "underworks/underworks-east-shaft@tr": {
   "scene": "Under_13",
   "gate": "right1",
-  "x": 1.0,
-  "y": 0.930769
+  "x": 0.9375,
+  "y": 0.945312
  },
  "underworks/underworks-east-shaft@hl": {
   "scene": "Under_13",
   "gate": "left4",
   "x": 0.0,
-  "y": 0.607692
+  "y": 0.617188
  },
  "underworks/underworks-east-shaft@mr": {
   "scene": "Under_13",
   "gate": "right2",
-  "x": 1.0,
-  "y": 0.507692
+  "x": 0.9375,
+  "y": 0.515625
  },
  "underworks/underworks-east-shaft@ll": {
   "scene": "Under_13",
   "gate": "left2",
   "x": 0.0,
-  "y": 0.269231
+  "y": 0.273438
  },
  "underworks/underworks-eastern-gauntlet@l": {
   "scene": "Under_10",
@@ -2960,20 +2960,20 @@
  "underworks/underworks-flea-room@r": {
   "scene": "Under_21",
   "gate": "right1",
-  "x": 1.0,
+  "x": 0.994048,
   "y": 0.423077
  },
  "underworks/underworks-lava-flow-corridor@t": {
   "scene": "Under_19",
   "gate": "top1",
   "x": 0.882353,
-  "y": 0.979167
+  "y": 0.973684
  },
  "underworks/underworks-lava-flow-corridor@l": {
   "scene": "Under_19",
   "gate": "left1",
   "x": 0.0,
-  "y": 0.666667
+  "y": 0.578947
  },
  "underworks/underworks-lever-spike-corridor@l": {
   "scene": "Under_11",
@@ -2997,7 +2997,7 @@
   "scene": "Library_11b",
   "gate": "left3",
   "x": 0.0,
-  "y": 0.64557
+  "y": 0.641026
  },
  "underworks/underworks-twelfth-architect@fl": {
   "scene": "Under_17",
@@ -3020,8 +3020,8 @@
  "underworks/underworks-ventrica@r": {
   "scene": "Under_22",
   "gate": "right1",
-  "x": 1.0,
-  "y": 0.25
+  "x": 0.944534,
+  "y": 0.344002
  },
  "underworks/broken-elevator@l": {
   "scene": "Under_01b",
@@ -3032,8 +3032,8 @@
  "underworks/confession-toll@b": {
   "scene": "Under_08",
   "gate": "bot1",
-  "x": 0.711111,
-  "y": 0.232759
+  "x": 0.506329,
+  "y": 0.053191
  },
  "underworks/underworks-below-confession@l": {
   "scene": "Under_06",
@@ -3057,7 +3057,7 @@
   "scene": "Under_16",
   "gate": "right1",
   "x": 1.0,
-  "y": 0.616667
+  "y": 0.54902
  },
  "underworks/underworks-outside-choral-chambers@l": {
   "scene": "Under_07c",
@@ -3111,31 +3111,31 @@
   "scene": "Under_05",
   "gate": "left1",
   "x": 0.0,
-  "y": 0.87234
+  "y": 0.868613
  },
  "underworks/underworks-central-shaft@r": {
   "scene": "Under_05",
   "gate": "right2",
   "x": 1.0,
-  "y": 0.659574
+  "y": 0.649635
  },
  "underworks/underworks-central-shaft@br": {
   "scene": "Under_05",
   "gate": "right3",
   "x": 1.0,
-  "y": 0.411348
+  "y": 0.394161
  },
  "underworks/underworks-central-shaft@wt": {
   "scene": "Under_05",
   "gate": "left3",
   "x": 0.0,
-  "y": 0.22695
+  "y": 0.20438
  },
  "underworks/underworks-central-shaft@tr": {
   "scene": "Under_05",
   "gate": "right1",
   "x": 1.0,
-  "y": 0.87234
+  "y": 0.868613
  },
  "underworks/underworks-crushing-path@l": {
   "scene": "Under_04",
@@ -3182,8 +3182,8 @@
  "underworks/underworks-shard-room@r": {
   "scene": "Under_03",
   "gate": "right1",
-  "x": 0.75,
-  "y": 0.166667
+  "x": 1.0,
+  "y": 0.2
  },
  "underworks/underworks-wisp-thicket-passage@r": {
   "scene": "Under_23",
@@ -3279,13 +3279,13 @@
   "scene": "Song_20b",
   "gate": "right2",
   "x": 1.0,
-  "y": 0.825
+  "y": 0.815789
  },
  "choral-chambers/rotating-tunnel@rh": {
   "scene": "Song_20b",
   "gate": "right3",
   "x": 1.0,
-  "y": 0.3375
+  "y": 0.302632
  },
  "cogwork-core/cog-dancers@r": {
   "scene": "Cog_Dancers",
@@ -3315,19 +3315,19 @@
   "scene": "Cog_09",
   "gate": "bot1",
   "x": 0.125,
-  "y": 0.023438
+  "y": 0.023077
  },
  "cogwork-core/cogwork-core-architect-s-melody-act-3@r": {
   "scene": "Cog_09_Destroyed",
   "gate": "right1",
   "x": 1.0,
-  "y": 0.264957
+  "y": 0.065217
  },
  "cogwork-core/cogwork-core-bench-map@l": {
   "scene": "Cog_Bench",
   "gate": "left1",
-  "x": 0.011111,
-  "y": 0.225
+  "x": 0.0125,
+  "y": 0.138889
  },
  "cogwork-core/cogwork-core-breakable-walls@l": {
   "scene": "Cog_10_Destroyed",
@@ -3339,13 +3339,13 @@
   "scene": "Cog_06",
   "gate": "left2",
   "x": 0.0,
-  "y": 0.714286
+  "y": 0.428571
  },
  "cogwork-core/cogwork-core-east-silk-spool-gauntlet@l": {
   "scene": "Cog_07",
   "gate": "left1",
   "x": 0.0,
-  "y": 0.344828
+  "y": 0.25974
  },
  "cogwork-core/cogwork-core-main-connection@bl": {
   "scene": "Cog_Pass",
@@ -3362,8 +3362,8 @@
  "cogwork-core/cogwork-core-second-sentinel@b": {
   "scene": "Cog_10",
   "gate": "bot1",
-  "x": 0.43662,
-  "y": 0.516667
+  "x": 0.446154,
+  "y": 0.0
  },
  "cogwork-core/cogwork-core-south-main@br": {
   "scene": "Cog_04",
@@ -3416,7 +3416,7 @@
  "cogwork-core/cogwork-core-west-gauntlet@t": {
   "scene": "Cog_05",
   "gate": "top1",
-  "x": 0.748,
+  "x": 0.688119,
   "y": 0.8
  },
  "whispering-vaults/vaultkeeper-cauldron-entrance@b": {
@@ -3453,13 +3453,13 @@
   "scene": "Library_08",
   "gate": "right1",
   "x": 1.0,
-  "y": 0.425
+  "y": 0.435897
  },
  "whispering-vaults/whispering-vaults-bench@l": {
   "scene": "Library_08",
   "gate": "left1",
   "x": 0.0,
-  "y": 0.175
+  "y": 0.179487
  },
  "whispering-vaults/whispering-vaults-east-to-west@bl": {
   "scene": "Library_05",
@@ -3591,7 +3591,7 @@
   "scene": "Library_14",
   "gate": "left1",
   "x": 0.0,
-  "y": 0.133333
+  "y": 0.2
  },
  "whispering-vaults/grand-bellway-library@r": {
   "scene": "Library_03",
@@ -3603,49 +3603,49 @@
   "scene": "Library_02",
   "gate": "left2",
   "x": 0.004167,
-  "y": 0.765625
+  "y": 0.75
  },
  "whispering-vaults/songclave-steam-tunnel@tr": {
   "scene": "Library_02",
   "gate": "right2",
   "x": 1.0,
-  "y": 0.8125
+  "y": 0.8
  },
  "whispering-vaults/songclave-steam-tunnel@bl": {
   "scene": "Library_02",
   "gate": "left1",
   "x": 0.0,
-  "y": 0.15625
+  "y": 0.1
  },
  "whispering-vaults/songclave-steam-tunnel@br": {
   "scene": "Library_02",
   "gate": "right1",
   "x": 1.0,
-  "y": 0.117188
+  "y": 0.058333
  },
  "whispering-vaults/trobbio@tr": {
   "scene": "Library_13",
   "gate": "right1",
   "x": 1.0,
-  "y": 0.785714
+  "y": 0.73913
  },
  "whispering-vaults/trobbio@br": {
   "scene": "Library_13",
   "gate": "right2",
   "x": 1.0,
-  "y": 0.267857
+  "y": 0.108696
  },
  "whispering-vaults/trobbio-entrance@l": {
   "scene": "Library_13b",
   "gate": "left1",
   "x": 0.0,
-  "y": 0.28
+  "y": 0.388889
  },
  "whispering-vaults/trobbio-entrance@r": {
   "scene": "Library_13b",
   "gate": "right1",
   "x": 1.0,
-  "y": 0.28
+  "y": 0.388889
  },
  "whispering-vaults/whispering-vaults-music-box@r": {
   "scene": "Library_16",
@@ -3795,25 +3795,25 @@
   "scene": "Hang_08",
   "gate": "left3",
   "x": 0.0,
-  "y": 0.169565
+  "y": 0.186603
  },
  "high-halls/high-halls-big-shaft@l": {
   "scene": "Hang_08",
   "gate": "left4",
   "x": 0.0,
-  "y": 0.017391
+  "y": 0.019139
  },
  "high-halls/high-halls-big-shaft@ml": {
   "scene": "Hang_08",
   "gate": "left2",
   "x": 0.0,
-  "y": 0.391304
+  "y": 0.430622
  },
  "high-halls/high-halls-big-shaft@tl": {
   "scene": "Hang_08",
   "gate": "left1",
   "x": 0.0,
-  "y": 0.669565
+  "y": 0.736842
  },
  "high-halls/high-halls-flooded-room@r": {
   "scene": "Hang_10",
@@ -3881,7 +3881,7 @@
   "x": 0.253333,
   "y": 0.560976
  },
- "bilewater/bilewater-bullshit-bench@ur": {
+ "bilewater/bilewater-fake-bench@ur": {
   "scene": "Shadow_15",
   "gate": "right1",
   "x": 1.0,
@@ -3904,12 +3904,6 @@
   "gate": "left2",
   "x": 0.0,
   "y": 0.087388
- },
- "bilewater/bilewater-groal-arena@r": {
-  "scene": "Shadow_18",
-  "gate": "right1",
-  "x": 1.0,
-  "y": 0.288889
  },
  "bilewater/bilewater-groal-arena@d": {
   "scene": "Shadow_18",
@@ -4121,18 +4115,6 @@
   "x": 1.0,
   "y": 0.929204
  },
- "bilewater/bilewater-upper-trap-gauntlet-hall@r": {
-  "scene": "Shadow_12",
-  "gate": "right1",
-  "x": 1.0,
-  "y": 0.208333
- },
- "bilewater/bilewater-upper-trap-gauntlet-hall@l": {
-  "scene": "Shadow_12",
-  "gate": "left1",
-  "x": 0.0,
-  "y": 0.354167
- },
  "bilewater/bilewater-upper-west-column@ur": {
   "scene": "Shadow_14",
   "gate": "right1",
@@ -4144,12 +4126,6 @@
   "gate": "right2",
   "x": 1.0,
   "y": 0.112676
- },
- "bilewater/bilewater-vertical-sac-pogo-room@ul": {
-  "scene": "Shadow_19",
-  "gate": "left1",
-  "x": 0.0,
-  "y": 0.635417
  },
  "bilewater/bilewater-vertical-sac-pogo-room@lr": {
   "scene": "Shadow_19",
@@ -4220,8 +4196,8 @@
  "memorium/beeg-flea@b": {
   "scene": "Arborium_08",
   "gate": "bot1",
-  "x": 0.568182,
-  "y": 0.033333
+  "x": 0.707547,
+  "y": 0.037037
  },
  "memorium/memorium-bench@l": {
   "scene": "Arborium_04",
@@ -4245,25 +4221,25 @@
   "scene": "Arborium_09",
   "gate": "right1",
   "x": 1.0,
-  "y": 0.875
+  "y": 0.87037
  },
  "memorium/memorium-puzzle@l": {
   "scene": "Arborium_10",
   "gate": "left1",
-  "x": 0.012821,
+  "x": 0.015625,
   "y": 0.214286
  },
  "memorium/memorium-rhino-room@r": {
   "scene": "Arborium_02",
   "gate": "right1",
   "x": 1.0,
-  "y": 0.344828
+  "y": 0.24
  },
  "memorium/memorium-rhino-room@l": {
   "scene": "Arborium_02",
   "gate": "left1",
   "x": 0.0,
-  "y": 0.344828
+  "y": 0.24
  },
  "memorium/memorium-start-shaft@r": {
   "scene": "Arborium_01",
@@ -4305,199 +4281,61 @@
   "scene": "Arborium_Tube",
   "gate": "right1",
   "x": 1.0,
-  "y": 0.318182
+  "y": 0.285714
  },
  "memorium/memorium-voltnest@l": {
   "scene": "Arborium_07",
   "gate": "left1",
-  "x": 0.005556,
-  "y": 0.363636
+  "x": 0.006135,
+  "y": 0.333333
  },
  "memorium/memorium-voltnest@t": {
   "scene": "Arborium_07",
   "gate": "top1",
-  "x": 0.416667,
-  "y": 0.977273
+  "x": 0.460123,
+  "y": 0.97619
  },
  "memorium/memorium-water-room@r": {
   "scene": "Arborium_05",
   "gate": "right1",
   "x": 1.0,
-  "y": 0.344828
+  "y": 0.269231
  },
  "memorium/seed-shooty-memorium@ll": {
   "scene": "Arborium_03",
   "gate": "left3",
   "x": 0.0,
-  "y": 0.381818
+  "y": 0.346154
  },
  "memorium/seed-shooty-memorium@bl": {
   "scene": "Arborium_03",
   "gate": "left4",
   "x": 0.0,
-  "y": 0.118182
+  "y": 0.067308
  },
  "memorium/seed-shooty-memorium@t": {
   "scene": "Arborium_03",
   "gate": "left2",
   "x": 0.0,
-  "y": 0.627273
+  "y": 0.605769
  },
  "memorium/seed-shooty-memorium@r": {
   "scene": "Arborium_03",
   "gate": "right1",
   "x": 1.0,
-  "y": 0.381818
+  "y": 0.346154
  },
  "memorium/seed-shooty-memorium@lr": {
   "scene": "Arborium_03",
   "gate": "right2",
   "x": 1.0,
-  "y": 0.118182
+  "y": 0.067308
  },
  "memorium/shopkeeper-hides@l": {
   "scene": "Arborium_11",
   "gate": "left1",
   "x": 0.0,
-  "y": 0.213115
- },
- "sands-of-karak/coral-tower@l": {
-  "scene": "Coral_Tower_01",
-  "gate": "left1",
-  "x": 0.01087,
-  "y": 0.409091
- },
- "sands-of-karak/coral-tower-entrance@r": {
-  "scene": "Coral_28",
-  "gate": "right1",
-  "x": 1.0,
-  "y": 0.160714
- },
- "sands-of-karak/coral-tower-entrance@d": {
-  "scene": "Coral_28",
-  "gate": "door1",
-  "x": 0.472692,
-  "y": 0.138214
- },
- "sands-of-karak/sands-of-karak-entrance@f": {
-  "scene": "Coral_25",
-  "gate": "bot1",
-  "x": 0.946309,
-  "y": 0.0
- },
- "sands-of-karak/sands-of-karak-entrance@r": {
-  "scene": "Coral_25",
-  "gate": "right1",
-  "x": 1.0,
-  "y": 0.734694
- },
- "sands-of-karak/sands-of-karak-lower-left-long-room@ul": {
-  "scene": "Coral_23",
-  "gate": "left2",
-  "x": 0.256329,
-  "y": 0.872549
- },
- "sands-of-karak/sands-of-karak-lower-left-long-room@r": {
-  "scene": "Coral_23",
-  "gate": "right1",
-  "x": 1.0,
-  "y": 0.892157
- },
- "sands-of-karak/sands-of-karak-lower-left-long-room@ll": {
-  "scene": "Coral_23",
-  "gate": "left1",
-  "x": 0.112342,
-  "y": 0.147059
- },
- "sands-of-karak/sands-of-karak-lower-right-long-room@l": {
-  "scene": "Coral_24",
-  "gate": "left1",
-  "x": 0.0,
-  "y": 0.127273
- },
- "sands-of-karak/sands-of-karak-right-side-tall-room@ul": {
-  "scene": "Coral_26",
-  "gate": "left2",
-  "x": 0.0,
-  "y": 0.957447
- },
- "sands-of-karak/sands-of-karak-tall-centre-room@d": {
-  "scene": "Coral_35b",
-  "gate": "door1",
-  "x": 0.538621,
-  "y": 0.93375
- },
- "sands-of-karak/sands-of-karak-tall-centre-room@ll": {
-  "scene": "Coral_35b",
-  "gate": "left3",
-  "x": 0.0,
-  "y": 0.029762
- },
- "sands-of-karak/sands-of-karak-tall-centre-room@lr": {
-  "scene": "Coral_35b",
-  "gate": "right2",
-  "x": 1.0,
-  "y": 0.047619
- },
- "sands-of-karak/sands-of-karak-tall-centre-room@ul": {
-  "scene": "Coral_35b",
-  "gate": "left2",
-  "x": 0.0,
-  "y": 0.64881
- },
- "sands-of-karak/sands-of-karak-tall-centre-room@ur": {
-  "scene": "Coral_35b",
-  "gate": "right1",
-  "x": 1.0,
-  "y": 0.64881
- },
- "sands-of-karak/sands-of-karak-tall-centre-room@ull": {
-  "scene": "Coral_35b",
-  "gate": "left4",
-  "x": 0.0,
-  "y": 0.119048
- },
- "sands-of-karak/sands-of-karak-upper-left-long-room@l": {
-  "scene": "Coral_27",
-  "gate": "left1",
-  "x": 0.0,
-  "y": 0.73913
- },
- "sands-of-karak/sands-of-karak-upper-left-long-room@r": {
-  "scene": "Coral_27",
-  "gate": "right1",
-  "x": 1.0,
-  "y": 0.173913
- },
- "sands-of-karak/sands-of-karak-upper-right-long-room@l": {
-  "scene": "Coral_44",
-  "gate": "left1",
-  "x": 0.0,
-  "y": 0.727273
- },
- "sands-of-karak/sands-of-karak-upper-right-long-room@r": {
-  "scene": "Coral_44",
-  "gate": "right1",
-  "x": 1.0,
-  "y": 0.6
- },
- "sands-of-karak/sands-of-shakra@r": {
-  "scene": "Coral_40",
-  "gate": "right1",
-  "x": 1.0,
-  "y": 0.291667
- },
- "sands-of-karak/watcher-at-the-edge@r": {
-  "scene": "Coral_39",
-  "gate": "right1",
-  "x": 1.0,
-  "y": 0.255814
- },
- "sands-of-karak/voltnest@l": {
-  "scene": "Coral_29",
-  "gate": "left1",
-  "x": 0.107616,
-  "y": 0.26087
+  "y": 0.111111
  },
  "the-slab/slab-bridge@l": {
   "scene": "Slab_01",
@@ -4671,55 +4509,55 @@
   "scene": "Peak_06b",
   "gate": "left1",
   "x": 0.0,
-  "y": 0.672727
+  "y": 0.513514
  },
  "mount-fay/brightvein-entrance@d": {
   "scene": "Peak_06b",
   "gate": "door1",
   "x": 0.65087,
-  "y": 0.648909
+  "y": 0.478108
  },
  "mount-fay/fayforn@l2": {
   "scene": "Peak_08b",
   "gate": "left2",
-  "x": 0.824405,
+  "x": 0.562963,
   "y": 0.485507
  },
  "mount-fay/fayforn@l1": {
   "scene": "Peak_08b",
   "gate": "left1",
-  "x": 0.622024,
+  "x": 0.059259,
   "y": 0.57971
  },
  "mount-fay/fayforn@f1": {
   "scene": "Peak_08b",
   "gate": "bot4",
-  "x": 0.809524,
+  "x": 0.525926,
   "y": 0.0
  },
  "mount-fay/fayforn@f2": {
   "scene": "Peak_08b",
   "gate": "bot5",
-  "x": 0.922619,
+  "x": 0.807407,
   "y": 0.0
  },
  "mount-fay/mask-maker@r": {
   "scene": "Peak_Mask_Maker",
   "gate": "right1",
-  "x": 0.848485,
-  "y": 0.233333
+  "x": 0.998342,
+  "y": 0.421808
  },
  "mount-fay/mask-maker-passage@f": {
   "scene": "Peak_05d",
   "gate": "bot1",
-  "x": 0.590164,
-  "y": 0.708015
+  "x": 0.275362,
+  "y": 0.019231
  },
  "mount-fay/mask-maker-passage@d": {
   "scene": "Peak_05d",
   "gate": "door1",
-  "x": 0.450656,
-  "y": 0.949504
+  "x": 0.028696,
+  "y": 0.830385
  },
  "mount-fay/mount-fay-bench-toll@ur": {
   "scene": "Bellway_Peak",
@@ -4743,18 +4581,18 @@
   "scene": "Peak_05c",
   "gate": "right1",
   "x": 1.0,
-  "y": 0.568
+  "y": 0.490566
  },
  "mount-fay/mount-fay-frozen-flea@l": {
   "scene": "Peak_05c",
   "gate": "left2",
-  "x": 0.664179,
-  "y": 0.912
+  "x": 0.0,
+  "y": 0.896226
  },
  "mount-fay/mount-fay-ice-lake-platforming-room@l": {
   "scene": "Peak_04",
   "gate": "left1",
-  "x": 0.362216,
+  "x": 0.023913,
   "y": 0.487805
  },
  "mount-fay/mount-fay-ice-lake-platforming-room@r": {
@@ -4779,7 +4617,7 @@
   "scene": "Peak_10",
   "gate": "right1",
   "x": 1.0,
-  "y": 0.76
+  "y": 0.454545
  },
  "mount-fay/mount-fay-lower-slope@c": {
   "scene": "Peak_05",
@@ -4803,31 +4641,31 @@
   "scene": "Peak_05e",
   "gate": "right2",
   "x": 1.0,
-  "y": 0.90625
+  "y": 0.909091
  },
  "mount-fay/mount-fay-magnetite-outcropping@lr": {
   "scene": "Peak_05e",
   "gate": "right1",
   "x": 1.0,
-  "y": 0.125
+  "y": 0.151515
  },
  "mount-fay/mount-fay-magnetite-outcropping@l": {
   "scene": "Peak_05e",
   "gate": "left1",
   "x": 0.0,
-  "y": 0.125
+  "y": 0.151515
  },
  "mount-fay/mount-fay-mask-shard@ur": {
   "scene": "Peak_04c",
   "gate": "right1",
-  "x": 0.985714,
+  "x": 0.978873,
   "y": 0.479167
  },
  "mount-fay/mount-fay-peak-bench@r": {
   "scene": "Peak_12",
   "gate": "right1",
-  "x": 0.67,
-  "y": 0.363636
+  "x": 0.3125,
+  "y": 0.176471
  },
  "mount-fay/mount-fay-right-side-middle-room@c2": {
   "scene": "Peak_07",
@@ -4913,11 +4751,143 @@
   "x": 1.0,
   "y": 0.924731
  },
- "putrified-ducts/fleatopia@l": {
-  "scene": "Aqueduct_05",
+ "sands-of-karak/coral-tower@l": {
+  "scene": "Coral_Tower_01",
   "gate": "left1",
-  "x": 0.031627,
-  "y": 0.19
+  "x": 0.01087,
+  "y": 0.409091
+ },
+ "sands-of-karak/coral-tower-entrance@r": {
+  "scene": "Coral_28",
+  "gate": "right1",
+  "x": 1.0,
+  "y": 0.160714
+ },
+ "sands-of-karak/coral-tower-entrance@d": {
+  "scene": "Coral_28",
+  "gate": "door1",
+  "x": 0.472692,
+  "y": 0.138214
+ },
+ "sands-of-karak/sands-of-karak-entrance@f": {
+  "scene": "Coral_25",
+  "gate": "bot1",
+  "x": 0.724138,
+  "y": 0.0
+ },
+ "sands-of-karak/sands-of-karak-entrance@r": {
+  "scene": "Coral_25",
+  "gate": "right1",
+  "x": 1.0,
+  "y": 0.734694
+ },
+ "sands-of-karak/sands-of-karak-lower-left-long-room@ul": {
+  "scene": "Coral_23",
+  "gate": "left2",
+  "x": 0.160714,
+  "y": 0.861702
+ },
+ "sands-of-karak/sands-of-karak-lower-left-long-room@r": {
+  "scene": "Coral_23",
+  "gate": "right1",
+  "x": 1.0,
+  "y": 0.882979
+ },
+ "sands-of-karak/sands-of-karak-lower-left-long-room@ll": {
+  "scene": "Coral_23",
+  "gate": "left1",
+  "x": 0.0,
+  "y": 0.074468
+ },
+ "sands-of-karak/sands-of-karak-lower-right-long-room@l": {
+  "scene": "Coral_24",
+  "gate": "left1",
+  "x": 0.0,
+  "y": 0.127273
+ },
+ "sands-of-karak/sands-of-karak-right-side-tall-room@ul": {
+  "scene": "Coral_26",
+  "gate": "left2",
+  "x": 0.0,
+  "y": 0.948718
+ },
+ "sands-of-karak/sands-of-karak-tall-centre-room@d": {
+  "scene": "Coral_35b",
+  "gate": "door1",
+  "x": 0.538621,
+  "y": 0.974348
+ },
+ "sands-of-karak/sands-of-karak-tall-centre-room@ll": {
+  "scene": "Coral_35b",
+  "gate": "left3",
+  "x": 0.0,
+  "y": 0.031056
+ },
+ "sands-of-karak/sands-of-karak-tall-centre-room@lr": {
+  "scene": "Coral_35b",
+  "gate": "right2",
+  "x": 1.0,
+  "y": 0.049689
+ },
+ "sands-of-karak/sands-of-karak-tall-centre-room@ul": {
+  "scene": "Coral_35b",
+  "gate": "left2",
+  "x": 0.0,
+  "y": 0.677019
+ },
+ "sands-of-karak/sands-of-karak-tall-centre-room@ur": {
+  "scene": "Coral_35b",
+  "gate": "right1",
+  "x": 1.0,
+  "y": 0.677019
+ },
+ "sands-of-karak/sands-of-karak-tall-centre-room@ull": {
+  "scene": "Coral_35b",
+  "gate": "left4",
+  "x": 0.0,
+  "y": 0.124224
+ },
+ "sands-of-karak/sands-of-karak-upper-left-long-room@l": {
+  "scene": "Coral_27",
+  "gate": "left1",
+  "x": 0.0,
+  "y": 0.73913
+ },
+ "sands-of-karak/sands-of-karak-upper-left-long-room@r": {
+  "scene": "Coral_27",
+  "gate": "right1",
+  "x": 1.0,
+  "y": 0.173913
+ },
+ "sands-of-karak/sands-of-karak-upper-right-long-room@l": {
+  "scene": "Coral_44",
+  "gate": "left1",
+  "x": 0.0,
+  "y": 0.727273
+ },
+ "sands-of-karak/sands-of-karak-upper-right-long-room@r": {
+  "scene": "Coral_44",
+  "gate": "right1",
+  "x": 1.0,
+  "y": 0.6
+ },
+ "sands-of-karak/sands-of-shakra@r": {
+  "scene": "Coral_40",
+  "gate": "right1",
+  "x": 1.0,
+  "y": 0.291667
+ },
+ "sands-of-karak/watcher-at-the-edge@r": {
+  "scene": "Coral_39",
+  "gate": "right1",
+  "x": 1.0,
+  "y": 0.255814
+ },
+ "sands-of-karak/voltnest@l": {
+  "scene": "Coral_29",
+  "gate": "left1",
+  "x": 0.107616,
+  "y": 0.26087
  },
  "putrified-ducts/huntress@l": {
   "scene": "Room_Huntress",
@@ -5026,6 +4996,12 @@
   "gate": "right1",
   "x": 0.982759,
   "y": 0.07438
+ },
+ "putrified-ducts/fleatopia@l": {
+  "scene": "Aqueduct_05",
+  "gate": "left1",
+  "x": 0.031627,
+  "y": 0.19
  },
  "the-cradle/act3-connection-to-gms@f": {
   "scene": "Cradle_01_Destroyed",
@@ -5144,8 +5120,8 @@
  "the-abyss/abyss-escape@f": {
   "scene": "Abyss_09",
   "gate": "bot1",
-  "x": 0.816667,
-  "y": 0.0
+  "x": 0.946467,
+  "y": 0.018934
  },
  "the-abyss/abyss-escape-hallway@c": {
   "scene": "Abyss_13",

@@ -111,7 +111,7 @@ VOG_HINT_AREA_OVERRIDES: dict[str, frozenset[str]] = {
     "Wish: Building Up Songclave": frozenset(("Songclave",)),
     "Wish: Strengthening Songclave": frozenset(("Songclave",)),
     "Craw Summons": frozenset(("Greymoor",)),
-    "Craggler - Beast Shard": frozenset(("Wormways",)),
+    'Wormways - Craggler Hallway - Craggler Beast Shard': frozenset(("Wormways",)),
     "Boss: Gurr the Outcast": frozenset(("Far Fields",)),
     "Boss: Raging Conchfly": frozenset(("Sands of Karak",)),
     "Pin Purchase: Bellway Pins": VOG_HINT_SHAKRA_AREAS,
@@ -183,6 +183,12 @@ def get_vog_hint_areas(location_name: str) -> frozenset[str]:
         return override_areas
 
     journal = BY_LOCATION.get(location_name) or COMPLETIONS.get(location_name)
+    from .journal_randomization import BY_LOCATION as ALL_ENTRIES, COMPLETIONS as ALL_COMPLETIONS, ENEMY_BY_NAME
+    enemy = ALL_ENTRIES.get(location_name) or ALL_COMPLETIONS.get(location_name)
+    if enemy is not None and enemy['name'] in ENEMY_BY_NAME:
+        from .enemy_souls import BY_NAME
+        return frozenset(area for route in BY_NAME[enemy['name']]['routes']
+                         for node in route['nodes'] if (area := _room_area(node)))
     if journal is not None:
         areas = set()
         for source in journal['sources']:

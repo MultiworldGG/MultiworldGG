@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from ..bridge_support.files import bridge_exists, file_signature, safe_unlink
+from ..RuntimeSeed import slot_payload
 from .json_snapshot import freeze_json
 from .run_check_progress import check_counts, run_check_progress_path
 
@@ -60,6 +61,7 @@ class GameStateSyncInput:
     bridge_dir: Path
     location_key_to_id: dict[str, int]
     check_reporting_enabled: bool
+    server_checked: set[int] | frozenset[int] = frozenset()
 
 
 @dataclass
@@ -181,11 +183,12 @@ class BridgeSyncService:
         self.configure_profiler(bridge_dir)
         key_to_id = {location["bridge_key"]: location["ap_location_id"] for location in bridge_data["locations"]}
         id_to_key = {location["ap_location_id"]: location["bridge_key"] for location in bridge_data["locations"]}
-        preserved_keys, preserved_goal = self.load_observation_snapshot(bridge_dir, key_to_id)
+        observation = self.load_observation_snapshot(bridge_dir, key_to_id)
+        preserved_keys, preserved_goal = observation if observation is not None else (set(), False)
         preserved_ids = {key_to_id[key] for key in preserved_keys}
         unreported_ids = preserved_ids - source.checked_locations
         locations_checked = source.locations_checked | preserved_ids
-        reused_existing_state = self._can_reuse_existing_state(
+        reused_existing_state = observation is not None and self._can_reuse_existing_state(
             source,
             bridge_dir,
             preserved_keys=preserved_keys,
@@ -235,16 +238,7 @@ class BridgeSyncService:
                 return False
 
         existing_slot_data = self.load_optional_json(bridge_dir / "slot_data.json")
-        if existing_slot_data != source.slot_data:
-            return False
-
-        game_state_path = bridge_dir / "game_state.json"
-        try:
-            game_state = self.load_optional_json(game_state_path)
-            if game_state is None:
-                return False
-            self.validate_protocol(game_state, str(game_state_path))
-        except (self.protocol_error, OSError, ValueError):
+        if existing_slot_data != slot_payload(source.slot_data):
             return False
 
         locally_reported_keys = {
@@ -340,16 +334,16 @@ class BridgeSyncService:
         self,
         bridge_dir: Path,
         location_key_to_id: dict[str, int],
-    ) -> tuple[set[str], bool]:
-        """Load valid preserved checks and goal state from a bridge."""
+    ) -> tuple[set[str], bool] | None:
+        """Distinguish an empty valid observation from missing or invalid state."""
         game_state_path = bridge_dir / "game_state.json"
         try:
             payload = self.load_optional_json(game_state_path)
             if payload is None:
-                return set(), False
+                return None
             self.validate_protocol(payload, str(game_state_path))
         except (self.protocol_error, OSError, ValueError):
-            return set(), False
+            return None
         checked_keys = {
             key for key in payload.get("checked_locations", []) if isinstance(key, str) and key in location_key_to_id
         }
@@ -398,8 +392,12 @@ class BridgeSyncService:
         )
         if location_ids:
             self.record_locations(location_ids)
+        # The game reports a cumulative snapshot. Keep all local observations
+        # for reconnect, but retry only checks the current room hasn't confirmed.
+        pending = location_ids - source.server_checked
+        if pending:
             with self.profile_scope("client:game_state:send_location_checks"):
-                await self.send_msgs([{"cmd": "LocationChecks", "locations": sorted(location_ids)}])
+                await self.send_msgs([{"cmd": "LocationChecks", "locations": sorted(pending)}])
             if revision != self._observation_revision:
                 return
         if payload.get("goal_complete") and not self.goal_reported:

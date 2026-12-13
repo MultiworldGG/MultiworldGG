@@ -9,8 +9,9 @@ with KH3 need their own copy of the game.
 Kingdom Hearts III for hosting and playing.
 
 If you use Archipelago, choose the Player APWorld to host and play or the Host
-APWorld to generate and host only. Use **Install APWorld** in the Archipelago
-Launcher, then restart it. Hosts and players should use the same KH3 world version.
+APWorld to generate and host only. Install one KH3 package at a time with
+**Install APWorld** in the Archipelago Launcher, then restart it. Hosts and
+players should use the same KH3 world version.
 
 ## Create and host the room
 

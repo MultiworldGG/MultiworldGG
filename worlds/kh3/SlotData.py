@@ -399,8 +399,11 @@ def encode_slot_data(runtime: dict[str, Any]) -> dict[str, Any]:
     if WIRE_KEY in runtime:
         raise BridgeProtocolError("KH3 slot data is already encoded.")
     catalog, digest = _catalog()
-    result = copy_json(runtime)
-    rows = result["bridge"].pop("locations")
+    # Most location fields are already in the catalog. Detach only values
+    # retained in the wire document, including nested seed-specific overrides.
+    rows = runtime["bridge"]["locations"]
+    bridge = {key: value for key, value in runtime["bridge"].items() if key != "locations"}
+    result = copy_json({**runtime, "bridge": bridge})
     assignments: list[dict] = []
     assignment_indexes: dict[str, int] = {}
     entries = []
@@ -414,9 +417,9 @@ def encode_slot_data(runtime: dict[str, Any]) -> dict[str, Any]:
         assignment_key = _canonical(assignment)
         if assignment_key not in assignment_indexes:
             assignment_indexes[assignment_key] = len(assignments)
-            assignments.append(assignment)
+            assignments.append(copy_json(assignment))
         base = catalog[location_id]
-        changes = {key: value for key, value in row.items()
+        changes = {key: copy_json(value) for key, value in row.items()
                    if key not in ASSIGNMENT_FIELDS and (key not in base or value != base[key])}
         removed = sorted(key for key in base if key not in row)
         entries.append([location_id, assignment_indexes[assignment_key], changes, removed])

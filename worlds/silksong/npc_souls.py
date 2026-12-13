@@ -5,8 +5,15 @@ import pkgutil
 from dataclasses import replace
 
 from Options import OptionError
+from .locations import canonicalize_location_name
 
 CATALOGUE = tuple(json.loads(pkgutil.get_data(__package__, 'npc_souls.json')))
+for row in CATALOGUE:
+    row['checks'] = [canonicalize_location_name(name) for name in row['checks']]
+    if 'alternatives' in row:
+        row['alternatives'] = {canonicalize_location_name(name): rules for name, rules in row['alternatives'].items()}
+    if 'act_3_fallbacks' in row:
+        row['act_3_fallbacks'] = [canonicalize_location_name(name) for name in row['act_3_fallbacks']]
 BY_NAME = {row['name']: row for row in CATALOGUE}
 
 SHUFFLED_TURN_INS = {

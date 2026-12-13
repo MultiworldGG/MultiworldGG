@@ -35,6 +35,11 @@ def kh3_executable_path(kh3_root_dir: Path) -> Path:
     return kh3_win64_dir(kh3_root_dir) / "KINGDOM HEARTS III.exe"
 
 
+def has_epic_install_metadata(kh3_root_dir: Path) -> bool:
+    """Epic keeps .egstore at the install root, sometimes above the game root."""
+    return any((root / ".egstore").is_dir() for root in (kh3_root_dir, kh3_root_dir.parent))
+
+
 def ue4ss_game_specific_config_name(kh3_root_dir: Path) -> str | None:
     win64 = kh3_win64_dir(kh3_root_dir)
     try:

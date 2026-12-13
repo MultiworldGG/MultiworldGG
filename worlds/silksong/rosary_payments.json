@@ -41,7 +41,7 @@
   "Room Event: event:mapper/fa140236-ea8c-43a1-9ce9-9ccb6ac6da26": [
     "bench:coral_02:bell_toll_machine"
   ],
-  "Room Event: event:mapper/04d41f69-dc9f-42e9-9c38-a5bc4608e086": [
+  "Room Event: event:mapper/87ebe63b-0cee-4829-b41d-e21f8ad5dec3": [
     "map-machine:song_19_entrance:Map Machine (1)"
   ],
   "Room Event: event:mapper/ba67de0c-f1ae-493e-970f-6e5131bcebe0": [
@@ -137,5 +137,14 @@
   "Room Event: event:mapper/70d1f087-9a3a-4788-95a4-843e3e490ce5": [
     "shop:Grindle Lucky Dice Tool"
   ],
-  "Room Event: event:mapper/b271d4ca-faa9-4104-b801-dec2e1914ba5": []
+  "Room Event: event:mapper/b271d4ca-faa9-4104-b801-dec2e1914ba5": [],
+  "Room Event: event:mapper/cf005846-b24a-48a3-ad07-392da5a105b8": [
+    "bellway:Bellway_Shadow:Bellway Toll Machine:UnlockedShadowStation"
+  ],
+  "Room Event: event:mapper/444fb296-af63-4935-8f84-89ee07e3fb06": [
+    "bench:bellway_shadow:bell_toll_machine"
+  ],
+  "Room Event: event:mapper/437a1734-b91a-4d60-8c6e-c17c276aaa3e": [
+    "map-machine:arborium_11:Map Machine"
+  ]
 }

@@ -38,7 +38,6 @@ from .bridge_support.files import (
     load_optional_json_view,
     safe_unlink,
 )
-from .bridge_support.paths import RUNTIME_CURRENT_SAVE_SLOT_FILE
 from .bridge_support.runtime_snapshots import NATIVE_RUNTIME_SNAPSHOT_SCHEMAS, bound_runtime_snapshot, native_process_pid
 from .BridgeSession import KH3BridgeSession
 from .CharacterUnlocks import CHARACTER_UNLOCK_ITEM_ALIASES
@@ -145,7 +144,6 @@ from .client_support.seed_paks import (
     seed_pak_metadata_cache_path,
 )
 from .client_support.seed_preparation import SeedPreparationCallbacks, SeedPreparationService
-from .client_support.status_snapshot_service import ClientStatusSnapshotService
 from .Data import (
     resolve_item_display_name,
 )
@@ -181,7 +179,6 @@ from .client_support.context.seed_policy import ClientSeedPolicyMixin
 from .client_support.context.connection import ClientConnectionMixin
 from .client_support.context.runtime import ClientRuntimeMixin
 
-RUNTIME_DISPLAY_SAVE_SLOT_FILE = "runtime_display_save_slot.json"
 _RESERVED_HINT_NAMES = {name.casefold() for name in KH3World.all_item_and_group_names}
 _CHAT_ITEM_ALIASES = {
     "!getitem": {
@@ -251,7 +248,6 @@ __all__ = [
     "ClientPacketCallbacks",
     "ClientPacketService",
     "ClientPaths",
-    "ClientStatusSnapshotService",
     "CommandExecutionCallbacks",
     "ConnectedRunCallbacks",
     "ConnectedRunService",
@@ -288,7 +284,6 @@ __all__ = [
     "OfflineStartupService",
     "OlympusColiseumCompatResult",
     "OrderedBridgePublisher",
-    "RUNTIME_CURRENT_SAVE_SLOT_FILE",
     "RunActionCallbacks",
     "RunActionService",
     "RunConnectionCallbacks",
@@ -522,7 +517,6 @@ class KH3Context(
         self.kh3_check_reporting_enabled = False
         self.goal_status_sent = False
         self.client_status_presenter = ClientStatusPresenter(self)
-        self.status_snapshot_service = self._create_status_snapshot_service()
         self.runtime_artifact_service = RuntimeArtifactService()
         self.client_transport_service = self._create_client_transport_service()
         self.client_command_service = self._create_client_command_service()
@@ -784,6 +778,16 @@ class KH3Context(
             await self._prepare_kh3_room_authentication({"seed_name": room_seed})
         await self._create_connection_flow_service().authenticate(password_requested, parent_auth=super().server_auth)
 
+    def is_kh3_connected(self) -> bool:
+        """Report the active run's live game handshake independently of the AP server."""
+        if self.bridge_dir is None:
+            return False
+        transport = transport_for(self.bridge_dir / "runtime_context.json")
+        if transport is None:
+            return False
+        with transport.lock:
+            return transport.connected and not transport.closed
+
     def build_status_payload(self, items_payload: dict[str, Any] | None = None) -> dict[str, Any]:
         reported_checks = tuple(sorted(self.checked_locations | self.locations_checked))
         total_locations = self.total_locations or len(self.location_key_to_id)
@@ -793,6 +797,7 @@ class KH3Context(
             ap_connected=self._is_ap_connected(),
             received_items_snapshot_ready=bool(getattr(self, "kh3_received_items_snapshot_ready", False)),
             expected_seed=getattr(self, "slot_data", {}).get("kh3_seed"),
+            selected_payload=items_payload,
         )
         installed_pak = self._get_seed_policy_service().installed_pak_decision()
         seed_name = self.seed_name or getattr(self, "offline_seed_name", None)

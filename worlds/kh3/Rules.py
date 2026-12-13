@@ -17,7 +17,7 @@ from rule_builder.rules import (
 from worlds.generic.Rules import add_item_rule
 
 from .Battlegates import BATTLEGATE_SOURCE_ID_REGION_LOCKS
-from .CharacterUnlocks import DATA_BATTLE_COMPLETION_SOURCE_KEYS, ROXAS_REQUIRED_KEYBLADES
+from .CharacterUnlocks import DATA_BATTLE_COMPLETION_SOURCE_KEYS
 from .ColiseumLogic import (
     COLISEUM_CUP_REQUIRED_WORLDS,
     COLISEUM_POSTGAME_CUP_IDS,
@@ -32,6 +32,7 @@ from .Data import (
     EVENT_LOGIC_REQUIREMENTS,
     HIGHER_TIER_TIER_ONE_KEYBLADE_COUNT,
     INGREDIENT_LOGIC_REQUIREMENTS,
+    LEVELS_PER_XP_WORLD,
     LEVEL_UP_XP_SOURCE_REGION_NAMES,
     LUCKY_EMBLEM_LOGIC_REQUIREMENTS_BY_WORLD,
     PORTAL_KEYBLADE_REGION_LOCKS,
@@ -126,12 +127,14 @@ def set_rules(world) -> None:
         # they must not become AP locations, events, or exported checks.
         return CanReachRegion(row["world"]) & location_rule(source_key)
 
+    @cache
     def can_complete_coliseum_world(region_name):
         return CanReachRegion(region_name) & And(*(
             can_reach_source(source_key)
             for source_key in COLISEUM_WORLD_COMPLETION_SOURCES[region_name]
         ))
 
+    @cache
     def world_requirement(routes, region_name):
         if world.options.wall_run_mode != "split":
             return requirement_rule(routes, starting_logic_item_names)
@@ -147,17 +150,28 @@ def set_rules(world) -> None:
         for routes in spot_requirements
     )
 
+    xp_source_rules = tuple(
+        CanReachRegion(name) for name in sorted(LEVEL_UP_XP_SOURCE_REGION_NAMES & existing_region_names)
+    )
+    level_up_band_rules = ()
+    if world.options.level_lock.value:
+        level_up_band_rules = tuple(
+            CountReachableRules(*xp_source_rules, count=count, label="reachable EXP farming worlds")
+            for count in range(1, len(xp_source_rules) + 1)
+        )
+
     @cache
     def location_rule(source_key, *, include_chest_lock=True):
         row = rows_by_source_key[source_key]
         rule = True_()
+        if source_key[0] == "LevelUp" and level_up_band_rules:
+            band_index = (int(source_key[1]) - 2) // LEVELS_PER_XP_WORLD
+            rule &= level_up_band_rules[min(band_index, len(level_up_band_rules) - 1)]
         if (source_key[0] == "KH02" and source_key[1] in KH02_MAGIC_REQUIRED_SOURCE_IDS
                 and MAGIC_UNLOCK_ITEM not in starting_logic_item_names):
             rule &= Has(MAGIC_UNLOCK_ITEM)
         if row.get("type") == "character_unlock" and "trigger_bridge_key" in row:
             rule &= can_reach_source(tuple(row["trigger_bridge_key"].split(":", 1)))
-            if row.get("required_item_names"):
-                rule &= HasAll(*row["required_item_names"])
         if row.get("type") == "character_unlock" and row["source_id"] == "Riku":
             rule &= And(*(can_reach_source(key) for key in DATA_BATTLE_COMPLETION_SOURCE_KEYS))
         if row["source_table"] == "Adversary":
@@ -194,7 +208,7 @@ def set_rules(world) -> None:
         if include_chest_lock and row.get("keyblade_chest_keyblade") and not row.get("keyblade_chest_native"):
             blade = row["keyblade_chest_keyblade"]
             if (world.options.chestsanity.value and world.options.roxas_chestsanity.value
-                    and blade in ROXAS_REQUIRED_KEYBLADES):
+                    and blade in {"Oblivion", "Oathkeeper"}):
                 rule &= HasAny(blade, "Playable Character: Roxas")
             else:
                 rule &= Has(blade)
@@ -282,8 +296,7 @@ def set_rules(world) -> None:
         elif region_name in portal_items:
             rule = Has(portal_items[region_name])
         elif region_name == "Level Ups":
-            xp_sources = LEVEL_UP_XP_SOURCE_REGION_NAMES | {KH02_WORLD}
-            rule = Or(*(CanReachRegion(source) for source in sorted(xp_sources & existing_region_names)))
+            rule = Or(*xp_source_rules)
         # Story worlds rely on their check-level combat requirements.
         # Only Data Battles retains the three tier-one world access gate.
         if region_name == "Data Battles":

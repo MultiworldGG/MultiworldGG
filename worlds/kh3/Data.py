@@ -284,7 +284,7 @@ STARTING_PORTAL_KEYBLADE_ITEM_NAMES = TIER_ONE_PORTAL_KEYBLADE_ITEM_NAMES.differ
     PORTAL_KEYBLADE_REGION_LOCKS["The Caribbean"],
 })
 
-# Olympus is excluded for now, and Twilight Town's post-Demon Tide grind is too slow to require.
+# Olympus and Twilight Town lack an EXP farm suitable for required progression.
 LEVEL_UP_XP_SOURCE_REGION_NAMES = frozenset({
     "The Caribbean",
     "Arendelle",
@@ -293,6 +293,8 @@ LEVEL_UP_XP_SOURCE_REGION_NAMES = frozenset({
     "Monstropolis",
     "Toy Box",
 })
+
+LEVELS_PER_XP_WORLD = 7
 
 
 ZERO_COUNT_LUCKY_EMBLEM_WORLDS = frozenset({

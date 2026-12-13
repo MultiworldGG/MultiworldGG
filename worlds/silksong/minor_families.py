@@ -15,11 +15,11 @@ from .locations import canonicalize_location_name
 # beast_shard_randomization option.
 SCRIPTED_BEAST_SHARD_REWARD_BY_LOCATION: dict[str, str] = {
     "Marrowmaw - Beast Shard": "Beast Shard",
-    "Craggler - Beast Shard": "Beast Shard",
+    'Wormways - Craggler Hallway - Craggler Beast Shard': "Beast Shard",
     "Moorwing - Beast Shard": "Beast Shard",
     "Pilgrim's Rest - Beast Shard": "Beast Shard",
     "Memorium - Beast Shard": "Beast Shard",
-    "Swift beast shard": "Beast Shard",
+    "Far Fields - Swift Race 2 - Beast Shard": "Beast Shard",
 }
 
 
@@ -115,6 +115,7 @@ MINOR_FAMILY_KEY_BY_REWARD_NAME: dict[str, str] = {
     reward_name: family_key
     for family_key, reward_name in MINOR_FAMILY_REWARD_NAME_BY_KEY.items()
 }
+MINOR_FAMILY_KEY_BY_REWARD_NAME["Hornet Statuette"] = "shell_shard_cache"
 MINOR_FAMILY_KEY_BY_REWARD_NAME.update({
     reward_name: MINOR_CACHE_FAMILY_BY_LOCATION[location_name]
     for location_name, reward_name in MINOR_CACHE_REWARD_BY_LOCATION.items()

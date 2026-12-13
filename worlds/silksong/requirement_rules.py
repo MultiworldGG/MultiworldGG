@@ -67,11 +67,33 @@ GAME_NAME = "Hollow Knight: Silksong"
 @dataclasses.dataclass()
 class NativeRegionRule(Rule, game=GAME_NAME):
     name: str
+    tracker_only: bool = False
 
     def _instantiate(self, world):
+        if self.tracker_only and not getattr(world.multiworld, 'generation_is_fake', False):
+            return False_().resolve(world)
         if self.name in getattr(world, '_silksong_unreachable_abstract_names', ()):
             return False_().resolve(world)
+        description = getattr(world, '_tracker_tricks', {}).get(self.name)
+        if description is not None:
+            return self.Resolved(native_region_name(self.name), description,
+                                 player=world.player, caching_enabled=False)
         return CanReachRegion(native_region_name(self.name)).resolve(world)
+
+    class Resolved(Rule.Resolved):
+        name: str
+        description: str
+        force_recalculate = True
+
+        def _evaluate(self, state):
+            return state.can_reach_region(self.name, self.player)
+
+        def region_dependencies(self):
+            return {self.name: {id(self)}}
+
+        def explain_json(self, state=None):
+            color = 'yellow' if state is None or self(state) else 'salmon'
+            return [{'type': 'color', 'color': color, 'text': self.description}]
 
 
 @dataclasses.dataclass()
@@ -97,6 +119,54 @@ class RequiredLocationRule(Rule, game=GAME_NAME):
             _compile_requirement(rule, **dict(self.compile_options))
             for rule in world_location_requirements(world, self.name)
         ).resolve(world)
+
+
+@dataclasses.dataclass
+class GuideRule(Rule, game=GAME_NAME):
+    child: Rule
+    guides: tuple[tuple[str, str], ...]
+
+    def _instantiate(self, world):
+        child = self.child.resolve(world)
+        if child.always_false:
+            return child
+        return self.Resolved(child, self.guides, player=world.player,
+                             caching_enabled=getattr(world, 'rule_caching_enabled', False))
+
+    class Resolved(Rule.Resolved):
+        child: Rule.Resolved
+        guides: tuple[tuple[str, str], ...]
+
+        def __post_init__(self):
+            object.__setattr__(self, 'force_recalculate', self.child.force_recalculate)
+            super().__post_init__()
+
+        def _evaluate(self, state):
+            return self.child(state)
+
+        def item_dependencies(self):
+            return {name: rules | {id(self)} for name, rules in self.child.item_dependencies().items()}
+
+        def region_dependencies(self):
+            return {name: rules | {id(self)} for name, rules in self.child.region_dependencies().items()}
+
+        def location_dependencies(self):
+            return {name: rules | {id(self)} for name, rules in self.child.location_dependencies().items()}
+
+        def entrance_dependencies(self):
+            return {name: rules | {id(self)} for name, rules in self.child.entrance_dependencies().items()}
+
+        def explain_json(self, state=None):
+            return self.child.explain_json(state) + [
+                {'type': 'text', 'text': f'\n    Video: {name} — {link}'}
+                for name, link in self.guides]
+
+        def explain_str(self, state=None):
+            return self.child.explain_str(state) + ''.join(
+                f'\n    Video: {name} — {link}' for name, link in self.guides)
+
+        def __str__(self):
+            return self.explain_str()
 
 
 @dataclasses.dataclass()
@@ -127,7 +197,14 @@ class AbstractRequirementRule(Rule, game=GAME_NAME):
     flea_brew_jump_logic: bool = False
     sharpdart_logic: bool = True
     red_tool_stall_tier: int = 0
+    smart_tool_usage_tier: int = 0
+    smart_skill_usage_tier: int = 0
+    silk_skill_stall_tier: int = 0
+    shaman_scuttle_slide_tier: int = 0
+    voltvessel_water_pogo_tier: int = 0
+    silk_soar_cancel_tier: int = 0
     crest_pogo_tier: int = 0
+    naked_pogo_tier: int = 0
     needle_strike_tier: int = 0
     enemy_pogo_tier: int = 0
     drill_crystal_pogo_tier: int = 0
@@ -165,7 +242,14 @@ class AbstractRequirementRule(Rule, game=GAME_NAME):
             self.flea_brew_jump_logic,
             self.sharpdart_logic,
             self.red_tool_stall_tier,
+            self.smart_tool_usage_tier,
+            self.smart_skill_usage_tier,
+            self.silk_skill_stall_tier,
+            self.shaman_scuttle_slide_tier,
+            self.voltvessel_water_pogo_tier,
+            self.silk_soar_cancel_tier,
             self.crest_pogo_tier,
+            self.naked_pogo_tier,
             self.needle_strike_tier,
             self.enemy_pogo_tier,
             self.drill_crystal_pogo_tier,
@@ -201,7 +285,14 @@ class AbstractRequirementRule(Rule, game=GAME_NAME):
         flea_brew_jump_logic: bool
         sharpdart_logic: bool
         red_tool_stall_tier: int
+        smart_tool_usage_tier: int
+        smart_skill_usage_tier: int
+        silk_skill_stall_tier: int
+        shaman_scuttle_slide_tier: int
+        voltvessel_water_pogo_tier: int
+        silk_soar_cancel_tier: int
         crest_pogo_tier: int
+        naked_pogo_tier: int
         needle_strike_tier: int
         enemy_pogo_tier: int
         drill_crystal_pogo_tier: int
@@ -242,7 +333,14 @@ class AbstractRequirementRule(Rule, game=GAME_NAME):
                 flea_brew_jump_logic=self.flea_brew_jump_logic,
                 sharpdart_logic=self.sharpdart_logic,
                 red_tool_stall_tier=self.red_tool_stall_tier,
+                smart_tool_usage_tier=self.smart_tool_usage_tier,
+                smart_skill_usage_tier=self.smart_skill_usage_tier,
+                silk_skill_stall_tier=self.silk_skill_stall_tier,
+                shaman_scuttle_slide_tier=self.shaman_scuttle_slide_tier,
+                voltvessel_water_pogo_tier=self.voltvessel_water_pogo_tier,
+                silk_soar_cancel_tier=self.silk_soar_cancel_tier,
                 crest_pogo_tier=self.crest_pogo_tier,
+                naked_pogo_tier=self.naked_pogo_tier,
                 needle_strike_tier=self.needle_strike_tier,
                 enemy_pogo_tier=self.enemy_pogo_tier,
                 drill_crystal_pogo_tier=self.drill_crystal_pogo_tier,
@@ -546,7 +644,14 @@ class NativeSourceRule(Rule, game=GAME_NAME):
     flea_brew_jump_logic: bool = False
     sharpdart_logic: bool = True
     red_tool_stall_tier: int = 0
+    smart_tool_usage_tier: int = 0
+    smart_skill_usage_tier: int = 0
+    silk_skill_stall_tier: int = 0
+    shaman_scuttle_slide_tier: int = 0
+    voltvessel_water_pogo_tier: int = 0
+    silk_soar_cancel_tier: int = 0
     crest_pogo_tier: int = 0
+    naked_pogo_tier: int = 0
     needle_strike_tier: int = 0
     enemy_pogo_tier: int = 0
     drill_crystal_pogo_tier: int = 0
@@ -593,7 +698,14 @@ class NativeSourceRule(Rule, game=GAME_NAME):
             flea_brew_jump_logic=self.flea_brew_jump_logic,
             sharpdart_logic=self.sharpdart_logic,
             red_tool_stall_tier=self.red_tool_stall_tier,
+            smart_tool_usage_tier=self.smart_tool_usage_tier,
+            smart_skill_usage_tier=self.smart_skill_usage_tier,
+            silk_skill_stall_tier=self.silk_skill_stall_tier,
+            shaman_scuttle_slide_tier=self.shaman_scuttle_slide_tier,
+            voltvessel_water_pogo_tier=self.voltvessel_water_pogo_tier,
+            silk_soar_cancel_tier=self.silk_soar_cancel_tier,
             crest_pogo_tier=self.crest_pogo_tier,
+            naked_pogo_tier=self.naked_pogo_tier,
             needle_strike_tier=self.needle_strike_tier,
             enemy_pogo_tier=self.enemy_pogo_tier,
             drill_crystal_pogo_tier=self.drill_crystal_pogo_tier,
@@ -811,7 +923,14 @@ def _compile_named_requirement(
     flea_brew_jump_logic: bool = False,
     sharpdart_logic: bool = True,
     red_tool_stall_tier: int = 0,
+    smart_tool_usage_tier: int = 0,
+    smart_skill_usage_tier: int = 0,
+    silk_skill_stall_tier: int = 0,
+    shaman_scuttle_slide_tier: int = 0,
+    voltvessel_water_pogo_tier: int = 0,
+    silk_soar_cancel_tier: int = 0,
     crest_pogo_tier: int = 0,
+    naked_pogo_tier: int = 0,
     needle_strike_tier: int = 0,
     enemy_pogo_tier: int = 0,
     drill_crystal_pogo_tier: int = 0,
@@ -828,12 +947,12 @@ def _compile_named_requirement(
         not scuttlebrace_logic_enabled
         and requirement_name == USABLE_SCUTTLEBRACE_REQUIREMENT
     ):
-        return False_()
-    if requirement_name in abstract_requirement_names:
+        return NativeRegionRule(requirement_name, tracker_only=True) if native_abstract_regions else False_()
+    def abstract_rule(name):
         if native_abstract_regions:
-            return NativeRegionRule(requirement_name)
+            return NativeRegionRule(name)
         return AbstractRequirementRule(
-            requirement_name=requirement_name,
+            requirement_name=name,
             split_dash_and_sprint=split_dash_and_sprint,
             allow_bellways_before_bell_beast=(
                 allow_bellways_before_bell_beast
@@ -855,7 +974,14 @@ def _compile_named_requirement(
             flea_brew_jump_logic=flea_brew_jump_logic,
             sharpdart_logic=sharpdart_logic,
             red_tool_stall_tier=red_tool_stall_tier,
+            smart_tool_usage_tier=smart_tool_usage_tier,
+            smart_skill_usage_tier=smart_skill_usage_tier,
+            silk_skill_stall_tier=silk_skill_stall_tier,
+            shaman_scuttle_slide_tier=shaman_scuttle_slide_tier,
+            voltvessel_water_pogo_tier=voltvessel_water_pogo_tier,
+            silk_soar_cancel_tier=silk_soar_cancel_tier,
             crest_pogo_tier=crest_pogo_tier,
+            naked_pogo_tier=naked_pogo_tier,
             needle_strike_tier=needle_strike_tier,
             enemy_pogo_tier=enemy_pogo_tier,
             drill_crystal_pogo_tier=drill_crystal_pogo_tier,
@@ -868,6 +994,9 @@ def _compile_named_requirement(
             silk_and_soul_points=silk_and_soul_points,
             silk_heart_logic=silk_heart_logic,
         )
+
+    if requirement_name in abstract_requirement_names:
+        return abstract_rule(requirement_name)
 
     item_name = clean_item_display_name(requirement_name)
     if split_dash_and_sprint and item_name == SWIFT_STEP_ITEM:
@@ -882,7 +1011,7 @@ def _compile_named_requirement(
         item_rules.append(HasAny(*sorted(CREST_ITEMS)))
     for dependency_name in sorted(set(dependencies)):
         item_rules.append(
-            Has(
+            abstract_rule(dependency_name) if dependency_name in abstract_requirement_names else Has(
                 clean_item_display_name(dependency_name),
                 dependencies.count(dependency_name),
             )
@@ -914,7 +1043,14 @@ def _compile_requirement(
     flea_brew_jump_logic: bool = False,
     sharpdart_logic: bool = True,
     red_tool_stall_tier: int = 0,
+    smart_tool_usage_tier: int = 0,
+    smart_skill_usage_tier: int = 0,
+    silk_skill_stall_tier: int = 0,
+    shaman_scuttle_slide_tier: int = 0,
+    voltvessel_water_pogo_tier: int = 0,
+    silk_soar_cancel_tier: int = 0,
     crest_pogo_tier: int = 0,
+    naked_pogo_tier: int = 0,
     needle_strike_tier: int = 0,
     enemy_pogo_tier: int = 0,
     drill_crystal_pogo_tier: int = 0,
@@ -958,7 +1094,14 @@ def _compile_requirement(
             flea_brew_jump_logic=flea_brew_jump_logic,
             sharpdart_logic=sharpdart_logic,
             red_tool_stall_tier=red_tool_stall_tier,
+            smart_tool_usage_tier=smart_tool_usage_tier,
+            smart_skill_usage_tier=smart_skill_usage_tier,
+            silk_skill_stall_tier=silk_skill_stall_tier,
+            shaman_scuttle_slide_tier=shaman_scuttle_slide_tier,
+            voltvessel_water_pogo_tier=voltvessel_water_pogo_tier,
+            silk_soar_cancel_tier=silk_soar_cancel_tier,
             crest_pogo_tier=crest_pogo_tier,
+            naked_pogo_tier=naked_pogo_tier,
             needle_strike_tier=needle_strike_tier,
             enemy_pogo_tier=enemy_pogo_tier,
             drill_crystal_pogo_tier=drill_crystal_pogo_tier,
@@ -1008,7 +1151,14 @@ def _compile_requirement(
                 flea_brew_jump_logic=flea_brew_jump_logic,
                 sharpdart_logic=sharpdart_logic,
                 red_tool_stall_tier=red_tool_stall_tier,
+                smart_tool_usage_tier=smart_tool_usage_tier,
+                smart_skill_usage_tier=smart_skill_usage_tier,
+                silk_skill_stall_tier=silk_skill_stall_tier,
+                shaman_scuttle_slide_tier=shaman_scuttle_slide_tier,
+                voltvessel_water_pogo_tier=voltvessel_water_pogo_tier,
+                silk_soar_cancel_tier=silk_soar_cancel_tier,
                 crest_pogo_tier=crest_pogo_tier,
+                naked_pogo_tier=naked_pogo_tier,
                 needle_strike_tier=needle_strike_tier,
                 enemy_pogo_tier=enemy_pogo_tier,
                 drill_crystal_pogo_tier=drill_crystal_pogo_tier,
@@ -1057,7 +1207,8 @@ def _compile_requirement(
         compile_required_location(location_name)
         for location_name in requirement.required_locations
     )
-    return _and_rules(rules)
+    result = _and_rules(rules)
+    return GuideRule(result, requirement.guides) if requirement.guides else result
 
 
 @lru_cache(maxsize=32)
@@ -1071,7 +1222,7 @@ def _combined_names(base, extra):
 
 
 def _factor_requirement_rules(requirements, compile_rule, depth=0):
-    if len(requirements) < 2 or depth == 16:
+    if len(requirements) < 2 or depth == 16 or any(rule.guides for rule in requirements):
         return _or_rules(compile_rule(rule) for rule in requirements)
     occurrences = {}
     for index, rule in enumerate(requirements):
@@ -1118,7 +1269,14 @@ def build_requirements_rule(
     flea_brew_jump_logic: bool = False,
     sharpdart_logic: bool = True,
     red_tool_stall_tier: int = 0,
+    smart_tool_usage_tier: int = 0,
+    smart_skill_usage_tier: int = 0,
+    silk_skill_stall_tier: int = 0,
+    shaman_scuttle_slide_tier: int = 0,
+    voltvessel_water_pogo_tier: int = 0,
+    silk_soar_cancel_tier: int = 0,
     crest_pogo_tier: int = 0,
+    naked_pogo_tier: int = 0,
     needle_strike_tier: int = 0,
     enemy_pogo_tier: int = 0,
     drill_crystal_pogo_tier: int = 0,
@@ -1153,7 +1311,14 @@ def build_requirements_rule(
         flea_brew_jump_logic=flea_brew_jump_logic,
         sharpdart_logic=sharpdart_logic,
         red_tool_stall_tier=red_tool_stall_tier,
+        smart_tool_usage_tier=smart_tool_usage_tier,
+        smart_skill_usage_tier=smart_skill_usage_tier,
+        silk_skill_stall_tier=silk_skill_stall_tier,
+        shaman_scuttle_slide_tier=shaman_scuttle_slide_tier,
+        voltvessel_water_pogo_tier=voltvessel_water_pogo_tier,
+        silk_soar_cancel_tier=silk_soar_cancel_tier,
         crest_pogo_tier=crest_pogo_tier,
+        naked_pogo_tier=naked_pogo_tier,
         needle_strike_tier=needle_strike_tier,
         enemy_pogo_tier=enemy_pogo_tier,
         drill_crystal_pogo_tier=drill_crystal_pogo_tier,
@@ -1195,7 +1360,14 @@ def build_requirements_rule(
             flea_brew_jump_logic=flea_brew_jump_logic,
             sharpdart_logic=sharpdart_logic,
             red_tool_stall_tier=red_tool_stall_tier,
+            smart_tool_usage_tier=smart_tool_usage_tier,
+            smart_skill_usage_tier=smart_skill_usage_tier,
+            silk_skill_stall_tier=silk_skill_stall_tier,
+            shaman_scuttle_slide_tier=shaman_scuttle_slide_tier,
+            voltvessel_water_pogo_tier=voltvessel_water_pogo_tier,
+            silk_soar_cancel_tier=silk_soar_cancel_tier,
             crest_pogo_tier=crest_pogo_tier,
+            naked_pogo_tier=naked_pogo_tier,
             needle_strike_tier=needle_strike_tier,
             enemy_pogo_tier=enemy_pogo_tier,
             drill_crystal_pogo_tier=drill_crystal_pogo_tier,
@@ -1233,7 +1405,14 @@ def build_location_rule(
     flea_brew_jump_logic: bool = False,
     sharpdart_logic: bool = True,
     red_tool_stall_tier: int = 0,
+    smart_tool_usage_tier: int = 0,
+    smart_skill_usage_tier: int = 0,
+    silk_skill_stall_tier: int = 0,
+    shaman_scuttle_slide_tier: int = 0,
+    voltvessel_water_pogo_tier: int = 0,
+    silk_soar_cancel_tier: int = 0,
     crest_pogo_tier: int = 0,
+    naked_pogo_tier: int = 0,
     needle_strike_tier: int = 0,
     enemy_pogo_tier: int = 0,
     drill_crystal_pogo_tier: int = 0,
@@ -1272,7 +1451,14 @@ def build_location_rule(
         flea_brew_jump_logic=flea_brew_jump_logic,
         sharpdart_logic=sharpdart_logic,
         red_tool_stall_tier=red_tool_stall_tier,
+        smart_tool_usage_tier=smart_tool_usage_tier,
+        smart_skill_usage_tier=smart_skill_usage_tier,
+        silk_skill_stall_tier=silk_skill_stall_tier,
+        shaman_scuttle_slide_tier=shaman_scuttle_slide_tier,
+        voltvessel_water_pogo_tier=voltvessel_water_pogo_tier,
+        silk_soar_cancel_tier=silk_soar_cancel_tier,
         crest_pogo_tier=crest_pogo_tier,
+        naked_pogo_tier=naked_pogo_tier,
         needle_strike_tier=needle_strike_tier,
         enemy_pogo_tier=enemy_pogo_tier,
         drill_crystal_pogo_tier=drill_crystal_pogo_tier,
@@ -1311,7 +1497,14 @@ def build_goal_rule(
     flea_brew_jump_logic: bool = False,
     sharpdart_logic: bool = True,
     red_tool_stall_tier: int = 0,
+    smart_tool_usage_tier: int = 0,
+    smart_skill_usage_tier: int = 0,
+    silk_skill_stall_tier: int = 0,
+    shaman_scuttle_slide_tier: int = 0,
+    voltvessel_water_pogo_tier: int = 0,
+    silk_soar_cancel_tier: int = 0,
     crest_pogo_tier: int = 0,
+    naked_pogo_tier: int = 0,
     needle_strike_tier: int = 0,
     enemy_pogo_tier: int = 0,
     drill_crystal_pogo_tier: int = 0,
@@ -1350,7 +1543,14 @@ def build_goal_rule(
         flea_brew_jump_logic=flea_brew_jump_logic,
         sharpdart_logic=sharpdart_logic,
         red_tool_stall_tier=red_tool_stall_tier,
+        smart_tool_usage_tier=smart_tool_usage_tier,
+        smart_skill_usage_tier=smart_skill_usage_tier,
+        silk_skill_stall_tier=silk_skill_stall_tier,
+        shaman_scuttle_slide_tier=shaman_scuttle_slide_tier,
+        voltvessel_water_pogo_tier=voltvessel_water_pogo_tier,
+        silk_soar_cancel_tier=silk_soar_cancel_tier,
         crest_pogo_tier=crest_pogo_tier,
+        naked_pogo_tier=naked_pogo_tier,
         needle_strike_tier=needle_strike_tier,
         enemy_pogo_tier=enemy_pogo_tier,
         drill_crystal_pogo_tier=drill_crystal_pogo_tier,
@@ -1387,7 +1587,14 @@ def build_native_source_rule(
     flea_brew_jump_logic: bool = False,
     sharpdart_logic: bool = True,
     red_tool_stall_tier: int = 0,
+    smart_tool_usage_tier: int = 0,
+    smart_skill_usage_tier: int = 0,
+    silk_skill_stall_tier: int = 0,
+    shaman_scuttle_slide_tier: int = 0,
+    voltvessel_water_pogo_tier: int = 0,
+    silk_soar_cancel_tier: int = 0,
     crest_pogo_tier: int = 0,
+    naked_pogo_tier: int = 0,
     needle_strike_tier: int = 0,
     enemy_pogo_tier: int = 0,
     drill_crystal_pogo_tier: int = 0,
@@ -1423,7 +1630,14 @@ def build_native_source_rule(
         flea_brew_jump_logic,
         sharpdart_logic,
         red_tool_stall_tier,
+        smart_tool_usage_tier,
+        smart_skill_usage_tier,
+        silk_skill_stall_tier,
+        shaman_scuttle_slide_tier,
+        voltvessel_water_pogo_tier,
+        silk_soar_cancel_tier,
         crest_pogo_tier,
+        naked_pogo_tier,
         needle_strike_tier,
         enemy_pogo_tier,
         drill_crystal_pogo_tier,

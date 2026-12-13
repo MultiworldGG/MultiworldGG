@@ -357,37 +357,43 @@ class PipeTransport:
 
     def accept(self, records) -> None:
         with self.lock:
-            for operation, name, revision, value in records:
-                if name in JOURNALS:
-                    payload = json.loads(value)
-                    identity = [self.epoch, revision]
-                    recent = self.history.lines(name, 1)
-                    previous = json.loads(recent[-1]) if recent else {}
-                    if previous.get("_pipe_receipt") != identity:
-                        payload["_pipe_receipt"] = identity
-                        # Gameplay observers run in the DLL before publication.
-                        # Retain diagnostic evidence in RAM and ACK without I/O.
-                        self.history.append(name, payload)
-                        self._bump(name)
-                        self._notify()
-                    self.acks.append((ACK, name, revision, b""))
-                    self._outbound.set()
-                elif name in EVENTS:
-                    # The native side retains an event until the bridge has
-                    # persisted its effects and explicitly acknowledges it.
-                    if not any(epoch == self.epoch and seq == revision for epoch, seq, _ in self.events[name]):
-                        self.events[name].append((self.epoch, revision, value))
-                        self._bump(name)
-                        self._notify()
-                elif operation == DELETE:
-                    if not value or self.values.get(name) == value:
-                        self.values.pop(name, None)
-                        self._bump(name)
-                        self._notify()
-                elif name not in self.pending and self.values.get(name) != value:
-                    self.values[name] = value
-                    self._bump(name)
+            # Readers cannot see individual updates until this packet releases
+            # the lock. Wake them once, preserving each channel's own revision.
+            before = self.serial
+            try:
+                self._accept_records(records)
+            finally:
+                if self.serial != before:
                     self._notify()
+
+    def _accept_records(self, records) -> None:
+        for operation, name, revision, value in records:
+            if name in JOURNALS:
+                payload = json.loads(value)
+                identity = [self.epoch, revision]
+                recent = self.history.lines(name, 1)
+                previous = json.loads(recent[-1]) if recent else {}
+                if previous.get("_pipe_receipt") != identity:
+                    payload["_pipe_receipt"] = identity
+                    # Gameplay observers run in the DLL before publication.
+                    # Retain diagnostic evidence in RAM and ACK without I/O.
+                    self.history.append(name, payload)
+                    self._bump(name)
+                self.acks.append((ACK, name, revision, b""))
+                self._outbound.set()
+            elif name in EVENTS:
+                # The native side retains an event until the bridge has
+                # persisted its effects and explicitly acknowledges it.
+                if not any(epoch == self.epoch and seq == revision for epoch, seq, _ in self.events[name]):
+                    self.events[name].append((self.epoch, revision, value))
+                    self._bump(name)
+            elif operation == DELETE:
+                if not value or self.values.get(name) == value:
+                    self.values.pop(name, None)
+                    self._bump(name)
+            elif name not in self.pending and self.values.get(name) != value:
+                self.values[name] = value
+                self._bump(name)
 
     def lines(self, name: str, limit: int | None = None) -> tuple[str, ...]:
         return self.history.lines(name, limit)
@@ -455,9 +461,11 @@ class PipeTransport:
                     # Clear under the producer lock before inspecting queues so
                     # an update during the write cannot lose its wakeup.
                     self._outbound.clear()
-                    sent_acks = self.acks[:MAX_RECORDS]
-                    outgoing = list(sent_acks)
-                    size = len(encode(0, outgoing))
+                    outgoing = self.acks[:MAX_RECORDS]
+                    ack_count = len(outgoing)
+                    size = PACKET_HEADER_BYTES + sum(
+                        RECORD_HEADER_LAYOUT.size + len(name) + len(value) for _, name, _, value in outgoing
+                    )
                     sent = {}
                     for name, record in self.pending.items():
                         wire_record = record
@@ -487,7 +495,7 @@ class PipeTransport:
                             if name in SENSITIVE_COMMANDS:
                                 self.values.pop(name, None)
                                 self._views.pop(name, None)
-                    del self.acks[:len(sent_acks)]
+                    del self.acks[:ack_count]
                     if self.pending or self.acks:
                         self._outbound.set()
         except (OSError, ValueError) as exc:

@@ -5,7 +5,9 @@ from __future__ import annotations
 import json
 import os
 import re
+from collections.abc import Iterator
 from pathlib import Path
+from urllib.parse import quote
 
 try:
     import winreg
@@ -19,9 +21,11 @@ from ..client_support.settings import (
 )
 from ..installer_support.paths import (
     EGS_GUOBJECT_ARRAY_SIGNATURE,
+    has_epic_install_metadata,
     kh3_executable_contains_signature,
     ue4ss_path_specific_config_dir,
 )
+from .epic_preview import preview_installs, registered_preview_index
 
 EPIC_MANIFEST_DIR = Path(r"C:\ProgramData\Epic\EpicGamesLauncher\Data\Manifests")
 KH3_EXECUTABLE_NAME = "KINGDOM HEARTS III.exe"
@@ -108,11 +112,36 @@ def _paths_equal(left: Path, right: Path) -> bool:
     return os.path.normcase(str(left.resolve())) == os.path.normcase(str(right.resolve()))
 
 
-def _epic_manifest_dirs(settings: KH3ClientSettings | None = None) -> list[Path]:
+def _epic_manifests(settings: KH3ClientSettings | None) -> Iterator[dict]:
+    """Normalize both Epic indexes for install detection and exact launch matching."""
     settings = settings or load_kh3_client_settings()
-    if settings.kh3_epic_manifest_dir is not None:
-        return [settings.kh3_epic_manifest_dir.expanduser()]
-    return [EPIC_MANIFEST_DIR]
+    override = settings.kh3_epic_manifest_dir
+    manifest_dir = override.expanduser() if override is not None else EPIC_MANIFEST_DIR
+    if override is None:
+        index = registered_preview_index()
+        if index is None and os.name == "nt" and not manifest_dir.is_dir() and (local := os.environ.get("LOCALAPPDATA")):
+            candidate = Path(local) / "com.epicgames.eglv2/installations.jsonl"
+            if candidate.is_file():
+                index = candidate
+        if index is not None:
+            # A registered Preview index takes precedence over stale .item files.
+            for row, app in preview_installs(index):
+                location, launch = row.get("dir"), row.get("launchExecutable")
+                if not isinstance(location, str) or not isinstance(launch, str) or not launch:
+                    continue
+                launch = launch.replace("\\", "/")
+                if ("\0" in location or "\0" in launch or not Path(location).is_absolute()
+                        or Path(launch).anchor or ".." in Path(launch).parts):
+                    continue
+                yield {"InstallLocation": location, "LaunchExecutable": launch, "AppName": app}
+            return
+    for manifest_path in manifest_dir.glob("*.item"):
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(manifest, dict):
+            yield manifest
 
 
 def resolve_epic_launch_uri_for_kh3_executable(
@@ -121,30 +150,23 @@ def resolve_epic_launch_uri_for_kh3_executable(
 ) -> str | None:
     """Return the Epic launch URI whose manifest executable matches KH3."""
 
-    for manifest_dir in _epic_manifest_dirs(settings):
-        if not manifest_dir.is_dir():
+    for manifest in _epic_manifests(settings):
+        app_name = manifest.get("AppName") or manifest.get("MainGameAppName")
+        install_location = manifest.get("InstallLocation")
+        launch_executable = manifest.get("LaunchExecutable")
+        if not (
+            isinstance(app_name, str)
+            and app_name.strip()
+            and isinstance(install_location, str)
+            and isinstance(launch_executable, str)
+        ):
             continue
-        for manifest_path in manifest_dir.glob("*.item"):
-            try:
-                manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
-            except (OSError, json.JSONDecodeError):
-                continue
-            app_name = manifest.get("AppName") or manifest.get("MainGameAppName")
-            install_location = manifest.get("InstallLocation")
-            launch_executable = manifest.get("LaunchExecutable")
-            if not (
-                isinstance(app_name, str)
-                and app_name.strip()
-                and isinstance(install_location, str)
-                and isinstance(launch_executable, str)
-            ):
-                continue
-            manifest_executable = Path(install_location) / Path(launch_executable)
-            try:
-                if _paths_equal(manifest_executable, executable_path):
-                    return f"com.epicgames.launcher://apps/{app_name.strip()}?action=launch&silent=true"
-            except OSError:
-                continue
+        manifest_executable = Path(install_location) / Path(launch_executable)
+        try:
+            if _paths_equal(manifest_executable, executable_path):
+                return f"com.epicgames.launcher://apps/{quote(app_name.strip(), safe='')}?action=launch&silent=true"
+        except (OSError, ValueError):
+            continue
     if os.name != "nt":
         return _heroic_launch_uri_for_executable(executable_path)
     return None
@@ -421,38 +443,31 @@ def _kh3_root_from_steamapps_dir(steamapps_dir: Path) -> Path | None:
 
 def _epic_manifest_kh3_roots(settings: KH3ClientSettings | None = None) -> list[Path]:
     roots: list[Path] = []
-    for manifest_dir in _epic_manifest_dirs(settings):
-        if not manifest_dir.is_dir():
+    for manifest in _epic_manifests(settings):
+        app_name = manifest.get("AppName") or manifest.get("MainGameAppName")
+        catalog_namespace = manifest.get("CatalogNamespace")
+        display_name = manifest.get("DisplayName")
+        install_location = manifest.get("InstallLocation")
+        launch_executable = manifest.get("LaunchExecutable")
+        if not isinstance(install_location, str):
             continue
-        for manifest_path in manifest_dir.glob("*.item"):
-            try:
-                manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
-            except (OSError, json.JSONDecodeError):
-                continue
-            app_name = manifest.get("AppName") or manifest.get("MainGameAppName")
-            catalog_namespace = manifest.get("CatalogNamespace")
-            display_name = manifest.get("DisplayName")
-            install_location = manifest.get("InstallLocation")
-            launch_executable = manifest.get("LaunchExecutable")
-            if not isinstance(install_location, str):
-                continue
-            identifiers = {
-                str(value or "").replace(" ", "").replace("_", "").casefold()
-                for value in (app_name, catalog_namespace, display_name)
-            }
-            launch_points_to_kh3 = isinstance(launch_executable, str) and (
-                KH3_EXECUTABLE_NAME.casefold() in launch_executable.casefold()
-            )
-            if not identifiers.intersection(KH3_EPIC_APP_NAMES) and not launch_points_to_kh3:
-                continue
-            candidate_roots = [normalize_kh3_root_dir(Path(install_location))]
-            if isinstance(launch_executable, str):
-                manifest_executable = Path(install_location) / Path(launch_executable)
-                candidate_roots.insert(0, normalize_kh3_root_dir(manifest_executable.parent))
-            for root in candidate_roots:
-                if resolve_kh3_executable_path(root).is_file():
-                    roots.append(root)
-                    break
+        identifiers = {
+            str(value or "").replace(" ", "").replace("_", "").casefold()
+            for value in (app_name, catalog_namespace, display_name)
+        }
+        launch_points_to_kh3 = isinstance(launch_executable, str) and (
+            KH3_EXECUTABLE_NAME.casefold() in launch_executable.casefold()
+        )
+        if not identifiers.intersection(KH3_EPIC_APP_NAMES) and not launch_points_to_kh3:
+            continue
+        candidate_roots = [normalize_kh3_root_dir(Path(install_location))]
+        if isinstance(launch_executable, str):
+            manifest_executable = Path(install_location) / Path(launch_executable)
+            candidate_roots.insert(0, normalize_kh3_root_dir(manifest_executable.parent))
+        for root in candidate_roots:
+            if resolve_kh3_executable_path(root).is_file():
+                roots.append(root)
+                break
     return roots
 
 
@@ -556,7 +571,7 @@ def is_epic_kh3_root_dir(
     if is_likely_steam_kh3_root_dir(kh3_root):
         return False
     executable = resolve_kh3_executable_path(kh3_root)
-    if resolve_epic_launch_uri_for_kh3_executable(executable, settings) is not None:
+    if has_epic_install_metadata(kh3_root) or resolve_epic_launch_uri_for_kh3_executable(executable, settings) is not None:
         return True
     return kh3_executable_contains_signature(kh3_root, EGS_GUOBJECT_ARRAY_SIGNATURE)
 

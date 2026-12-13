@@ -103,8 +103,7 @@
     "act": 2,
     "nodes": [
       "cogwork-core/cogwork-core-north-main#lower-entrance",
-      "cogwork-core/cogwork-core-north-main#upper-entrance",
-      "cogwork-core/cogwork-core-north-main#lever-door"
+      "cogwork-core/cogwork-core-north-main#upper-entrance"
     ],
     "exits": [
       "cogwork-core/cogwork-core-north-main@b",
@@ -117,8 +116,7 @@
     "act": 2,
     "nodes": [
       "cogwork-core/cogwork-core-north-main#lower-entrance",
-      "cogwork-core/cogwork-core-north-main#upper-entrance",
-      "cogwork-core/cogwork-core-north-main#lever-door"
+      "cogwork-core/cogwork-core-north-main#upper-entrance"
     ],
     "exits": [
       "cogwork-core/cogwork-core-north-main@b",
@@ -131,8 +129,7 @@
     "act": 2,
     "nodes": [
       "cogwork-core/cogwork-core-north-main#lower-entrance",
-      "cogwork-core/cogwork-core-north-main#upper-entrance",
-      "cogwork-core/cogwork-core-north-main#lever-door"
+      "cogwork-core/cogwork-core-north-main#upper-entrance"
     ],
     "exits": [
       "cogwork-core/cogwork-core-north-main@b",
@@ -144,7 +141,7 @@
     "room": "deep-docks/deep-docks-chains-west",
     "act": 2,
     "nodes": [
-      "deep-docks/deep-docks-chains-west#main-area",
+      "deep-docks/deep-docks-chains-west#top-left",
       "deep-docks/deep-docks-chains-west#middle-crossing-left",
       "deep-docks/deep-docks-chains-west#lower-left-exit",
       "deep-docks/deep-docks-chains-west#lower-right-exit",
@@ -186,7 +183,6 @@
     "nodes": [
       "deep-docks/deep-docks-spire-lower#top-left-entrance-path",
       "deep-docks/deep-docks-spire-lower#top-right-entrance-path",
-      "deep-docks/deep-docks-spire-lower#rosary",
       "deep-docks/deep-docks-spire-lower#floor"
     ],
     "exits": [
@@ -416,7 +412,7 @@
     "room": "memorium/memorium-rhino-room",
     "act": 2,
     "nodes": [
-      "memorium/memorium-rhino-room#room"
+      "memorium/memorium-rhino-room#everything-but-that-one-guy"
     ],
     "exits": [
       "memorium/memorium-rhino-room@r",
@@ -428,7 +424,7 @@
     "room": "memorium/memorium-rhino-room",
     "act": 2,
     "nodes": [
-      "memorium/memorium-rhino-room#room"
+      "memorium/memorium-rhino-room#everything-but-that-one-guy"
     ],
     "exits": [
       "memorium/memorium-rhino-room@r",
@@ -440,14 +436,7 @@
     "room": "memorium/memorium-start-shaft",
     "act": 2,
     "nodes": [
-      "memorium/memorium-start-shaft#base",
-      "memorium/memorium-start-shaft#almost-bottom",
-      "memorium/memorium-start-shaft#almost-middle",
-      "memorium/memorium-start-shaft#lore-platform",
-      "memorium/memorium-start-shaft#above-evil-wall",
-      "memorium/memorium-start-shaft#ventrica-ledge",
-      "memorium/memorium-start-shaft#volt-ledge",
-      "memorium/memorium-start-shaft#tippidy-top"
+      "memorium/memorium-start-shaft#above-evil-wall"
     ],
     "exits": [
       "memorium/memorium-start-shaft@bl",
@@ -466,8 +455,7 @@
     "room": "memorium/memorium-water-room",
     "act": 2,
     "nodes": [
-      "memorium/memorium-water-room#center",
-      "memorium/memorium-water-room#right-side"
+      "memorium/memorium-water-room#center"
     ],
     "exits": [
       "memorium/memorium-water-room@t",
@@ -777,10 +765,9 @@
     "nodes": [
       "whispering-vaults/whispering-vaults-jumps#flea-chase",
       "whispering-vaults/whispering-vaults-jumps#flea",
-      "whispering-vaults/whispering-vaults-jumps#annoying-ass-jump-left",
+      "whispering-vaults/whispering-vaults-jumps#arena",
       "whispering-vaults/whispering-vaults-jumps#annoying-ass-jump-right",
-      "whispering-vaults/whispering-vaults-jumps#jump-2-right",
-      "whispering-vaults/whispering-vaults-jumps#jump-2-left",
+      "whispering-vaults/whispering-vaults-jumps#jump-2",
       "whispering-vaults/whispering-vaults-jumps#rosary-necklace",
       "whispering-vaults/whispering-vaults-jumps#room-with-stuff",
       "whispering-vaults/whispering-vaults-jumps#bottom-right-entrance"

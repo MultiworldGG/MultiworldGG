@@ -25,7 +25,7 @@ def parse_spelling_bee_phrase(
     if not isinstance(value, str):
         return None
     if any(
-        character not in " ,.!?"
+        character not in " ,.!?'"
         and not (
             "A" <= character <= "Z"
             or "a" <= character <= "z"
@@ -41,7 +41,7 @@ def parse_spelling_bee_phrase(
     item_names = []
     seen_letters = set()
     for character in phrase:
-        if character in " ,.!?":
+        if character in " ,.!?'":
             continue
         letter = character.upper()
         if letter in seen_letters:
@@ -78,8 +78,8 @@ def replace_filler_with_alphabet_items(
         raise OptionError(
             "alphabet_mode needs 26 filler rewards in the configured "
             f"random pool but only {len(eligible_indices)} are available. "
-            "Enable more filler-bearing checks such as Boss Sanity, Wish "
-            "Sanity, Lore Tablets, Rosary Caches or Shell Shard Caches."
+            "Enable Journal Randomization with Journal Scope set to Bosses or Both. "
+            "Rosary Cache Randomization and Shell Shard Cache Randomization also add filler."
         )
     unrestricted_indices = [
         index
@@ -134,8 +134,8 @@ def replace_filler_with_alphabet_items(
                 "rewards "
                 "after reserving non-progression rewards for restricted "
                 f"locations, but only {safe_capacity} are available. "
-                "Enable more filler-bearing checks or use fewer restrictive "
-                "shuffle settings."
+                "Add journal checks, Rosary Caches or Shell Shard Caches to the random pool. "
+                "You can also reduce excluded checks and placement restrictions."
             )
 
         advancement_indices = []

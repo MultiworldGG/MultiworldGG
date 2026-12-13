@@ -50,13 +50,11 @@ def base_requirements(requirements, req):
 
 
 def location_overrides(world, overrides):
-    if world.get_category_mode("Journal") == "vanilla":
-        return overrides
     from .progression_shuffle import world_location_requirements
     from .requirements import req, REQUIREMENTS
     from .boss_souls import gate
     result = dict(overrides)
-    excluded = world.get_goal_excluded_location_names()
+    excluded = world._get_base_goal_excluded_location_names()
     act = int(world.get_content_scope().removeprefix("act_"))
     unknown = world.get_logic_unknown_locations()
     for name, row in BY_LOCATION.items():

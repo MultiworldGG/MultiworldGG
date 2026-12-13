@@ -40,7 +40,9 @@
     "Boss: Watcher at the Edge",
     "Boss: Widow",
     "Boss: Summoned Saviour",
-    "Boss: Lace (Deep Docks)"
+    "Boss: Lace (Deep Docks)",
+    "Boss: Garmond and Zaza",
+    "Boss: Shakra"
   ],
   "wishes": [
     "Building Materials",
@@ -575,7 +577,9 @@
     "Boss: Watcher at the Edge": "No separate world unlock.",
     "Boss: Widow": "Restores Bellhart services, opens Pin Gallery and enables Greyroot's curse.",
     "Boss: Summoned Saviour": "Counts toward Zi's follow-up after visiting the resting sites.",
-    "Boss: Lace (Deep Docks)": "No separate world unlock."
+    "Boss: Lace (Deep Docks)": "No separate world unlock.",
+    "Boss: Garmond and Zaza": "No separate world unlock.",
+    "Boss: Shakra": "No separate world unlock."
   },
   "gurr_trap_scenes": {
     "bone_east_02": "Ant Trapper Quest Scene",

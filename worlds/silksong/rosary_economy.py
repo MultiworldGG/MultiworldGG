@@ -62,23 +62,25 @@ def gate(world, rules, location=None, anchor=None):
 
 def prepare(world, graph):
     from .requirements import REQUIREMENTS
-    if not enabled(world):
-        return graph
-    graph = {name: gate(world, rules, name) for name, rules in graph.items()}
-    overrides = world._progression_location_rules
-    for name, original in REQUIREMENTS.items():
-        rules = overrides.get(name, original)
-        updated = gate(world, rules, name)
-        if updated != rules:
-            overrides[name] = updated
+    graph = dict(graph)
+    if enabled(world):
+        graph = {name: gate(world, rules, name) for name, rules in graph.items()}
+        overrides = world._progression_location_rules
+        for name, original in REQUIREMENTS.items():
+            rules = overrides.get(name, original)
+            updated = gate(world, rules, name)
+            if updated != rules:
+                overrides[name] = updated
     graph[FARM] = farm_requirements(world, graph)
     return graph
 
 
 def export_world(world, slot_data):
-    if not enabled(world):
-        return
     from .requirements import _export_requirement_group
+    if not enabled(world):
+        slot_data['abstract_requirements'][FARM] = _export_requirement_group(
+            world._silksong_native_abstract_requirements[FARM])
+        return
     from .entrance_randomization import node_overrides
     from .silk_economy import gate_location
     graph = dict(world._silksong_native_abstract_requirements)

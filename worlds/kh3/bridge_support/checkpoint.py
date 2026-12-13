@@ -184,10 +184,13 @@ class Checkpoint:
     def write(self, value: bytes) -> None:
         if value == self.value:
             return
-        delta = byte_delta(self.value, value) if len(value) >= MIN_JOURNAL_SNAPSHOT_BYTES else b""
+        if (self.path.name not in INCREMENTAL or len(value) < MIN_JOURNAL_SNAPSHOT_BYTES
+                or self.count >= MAX_JOURNAL_RECORDS):
+            self.compact(value)
+            return
+        delta = byte_delta(self.value, value)
         size = DIGEST_BYTES + len(delta)
-        if (self.path.name not in INCREMENTAL or not delta or size > len(value) * MAX_JOURNAL_DELTA_RATIO
-                or self.count >= MAX_JOURNAL_RECORDS or self.end + size + RECORD_LENGTH.size > MAX_WAL):
+        if size > len(value) * MAX_JOURNAL_DELTA_RATIO or self.end + size + RECORD_LENGTH.size > MAX_WAL:
             self.compact(value)
             return
         # truncate any uncommitted tail before appending. ACK/publication occurs

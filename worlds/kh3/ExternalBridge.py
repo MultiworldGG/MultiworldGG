@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import os
 import subprocess
@@ -112,7 +113,7 @@ class BridgeRuntimeStatusWriter:
         self.path = bridge_sidecar_path(session.bridge_dir, BRIDGE_RUNTIME_STATUS_FILE)
         self._kh3_process_status: dict[str, Any] = {"running": False}
         self._kh3_process_status_checked_at: datetime | None = None
-        self._last_write_signature: str | None = None
+        self._last_write_signature: tuple | None = None
 
     def _get_cached_kh3_process_status(self) -> dict[str, Any]:
         now = datetime.now(timezone.utc)
@@ -137,19 +138,9 @@ class BridgeRuntimeStatusWriter:
         if transport is not None and transport.transport == "local_tcp":
             with transport.lock:
                 native_pid = transport.server_process_id if transport.connected and not transport.closed else None
-        signature = json.dumps(
-            {
-                "backend": self.backend_name,
-                "status": status,
-                "message": message,
-                "kh3_process_running": bool(kh3_process_status.get("running")),
-                "kh3_process_pid": kh3_process_status.get("pid"),
-                "kh3_native_process_pid": native_pid,
-                "kh3_process_started_at_utc": kh3_process_status.get("started_at_utc"),
-                "details": self.details,
-            },
-            sort_keys=True,
-            separators=(",", ":"),
+        signature = (
+            self.backend_name, status, message, bool(kh3_process_status.get("running")),
+            kh3_process_status.get("pid"), native_pid, kh3_process_status.get("started_at_utc"), self.details,
         )
         if not force and signature == self._last_write_signature:
             return
@@ -174,7 +165,9 @@ class BridgeRuntimeStatusWriter:
                 **self.details,
             },
         )
-        self._last_write_signature = signature
+        # Details may be edited in place. Snapshot only after a successful
+        # publication, avoiding serialization on every unchanged heartbeat.
+        self._last_write_signature = copy.deepcopy(signature)
 
     def mark_starting(self) -> None:
         self._write("starting", force=True)

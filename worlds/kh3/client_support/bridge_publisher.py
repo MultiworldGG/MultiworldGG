@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from ..RuntimeSeed import slot_payload
 from .json_snapshot import freeze_json
 
 
@@ -58,7 +59,9 @@ class OrderedBridgePublisher:
         run_affinity: str = "",
     ) -> asyncio.Future[None] | None:
         if slot_data is not self._slot_source:
-            self._slot_snapshot = freeze_json(slot_data)
+            # Match the bridge file's projection before freezing or comparing
+            # it. Generation-only reports and player lists stay on the client.
+            self._slot_snapshot = freeze_json(slot_payload(slot_data))
             self._slot_source = slot_data
         if status_payload.get("connected") is not True or status_payload.get("check_reporting_blocked"):
             run_affinity = ""

@@ -15,6 +15,7 @@ from pathlib import Path, PurePosixPath
 from typing import Iterator
 
 from ..bridge_support.files import atomic_write_json
+from ..platform_support.epic_preview import preview_installs, registered_preview_index as _registered_preview_index
 from .mom_release import MANAGED_FILES, download_mod
 
 MOM_EXE = "KINGDOM HEARTS Melody of Memory.exe"
@@ -86,47 +87,8 @@ def _legacy_epic_installs(root: Path) -> Iterator[tuple[Path, str]]:
             logger.warning("Skipped MoM Epic manifest %s: %s", path, exc)
 
 
-def _registered_preview_index() -> Path | None:
-    if os.name != "nt":
-        return None
-    import winreg
-
-    try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Epic Games\EpicGamesLauncher") as key:
-            directory, _ = winreg.QueryValueEx(key, "AppDataPath")
-        if isinstance(directory, str):
-            path = Path(os.path.expandvars(directory)) / "installations.jsonl"
-            if path.is_absolute() and path.is_file():
-                return path
-    except OSError:
-        pass
-    return None
-
-
 def _preview_epic_installs(index: Path) -> Iterator[tuple[Path, str]]:
-    latest = {}
-    try:
-        with index.open(encoding="utf-8-sig", errors="replace") as stream:
-            for line in stream:
-                try:
-                    item = json.loads(line)
-                except ValueError:
-                    continue
-                # Preview appends updates. A later incomplete row supersedes an
-                # earlier finished installation with the same installation ID.
-                if isinstance(item, dict) and isinstance(item.get("installationId"), str) and item["installationId"]:
-                    latest[item["installationId"]] = item
-    except OSError as exc:
-        logger.warning("Could not read MoM Epic Launcher Preview install list %s: %s", index, exc)
-        return
-
-    for item in latest.values():
-        if item.get("complete") is not True or item.get("platform") != "Windows":
-            continue
-        parts = [item.get(key) for key in ("namespace", "itemId", "artifactId")]
-        app_name = None
-        if all(isinstance(part, str) and part.strip() and ":" not in part for part in parts):
-            app_name = ":".join(part.strip() for part in parts)
+    for item, app_name in preview_installs(index):
         try:
             install = _epic_install(item.get("dir"), item.get("launchExecutable"), app_name)
             if install:

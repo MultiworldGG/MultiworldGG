@@ -80,7 +80,8 @@ WISH_CURRENCY_REWARDS: dict[str, str] = {
 SCRIPTED_MINOR_REWARDS: dict[str, str] = {
     **WISH_CURRENCY_REWARDS,
     'Loddie - Heavy Rosary Necklace': 'Heavy Rosary Necklace',
-    'Swift rosary necklace': 'Rosary Necklace',
+    'Far Fields - Swift Race 1 - Rosary Necklace': 'Rosary Necklace',
+    'Hornet Statuette': 'Hornet Statuette',
 }
 
 

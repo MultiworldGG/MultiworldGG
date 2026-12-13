@@ -268,6 +268,9 @@ def compact_requirements(world, original, additional_roots=(), *, silk_supply=Fa
                 for all_of, any_of, predicate in graph[name]
             ), key=repr))
     roots = _external_roots(world) & result.keys()
+    from .requirements import get_logic_item_dependencies
+    roots.update(name for dependencies in get_logic_item_dependencies(
+        silk_heart_logic=bool(world.options.silk_heart_logic)).values() for name in dependencies if name in result)
     roots.update(name for name in (*additional_roots, *boundaries) if name in result)
     retained_rules = (*world._progression_location_rules.values(),
                       *(original[name] for name in world._progression_events))

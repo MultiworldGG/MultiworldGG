@@ -146,29 +146,26 @@ extra_cube_clusters = [
     (25,1),
     (26,1),
 ]
-
-underwater_cube_clusters = [
-    (55,1), 
-    (55,2),
-    (55,3),
-    (55,4),
-    (55,5),
-    (55,6),
-    (55,7),
-    (55,8),
-    (55,9),
-    (55,10),
-    (55,11), 
-    (55,12),
-    (55,13),
-    (55,14),
-    (55,15),
-    (55,16),
-    (55,17),
-    (55,18),
-]
    
-    
+pipe_clusters = {
+   5: 2,
+   7: 1,
+   10: 2,
+   19: 2,
+   24: 1,
+   26: 1,
+}
+lift_clusters = {
+   6: 1,
+   8: 1,
+   9: 1,
+}
+jumppad_clusters = {
+   24: 1,
+   25: 2,
+   27: 1,
+}
+
     
     
 class LocData(typing.NamedTuple):
@@ -201,8 +198,6 @@ location_table = {
        for (i, j) in cube_clusters},
     **{f"Extra Cube {i}-{j}": LocData(10080000 + i * 100 + j, i, j, "Extra Cube", None)
        for (i, j) in extra_cube_clusters},
-    **{f"Underwater Cube {i}-{j}": LocData(10080000 + i * 100 + j, i, j, "Underwater Cube", None)
-       for (i, j) in underwater_cube_clusters},
     **{f"Block Brawl Minigame: Reds Score {j}": LocData(10070000 + 1 * 1000 + j, 1, j, "Minigame", "Block Brawl")
        for j in block_brawl_scores},
     **{f"Block Brawl Minigame: Blues Score {j}": LocData(10070000 + 2 * 1000 + j, 2, j, "Minigame", "Block Brawl")
@@ -248,6 +243,8 @@ location_table = {
        for i in range(1, 4)},
     **{f"Relocate Minigame: Camera {i}"  : LocData(10171000 + i, i, None, "Minigame", "Relocate")
        for i in range(1, 4)},
+
+    **{f"Object Rando: {i} point{'' if i == 1 else 's'}": LocData(10180000 + i, i, None, "OR", "OR") for i in range(1, 341)},
 }
 location_table["Funny Bridge Game Minigame: Cube"] = LocData(10130000, None, None, "Minigame", "Funny Bridge Game")
 location_table["Clique: The Button"] = LocData(10130001, None, None, "Minigame", "Clique")

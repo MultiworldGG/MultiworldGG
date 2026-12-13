@@ -66,21 +66,23 @@ class KH3Manager:
 
         toolbar = ttk.Frame(self.root, padding=(14, 4, 4, 4))
         toolbar.pack(fill="x")
-        ttk.Label(toolbar, text="Server").pack(side="left")
+        # Let only the address field shrink on narrow or high-DPI displays.
+        toolbar.columnconfigure(1, weight=1)
+        ttk.Label(toolbar, text="Server").grid(row=0, column=0)
         self.address = tk.StringVar(value=ctx.suggested_address or "archipelago.gg:")
         self.address_entry = ttk.Entry(toolbar, textvariable=self.address, width=35)
-        self.address_entry.pack(side="left", padx=6, fill="x", expand=True)
+        self.address_entry.grid(row=0, column=1, padx=6, sticky="ew")
         self.address_entry.bind("<Return>", lambda _: self.spawn(self.connect()))
         self.connect_button = ttk.Button(toolbar, text="Connect", style="Compact.Primary.TButton", command=lambda: self.spawn(self.connect()))
-        self.connect_button.pack(side="left", padx=4)
+        self.connect_button.grid(row=0, column=2, padx=4)
         ttk.Button(toolbar, text="YAML Creator", style="Compact.Primary.TButton",
-                   command=self.open_yaml_creator).pack(side="left", padx=(4, 0))
+                   command=self.open_yaml_creator).grid(row=0, column=3, padx=(4, 0))
         self.launch_button = ttk.Button(toolbar, text="Launch KH3", style="Compact.Launch.TButton", command=self.launch_game)
-        self.launch_button.pack(side="left", padx=(6, 0))
+        self.launch_button.grid(row=0, column=4, padx=(6, 0))
         self.tabs = Tabs(self.root)
         self.tabs.pack(fill="both", expand=True, pady=(1, 0))
         self.pages = {}
-        for name in ("Archipelago", "Hints", "KH3 Debug", "Save Manager", "Third Party Mods", "KH3 Config"):
+        for name in ("Archipelago", "Hints", "Save Manager", "Third Party Mods", "KH3 Config"):
             page = ttk.Frame(self.tabs.viewport, padding=0 if name in {"Archipelago", "Hints"} else (12, 8))
             self.tabs.add(page, text=name)
             self.pages[name] = page
@@ -133,8 +135,6 @@ class KH3Manager:
         if name not in self.views and name not in {"Archipelago", "Hints"}:
             if name == "KH3 Config":
                 from .config import ConfigView as view_type
-            elif name == "KH3 Debug":
-                from .debug import DebugView as view_type
             elif name == "Save Manager":
                 from .save_manager import SaveManagerView as view_type
             else:
@@ -298,10 +298,11 @@ class KH3Manager:
         connected = bool(self.ctx.server)
         busy = bool(self.ctx.kh3_run_action_running or self.action_running)
         self.connect_button.configure(text="Disconnect" if connected else "Connect")
-        # Changing only the disabled bit preserves the active (hover) state.
+        # Preserve the active (hover) state while updating the controls.
         self.connect_button.state(["disabled" if busy else "!disabled"])
         self.address_entry.state(["disabled" if connected else "!disabled"])
-        self.launch_button.state(["disabled" if busy else "!disabled"])
+        self.launch_button.state(["disabled" if busy else "!disabled",
+                                  "selected" if self.ctx.is_kh3_connected() else "!selected"])
         name = self.tabs.tab(self.tabs.select(), "text")
         if name in self.views:
             await self.views[name].refresh()
