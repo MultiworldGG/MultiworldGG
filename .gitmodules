@@ -1,8 +1,8 @@
 [submodule "worlds/2048"]
 	path = worlds/2048
 	url = https://github.com/Ishigh1/Archipelago.git
-	tag = 2048-1.1.3
-	version = 1.1.3
+	tag = 2048-1.1.2
+	version = 1.1.2
 [submodule "worlds/adventure"]
 	path = worlds/adventure
 	url = https://github.com/ArchipelagoMW/Archipelago.git
@@ -82,8 +82,8 @@
 [submodule "worlds/banjo_tooie"]
 	path = worlds/banjo_tooie
 	url = https://github.com/jjjj12212/Archipelago-BanjoTooie.git
-	tag = V4.13.1
-	version = 4.13.1
+	tag = V4.13.2
+	version = 4.13.2
 	world-path = worlds/banjo_tooie
 [submodule "worlds/bksim"]
 	path = worlds/bksim
@@ -108,8 +108,8 @@
 [submodule "worlds/build_a_jetpack"]
 	path = worlds/build_a_jetpack
 	url = https://github.com/NyanMC/build-a-jetpack.git
-	tag = 0.3.1
-	version = 0.3.1
+	tag = 0.4.0
+	version = 0.4.0
 	world-path = apworld
 [submodule "worlds/bumpstik"]
 	path = worlds/bumpstik
@@ -207,8 +207,8 @@
 [submodule "worlds/dk64"]
 	path = worlds/dk64
 	url = https://github.com/2dos/DK64-Randomizer-Dev.git
-	tag = v2.0.11
-	version = 2.0.11
+	tag = v2.0.13
+	version = 2.0.13
 	asset = dk64.apworld
 [submodule "worlds/dkc"]
 	path = worlds/dkc
@@ -382,8 +382,8 @@
 [submodule "worlds/hcniko"]
 	path = worlds/hcniko
 	url = https://github.com/niieli/Niko-Archipelago.git
-	tag = 0.8.7
-	version = 0.8.7
+	tag = 0.8.8
+	version = 0.8.8
 [submodule "worlds/hitman_woa"]
 	path = worlds/hitman_woa
 	url = https://github.com/BenDipp/Archipelago.git
@@ -397,8 +397,8 @@
 [submodule "worlds/huniepop"]
 	path = worlds/huniepop
 	url = https://github.com/DotsofdarknessArchipelago/HuniePopArchipelago.git
-	tag = V3.0.2
-	version = 3.0.2
+	tag = V3.0.3
+	version = 3.0.3
 	world-path = APWorld/huniepop
 [submodule "worlds/huniepop2"]
 	path = worlds/huniepop2
@@ -470,8 +470,8 @@
 [submodule "worlds/ladx_beta"]
 	path = worlds/ladx_beta
 	url = https://github.com/threeandthreee/Archipelago.git
-	tag = 14.0.3
-	version = 14.0.3
+	tag = 14.1.1
+	version = 14.1.1
 [submodule "worlds/landstalker"]
 	path = worlds/landstalker
 	url = https://github.com/ArchipelagoMW/Archipelago.git
@@ -676,8 +676,8 @@
 [submodule "worlds/paint"]
 	path = worlds/paint
 	url = https://github.com/MarioManTAW/jspaint.git
-	tag = v0.6.2
-	version = 0.6.2
+	tag = v0.6.1
+	version = 0.6.1
 	asset = paint.apworld
 [submodule "worlds/papermario"]
 	path = worlds/papermario
@@ -755,8 +755,8 @@
 [submodule "worlds/pokemon_snap"]
 	path = worlds/pokemon_snap
 	url = https://github.com/nielrenned/PokemonSnap_Archipelago.git
-	tag = v0.10.0
-	version = 0.10.0
+	tag = v0.11.0
+	version = 0.11.0
 [submodule "worlds/portal2"]
 	path = worlds/portal2
 	url = https://github.com/GlassToadstool/Portal2ArchipelagoMod.git
@@ -794,8 +794,8 @@
 [submodule "worlds/rac3"]
 	path = worlds/rac3
 	url = https://github.com/Taoshix/Archipelago-RaC3.git
-	tag = v0.7.5
-	version = 0.7.5
+	tag = v0.8.1
+	version = 0.8.1
 [submodule "worlds/rac_odd_couple"]
 	path = worlds/rac_odd_couple
 	url = https://github.com/Panguu/Archipelago-RaCSM.git
@@ -813,10 +813,7 @@
 	branch = main
 [submodule "worlds/refunct"]
 	path = worlds/refunct
-	url = https://github.com/spinerak/refunct-tas-archipelago.git
-	tag = v1.8.0f
-	version = 1.8.0.post3
-	asset = refunct.apworld
+	url = https://github.com/spineraks-org/ArchipelagoRefunct.git
 [submodule "worlds/residentevil2remake"]
 	path = worlds/residentevil2remake
 	url = https://github.com/FuzzyGamesOn/RE2R_AP_World.git
@@ -897,8 +894,8 @@
 [submodule "worlds/silksong"]
 	path = worlds/silksong
 	url = https://github.com/Batatvideogames/silksong-archipelago-randomizer.git
-	tag = v0.5.5
-	version = 0.5.5
+	tag = v0.6.0
+	version = 0.6.0
 	world-path = APWorld/silksong
 [submodule "worlds/simpsonshitnrun"]
 	path = worlds/simpsonshitnrun
@@ -1127,8 +1124,8 @@
 [submodule "worlds/ultrakill"]
 	path = worlds/ultrakill
 	url = https://github.com/TRPG0/ArchipelagoULTRAKILL.git
-	tag = 3.5.6
-	version = 3.5.6
+	tag = 3.5.7
+	version = 3.5.7
 	world-path = apworld
 [submodule "worlds/undertale_beta"]
 	path = worlds/undertale_beta
@@ -1157,8 +1154,8 @@
 [submodule "worlds/wargroove2"]
 	path = worlds/wargroove2
 	url = https://github.com/FlySniper/Archipelago.git
-	tag = wargroove2-1.1.14
-	version = 1.1.14.post2
+	tag = wargroove2-1.1.15
+	version = 1.1.15
 [submodule "worlds/wario_ware_inc"]
 	path = worlds/wario_ware_inc
 	url = https://github.com/TheLX5/Archipelago.git
