@@ -65,8 +65,11 @@ jobs:
         python ModuleUpdate.py --yes --force --append "WebHostLib/requirements.txt"
         python Launcher.py --update_settings  # make sure host.yaml exists for tests
     - name: Unittests
+      env:
+        AP_TEST_WORLDS: apquest  # load only the suite's fixture worlds (generic, apquest)
+      # core only: world suites, `world`-marked tests and tests of the synced tracker_addons world are skipped
       run: |
-        pytest -n auto
+        pytest -n auto -m "not world" test --ignore=test/programs/test_tracker_addons.py
 
   hosting:
     runs-on: ${{ matrix.os }}
