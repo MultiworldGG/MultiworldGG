@@ -745,8 +745,8 @@
 [submodule "worlds/pokemon_crystal"]
 	path = worlds/pokemon_crystal
 	url = https://github.com/gerbiljames/Archipelago-Crystal.git
-	tag = 6.0.7
-	version = 6.0.7
+	tag = 6.0.9
+	version = 6.0.9
 [submodule "worlds/pokemon_emerald"]
 	path = worlds/pokemon_emerald
 	url = https://github.com/ArchipelagoMW/Archipelago.git
