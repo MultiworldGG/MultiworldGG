@@ -170,6 +170,7 @@
 	url = https://github.com/JKLeckr/Archipelago-cuphead.git
 	tag = alpha03m
 	version = 0.2.20021210
+	asset = cuphead.apworld
 [submodule "worlds/cv64"]
 	path = worlds/cv64
 	url = https://github.com/ArchipelagoMW/Archipelago.git
@@ -215,6 +216,7 @@
 	url = https://github.com/TheLX5/Archipelago.git
 	tag = dkc-v1.2.3
 	version = 1.2.3
+	asset = dkc.apworld
 [submodule "worlds/dkc2"]
 	path = worlds/dkc2
 	url = https://github.com/TheLX5/Archipelago.git
@@ -327,6 +329,7 @@
 	url = https://github.com/sg4e/Archipelago.git
 	tag = v2.1.4
 	version = 2.1.4
+	asset = fm.apworld
 [submodule "worlds/frogmonster"]
 	path = worlds/frogmonster
 	url = https://github.com/Rooby-Roo/FrogmonsterAPWorld.git
@@ -457,6 +460,12 @@
 	path = worlds/kh2
 	url = https://github.com/ArchipelagoMW/Archipelago.git
 	branch = main
+[submodule "worlds/kh3"]
+	path = worlds/kh3
+	url = https://github.com/ashandarei/KH3APWorld.git
+	tag = 2.1.6
+	version = 2.1.6
+	asset = kh3.apworld
 [submodule "worlds/kindergarten_2"]
 	path = worlds/kindergarten_2
 	url = https://github.com/agilbert1412/Archipelagarten.git
@@ -487,7 +496,7 @@
 	url = https://github.com/T0r1nn/APLC.git
 	tag = v0.8.0
 	version = 0.8.0.post2
-	world-path = APLC_apworld/lethal_company
+	asset = lethal_company.apworld
 [submodule "worlds/lingo"]
 	path = worlds/lingo
 	url = https://github.com/ArchipelagoMW/Archipelago.git
@@ -896,9 +905,9 @@
 [submodule "worlds/silksong"]
 	path = worlds/silksong
 	url = https://github.com/Batatvideogames/silksong-archipelago-randomizer.git
-	tag = v0.6.0
-	version = 0.6.0
-	world-path = APWorld/silksong
+	tag = v0.6.1
+	version = 0.6.1
+	asset = silksong.apworld
 [submodule "worlds/simpsonshitnrun"]
 	path = worlds/simpsonshitnrun
 	url = https://github.com/nmize1/Archipelago.git
@@ -997,6 +1006,7 @@
 	url = https://github.com/Battlecats59/SS_APWorld.git
 	tag = v0.5.6
 	version = 0.5.6
+	asset = ss.apworld
 [submodule "worlds/star_fox_64"]
 	path = worlds/star_fox_64
 	url = https://github.com/Auztin/AP-Star-Fox-64.git
@@ -1052,6 +1062,7 @@
 	url = https://github.com/josephanimate2021/ArchipelagoOoA.git
 	tag = v2.0.1
 	version = 2.0.1
+	asset = tloz_ooa.apworld
 [submodule "worlds/tloz_oos"]
 	path = worlds/tloz_oos
 	url = https://github.com/Ishigh1/Oracle-of-Seasons-apworld.git
@@ -1148,6 +1159,7 @@
 	url = https://github.com/TheLX5/Archipelago.git
 	tag = waffles-v1.3.11
 	version = 1.3.11
+	asset = waffles.apworld
 [submodule "worlds/wargroove"]
 	path = worlds/wargroove
 	url = https://github.com/ArchipelagoMW/Archipelago.git
