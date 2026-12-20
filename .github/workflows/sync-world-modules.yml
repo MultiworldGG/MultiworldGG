@@ -1,5 +1,6 @@
 # Materializes the world submodules pinned on world-submodules into real worlds/<name>
 # directories and opens a pull request with the result against the default branch.
+# The daily run first moves the pins to the newest releases the apworlds index lists.
 
 name: Sync world modules
 
@@ -10,6 +11,8 @@ on:
     paths:
       - '.gitmodules'
       - 'worlds/**'
+  schedule:
+    - cron: '23 15 * * *'
   workflow_dispatch:
     inputs:
       adopt:
@@ -47,13 +50,34 @@ jobs:
         with:
           python-version: '3.13'
       - run: pip install pathspec
+      - uses: actions/checkout@v6.0.2
+        if: github.event_name != 'push' && !inputs.adopt
+        with:
+          repository: silasary/apworlds
+          sparse-checkout: index
+          path: apworlds
+      # a push made with the workflow token starts no run, so the sync below takes the new pins
+      - name: Move pins
+        if: github.event_name != 'push' && !inputs.adopt
+        working-directory: modules
+        run: |
+          python ../target/.github/move_world_pins.py --modules . --index ../apworlds/index \
+            --message "$RUNNER_TEMP/pins.txt" --summary "$RUNNER_TEMP/pins.md"
+          cat "$RUNNER_TEMP/pins.md" >> "$GITHUB_STEP_SUMMARY"
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            { echo "chore(worlds): move pins to the latest releases"; echo; cat "$RUNNER_TEMP/pins.txt"; } |
+              git commit -q -F -
+            git push -q origin "HEAD:$MODULES_BRANCH"
+          fi
       - name: Materialize worlds
         id: sync
         continue-on-error: true
         env:
           ADOPT: ${{ inputs.adopt && '--adopt' || '' }}
         run: |
-          python modules/.github/sync_world_modules.py --modules modules --target target \
+          python target/.github/sync_world_modules.py --modules modules --target target \
             --summary "$RUNNER_TEMP/summary.md" $ADOPT
       - name: Open pull request
         working-directory: target
