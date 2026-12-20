@@ -145,7 +145,7 @@ Trap Link uses these wire names in both directions, while also accepting native 
 
 These mappings preserve the Size Matters effects: the gamma effect remains its native brightness distortion, and Teleport Trap reloads the current level. No Clank has no unrelated cross-game alias.
 
-Plus the standard Archipelago options (Death Link, Progression Balancing, Accessibility, Start Inventory From Pool,
+Plus the standard MultiworldGG options (Death Link, Progression Balancing, Accessibility, Start Inventory From Pool,
 etc.) shared across every game.
 
 ## What is the goal?
@@ -161,7 +161,7 @@ Set by the **Goal** option (default: Defeat Otto):
 
 **Lock Otto** makes Otto the final fight. The clone training room's exit on Quodrona stays shut until everything else the goal needs is completed, so you can't reach Otto early: with Defeat All Bosses (as the Goal or a Pick and Mix pick) that means Mungo, the Dropship and Luna, plus any other Pick and Mix goals. With Pick and Mix and `Defeat Otto`, it means every other selected goal. If you complete the last one while on Quodrona, the client reloads the planet to open the exit. Lock Otto does nothing with any other Goal, or with Pick and Mix when neither `Defeat Otto` nor `Defeat All Bosses` is selected, or when `Defeat Otto` is the only selection.
 
-The client detects completion and automatically sends goal completion to the Archipelago server.
+The client detects completion and automatically sends goal completion to the MultiworldGG server.
 
 ## What items can be in another player's world?
 
@@ -190,12 +190,12 @@ Highlight a destination in the ship's planet menu and the description box shows 
 from locations in your seed: skill points, titanium bolts, missions, cutscenes, armour, vendors, challenges and so on,
 each as done/total. Outpost Omega's two visits are counted separately. When a goal needs checks on that planet,
 a "Goal condition" line shows how many of those are done. The counts appear once the client is connected to both
-PCSX2 and the Archipelago server.
+PCSX2 and the MultiworldGG server.
 
 
 ## Setup guide
 
-See [the Setup Guide](setup_en.md) for full instructions on connecting PCSX2 to Archipelago.
+See [the Setup Guide](/tutorial/Ratchet%20&%20Clank:%20Size%20Matters/setup_en) for full instructions on connecting PCSX2 to MultiworldGG.
 
 Gadgetron Debt removes a configurable 10%–99% of current bolts (the Gadgetron Debt Percent slider defaults to 20%), rounded down to whole bolts, with no minimum or maximum deduction. This is an instant trap. TrapLink recognizes `Gadgetron Debt Trap` and `Trap: Gadgetron Debt`; no other-game currency trap aliases are currently mapped.
 

@@ -69,7 +69,7 @@ The weapon/gadget array's memory location is resolved directly from the loaded p
 | Command | Description |
 |---------|-------------|
 | `/connect_rac5` | Attempt to connect the client to PCSX2. The client also retries automatically. |
-| `/force_sync` | Force the player's in-game state to match what was received from Archipelago. |
+| `/force_sync` | Force the player's in-game state to match what was received from MultiworldGG. |
 | `/states` | Print every active internal state — useful when reporting a bug. |
 | `/rac5_info` | Print the current slot options plus every active state's repr. |
 | `/goal` | Show each selected goal as completed or incomplete. Pick and Mix also shows the completed/total goal count. |
