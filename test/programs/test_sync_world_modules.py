@@ -428,6 +428,18 @@ class TestTree(unittest.TestCase):
         self.assertEqual(changed, {"a.py", "gone.py", "conflict.py", "new.py", "data.bin"})
         self.assertEqual(len(notes), 3)
 
+    def test_conflicting_data_file_is_taken_whole(self) -> None:
+        def rooms(*names: str) -> str:
+            return "[\n" + ",\n".join(f' {{\n  "name": "{name}"\n }}' for name in names) + "\n]\n"
+
+        with TemporaryDirectory() as tmp:
+            base, theirs, ours, work = (write_tree(Path(tmp) / name, {"rooms.json": text}) for name, text in (
+                ("base", rooms("a", "b", "c")), ("theirs", rooms("a", "x", "b", "c", "d")),
+                ("ours", rooms("a", "y", "b", "c", "d").replace("\n", "\r\n")), ("work", "")))
+            _, notes = sync.merge_trees(base, theirs, ours, work)
+            self.assertEqual(notes, ["`rooms.json`: data changed on both sides, took upstream's file"])
+            self.assertEqual(read_tree(ours)["rooms.json"].decode(), rooms("a", "x", "b", "c", "d").replace("\n", "\r\n"))
+
     def test_merge_sees_through_the_apname_block(self) -> None:
         client = 'class Manager:\n    base_title = f"{apname} Client"\n'
         bound = (sync.APNAME_BLOCK + "\n" + client).replace("\n", "\r\n")

@@ -55,6 +55,8 @@ SKIP_NAMES = {"__pycache__", ".git", ".gitattributes"}
 # names NTFS or HFS+ resolve to .git; git refuses to add or to receive them
 GIT_ALIAS = re.compile(r"(?:.*\\)?(?:\.git|git~\d+)[ .]*(?:[:\\].*)?", re.I | re.S)
 HFS_IGNORED = dict.fromkeys([*range(0x200C, 0x2010), *range(0x202A, 0x202F), *range(0x206A, 0x2070), 0xFEFF])
+# a line merge of these can load and still hold an entry twice
+DATA_FILES = (".json", ".yaml", ".yml", ".csv")
 LFS_POINTER = b"version https://git-lfs.github.com/spec/"
 MAX_ASSET_BYTES = 1 << 30
 # GitHub rejects a push that holds a larger file
@@ -1044,7 +1046,10 @@ def merge_trees(base: Path, theirs: Path, ours: Path, work: Path,
                 notes.append(f"{code(rel)}: {', '.join(map(code, clashes))} changed on both sides, took upstream")
         elif is_text(o) and is_text(t) and (b is None or is_text(b)):
             result, conflicts = merge_text(b or b"", t, o, work)
-            if conflicts:
+            if conflicts and rel.endswith(DATA_FILES):
+                result = match_eol(t, o)
+                notes.append(f"{code(rel)}: data changed on both sides, took upstream's file")
+            elif conflicts:
                 notes.append(f"{code(rel)}: {conflicts} conflicting hunk(s) resolved to upstream")
             if rel.endswith(".py"):
                 if not rel.startswith(unbranded):
