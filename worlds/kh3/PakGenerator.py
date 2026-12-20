@@ -12,6 +12,7 @@ import urllib.request
 import zipfile
 import zlib
 from dataclasses import dataclass
+from importlib.resources import files as package_files
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -25,8 +26,8 @@ from .platform_support.download_tls import create_download_ssl_context
 if TYPE_CHECKING:
     from .export_ap_kh3_randomized_options import ExportResult
 
-ROOT = Path(Utils.local_path()).resolve()
-KH3_LOOSE_WORLD_ROOT = ROOT / "worlds" / "kh3"
+KH3_LOOSE_WORLD_ROOT = Path(__file__).resolve().parent
+ROOT = KH3_LOOSE_WORLD_ROOT.parents[1]
 KH3_RANDOMIZER_ROOT = KH3_LOOSE_WORLD_ROOT / "randomizer"
 KH3_EXTRACTED_DATA = KH3_LOOSE_WORLD_ROOT / "data" / "extracted_locations.json"
 KH3_CONTAINER_PAYLOAD = "kh3_seed.json"
@@ -265,58 +266,15 @@ def generate_python_seed(randomizer_root: Path, output: Path, seed: str,
         raise KH3PakGenerationError(f"KH3 Python seed generation failed: {exc}") from exc
 
 
-def get_apworld_archive_context() -> tuple[Path, str] | None:
-    raw_file = str(Path(__file__))
-    marker = ".apworld"
-    marker_index = raw_file.lower().find(marker)
-    if marker_index < 0:
-        return None
-
-    archive_path = Path(raw_file[:marker_index + len(marker)])
-    inner_path = raw_file[marker_index + len(marker):].lstrip("\\/").replace("\\", "/")
-    package_root = inner_path.split("/", 1)[0]
-    if not archive_path.is_file() or not package_root:
-        return None
-    return archive_path, package_root
-
-
-def copy_apworld_tree(relative_path: str, destination: Path) -> None:
-    if destination.exists():
-        if destination.is_symlink() or destination.resolve().parent != destination.parent.resolve():
-            raise KH3PakGenerationError(f"Unsafe KH3 resource destination: {destination}")
-        shutil.rmtree(destination)
-    destination.mkdir(parents=True, exist_ok=True)
-
-    context = get_apworld_archive_context()
-    if context is None:
-        raise KH3PakGenerationError("KH3 APWorld archive path could not be resolved for bundled resource extraction.")
-
-    archive_path, package_root = context
-    archive_prefix = f"{package_root}/{relative_path.strip('/')}/"
-    with zipfile.ZipFile(archive_path) as archive:
-        for member in archive.infolist():
-            if member.is_dir() or not member.filename.startswith(archive_prefix):
-                continue
-            relative_member = member.filename[len(archive_prefix):]
-            if not relative_member:
-                continue
-            target = destination / relative_member
-            if not target.resolve().is_relative_to(destination.resolve()):
-                raise KH3PakGenerationError(f"KH3 bundled resource escapes its destination: {relative_member}")
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(archive.read(member))
-
-
-def copy_apworld_file(relative_path: str, destination: Path) -> Path:
-    context = get_apworld_archive_context()
-    if context is None:
-        raise KH3PakGenerationError("KH3 APWorld archive path could not be resolved for bundled resource extraction.")
-
-    archive_path, package_root = context
-    archive_name = f"{package_root}/{relative_path.strip('/')}"
+def _copy_generation_resource(relative_path: str, destination: Path) -> Path:
+    # A loader can expose only part of the package on disk. Read the original
+    # package even when __file__ points at an extracted view.
+    try:
+        data = package_files(__package__).joinpath(relative_path).read_bytes()
+    except (FileNotFoundError, KeyError) as exc:
+        raise KH3PakGenerationError(f"Missing KH3 generation resource: {relative_path}") from exc
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(archive_path) as archive:
-        destination.write_bytes(archive.read(archive_name))
+    destination.write_bytes(data)
     return destination
 
 
@@ -337,14 +295,18 @@ def _released_seed_templates() -> bytes:
         raise KH3PakGenerationError(f"Could not download or verify KH3 seed templates: {exc}") from exc
 
 
+def _using_source_templates() -> bool:
+    # Player packages omit Content and use the verified release templates.
+    return isinstance(package_files(__package__), Path) and (KH3_RANDOMIZER_ROOT / "Content").is_dir()
+
+
 def prepare_randomizer_root(work_dir: Path) -> Path:
     destination = work_dir / "bundled-randomizer"
-    if get_apworld_archive_context() is None and (KH3_RANDOMIZER_ROOT / "wwwroot" / "DefaultKH3.json").is_file():
-        # Keep extracted templates and generated staging out of the source checkout.
-        if destination.exists():
-            if destination.is_symlink() or destination.resolve().parent != work_dir.resolve():
-                raise KH3PakGenerationError(f"Unsafe KH3 template destination: {destination}")
-            shutil.rmtree(destination)
+    if destination.exists():
+        if destination.is_symlink() or destination.resolve().parent != work_dir.resolve():
+            raise KH3PakGenerationError(f"Unsafe KH3 template destination: {destination}")
+        shutil.rmtree(destination)
+    if _using_source_templates():
         # Match distribution selection, including negated exceptions such as the
         # Avalanche map. Generated output and retired templates are not inputs.
         from pathspec import GitIgnoreSpec
@@ -369,7 +331,9 @@ def prepare_randomizer_root(work_dir: Path) -> Path:
         return destination
 
     data = _released_seed_templates()
-    copy_apworld_tree("randomizer", destination)
+    for name in ("DefaultKH3.json", "DefaultKH3.ArchipelagoOverrides.json",
+                 "DefaultBosses.json", "DefaultEnemyCompatibility.json"):
+        _copy_generation_resource(f"randomizer/wwwroot/{name}", destination / "wwwroot" / name)
     with zipfile.ZipFile(io.BytesIO(data)) as bundle:
         for entry in bundle.infolist():
             parts = entry.filename.split("/")
@@ -384,15 +348,11 @@ def prepare_randomizer_root(work_dir: Path) -> Path:
 
 
 def prepare_extracted_data(work_dir: Path) -> Path:
-    if get_apworld_archive_context() is not None:
-        return copy_apworld_file(
-            "data/extracted_locations.json",
-            work_dir / "bundled-data" / "extracted_locations.json",
-        )
-
-    if KH3_EXTRACTED_DATA.is_file():
+    if _using_source_templates():
         return KH3_EXTRACTED_DATA
-    return copy_apworld_file("data/extracted_locations.json", work_dir / "bundled-data" / "extracted_locations.json")
+    return _copy_generation_resource(
+        "data/extracted_locations.json", work_dir / "bundled-data" / "extracted_locations.json"
+    )
 
 
 def build_olympus_coliseum_compat_pak(

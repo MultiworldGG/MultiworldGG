@@ -3,9 +3,9 @@
   "source": {
     "name": "mapper-json",
     "document_count": 547,
-    "aggregate_sha256": "d249d24faad63345f759bb5985e02de3217b074cb3379712e26464f96d8a8dc4",
-    "catalogue_sha256": "e387bdbc346df3c08020e703e3533b376958e5a5c6a14bb7fda1d922010d798d",
-    "bindings_sha256": "acb172974ad901842bd12093754e80ef5257bd6784c25fc309b40d70e9bcd688"
+    "aggregate_sha256": "4c755fdc7b64b9ec03f0a904cc489041f01f4d811edcb780fe5b16126acce7eb",
+    "catalogue_sha256": "638a4d019160636d701540212768b9db08f7932823c1e386a74948fa4a39db14",
+    "bindings_sha256": "bc945a87e3ef23b7de5b4023b2dcb5aba36e1644ad6b48362a76b9aaabc0054e"
   },
   "assumptions": {
     "unresolved_rows_compile": false,
@@ -77501,7 +77501,7 @@
       "area_id": "far-fields",
       "name": "Far Fields Fort Flea Rescue",
       "source_file": "far-fields/far-fields-fort-flea-rescue.json",
-      "source_sha256": "489181b1dac1e11dd02a9f3be09c260224df1fb4a1cdcf51d5ac1eb08a782ce3",
+      "source_sha256": "f89f37b8d938d0dd4e1db216a0b93a576a1dbc0e03cdaa302bf8b957310800a4",
       "geometry_act_independent": true,
       "notes": "this had no subrooms before ledge grab...",
       "nodes": [
@@ -77526,6 +77526,24 @@
         {
           "id": "far-fields/far-fields-fort-flea-rescue#camp",
           "name": "camp",
+          "notes": "",
+          "declared": true
+        },
+        {
+          "id": "far-fields/far-fields-fort-flea-rescue#fort-column",
+          "name": "fort column",
+          "notes": "",
+          "declared": true
+        },
+        {
+          "id": "far-fields/far-fields-fort-flea-rescue#camp-hangoff",
+          "name": "camp hangoff",
+          "notes": "",
+          "declared": true
+        },
+        {
+          "id": "far-fields/far-fields-fort-flea-rescue#fort-attic",
+          "name": "fort attic",
           "notes": "",
           "declared": true
         }
@@ -77596,13 +77614,13 @@
       ],
       "connections": [
         {
-          "id": "far-fields/far-fields-fort-flea-rescue#left-exit-area>flea-rescue-area@s1",
+          "id": "far-fields/far-fields-fort-flea-rescue#left-exit-area>fort-column@s1",
           "requirement": {
-            "raw": "ledge grab both \nOR faydown cloak \nOR silk soar \nOR clawline right \nOR cling grip both",
+            "raw": "ledge grab right\nOR faydown cloak \nOR silk soar \nOR clawline right \nOR cling grip right\nOR sharpdart\nOR (run AND (dash right OR easy beast pogo OR easy architect needle strike))\nOR easy pogo off fertid",
             "mode": "expression",
             "dnf": [
               [
-                "mapper:ledge-grab-direction:both"
+                "mapper:ledge-grab-direction:right"
               ],
               [
                 "item:faydown-cloak"
@@ -77614,7 +77632,25 @@
                 "mapper:clawline:right:1"
               ],
               [
-                "mapper:cling-grip-direction:both"
+                "mapper:cling-grip-direction:right"
+              ],
+              [
+                "mapper:sharpdart:1"
+              ],
+              [
+                "macro:progressive-swift-step-first",
+                "mapper:dash-direction:right"
+              ],
+              [
+                "macro:progressive-swift-step-first",
+                "mapper:beast-crest-pogo:easy"
+              ],
+              [
+                "macro:progressive-swift-step-first",
+                "mapper:architect-crest-needle-strike:easy"
+              ],
+              [
+                "mapper:enemy-type-pogo:Fields Goomba:easy"
               ]
             ],
             "annotations": [],
@@ -77632,10 +77668,10 @@
           "alias": "S1",
           "name": "shaft 1",
           "source_node_id": "far-fields/far-fields-fort-flea-rescue#left-exit-area",
-          "target_node_id": "far-fields/far-fields-fort-flea-rescue#flea-rescue-area"
+          "target_node_id": "far-fields/far-fields-fort-flea-rescue#fort-column"
         },
         {
-          "id": "far-fields/far-fields-fort-flea-rescue#flea-rescue-area>left-exit-area@s1",
+          "id": "far-fields/far-fields-fort-flea-rescue#fort-column>left-exit-area@s1",
           "requirement": {
             "raw": "none (falling)",
             "mode": "expression",
@@ -77656,111 +77692,26 @@
           "unresolved_reasons": [],
           "alias": "S1",
           "name": "shaft 1",
-          "source_node_id": "far-fields/far-fields-fort-flea-rescue#flea-rescue-area",
+          "source_node_id": "far-fields/far-fields-fort-flea-rescue#fort-column",
           "target_node_id": "far-fields/far-fields-fort-flea-rescue#left-exit-area"
         },
         {
-          "id": "far-fields/far-fields-fort-flea-rescue#left-exit-area>camp@s2",
+          "id": "far-fields/far-fields-fort-flea-rescue#camp-hangoff>camp@s2",
           "requirement": {
-            "raw": "faydown cloak \nOR silk soar\nOR (easy shaman pogo AND (easy pogo off Fertid OR run OR clawline right OR sharpdart))\nOR (easy scuttlebrace AND easy [flea brew, cross stitch, rune rage, thread storm] stall)\nOR cling grip both \nOR (cling grip left AND (run OR easy beast pogo \nOR sharpdart \nOR clawline right \nOR easy [beast, architect] needle strike))\nOR (cling grip right AND (dash left OR easy beast pogo \nOR sharpdart \nOR clawline left\nOR easy [beast, architect] needle strike\nOR drifter's cloak\nOR ledge grab left))",
+            "raw": "ledge grab left\nOR cling grip left\nOR faydown cloak\nOR scuttlebrace",
             "mode": "expression",
             "dnf": [
+              [
+                "mapper:ledge-grab-direction:left"
+              ],
+              [
+                "mapper:cling-grip-direction:left"
+              ],
               [
                 "item:faydown-cloak"
               ],
               [
-                "mapper:silk-soar:1"
-              ],
-              [
-                "mapper:shaman-crest-pogo:easy",
-                "mapper:enemy-type-pogo:Fields Goomba:easy"
-              ],
-              [
-                "mapper:shaman-crest-pogo:easy",
-                "macro:progressive-swift-step-first"
-              ],
-              [
-                "mapper:shaman-crest-pogo:easy",
-                "mapper:clawline:right:1"
-              ],
-              [
-                "mapper:shaman-crest-pogo:easy",
-                "mapper:sharpdart:1"
-              ],
-              [
-                "mapper:scuttlebrace:easy",
-                "mapper:tool-stall:Flea Brew:easy:1"
-              ],
-              [
-                "mapper:scuttlebrace:easy",
-                "mapper:skill-stall:Cross Stitch:easy:1"
-              ],
-              [
-                "mapper:scuttlebrace:easy",
-                "mapper:skill-stall:Rune Rage:easy:1"
-              ],
-              [
-                "mapper:scuttlebrace:easy",
-                "mapper:skill-stall:Thread Storm:easy:1"
-              ],
-              [
-                "mapper:cling-grip-direction:both"
-              ],
-              [
-                "mapper:cling-grip-direction:left",
-                "macro:progressive-swift-step-first"
-              ],
-              [
-                "mapper:cling-grip-direction:left",
-                "mapper:beast-crest-pogo:easy"
-              ],
-              [
-                "mapper:cling-grip-direction:left",
-                "mapper:sharpdart:1"
-              ],
-              [
-                "mapper:cling-grip-direction:left",
-                "mapper:clawline:right:1"
-              ],
-              [
-                "mapper:cling-grip-direction:left",
-                "mapper:beast-crest-needle-strike:easy"
-              ],
-              [
-                "mapper:cling-grip-direction:left",
-                "mapper:architect-crest-needle-strike:easy"
-              ],
-              [
-                "mapper:cling-grip-direction:right",
-                "mapper:dash-direction:left"
-              ],
-              [
-                "mapper:cling-grip-direction:right",
-                "mapper:beast-crest-pogo:easy"
-              ],
-              [
-                "mapper:cling-grip-direction:right",
-                "mapper:sharpdart:1"
-              ],
-              [
-                "mapper:cling-grip-direction:right",
-                "mapper:clawline:left:1"
-              ],
-              [
-                "mapper:cling-grip-direction:right",
-                "mapper:beast-crest-needle-strike:easy"
-              ],
-              [
-                "mapper:cling-grip-direction:right",
-                "mapper:architect-crest-needle-strike:easy"
-              ],
-              [
-                "mapper:cling-grip-direction:right",
-                "item:drifters-cloak"
-              ],
-              [
-                "mapper:cling-grip-direction:right",
-                "mapper:ledge-grab-direction:left"
+                "mapper:scuttlebrace:none"
               ]
             ],
             "annotations": [],
@@ -77777,11 +77728,11 @@
           "unresolved_reasons": [],
           "alias": "S2",
           "name": "shaft 2",
-          "source_node_id": "far-fields/far-fields-fort-flea-rescue#left-exit-area",
+          "source_node_id": "far-fields/far-fields-fort-flea-rescue#camp-hangoff",
           "target_node_id": "far-fields/far-fields-fort-flea-rescue#camp"
         },
         {
-          "id": "far-fields/far-fields-fort-flea-rescue#camp>left-exit-area@s2",
+          "id": "far-fields/far-fields-fort-flea-rescue#camp>camp-hangoff@s2",
           "requirement": {
             "raw": "none (falling)",
             "mode": "expression",
@@ -77803,28 +77754,29 @@
           "alias": "S2",
           "name": "shaft 2",
           "source_node_id": "far-fields/far-fields-fort-flea-rescue#camp",
-          "target_node_id": "far-fields/far-fields-fort-flea-rescue#left-exit-area"
+          "target_node_id": "far-fields/far-fields-fort-flea-rescue#camp-hangoff"
         },
         {
-          "id": "far-fields/far-fields-fort-flea-rescue#flea-rescue-area>ceiling-exit-area@fa",
+          "id": "far-fields/far-fields-fort-flea-rescue#flea-rescue-area>fort-attic@fa",
           "requirement": {
-            "raw": "ledge grab both \nOR faydown cloak \nOR silk soar \nOR clawline left \nOR cling grip either ",
+            "raw": "ledge grab left\nOR cling grip left\nOR (proficient movement AND cling grip right)\nOR faydown cloak \nOR silk soar \n",
             "mode": "expression",
             "dnf": [
               [
-                "mapper:ledge-grab-direction:both"
+                "mapper:ledge-grab-direction:left"
+              ],
+              [
+                "mapper:cling-grip-direction:left"
+              ],
+              [
+                "mapper:proficient-movement:none",
+                "mapper:cling-grip-direction:right"
               ],
               [
                 "item:faydown-cloak"
               ],
               [
                 "mapper:silk-soar:1"
-              ],
-              [
-                "mapper:clawline:left:1"
-              ],
-              [
-                "mapper:cling-grip-direction:any"
               ]
             ],
             "annotations": [],
@@ -77842,10 +77794,10 @@
           "alias": "FA",
           "name": "flea ascend",
           "source_node_id": "far-fields/far-fields-fort-flea-rescue#flea-rescue-area",
-          "target_node_id": "far-fields/far-fields-fort-flea-rescue#ceiling-exit-area"
+          "target_node_id": "far-fields/far-fields-fort-flea-rescue#fort-attic"
         },
         {
-          "id": "far-fields/far-fields-fort-flea-rescue#ceiling-exit-area>flea-rescue-area@fa",
+          "id": "far-fields/far-fields-fort-flea-rescue#fort-attic>flea-rescue-area@fa",
           "requirement": {
             "raw": "none (falling)",
             "mode": "expression",
@@ -77866,13 +77818,13 @@
           "unresolved_reasons": [],
           "alias": "FA",
           "name": "flea ascend",
-          "source_node_id": "far-fields/far-fields-fort-flea-rescue#ceiling-exit-area",
+          "source_node_id": "far-fields/far-fields-fort-flea-rescue#fort-attic",
           "target_node_id": "far-fields/far-fields-fort-flea-rescue#flea-rescue-area"
         },
         {
-          "id": "far-fields/far-fields-fort-flea-rescue#camp>ceiling-exit-area@ca",
+          "id": "far-fields/far-fields-fort-flea-rescue#camp>fort-attic@ca",
           "requirement": {
-            "raw": "(easy pogo off Skarr Scout AND (ledge grab right OR easy scuttlebrace)) \nOR faydown cloak \nOR silk soar \nOR clawline right \nOR cling grip either \nOR run ",
+            "raw": "(easy pogo off Skarr Scout AND (ledge grab right OR easy scuttlebrace)) \nOR faydown cloak \nOR silk soar \nOR cling grip left\nOR clawline right \nOR sharpdart\nOR run ",
             "mode": "expression",
             "dnf": [
               [
@@ -77890,10 +77842,13 @@
                 "mapper:silk-soar:1"
               ],
               [
+                "mapper:cling-grip-direction:left"
+              ],
+              [
                 "mapper:clawline:right:1"
               ],
               [
-                "mapper:cling-grip-direction:any"
+                "mapper:sharpdart:1"
               ],
               [
                 "macro:progressive-swift-step-first"
@@ -77914,10 +77869,10 @@
           "alias": "CA",
           "name": "camp ascend",
           "source_node_id": "far-fields/far-fields-fort-flea-rescue#camp",
-          "target_node_id": "far-fields/far-fields-fort-flea-rescue#ceiling-exit-area"
+          "target_node_id": "far-fields/far-fields-fort-flea-rescue#fort-attic"
         },
         {
-          "id": "far-fields/far-fields-fort-flea-rescue#ceiling-exit-area>camp@ca",
+          "id": "far-fields/far-fields-fort-flea-rescue#fort-attic>camp@ca",
           "requirement": {
             "raw": "none (falling)",
             "mode": "expression",
@@ -77938,17 +77893,17 @@
           "unresolved_reasons": [],
           "alias": "CA",
           "name": "camp ascend",
-          "source_node_id": "far-fields/far-fields-fort-flea-rescue#ceiling-exit-area",
+          "source_node_id": "far-fields/far-fields-fort-flea-rescue#fort-attic",
           "target_node_id": "far-fields/far-fields-fort-flea-rescue#camp"
         },
         {
           "id": "far-fields/far-fields-fort-flea-rescue#camp>flea-rescue-area@mc",
           "requirement": {
-            "raw": "ledge grab left \nOR run \nOR dash right \nOR sharpdart \nOR drifter's cloak \nOR faydown cloak \nOR cling grip either \nOR silk soar \nOR easy scuttlebrace \nOR clawline right \nOR easy [shaman, beast] pogo \nOR easy [beast, architect] needle strike OR architect slash right",
+            "raw": "ledge grab right\nOR run \nOR dash right \nOR sharpdart \nOR drifter's cloak \nOR faydown cloak \nOR cling grip either \nOR silk soar \nOR easy scuttlebrace \nOR clawline right \nOR easy [shaman, beast] pogo \nOR easy [beast, architect] needle strike OR architect slash right",
             "mode": "expression",
             "dnf": [
               [
-                "mapper:ledge-grab-direction:left"
+                "mapper:ledge-grab-direction:right"
               ],
               [
                 "macro:progressive-swift-step-first"
@@ -78057,6 +78012,290 @@
           "name": "middling crossing",
           "source_node_id": "far-fields/far-fields-fort-flea-rescue#flea-rescue-area",
           "target_node_id": "far-fields/far-fields-fort-flea-rescue#camp"
+        },
+        {
+          "id": "far-fields/far-fields-fort-flea-rescue#fort-column>camp-hangoff@fe",
+          "requirement": {
+            "raw": "ledge grab left\nOR cling grip left\nOR faydown cloak\nOR silk soar\nOR easy shaman pogo\nOR easy beast needle strike\nOR (cling grip right AND (dash left OR clawline left OR easy beast pogo OR sharpdart OR easy architect needle strike))\nOR (scuttlebrace AND proficient movement AND (ledge grab right OR (elite ball knowledge AND dash left)))",
+            "mode": "expression",
+            "dnf": [
+              [
+                "mapper:ledge-grab-direction:left"
+              ],
+              [
+                "mapper:cling-grip-direction:left"
+              ],
+              [
+                "item:faydown-cloak"
+              ],
+              [
+                "mapper:silk-soar:1"
+              ],
+              [
+                "mapper:shaman-crest-pogo:easy"
+              ],
+              [
+                "mapper:beast-crest-needle-strike:easy"
+              ],
+              [
+                "mapper:cling-grip-direction:right",
+                "mapper:dash-direction:left"
+              ],
+              [
+                "mapper:cling-grip-direction:right",
+                "mapper:clawline:left:1"
+              ],
+              [
+                "mapper:cling-grip-direction:right",
+                "mapper:beast-crest-pogo:easy"
+              ],
+              [
+                "mapper:cling-grip-direction:right",
+                "mapper:sharpdart:1"
+              ],
+              [
+                "mapper:cling-grip-direction:right",
+                "mapper:architect-crest-needle-strike:easy"
+              ],
+              [
+                "mapper:scuttlebrace:none",
+                "mapper:proficient-movement:none",
+                "mapper:ledge-grab-direction:right"
+              ],
+              [
+                "mapper:scuttlebrace:none",
+                "mapper:proficient-movement:none",
+                "mapper:elite-ball-knowledge:none",
+                "mapper:dash-direction:left"
+              ]
+            ],
+            "annotations": [],
+            "catalogue_recovered": false,
+            "minimum_skip_tier": 0,
+            "unresolved_reasons": []
+          },
+          "notes": "EBK Dash utilizes a stepjump for extra height. Proficient movement with ledge grab right marks the usage of a ledge-jump. - Cry 12/12",
+          "source_line": 0,
+          "raw_cells": {
+            "mapper_id": "3075e108-8e73-446e-9ec0-535114510a83"
+          },
+          "logic_status": "active",
+          "unresolved_reasons": [],
+          "alias": "FE",
+          "name": "fort elevator",
+          "source_node_id": "far-fields/far-fields-fort-flea-rescue#fort-column",
+          "target_node_id": "far-fields/far-fields-fort-flea-rescue#camp-hangoff"
+        },
+        {
+          "id": "far-fields/far-fields-fort-flea-rescue#camp-hangoff>fort-column@fe",
+          "requirement": {
+            "raw": "none (falling)",
+            "mode": "expression",
+            "dnf": [
+              []
+            ],
+            "annotations": [],
+            "catalogue_recovered": false,
+            "minimum_skip_tier": 0,
+            "unresolved_reasons": []
+          },
+          "notes": "",
+          "source_line": 0,
+          "raw_cells": {
+            "mapper_id": "562a1000-4155-4735-85d6-691c26abe849"
+          },
+          "logic_status": "active",
+          "unresolved_reasons": [],
+          "alias": "FE",
+          "name": "fort elevator",
+          "source_node_id": "far-fields/far-fields-fort-flea-rescue#camp-hangoff",
+          "target_node_id": "far-fields/far-fields-fort-flea-rescue#fort-column"
+        },
+        {
+          "id": "far-fields/far-fields-fort-flea-rescue#camp-hangoff>flea-rescue-area@hj",
+          "requirement": {
+            "raw": "run\nOR clawline right\nOR sharpdart\nOR faydown cloak\nOR silk soar\nOR flea brew\nOR easy [beast, shaman] pogo\nOR easy [beast, architect, wanderer] needle strike\nOR (proficient movement AND architect slash right)",
+            "mode": "expression",
+            "dnf": [
+              [
+                "macro:progressive-swift-step-first"
+              ],
+              [
+                "mapper:clawline:right:1"
+              ],
+              [
+                "mapper:sharpdart:1"
+              ],
+              [
+                "item:faydown-cloak"
+              ],
+              [
+                "mapper:silk-soar:1"
+              ],
+              [
+                "mapper:flea-brew-jump:none"
+              ],
+              [
+                "mapper:beast-crest-pogo:easy"
+              ],
+              [
+                "mapper:shaman-crest-pogo:easy"
+              ],
+              [
+                "mapper:beast-crest-needle-strike:easy"
+              ],
+              [
+                "mapper:architect-crest-needle-strike:easy"
+              ],
+              [
+                "mapper:wanderer-crest-needle-strike:easy"
+              ],
+              [
+                "mapper:proficient-movement:none",
+                "mapper:architect-crest-attack:right"
+              ]
+            ],
+            "annotations": [],
+            "catalogue_recovered": false,
+            "minimum_skip_tier": 0,
+            "unresolved_reasons": []
+          },
+          "notes": "",
+          "source_line": 0,
+          "raw_cells": {
+            "mapper_id": "a514666d-98eb-4b6e-8a8d-856754e288d0"
+          },
+          "logic_status": "active",
+          "unresolved_reasons": [],
+          "alias": "HJ",
+          "name": "hangin jump",
+          "source_node_id": "far-fields/far-fields-fort-flea-rescue#camp-hangoff",
+          "target_node_id": "far-fields/far-fields-fort-flea-rescue#flea-rescue-area"
+        },
+        {
+          "id": "far-fields/far-fields-fort-flea-rescue#flea-rescue-area>camp-hangoff@hj",
+          "requirement": {
+            "raw": "none (falling)",
+            "mode": "expression",
+            "dnf": [
+              []
+            ],
+            "annotations": [],
+            "catalogue_recovered": false,
+            "minimum_skip_tier": 0,
+            "unresolved_reasons": []
+          },
+          "notes": "",
+          "source_line": 0,
+          "raw_cells": {
+            "mapper_id": "7466553e-5269-443b-90c1-b28ef8a86f9e"
+          },
+          "logic_status": "active",
+          "unresolved_reasons": [],
+          "alias": "HJ",
+          "name": "hangin jump",
+          "source_node_id": "far-fields/far-fields-fort-flea-rescue#flea-rescue-area",
+          "target_node_id": "far-fields/far-fields-fort-flea-rescue#camp-hangoff"
+        },
+        {
+          "id": "far-fields/far-fields-fort-flea-rescue#fort-attic>ceiling-exit-area@fd",
+          "requirement": {
+            "raw": "ledge grab right\nOR cling grip either\nOR scuttlebrace\nOR clawline right\nOR sharpdart\nOR faydown cloak\nOR silk soar\nOR flea brew\nOR easy [beast, shaman] pogo\nOR easy [beast, architect, wanderer] needle strike\nOR easy [voltvessels, plasmium] stall\nOR medium flintslate stall\nOR architect slash right",
+            "mode": "expression",
+            "dnf": [
+              [
+                "mapper:ledge-grab-direction:right"
+              ],
+              [
+                "mapper:cling-grip-direction:any"
+              ],
+              [
+                "mapper:scuttlebrace:none"
+              ],
+              [
+                "mapper:clawline:right:1"
+              ],
+              [
+                "mapper:sharpdart:1"
+              ],
+              [
+                "item:faydown-cloak"
+              ],
+              [
+                "mapper:silk-soar:1"
+              ],
+              [
+                "mapper:flea-brew-jump:none"
+              ],
+              [
+                "mapper:beast-crest-pogo:easy"
+              ],
+              [
+                "mapper:shaman-crest-pogo:easy"
+              ],
+              [
+                "mapper:beast-crest-needle-strike:easy"
+              ],
+              [
+                "mapper:architect-crest-needle-strike:easy"
+              ],
+              [
+                "mapper:wanderer-crest-needle-strike:easy"
+              ],
+              [
+                "mapper:tool-stall:Voltvessels:easy:1"
+              ],
+              [
+                "mapper:tool-stall:Plasmium Phial:easy:1"
+              ],
+              [
+                "mapper:tool-stall:Flintslate:medium:1"
+              ],
+              [
+                "mapper:architect-crest-attack:right"
+              ]
+            ],
+            "annotations": [],
+            "catalogue_recovered": false,
+            "minimum_skip_tier": 0,
+            "unresolved_reasons": []
+          },
+          "notes": "",
+          "source_line": 0,
+          "raw_cells": {
+            "mapper_id": "a4c2bd22-185f-4b7d-8ce0-d036e8bb5f6e"
+          },
+          "logic_status": "active",
+          "unresolved_reasons": [],
+          "alias": "FD",
+          "name": "fort departure",
+          "source_node_id": "far-fields/far-fields-fort-flea-rescue#fort-attic",
+          "target_node_id": "far-fields/far-fields-fort-flea-rescue#ceiling-exit-area"
+        },
+        {
+          "id": "far-fields/far-fields-fort-flea-rescue#ceiling-exit-area>fort-attic@fd",
+          "requirement": {
+            "raw": "none (falling)",
+            "mode": "expression",
+            "dnf": [
+              []
+            ],
+            "annotations": [],
+            "catalogue_recovered": false,
+            "minimum_skip_tier": 0,
+            "unresolved_reasons": []
+          },
+          "notes": "",
+          "source_line": 0,
+          "raw_cells": {
+            "mapper_id": "0240a9a0-ec24-4d56-bf93-8741972196fe"
+          },
+          "logic_status": "active",
+          "unresolved_reasons": [],
+          "alias": "FD",
+          "name": "fort departure",
+          "source_node_id": "far-fields/far-fields-fort-flea-rescue#ceiling-exit-area",
+          "target_node_id": "far-fields/far-fields-fort-flea-rescue#fort-attic"
         }
       ],
       "events": [
@@ -78220,7 +78459,7 @@
           "kind": "enemy",
           "drops": "unknown",
           "node_id": "far-fields/far-fields-fort-flea-rescue#camp",
-          "in_game_id": "Fields Goomba (1)",
+          "in_game_id": "\"Ant Trapper Quest Scene (3)\"[0]/\"Not Tracking Scene\"[0]/\"Fields Goomba (1)\"[0]",
           "requirement": {
             "raw": "none",
             "mode": "none",
@@ -78248,7 +78487,7 @@
           "kind": "enemy",
           "drops": "both",
           "node_id": "far-fields/far-fields-fort-flea-rescue#flea-rescue-area",
-          "in_game_id": "Bone Hunter Child",
+          "in_game_id": "\"Flea Scene\"[0]/\"Bone Hunter Child\"[0]",
           "requirement": {
             "raw": "none",
             "mode": "none",
@@ -78276,7 +78515,7 @@
           "kind": "enemy",
           "drops": "both",
           "node_id": "far-fields/far-fields-fort-flea-rescue#camp",
-          "in_game_id": "Bone Hunter Child",
+          "in_game_id": "\"Bone Hunter Child\"[0]",
           "requirement": {
             "raw": "none",
             "mode": "none",
@@ -78304,7 +78543,7 @@
           "kind": "enemy",
           "drops": "shell_shards",
           "node_id": "far-fields/far-fields-fort-flea-rescue#left-exit-area",
-          "in_game_id": "Fields Goomba",
+          "in_game_id": "\"Fields Goomba\"[0]",
           "requirement": {
             "raw": "none",
             "mode": "none",
@@ -78333,7 +78572,7 @@
       "area_id": "far-fields",
       "name": "Far Fields Fort Upper Passage",
       "source_file": "far-fields/far-fields-fort-upper-passage.json",
-      "source_sha256": "e6bb78347d1bb34d4e1e0b13958d19b14e5373e29a9ded2f4a825c9b4fe1b6b3",
+      "source_sha256": "212f5a41aaea1e5b3ff2b6b0501f80df8e8d4e278d985fb306ce15dfcaec0953",
       "geometry_act_independent": true,
       "notes": "",
       "nodes": [
@@ -79165,7 +79404,7 @@
         {
           "id": "far-fields/far-fields-fort-upper-passage#central-rise>queen-s-life-savings@scs",
           "requirement": {
-            "raw": "ponder the orb AND\n((silk soar x 1 OR medium pogo off Flapping Fertid) AND [hunter, reaper, beast, witch, architect, shaman, wanderer] needle up) \n",
+            "raw": "ponder the orb AND\n((silk soar x 1 OR medium pogo off Flapping Fertid) AND [hunter, reaper, beast, witch, architect, shaman, wanderer] needle up) SEE Skarr Rosary Heist (Silk Soar)\n",
             "mode": "expression",
             "dnf": [
               [
@@ -79259,42 +79498,133 @@
         {
           "id": "far-fields/far-fields-fort-upper-passage#check-niche>queen-s-life-savings@ncs",
           "requirement": {
-            "raw": "ponder the orb AND faydown AND ([hunter,reaper,beast,witch,architect,shaman, wanderer] needle up OR easy [shaman, beast, reaper] needle strike)",
+            "raw": "(ponder the orb AND faydown AND (run right OR clawline right OR sharpdart) AND [hunter,reaper, beast,witch,architect,shaman, wanderer] needle up) SEE Skarr Rosary Heist (Faydown and N.Up)\nOR\n(ponder the orb AND faydown cloak AND easy [shaman, beast, reaper] needle strike) SEE Skarr Rosary Heist (Needle Strike)",
             "mode": "expression",
             "dnf": [
               [
                 "mapper:elite-ball-knowledge:none",
                 "item:faydown-cloak",
+                "mapper:sprint-direction:right",
                 "mapper:hunter-crest-attack:up"
               ],
               [
                 "mapper:elite-ball-knowledge:none",
                 "item:faydown-cloak",
+                "mapper:sprint-direction:right",
                 "mapper:reaper-crest-attack:up"
               ],
               [
                 "mapper:elite-ball-knowledge:none",
                 "item:faydown-cloak",
+                "mapper:sprint-direction:right",
                 "mapper:beast-crest-attack:up"
               ],
               [
                 "mapper:elite-ball-knowledge:none",
                 "item:faydown-cloak",
+                "mapper:sprint-direction:right",
                 "mapper:witch-crest-attack:up"
               ],
               [
                 "mapper:elite-ball-knowledge:none",
                 "item:faydown-cloak",
+                "mapper:sprint-direction:right",
                 "mapper:architect-crest-attack:up"
               ],
               [
                 "mapper:elite-ball-knowledge:none",
                 "item:faydown-cloak",
+                "mapper:sprint-direction:right",
                 "mapper:shaman-crest-attack:up"
               ],
               [
                 "mapper:elite-ball-knowledge:none",
                 "item:faydown-cloak",
+                "mapper:sprint-direction:right",
+                "mapper:wanderer-crest-attack:up"
+              ],
+              [
+                "mapper:elite-ball-knowledge:none",
+                "item:faydown-cloak",
+                "mapper:clawline:right:1",
+                "mapper:hunter-crest-attack:up"
+              ],
+              [
+                "mapper:elite-ball-knowledge:none",
+                "item:faydown-cloak",
+                "mapper:clawline:right:1",
+                "mapper:reaper-crest-attack:up"
+              ],
+              [
+                "mapper:elite-ball-knowledge:none",
+                "item:faydown-cloak",
+                "mapper:clawline:right:1",
+                "mapper:beast-crest-attack:up"
+              ],
+              [
+                "mapper:elite-ball-knowledge:none",
+                "item:faydown-cloak",
+                "mapper:clawline:right:1",
+                "mapper:witch-crest-attack:up"
+              ],
+              [
+                "mapper:elite-ball-knowledge:none",
+                "item:faydown-cloak",
+                "mapper:clawline:right:1",
+                "mapper:architect-crest-attack:up"
+              ],
+              [
+                "mapper:elite-ball-knowledge:none",
+                "item:faydown-cloak",
+                "mapper:clawline:right:1",
+                "mapper:shaman-crest-attack:up"
+              ],
+              [
+                "mapper:elite-ball-knowledge:none",
+                "item:faydown-cloak",
+                "mapper:clawline:right:1",
+                "mapper:wanderer-crest-attack:up"
+              ],
+              [
+                "mapper:elite-ball-knowledge:none",
+                "item:faydown-cloak",
+                "mapper:sharpdart:1",
+                "mapper:hunter-crest-attack:up"
+              ],
+              [
+                "mapper:elite-ball-knowledge:none",
+                "item:faydown-cloak",
+                "mapper:sharpdart:1",
+                "mapper:reaper-crest-attack:up"
+              ],
+              [
+                "mapper:elite-ball-knowledge:none",
+                "item:faydown-cloak",
+                "mapper:sharpdart:1",
+                "mapper:beast-crest-attack:up"
+              ],
+              [
+                "mapper:elite-ball-knowledge:none",
+                "item:faydown-cloak",
+                "mapper:sharpdart:1",
+                "mapper:witch-crest-attack:up"
+              ],
+              [
+                "mapper:elite-ball-knowledge:none",
+                "item:faydown-cloak",
+                "mapper:sharpdart:1",
+                "mapper:architect-crest-attack:up"
+              ],
+              [
+                "mapper:elite-ball-knowledge:none",
+                "item:faydown-cloak",
+                "mapper:sharpdart:1",
+                "mapper:shaman-crest-attack:up"
+              ],
+              [
+                "mapper:elite-ball-knowledge:none",
+                "item:faydown-cloak",
+                "mapper:sharpdart:1",
                 "mapper:wanderer-crest-attack:up"
               ],
               [
@@ -79318,7 +79648,7 @@
             "minimum_skip_tier": 0,
             "unresolved_reasons": []
           },
-          "notes": "",
+          "notes": "Added horizontal requirement -Hutyrix\nAdjusted needle strike EBK, only needs faydown in conjunction with relevant crests. - Cry 12/12",
           "source_line": 0,
           "raw_cells": {
             "mapper_id": "72e13cdd-6ef7-440c-a434-6681b02de8e9"
@@ -79589,7 +79919,7 @@
           "kind": "enemy",
           "drops": "shell_shards",
           "node_id": "far-fields/far-fields-fort-upper-passage#main-area",
-          "in_game_id": "Fields Goomba",
+          "in_game_id": "\"Fields Goomba\"[0]",
           "requirement": {
             "raw": "none",
             "mode": "none",
@@ -79617,7 +79947,7 @@
           "kind": "enemy",
           "drops": "shell_shards",
           "node_id": "far-fields/far-fields-fort-upper-passage#central-rise",
-          "in_game_id": "Fields Flyer (5)",
+          "in_game_id": "\"Fields Flyer (5)\"[0]",
           "requirement": {
             "raw": "none",
             "mode": "none",
@@ -79645,7 +79975,7 @@
           "kind": "enemy",
           "drops": "shell_shards",
           "node_id": "far-fields/far-fields-fort-upper-passage#central-rise",
-          "in_game_id": "Fields Flyer (3)",
+          "in_game_id": "\"Black Thread States Thread Only Variant\"[0]/\"Normal World\"[0]/\"Fields Flyer (3)\"[0]",
           "requirement": {
             "raw": "Normal World Spawn",
             "mode": "expression",
@@ -79675,7 +80005,7 @@
           "kind": "enemy",
           "drops": "both",
           "node_id": "far-fields/far-fields-fort-upper-passage#main-area",
-          "in_game_id": "Bone Hunter",
+          "in_game_id": "\"Black Thread States Thread Only Variant\"[0]/\"Normal World\"[0]/\"Bone Hunter\"[0]",
           "requirement": {
             "raw": "Normal World Spawn",
             "mode": "expression",
@@ -79705,7 +80035,7 @@
           "kind": "enemy",
           "drops": "both",
           "node_id": "far-fields/far-fields-fort-upper-passage#right-exit-ledge",
-          "in_game_id": "Bone Hunter Child",
+          "in_game_id": "\"Black Thread States Thread Only Variant\"[0]/\"Normal World\"[0]/\"Bone Hunter Child\"[0]",
           "requirement": {
             "raw": "Normal World Spawn",
             "mode": "expression",
@@ -79735,7 +80065,7 @@
           "kind": "enemy",
           "drops": "shell_shards",
           "node_id": "far-fields/far-fields-fort-upper-passage#right-exit-ledge",
-          "in_game_id": "Fields Flyer (2)",
+          "in_game_id": "\"Black Thread States Thread Only Variant\"[0]/\"Normal World\"[0]/\"Fields Flyer (2)\"[0]",
           "requirement": {
             "raw": "Normal World Spawn",
             "mode": "expression",
@@ -79765,7 +80095,7 @@
           "kind": "enemy",
           "drops": "shell_shards",
           "node_id": "far-fields/far-fields-fort-upper-passage#right-exit-ledge",
-          "in_game_id": "Fields Flyer (4)",
+          "in_game_id": "\"Black Thread States Thread Only Variant\"[0]/\"Normal World\"[0]/\"Fields Flyer (4)\"[0]",
           "requirement": {
             "raw": "Normal World Spawn",
             "mode": "expression",
@@ -79795,7 +80125,7 @@
           "kind": "enemy",
           "drops": "unknown",
           "node_id": "far-fields/far-fields-fort-upper-passage#check-niche",
-          "in_game_id": "Black_Thread_Core",
+          "in_game_id": "\"Black Thread States Thread Only Variant\"[0]/\"Black Thread World\"[0]/\"Unspinner\"[0]/\"Black_Thread_Core\"[0]",
           "requirement": {
             "raw": "Black Thread World Spawn",
             "mode": "expression",
@@ -79825,7 +80155,7 @@
           "kind": "enemy",
           "drops": "both",
           "node_id": "far-fields/far-fields-fort-upper-passage#check-niche",
-          "in_game_id": "Bone Hunter Fly (1)",
+          "in_game_id": "\"Black Thread States Thread Only Variant\"[0]/\"Black Thread World\"[0]/\"Unspinner\"[0]/\"Black_Thread_Core\"[0]/\"Enemy Group\"[0]/\"Bone Hunter Fly (1)\"[0]",
           "requirement": {
             "raw": "Black Thread World Spawn",
             "mode": "expression",
@@ -79855,7 +80185,7 @@
           "kind": "enemy",
           "drops": "both",
           "node_id": "far-fields/far-fields-fort-upper-passage#main-area",
-          "in_game_id": "Bone Hunter",
+          "in_game_id": "\"Black Thread States Thread Only Variant\"[0]/\"Black Thread World\"[0]/\"Unspinner\"[0]/\"Bone Hunter\"[0]",
           "requirement": {
             "raw": "Black Thread World Spawn",
             "mode": "expression",
@@ -79885,7 +80215,7 @@
           "kind": "enemy",
           "drops": "both",
           "node_id": "far-fields/far-fields-fort-upper-passage#right-exit-ledge",
-          "in_game_id": "Bone Hunter Child",
+          "in_game_id": "\"Black Thread States Thread Only Variant\"[0]/\"Black Thread World\"[0]/\"Unspinner\"[0]/\"Bone Hunter Child\"[0]",
           "requirement": {
             "raw": "Black Thread World Spawn",
             "mode": "expression",
@@ -79915,7 +80245,7 @@
           "kind": "enemy",
           "drops": "both",
           "node_id": "far-fields/far-fields-fort-upper-passage#right-exit-ledge",
-          "in_game_id": "Bone Hunter Fly",
+          "in_game_id": "\"Black Thread States Thread Only Variant\"[0]/\"Black Thread World\"[0]/\"Unspinner\"[0]/\"Bone Hunter Fly\"[0]",
           "requirement": {
             "raw": "Black Thread World Spawn",
             "mode": "expression",

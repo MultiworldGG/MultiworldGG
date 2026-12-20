@@ -58,6 +58,8 @@ class SaveManagementService:
 
     def display_kh3_save_dir(self) -> Path:
         save_dir = self.source.bridge_save_dir.expanduser().resolve()
+        if getattr(self.source, "steam_local_save_dir", None):
+            return save_dir
         if getattr(self.source, "save_dir_override", False) and not getattr(
             self.source,
             "save_dir_dynamic_root_override",
@@ -101,10 +103,10 @@ class SaveManagementService:
         )
 
     def backup_vanilla_save_files(self) -> dict[str, Any]:
-        return backup_vanilla_saves(self.source.bridge_save_dir)
+        return backup_vanilla_saves(getattr(self.source, "vanilla_save_dir", self.source.bridge_save_dir))
 
     def restore_vanilla_save_files(self) -> dict[str, Any]:
-        return restore_vanilla_saves(self.source.bridge_save_dir)
+        return restore_vanilla_saves(getattr(self.source, "vanilla_save_dir", self.source.bridge_save_dir))
 
     @staticmethod
     def summarize_save_directory(save_dir: Path) -> dict[str, int]:
@@ -129,6 +131,8 @@ class SaveManagementService:
         return targets or [save_dir]
 
     def should_clean_steam_sibling_save_dirs(self) -> bool:
+        if getattr(self.source, "steam_local_save_dir", None):
+            return False
         return not getattr(self.source, "save_dir_override", False) or getattr(
             self.source,
             "save_dir_dynamic_root_override",
@@ -153,6 +157,10 @@ class SaveManagementService:
         return unique
 
     def backup_vanilla_saves_before_ap_install(self) -> None:
+        if getattr(self.source, "steam_local_save_dir", None):
+            # The redirected game cannot overwrite vanilla saves. In particular,
+            # never archive an unassociated V3 run as vanilla during Patch Game.
+            return
         save_dir = self.source.bridge_save_dir.expanduser().resolve()
         associated_seed, _guard_version = SeedGuardService(self.source).save_seed_association_for_dir(save_dir)
         if associated_seed:

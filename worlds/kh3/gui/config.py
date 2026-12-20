@@ -10,6 +10,7 @@ from tkinter import ttk
 
 import Utils
 
+from ..platform_support import steam_local_saves
 from .view import View
 from .widgets import ContextMenu, Dropdown, Entry, Modal, Switch, Tooltip
 
@@ -65,8 +66,10 @@ class ConfigView(View):
             self.detect_buttons[name] = detect
             if name in ("KH3 Dir", "KH0.2 Dir"):
                 detect.bind("<Button-3>", lambda event, key=name: self.detect_menu(event, key))
-            self.button(row, "", lambda key=name: self.app.spawn(self.browse(key)), icon="more",
-                        tooltip=f"Browse for {name}")
+            browse = self.button(row, "", lambda key=name: self.app.spawn(self.browse(key)), icon="more",
+                                 tooltip=f"Browse for {name}")
+            if name == "Save Dir":
+                self.save_controls = (entry, detect, browse)
             if name in ("KH0.2 Dir", "MoM Dir"):
                 self.mod_buttons[name] = self.button(
                     row, "Checking…", lambda key=name: app.spawn(self.toggle_mod(key)))
@@ -85,9 +88,17 @@ class ConfigView(View):
         if os.name != "nt":
             self.capture_dump_button.state(["disabled"])
         self.junction = tk.BooleanVar(value=self.ctx.ignore_unverified_save_seed_warnings)
-        Switch(frame, text="I am using a Windows junction/soft link for my save directory",
+        saves = self.row()
+        Switch(saves, text="I am using a Windows junction",
                         variable=self.junction, command=lambda: self.ctx.set_ignore_unverified_save_seed_warnings(
-                            self.junction.get(), persist=True)).pack(anchor="w", pady=12)
+                            self.junction.get(), persist=True)).pack(side="left", pady=12, padx=(0, 12))
+        self.local_saves = tk.BooleanVar()
+        self.local_switch = Switch(saves, text="Game crash: Failed to create system data",
+                                   variable=self.local_saves, command=lambda: app.spawn(self.toggle_local_saves()))
+        self.local_switch.pack(side="left")
+        Tooltip(self.local_switch, "Steam on Windows only. Use LocalAppData for KH3 and Save Manager. "
+                "Existing saves stay in their original folders.")
+        self.sync_local_saves()
         from ..client_support.fast_new_game import read_settings
         self.fast_new_game = tk.BooleanVar(value=read_settings()["enabled"])
         tweaks = self.row()
@@ -136,6 +147,25 @@ class ConfigView(View):
                 bind_scroll(child)
         bind_scroll(frame)
         canvas.bind("<MouseWheel>", scroll)
+
+    def sync_local_saves(self):
+        enabled = bool(self.ctx.steam_local_save_dir)
+        self.local_saves.set(enabled)
+        self.local_switch.state(["!disabled" if steam_local_saves.available(self.ctx.kh3_dir) else "disabled"])
+        for control in self.save_controls:
+            control.state(["disabled" if enabled else "!disabled"])
+        self.paths["Save Dir"].set(str(self.ctx.display_kh3_save_dir()))
+
+    async def toggle_local_saves(self):
+        enabled = self.local_saves.get()
+        try:
+            if self.app.action_running or self.ctx.kh3_run_action_running:
+                return
+            self.ctx.set_steam_local_saves(enabled)
+        except (OSError, ValueError) as exc:
+            await self.app.form("Steam Save Directory", str(exc))
+        finally:
+            self.sync_local_saves()
 
     async def delete_save_files(self):
         from ..client_support.save_file_policy import checked_root
@@ -276,7 +306,7 @@ class ConfigView(View):
             if auto_save:
                 self.ctx.clear_kh3_save_dir_override(persist=True)
             self.ctx.configure_probe_for_current_bridge()
-            self.paths["Save Dir"].set(str(self.ctx.display_kh3_save_dir()))
+            self.sync_local_saves()
             if offer_patch and await self.app.prompt_patch_game_confirmation():
                 await self.patch()
         elif key == "Save Dir":

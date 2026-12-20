@@ -1,5 +1,7 @@
 # Silksong MultiworldGG Randomizer
 
+> **Sea of Sorrow is currently unsupported.** Follow the [downpatching instructions](#downpatching) to play on version 1.0.30000.
+
 An AP/MultiworldGG randomizer for *Hollow Knight: Silksong*.
 
 It randomizes Silksong checks and items into a MultiworldGG multiworld, allowing several players to share item progression across supported games. The randomizer includes progression items, useful items, filler, and traps, with in-game map and item feedback to help track the run.
@@ -14,6 +16,7 @@ This project is currently being tested and improved. Expect occasional bugs or l
   - [Installation with Cogfly](#using-cogfly-125)
   - [Installation with R2Modman / Thunderstore Manager](#using-r2modman-3218--thunderstore-manager-11231)
   - [Manual Installation](#manually)
+  - [Downpatching](#downpatching)
 - [MultiworldGG Setup](#multiworldgg-setup)
 - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq)
 - [Feedback and Bug Reports](#feedback-and-bug-reports)
@@ -30,7 +33,7 @@ The exact checks and options available can change as the randomizer develops. Us
 
 ## Requirements and Installation
 
-- *Hollow Knight: Silksong* on PC
+- *Hollow Knight: Silksong* on PC, version 1.0.30000
 - BepInEx configured for Silksong
 - MultiworldGG (v0.7.275+)
 
@@ -52,7 +55,7 @@ The profile code contains the Archipelago Randomizer Mod, Custom Music Randomize
 
 **NOTE: Please make sure to press "Update Mods" when installing or when new versions release and it'll automatically update you to the latest version of the mod.**
 
-**Cogfly Import Code:** `01a1bd74-2ab1-af6c-d1e3-7d4c97d62492` (Same as R2Modman)
+**Cogfly Import Code:** `01a248ad-fb3c-855e-c44f-23ecc10c2e02` (Same as R2Modman)
 
 ### Using R2Modman (3.2.18+) / Thunderstore Manager (1.123.1+)
 1.) First start off by installing [R2Modman](https://r2modman.com/download-latest/) to the latest version for your preferred operating system.
@@ -65,7 +68,7 @@ The profile code contains the Archipelago Randomizer Mod, Custom Music Randomize
 
 **NOTE: Please make sure to press "Update Mods" when installing or when new versions release and it'll automatically update you to the latest version of the mod.**
 
-**R2Modman Import Code:** `01a1bd74-2ab1-af6c-d1e3-7d4c97d62492` (Same as Cogfly)
+**R2Modman Import Code:** `01a248ad-fb3c-855e-c44f-23ecc10c2e02` (Same as Cogfly)
 
 ### Manually
 1.) Find your Hollow Knight: Silksong installation folder based on your Silksong storefront.
@@ -96,6 +99,26 @@ The resulting folder structure should look something like:
 ```
 
  **OPTIONAL**: If you want any of the other additional mods mentioned, you can find them on Thunderstore, download them, and place them into the 'plugins' folder found in the 'BepInEx' folder in your Silksong game installation folder.
+
+### Downpatching
+
+Use game version **1.0.30000** while the randomizer adds support for Sea of Sorrow.
+
+#### Steam
+
+1. Right-click Hollow Knight: Silksong in your library and choose **Properties**.
+2. Open **Game Version & Betas**.
+3. Select **1.0.30000 (Previous Version)** from March 24, 2026.
+4. After the download finishes, follow the mod installation instructions above.
+
+![Selecting the previous Silksong version on Steam](images/steam-downpatch.gif)
+
+#### GOG
+
+1. Open the installation settings for Hollow Knight: Silksong in your library.
+2. Choose **Manage Installation**, then **Configure**.
+3. Clear **Automatically update to newest version**.
+4. Select **1.0.30000**, then follow the mod installation instructions above.
 
 ## MultiworldGG Setup
 
@@ -162,6 +185,8 @@ Alternatively, you can always replace Cogfly with a different mod manager that a
 3.) Start up your game normally after replacing and you should be able to connect once again.
 
 #### Old Import Codes
+
+[**v0.6.0**](https://github.com/Batatvideogames/silksong-archipelago-randomizer/releases/tag/v0.6.0) Import Code: `01a248ad-fb3c-855e-c44f-23ecc10c2e02`
 
 [**v0.5.5**](https://github.com/Batatvideogames/silksong-archipelago-randomizer/releases/tag/v0.5.5) Import Code: `01a1bd74-2ab1-af6c-d1e3-7d4c97d62492`
 

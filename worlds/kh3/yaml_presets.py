@@ -7,10 +7,8 @@ from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
 
-import yaml
-
 import Utils
-from .yaml_options import GAME, PlayerOptions
+from .yaml_options import PlayerOptions
 
 
 _SIDE_CONTENT_POOLS = {
@@ -109,8 +107,7 @@ class PresetStore:
 
     def save(self, name, model):
         path = self._path(name)
-        content = yaml.safe_dump({"name": "Player", "game": GAME, "description": model.description,
-                                  GAME: model.validated_values()}, sort_keys=False, allow_unicode=True, width=100)
+        content = model.export_text(preset=True)
         self._write_text(path, content)
         return path.stem
 

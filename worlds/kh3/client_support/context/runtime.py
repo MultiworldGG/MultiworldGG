@@ -155,7 +155,7 @@ class ClientRuntimeMixin:
                 root=lambda: self.kh3_dir,
                 mods=lambda: self.kh3_mods_dir,
                 bridge=lambda: self.bridge_dir,
-                saves=lambda: self.bridge_save_dir,
+                saves=lambda: self.vanilla_save_dir,  # Engine.ini lives outside the redirected SaveGames tree.
                 invalidate_runtime=lambda: self._get_client_status_presenter().invalidate_runtime_status_cache(),
                 invalidate_goa=lambda: self._get_client_status_presenter().invalidate_goa_status_cache(),
                 restore_vanilla=self.restore_vanilla_save_files,
@@ -182,6 +182,7 @@ class ClientRuntimeMixin:
             bridge_dir=self.bridge_dir,
             kh3_mods_dir=self.kh3_mods_dir,
             save_dir=self.bridge_save_dir,
+            config_save_dir=self.vanilla_save_dir,
             ue4ss_log=self.bridge_ue4ss_log,
             include_crash_dumps=include_crash_dumps,
             capture_passive_dump=capture_passive_dump,

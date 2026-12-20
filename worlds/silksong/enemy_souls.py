@@ -131,13 +131,12 @@ def check_requirements(name, enabled=None, route_indices=None, native_source=Non
                   *route.get('events', ()),
                   *(item_name(soul) for soul in route.get('souls', ()) if soul in enabled))
         if 'mapped_encounters' in route or route.get('mapper_generated'):
-            result.extend(replace(rule, all_of=tuple(dict.fromkeys((*prefix, *rule.all_of))),
-                                  require_any_crest=True) for rule in _mapped_requirements(
+            result.extend(replace(rule, all_of=tuple(dict.fromkeys((*prefix, *rule.all_of)))) for rule in _mapped_requirements(
                                       name, index, enabled, native_source, encounter_indices))
         else:
-            result.append(req(*prefix, *('Room Node: ' + node for node in route['nodes'])))
+            result.append(req(*prefix, *('Room Node: ' + node for node in route['nodes']), crest=False))
     if route_indices is None and name in ACT_3_INTRO_SPECIES:
-        result.append(replace(req('Act: 3', ACT_3_INTRO_EVENT), require_any_crest=True))
+        result.append(req('Act: 3', ACT_3_INTRO_EVENT, crest=False))
     if route_indices is None and native_source is None:
         from .boss_journal import CATALOGUE as bosses
         for record in BY_NAME[name].get('journal', {}).get('completion_records', ()):
@@ -318,7 +317,7 @@ def gate_graph(world, graph):
         if owner != ACT_3_INTRO_EVENT:
             result[owner] = tuple(_combat_gate(rule, names) for rule in rules)
     from .requirements import req
-    def collection(species, crest=True):
+    def collection(species, crest=False):
         sources = []
         for name in species:
             rules = tuple(dict.fromkeys(replace(rule, require_any_crest=False)
@@ -326,8 +325,7 @@ def gate_graph(world, graph):
             if not rules:
                 continue
             encounters = check_requirements(name, names)
-            shared = (name in names and all(rule.require_any_crest for rule in encounters)
-                      and rules == tuple(dict.fromkeys(replace(rule, require_any_crest=False) for rule in encounters)))
+            shared = name in names and rules == encounters
             owner = encounter_name(name) if shared else 'Enemy farming: ' + name
             result[owner] = rules
             sources.append(req(owner, crest=crest))

@@ -1,6 +1,6 @@
 # Ratchet & Clank: Size Matters
 
-An Archipelago implementation for Ratchet & Clank: Size Matters
+A MultiworldGG implementation for Ratchet & Clank: Size Matters
 
 ## FAQ
 - [Where is the settings page?](#where-is-the-settings-page)

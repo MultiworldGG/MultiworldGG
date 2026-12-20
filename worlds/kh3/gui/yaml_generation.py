@@ -74,6 +74,11 @@ class GenerationDialog:
         self.listing.bind("<Delete>", lambda _: self.remove_selected())
         if bind_file_drop(window, self.add_files):
             hint.configure(text="Drop additional YAMLs into this window")
+        self.requires_plando = bool(yaml.safe_load(content).get(GAME, {}).get("plando_items"))
+        self.item_plando = tk.BooleanVar(window, value=self.requires_plando)
+        self.plando_toggle = ttk.Checkbutton(body, text="Enable item plando for all selected YAMLs",
+                                            variable=self.item_plando)
+        self.plando_toggle.pack(anchor="w", pady=(8, 0))
         self.advanced = AdvancedSettings(body)
         self.advanced.pack(fill="x", pady=(8, 0))
         self.status = tk.StringVar(window)
@@ -139,6 +144,7 @@ class GenerationDialog:
 
     def refresh_controls(self):
         self.advanced.set_busy(self.busy)
+        self.plando_toggle.configure(state="disabled" if self.busy else "normal")
         self.add.configure(state="disabled" if self.busy else "normal")
         for button in (self.host, self.generate):
             button.configure(state="normal" if self.files and not self.busy else "disabled")
@@ -146,6 +152,9 @@ class GenerationDialog:
 
     def start(self, host):
         if self.busy or not self.files:
+            return
+        if self.requires_plando and None in self.files and not self.item_plando.get():
+            self.status.set("Enable item plando to generate this player's planned rewards.")
             return
         try:
             settings = self.advanced.values()
@@ -158,7 +167,10 @@ class GenerationDialog:
         self.status.set("Generating multiworld…")
         content = self.content if None in self.files else None
         paths = tuple(path for path in self.files if path is not None)
-        self.run_task(generate_archive, (content, paths, settings), lambda path: self.generated(path, host, settings))
+        args = (content, paths, settings)
+        if self.item_plando.get():
+            args += (True,)
+        self.run_task(generate_archive, args, lambda path: self.generated(path, host, settings))
 
     def run_task(self, function, args, on_success):
         executor = ThreadPoolExecutor(max_workers=1)

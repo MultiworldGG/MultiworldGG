@@ -696,6 +696,9 @@ class SilksongWorld(CachedRuleBuilderWorld):
 
     def generate_early(self) -> None:
         from .requirement_rules import build_requirements_rule
+        from .sea_of_sorrow import validate_options
+
+        validate_options(self.options)
 
         build_requirements_rule.cache_clear()
         self._resolved_logic_unknown_locations = None
@@ -1164,6 +1167,8 @@ class SilksongWorld(CachedRuleBuilderWorld):
         name: str,
         placement_category: str | None = None,
     ) -> Item:
+        from .sea_of_sorrow import validate_item
+        validate_item(name)
         if name and name == self.glitches_item_name:
             return self.create_event(name)
         data = item_data_table[name]
@@ -2353,6 +2358,7 @@ class SilksongWorld(CachedRuleBuilderWorld):
             "game_mode": self.options.game_mode.current_key,
             "steel_soul_sites": list(self._steel_soul_sites),
             "native_source_mask": self._native_source_mask(),
+            "include_sea_of_sorrow": bool(self.options.include_sea_of_sorrow),
             "silk_and_soul_points": get_silk_and_soul_points(self.options),
             "goal": goal_key,
             "content_scope": self.get_content_scope(),
@@ -2391,6 +2397,7 @@ class SilksongWorld(CachedRuleBuilderWorld):
             "shuffle_wish_offers": bool(self.options.shuffle_wish_offers),
             "journal_scope": int(self.options.journal_scope.value),
             "journal_checks": int(self.options.journal_checks.value),
+            "fish_sanity": bool(self.options.fish_sanity),
             "individual_relic_turn_ins":
                 self.is_individual_relic_turn_ins_enabled(),
             "proficient_combat": self.get_proficient_combat_mode(),

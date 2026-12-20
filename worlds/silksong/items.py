@@ -462,6 +462,8 @@ ITEM_TABLE_SOURCE += (("Boss Credit: Garmond and Zaza", "Boss"), ("Boss Credit: 
 ITEM_TABLE_SOURCE += tuple((name, "Journal") for name in _SPARRING_JOURNAL_ITEMS)
 ITEM_TABLE_SOURCE += tuple((name, 'Journal') for name in APPENDED_ENEMY_ITEMS.values())
 JOURNAL_ITEMS = ALL_JOURNAL_ITEMS
+CREST_BIND_ITEMS += ('Seafarer Bind',)
+ITEM_TABLE_SOURCE += (('Seafarer Bind', 'InnateAbility'),)
 
 # Rename in place so every established numeric item ID remains unchanged.
 NATIVE_ITEM_NAME_TO_TABLE_NAME: Mapping[str, str] = {
@@ -827,9 +829,17 @@ item_data_table.update({row["item"]: SilksongItemData(row["item_id"], "BossSoul"
 
 item_data_table[SETH_SOUL] = SilksongItemData(item_table[SETH_SOUL], "BossSoul", ItemClassification.progression)
 
-# Archipelago permits several copies to share one item ID/name. The client
-# applies these by received-item index, so progressive upgrades and currency
-# remain repeatable without inventing numbered aliases.
+from .sea_of_sorrow import ITEMS as SEA_OF_SORROW_ITEMS, SEAFARER_ITEM
+
+for _name, _row in SEA_OF_SORROW_ITEMS.items():
+    item_table[_name] = _row['item_id']
+    ITEM_CATEGORY_BY_NAME[_name] = _row['category']
+    item_data_table[_name] = SilksongItemData(_row['item_id'], _row['category'],
+                                           getattr(ItemClassification, _row['classification']))
+item_name_groups['Sea of Sorrow'] = set(SEA_OF_SORROW_ITEMS)
+item_name_groups['Crests'].add(SEAFARER_ITEM)
+
+# Copies share an ID but still count separately when received
 ITEM_POOL_COUNTS: Dict[str, int] = {
     'Flea': 27,
     'Mask Shard': 20,
@@ -914,6 +924,7 @@ STARTING_CREST_ITEM_BY_KEY: Dict[str, str | None] = {
     'architect': 'Crest: Architect',
     'witch': 'Crest: Witch',
     'shaman': 'Crest: Shaman',
+    'seafarer': SEAFARER_ITEM,
 }
 STARTING_CREST_KEYS: tuple[str, ...] = tuple(STARTING_CREST_ITEM_BY_KEY)
 START_WITH_MAP_ITEMS: tuple[str, ...] = tuple(
@@ -1687,7 +1698,7 @@ def build_item_pool_entries(
         item_names = list(get_category_item_names(category))
         if category == 'Crest' and starting_crest_item is not None:
             try:
-                item_names.remove(starting_crest_item)
+                item_names.remove('Crest: Hunter' if starting_crest_item == SEAFARER_ITEM else starting_crest_item)
             except ValueError as exc:
                 raise ValueError(
                     f"Starting crest is not present in the Crest pool: "
@@ -1874,6 +1885,10 @@ def build_item_pool_entries(
     missing_goal_items = [name for name in required_goal_items
                           if name != starting_crest_item and not any(entry.name == name for entry in entries)]
     needed_items = ['Memory Locket'] * missing_lockets + missing_goal_items
+    if category_modes.get('Crest', 'anywhere') == 'anywhere':
+        needed_items.append(SEAFARER_ITEM)
+        if starting_crest_item == SEAFARER_ITEM:
+            needed_items.append('Crest: Hunter')
     if needed_items:
         is_advancement = alphabet_item_is_advancement or (
             lambda name: bool(item_data_table[name].classification & ItemClassification.progression)

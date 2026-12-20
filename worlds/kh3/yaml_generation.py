@@ -60,10 +60,13 @@ def _failed(action, log):
     return RuntimeError(f"{action}\n\n{details}\n\nLog: {log}")
 
 
-def generate_archive(content, additional_files, settings=None):
+def generate_archive(content, additional_files, settings=None, enable_item_plando=False):
     if content is None and not additional_files:
         raise ValueError("Add at least one player YAML.")
     command = _command("Generate")
+    if enable_item_plando:
+        current = str(Utils.get_settings().generator.plando_options)
+        command.extend(["--plando", f"{current},items"])
     output = Path(Utils.output_path()).resolve()
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="kh3-yamls-") as staging:

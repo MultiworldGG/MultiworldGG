@@ -3,6 +3,7 @@ from dataclasses import replace
 from .boss_souls import BY_BOSS
 from .locations import canonicalize_location_name
 from .requirements import CREST_ITEMS, NON_SHAMAN_CREST_ITEMS, REQUIREMENTS, get_location_requirements, req
+from .sea_of_sorrow import SEAFARER_ITEM
 
 
 CAPABILITY = 'Capability: Bind'
@@ -27,8 +28,16 @@ def enabled(world):
 def pool_items(world):
     if world.options.bind_randomization.current_key == 'per_crest':
         from .items import CREST_BIND_ITEMS
+        if (world.get_category_mode('Crest') == 'vanilla'
+                and SEAFARER_ITEM not in world.options.start_inventory.value
+                and SEAFARER_ITEM not in world.options.start_inventory_from_pool.value):
+            return tuple(name for name in CREST_BIND_ITEMS if name != 'Seafarer Bind')
         return CREST_BIND_ITEMS
     return ('Bind',) if enabled(world) else ()
+
+
+def crest_bind_item(crest):
+    return 'Seafarer Bind' if crest == SEAFARER_ITEM else crest.removeprefix('Crest: ') + ' Bind'
 
 
 def gate(rules):
@@ -48,7 +57,7 @@ def stall_terms(terms):
     crests = CREST_ITEMS.intersection(terms)
     if crests == {'Crest: Shaman'}:
         return None
-    return tuple(dict.fromkeys((*terms, *(crest.removeprefix('Crest: ') + ' Bind'
+    return tuple(dict.fromkeys((*terms, *(crest_bind_item(crest)
                                          for crest in sorted(crests & NON_SHAMAN_CREST_ITEMS)))))
 
 
@@ -69,16 +78,16 @@ def gate_graph(world, graph):
     result = {name: gate(stall_rules(world, rules)) if name in EVENTS else stall_rules(world, rules)
               for name, rules in graph.items()}
     per_crest = world.options.bind_randomization.current_key == 'per_crest'
-    result[CAPABILITY] = tuple(req(crest, crest.removeprefix('Crest: ') + ' Bind', crest=False)
+    result[CAPABILITY] = tuple(req(crest, crest_bind_item(crest), crest=False)
                                for crest in sorted(CREST_ITEMS)) if per_crest else (
                                    req('Bind', any_of=tuple(sorted(CREST_ITEMS)), crest=False),)
     for name, rules in graph.items():
         if name.startswith('Technique: Heal Stall ') and rules:
-            result[name] = tuple(req(crest, crest.removeprefix('Crest: ') + ' Bind', crest=False)
+            result[name] = tuple(req(crest, crest_bind_item(crest), crest=False)
                                  for crest in sorted(NON_SHAMAN_CREST_ITEMS)) if per_crest else gate(rules)
         elif name == 'Usable Air Bind' or (name.startswith('Loadout: ') and 'Usable Air Bind' in name):
             result[name] = tuple(replace(rule, all_of=tuple(dict.fromkeys((*rule.all_of,
-                *(crest.removeprefix('Crest: ') + ' Bind' for crest in CREST_ITEMS.intersection(rule.all_of))))))
+                *(crest_bind_item(crest) for crest in CREST_ITEMS.intersection(rule.all_of))))))
                 for rule in rules) if per_crest else gate(rules)
     return result
 

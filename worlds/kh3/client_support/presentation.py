@@ -223,7 +223,7 @@ class ClientStatusPresenter:
             if goa_revision == self._goa_status_revision:
                 self._cached_goa_status = goa_status
 
-        save_dir = getattr(source, "bridge_save_dir", None)
+        save_dir = getattr(source, "vanilla_save_dir", None) or getattr(source, "bridge_save_dir", None)
         if save_dir is not None:
             from ..platform_support.uobject_config import inspect_uobject_config
 
@@ -239,6 +239,11 @@ class ClientStatusPresenter:
             logger.warning("Could not refresh KH3 bridge runtime status: %s", exc, exc_info=True)
             bridge_status = {}
         save_dir = bridge_status.get("save_dir")
+        # A previous session can still report "running" while the bridge restarts.
+        if getattr(source, "steam_local_save_dir", None):
+            return source.bridge_save_dir, "configured"
+        if isinstance(save_dir, str) and "SteamSaveTestV3" in Path(save_dir).parts:
+            return getattr(source, "bridge_save_dir", None), "configured"
         if bridge_status.get("status") == "running" and isinstance(save_dir, str) and save_dir:
             return Path(save_dir), str(bridge_status.get("save_dir_source") or "bridge")
         return getattr(source, "bridge_save_dir", None), "configured"

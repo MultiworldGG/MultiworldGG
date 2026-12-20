@@ -108,7 +108,8 @@ class SilkSoarBegone(Toggle):
 
 class CrestRandomization(GlobalRandomization):
     """
-    Randomizes the 7 Crests in the game.
+    Randomizes the eight Crests, including Seafarer.
+    Seafarer replaces one filler item, or two if it is your starting Crest so its upgrade is also included.
 
     false: leaves them where they normally are
     true: mixes them into the global item pool
@@ -624,6 +625,17 @@ class JournalRandomization(GlobalRandomization):
     default = GlobalRandomization.option_false
 
 
+class FishSanity(Toggle):
+    """Adds a check for the first catch of each fish. You keep the fish.
+
+    Not available until fishing routes have been mapped.
+    """
+
+    display_name = "Fish-sanity"
+    visibility = Visibility.none
+    default = 0
+
+
 class JournalScope(Choice):
     """Which creatures to include when Journal Randomization is enabled."""
 
@@ -921,7 +933,8 @@ class StartingCrest(Choice):
     """
     Choose Hornet's starting Crest when Crests are randomized.
 
-    random selects one of the seven Crests.
+    random selects one of the eight Crests, including Seafarer.
+    Starting with Seafarer also adds its upgrade to the item pool.
     """
 
     display_name = "Starting Crest"
@@ -932,6 +945,7 @@ class StartingCrest(Choice):
     option_architect = 4
     option_witch = 5
     option_shaman = 6
+    option_seafarer = 7
     default = "random"
 
 
@@ -1714,6 +1728,18 @@ class ShaderTrapWeight(TrapWeight):
     display_name = "Shader Trap Weight"
 
 
+class IncludeSeaOfSorrow(Choice):
+    """
+    Sea of Sorrow areas and items aren't available in the randomizer yet.
+    Its entrances stay locked until the new content is mapped.
+    Only false is available for now.
+    """
+
+    display_name = "Include Sea of Sorrow"
+    option_false = 0
+    default = option_false
+
+
 class SilkAndSoulPoints(Range):
     """
     Wish points required for Silk and Soul for the Act 3 goal. Other goals
@@ -1776,6 +1802,7 @@ class SilksongOptions(PerGameCommonOptions):
     force_naked: ForceNaked
     start_inventory_from_pool: StartInventoryPool
     early_sprint: EarlySprint
+    include_sea_of_sorrow: IncludeSeaOfSorrow
     silk_and_soul_points: SilkAndSoulPoints
     ledgegrab_ability_rando: LedgegrabAbilityRando
     directional_ledge_grab: DirectionalLedgeGrab
@@ -1885,6 +1912,7 @@ class SilksongOptions(PerGameCommonOptions):
     enemy_souls: EnemySouls
     boss_sanity: BossSanity
     journal_randomization: JournalRandomization
+    fish_sanity: FishSanity
     journal_scope: JournalScope
     journal_checks: JournalChecks
     bell_shrine_sanity: BellShrineSanity
@@ -1919,6 +1947,7 @@ silksong_option_groups = [
         SpellingBeePhrase,
         BellwaysRequireBellBeast,
         FleaHuntCount,
+        IncludeSeaOfSorrow,
         SilkAndSoulPoints,
         TrailsEndRequirement,
     ], start_collapsed=False),

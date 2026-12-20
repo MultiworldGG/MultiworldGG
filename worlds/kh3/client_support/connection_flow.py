@@ -56,7 +56,7 @@ class ConnectionFlowService:
     def __init__(self, callbacks: ConnectionFlowCallbacks) -> None:
         self._client = callbacks
 
-    async def connect(self, address: str | None) -> None:
+    async def connect(self, address: str | None, *, slot_name: str | None = None) -> None:
         if not await self._client.confirm_cloud():
             return
         await self._client.disconnect()
@@ -64,6 +64,7 @@ class ConnectionFlowService:
         preparation = await self._client.prepare_seed()
         if preparation is None:
             return
+        slot_name = (slot_name or "").strip()
         if preparation.status == "no_source" and not self._client.has_installed_pak():
             if self._client.game_running():
                 self._client.warn(
@@ -71,12 +72,17 @@ class ConnectionFlowService:
                     "The client must generate and install the room's pak after authentication."
                 )
                 return
-            if not await self._client.prompt_slot():
+            if slot_name:
+                self._client.clear_prompt_profile()
+            elif not await self._client.prompt_slot():
                 return
             self._client.set_bootstrap(True)
         elif not self._client.guard_pak():
             return
         self._client.prepare_connection()
+        # An explicit launch slot takes precedence over a remembered or inferred login.
+        if slot_name:
+            self._client.set_auth(slot_name, False)
         self._client.start_server(address)
 
     async def prompt_slot(self) -> bool:
@@ -115,7 +121,7 @@ class ConnectionFlowService:
         state = self._client.state()
         if state.bootstrap_pending and not state.auth:
             if not await self._client.prompt_slot():
-                await self._client.disconnect()
+                await self._client.close_socket()
                 return
         elif not state.auth:
             self._select_auth_slot(state)
@@ -128,7 +134,7 @@ class ConnectionFlowService:
         if not self._client.state().bootstrap_pending:
             preparation = await self._client.prepare_seed()
             if preparation is None or not self._client.guard_pak():
-                await self._client.disconnect()
+                await self._client.close_socket()
                 return False
         return True
 

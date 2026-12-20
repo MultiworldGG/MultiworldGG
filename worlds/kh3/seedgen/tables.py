@@ -33,11 +33,11 @@ PATHS = {
 }
 
 STAT_POOLS = {
-    "Base Sora Stats": ("BaseCharStat", 80, 120, 120, 150),
-    "Level Up Stats": ("LevelUpStat", 0, 3, 0, 7),
-    "Keyblade Enhance Stats": ("WeaponEnhanceStat", 0, 2, 0, 3),
-    "Equipment Stats": ("EquipItemStat", 0, 4, 0, 6),
-    "Food Effect Stats": ("FoodItemEffectStat", 0, 4, 0, 6),
+    "Base Sora Stats": "BaseCharStat",
+    "Level Up Stats": "LevelUpStat",
+    "Keyblade Enhance Stats": "WeaponEnhanceStat",
+    "Equipment Stats": "EquipItemStat",
+    "Food Effect Stats": "FoodItemEffectStat",
 }
 QOL_IDS = {
     "Easier Mini-UFO": "BOSS_001",
@@ -71,7 +71,8 @@ def prefix(properties, name):
 def mode(value):
     if isinstance(value, str) and not value.isdecimal():
         try:
-            return {"none": 0, "vanilla": 1, "randomize": 2, "replace": 3, "balanced": 4, "boosted": 5}[
+            return {"none": 0, "vanilla": 1, "randomize": 2, "replace": 3, "balanced": 4,
+                    "boosted": 5, "boosted+": 6, "boosted_plus": 6}[
                 value.casefold()
             ]
         except KeyError as exc:
@@ -111,42 +112,150 @@ def randomize_options(seed, items, config, defaults):
                 )
             )
     exceptions = config.get("exceptions", {})
-    rng = SeedRandom(seed)
-    for selected_mode in (4, 5):
-        for pool in STAT_POOLS:
-            if mode(selections.get(pool, "Vanilla")) != selected_mode:
+    plus_rng = SeedRandom(seed)
+    for pool, table in STAT_POOLS.items():
+        selected = mode(selections.get(pool, "Vanilla"))
+        if selected == 6:
+            boosted_plus(plus_rng, table, defaults[table], items, exceptions)
+            continue
+        if selected not in (4, 5):
+            continue
+        rng = SeedRandom(seed + ":" + table)
+        rows = defaults[table]
+        include_zero = exceptions.get("Allow All Stats", False)
+        boosted = selected == 5
+        if table == "LevelUpStat":
+            rolls = level_stats(rng, rows, boosted)
+        elif table == "WeaponEnhanceStat" and not boosted:
+            rolls = balanced_upgrades(rng, rows, include_zero)
+        else:
+            rolls = {
+                row: roll_stats(rng, table, fields, boosted, include_zero)
+                for row, fields in rows.items()
+            }
+        for row, fields in rolls.items():
+            target = items.setdefault(table, {}).setdefault(row, {})
+            for field, value in fields.items():
+                if (exceptions.get("Allow Negative Stats", False) and table != "BaseCharStat"
+                        and field not in ("AP", "AbilityPoint") and rng.next(2)):
+                    value = -value
+                target[field] = str(value)
+
+
+def boosted_plus(rng, table, rows, items, exceptions):
+    """Original Boosted rolls, including the shared RNG and signed level progression."""
+    previous = dict(AttackPower=11, MagicPower=12, DefensePower=8, AbilityPoint=28)
+    for row, fields in rows.items():
+        for field, raw in fields.items():
+            value = int(raw)
+            if not value and not exceptions.get("Allow All Stats", False):
                 continue
-            table, balanced_low, balanced_high, boosted_low, boosted_high = STAT_POOLS[pool]
-            low, high = (balanced_low, balanced_high) if selected_mode == 4 else (boosted_low, boosted_high)
-            previous = dict(AttackPower=11, MagicPower=12, DefensePower=8, AbilityPoint=28)
-            for row, fields in defaults[table].items():
-                for field, original in fields.items():
-                    original = int(original)
-                    if not original and not exceptions.get("Allow All Stats", False):
-                        continue
-                    if table == "BaseCharStat":
-                        minimum, maximum = low, high
-                    elif table == "LevelUpStat":
-                        minimum, maximum = previous[field], previous[field] + high
-                    elif table == "EquipItemStat":
-                        spread = 25 if selected_mode == 4 else 50
-                        minimum, maximum = (
-                            (abs(original - spread), original + spread)
-                            if "Resist" in field
-                            else (abs(original - low), original + high)
-                        )
-                    else:
-                        minimum, maximum = original, original + high
-                    if not exceptions.get("Allow Negative Stats", False):
-                        minimum = max(0, minimum)
-                    rolled = rng.next(minimum, maximum)
-                    if table != "BaseCharStat" and exceptions.get("Allow Negative Stats", False):
-                        negative = rng.next(0, 100) % 2 == 0
-                        if negative and field not in ("AP", "AbilityPoint"):
-                            rolled = -rolled
-                    if table == "LevelUpStat":
-                        previous[field] = rolled
-                    items.setdefault(table, {}).setdefault(row, {})[field] = str(rolled)
+            if table == "BaseCharStat":
+                rolled = rng.next(120, 150)
+            elif table == "LevelUpStat":
+                rolled = previous[field] + rng.next(7)
+            elif "Resist" in field:
+                rolled = rng.next(abs(value - 50), value + 50)
+            else:
+                rolled = value + rng.next(3 if table == "WeaponEnhanceStat" else 6)
+            if table != "BaseCharStat" and exceptions.get("Allow Negative Stats", False):
+                if rng.next(100) % 2 == 0 and field not in ("AP", "AbilityPoint"):
+                    rolled = -rolled
+            if table == "LevelUpStat":
+                previous[field] = rolled
+            items.setdefault(table, {}).setdefault(row, {})[field] = str(rolled)
+
+
+def level_stats(rng, rows, boosted):
+    levels = sorted(rows, key=int)
+    previous = {field: int(value) for field, value in rows[levels[0]].items()}
+    result = {levels[0]: previous}
+    # Shuffle entire level rewards, keeping each ten-level stretch on the vanilla curve.
+    gains = [
+        {field: int(rows[level][field]) - int(rows[prior][field]) for field in previous}
+        for prior, level in zip(levels, levels[1:])
+    ]
+    for start in range(0, len(gains), 10):
+        block = gains[start:start + 10]
+        rng.shuffle(block)
+        for level, gain in zip(levels[start + 1:start + 11], block):
+            previous = {field: value + gain[field] for field, value in previous.items()}
+            result[level] = previous
+
+    if boosted:
+        # Scale cumulative gains so level 1 stays vanilla and rounding never compounds.
+        for field, initial in result[levels[0]].items():
+            final = result[levels[-1]][field]
+            if final == initial:
+                continue
+            bonus = round(final * rng.next(50, 76) / 100)
+            for stats in result.values():
+                stats[field] += round((stats[field] - initial) * bonus / (final - initial))
+    return result
+
+
+def balanced_upgrades(rng, rows, include_zero):
+    # IW IDs reserve ten consecutive upgrade rows per blade, with gaps between blades.
+    blades = {}
+    result = {}
+    for row, fields in rows.items():
+        blade = int(row.removeprefix("IW_")) // 10
+        result[row] = {field: int(value) for field, value in fields.items()}
+        for field, value in result[row].items():
+            if value or include_zero:
+                blades.setdefault((blade, field), []).append(row)
+    for (_, field), slots in blades.items():
+        rng.shuffle(slots)
+        for donor, recipient in zip(slots[::2], slots[1::2]):
+            if result[donor][field] and rng.next(2):
+                result[donor][field] -= 1
+                result[recipient][field] += 1
+    return result
+
+
+def scaled_bonus(rng, bonus):
+    # Stochastic rounding keeps 75% of the bonus on average, even for single points.
+    return (3 * bonus + rng.next(4)) // 4
+
+
+def roll_stats(rng, table, fields, boosted, include_zero):
+    result = {}
+    for field, raw in fields.items():
+        value = int(raw)
+        if not value and not (boosted and include_zero):
+            result[field] = 0
+        elif table == "BaseCharStat":
+            # Scale each field from its own baseline, including single-digit stats.
+            if boosted:
+                bonus = max(1, round(value * rng.next(15, 41) / 100))
+                result[field] = value + scaled_bonus(rng, bonus)
+            else:
+                spread = max(1, round(value * 0.2))
+                result[field] = value + rng.next(-spread, spread + 1)
+        elif "Resist" in field:
+            spread = 40 if boosted else min(value, 10)
+            delta = rng.next(max(0, value - spread), value + spread + 1) - value
+            result[field] = value + (scaled_bonus(rng, delta) if boosted else delta)
+        elif table == "WeaponEnhanceStat":
+            result[field] = value + rng.choice([0, 0, 0, 0, 0, 1, 1, 1, 1, 2])
+        elif boosted:
+            result[field] = value + rng.next(4)
+        else:
+            spread = max(1, round(value * 0.25))
+            result[field] = value + rng.next(-spread, spread + 1)
+
+    # Give empty slots a chance without adding free points for every unused element.
+    if include_zero and not boosted and table in ("EquipItemStat", "FoodItemEffectStat"):
+        for resistance in (False, True):
+            group = [field for field in fields if ("Resist" in field) == resistance]
+            empty = [field for field in group if not int(fields[field])]
+            donors = [field for field in group if result[field] > 0]
+            if empty and donors and rng.next(2):
+                donor = rng.choice(donors)
+                amount = min(result[donor], 5 if resistance else 1)
+                result[donor] -= amount
+                result[rng.choice(empty)] += amount
+    return result
 
 
 class Tables:

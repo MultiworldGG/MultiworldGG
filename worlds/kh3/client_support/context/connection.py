@@ -201,6 +201,9 @@ class ClientConnectionMixin:
         )
 
     async def _close_current_server_socket(self) -> None:
+        # Authentication runs inside server_task. CommonContext.disconnect() would
+        # await that same task. Let the server loop finish its own cleanup instead.
+        self.disconnected_intentionally = True
         endpoint = getattr(self, "server", None)
         socket = getattr(endpoint, "socket", None)
         if socket is not None and not getattr(socket, "closed", False):

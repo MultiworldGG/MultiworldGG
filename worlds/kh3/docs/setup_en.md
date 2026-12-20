@@ -23,6 +23,22 @@ host, choose **Install APWorld** in the Archipelago Launcher, and restart it.
 If your host asks for a settings file, open **KH3 YAML Creator** in the
 launcher, choose your settings, and send them the file from **Export YAML**.
 
+### Plan a reward at a specific check
+
+Open **Plando → Manage placements** or click **Fixed** in the estimate bar.
+Search for a check and an item in your own world, select both, then click
+**Add placement** and **Apply**. Built-in rewards are read-only. Select a
+placement to edit or remove it. Export your YAML or save a preset to keep it.
+
+By default, each placement uses a copy from your item pool. **Add an extra
+copy** keeps the original in the pool and can leave another item unplaced.
+The estimate assumes each extra copy displaces filler. Random settings show
+one sample, so the final roll can change which items and checks are available.
+
+Tell your host to enable **item plando**. A YAML with planned rewards requires
+it to generate. In **Start Generation**, the item plando switch applies to
+all selected players for that run.
+
 ## 2. Prepare the game
 
 1. Close Kingdom Hearts III and open **KH3 Client** from the MultiworldGG Launcher.
@@ -81,6 +97,7 @@ can use the cached ZIP offline. Importing a ready-made `.pak` skips this downloa
 | Problem | What to do |
 | --- | --- |
 | KH3 Client is missing from the launcher. | Update MultiworldGG and restart the launcher. On Archipelago, reinstall `kh3.apworld`. |
+| KH3 crashes with "Failed to create system data" on Steam for Windows. | Run **Patch Game**, then enable **Game crash: Failed to create system data** in **KH3 Config**. KH3 and Save Manager will use LocalAppData. Existing saves stay in their original folders. |
 | The client asks you to disable Steam Cloud. | Turn off Steam Cloud for KH3 in the game's Steam properties. |
 | On Steam, KH3 crashes with “expecting 187, received 181.” when entering the data room | Close KH3 and delete the `*_0_P.*` files in `Content/Paks`, one level above `~mods`. |
 | On Linux, patching asks you to start KH3 once. | Launch KH3 through Steam or Heroic, close it, and run **Patch Game** again. |

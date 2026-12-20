@@ -8,11 +8,12 @@ from tkinter import filedialog, font, messagebox, simpledialog, ttk
 
 import yaml
 
-from Options import Choice, NamedRange, OptionCounter, OptionSet, Range, Toggle
-from ..Options import ExpMultiplier
+from Options import Choice, NamedRange, OptionCounter, OptionSet, PlandoItems, Range, Toggle
+from ..Options import ExpMultiplier, KH3StatPoolMode
 from ..yaml_options import (PlayerOptions, catalog, clamp_range_value, default_value, entry_label, is_random,
                            normalize_value, option_description)
 from ..yaml_presets import BUILTIN_PRESETS, PresetStore, load_builtin_preset
+from ..yaml_preview import estimate_pool, inactive_settings
 from .theme import ACCENT, PRIMARY, Theme
 from .widgets import Entry, Switch
 from .yaml_tooltips import SharedTooltip, TooltipSurface
@@ -99,6 +100,8 @@ class PillSelector(ttk.Frame):
 
 
 def choice_labels(option):
+    if issubclass(option, KH3StatPoolMode):
+        return [(name, option.get_option_name(value)) for value, name in option.name_lookup.items()]
     if issubclass(option, ExpMultiplier):
         return [(name, option.get_option_name(value).replace("x", "×"))
                 for value, name in option.name_lookup.items()]
@@ -213,6 +216,8 @@ class YamlCreator:
         self.current_group = next(iter(self.model.groups))
         self.pending_name_save = None
         self.pending_search = None
+        self.pending_estimate = None
+        self.inactive = {}
         self.editors = {}
         self.rows = {}
         self.visible_frames = ()
@@ -233,6 +238,7 @@ class YamlCreator:
         self.name.trace_add("write", self._name_changed)
         self.search.trace_add("write", self._schedule_search)
         self.show_group(self.current_group)
+        self._settings_changed()
         self.root.bind("<Control-s>", lambda _: self.save_preset())
         self.root.bind("<Control-Shift-S>", lambda _: self.export_file())
         self.root.bind("<Control-o>", lambda _: self.import_file())
@@ -330,6 +336,7 @@ class YamlCreator:
         self.button(actions, "Preview", self.preview).pack(side="right", padx=8)
         self.button(actions, "Import YAML", self.import_file).pack(side="right")
         self.button(actions, "Reset", self.reset).pack(side="right", padx=8)
+        self._build_estimate()
         body = ttk.Frame(self.root, padding=(26, 0, 26, 0))
         body.pack(fill="both", expand=True)
         sidebar = ttk.Frame(body, width=235)
@@ -396,6 +403,70 @@ class YamlCreator:
         ttk.Label(footer, textvariable=self.status, style="Muted.TLabel").pack(side="left", padx=(18, 0))
         self.empty_label = ttk.Label(self.cards, text="No matching settings.", style="Muted.TLabel")
 
+    def _build_estimate(self):
+        strip = ttk.Frame(self.root, style="Card.TFrame", padding=(8, 6))
+        strip.pack(fill="x", padx=26, pady=(0, 12))
+        self.estimate_labels = {}
+        titles = ("Est. checks", "Fixed", "Shuffled", "Progression", "Useful", "Filler", "Traps")
+        for column, title in enumerate(titles):
+            strip.columnconfigure(column, weight=1, uniform="pool")
+            caption = ttk.Label(strip, text=title, style="CardMuted.TLabel", font=self.fonts["small"])
+            caption.grid(row=0, column=column)
+            value = ttk.Label(strip, text="…", style="CardTitle.TLabel", foreground=BLUE if column in (0, 2) else TEXT)
+            value.grid(row=1, column=column)
+            self.estimate_labels[title] = value
+            if title == "Fixed":
+                self.fixed_widgets = (caption, value)
+            for widget in (caption, value):
+                widget.tooltip = self.tooltip(widget, "Estimating this player's checks and item pool…")
+                if title == "Fixed":
+                    widget.configure(cursor="hand2")
+                    widget.bind("<Button-1>", lambda _: self._manage_placements())
+        self.estimate_strip = strip
+
+    def _settings_changed(self):
+        inactive = inactive_settings(self.model.values)
+        for key in self.inactive.keys() | inactive.keys():
+            if key not in self.rows or inactive.get(key) == self.inactive.get(key):
+                continue
+            label = self.rows[key]["label"]
+            title = self.model.types[key].display_name
+            if key in inactive:
+                label.configure(text=f"{title}\n{inactive[key]}", style="CardMuted.TLabel")
+            else:
+                label.configure(text=title, style="CardTitle.TLabel")
+        self.inactive = inactive
+        if self.pending_estimate is not None:
+            self.root.after_cancel(self.pending_estimate)
+        self.pending_estimate = self.root.after(180, self._update_estimate)
+
+    def _update_estimate(self):
+        self.pending_estimate = None
+        try:
+            pool = estimate_pool(self.model.values)
+        except Exception as exc:
+            # Partial numbers and incompatible settings must not block editing.
+            text = ["—"] * len(self.estimate_labels)
+            note = f"Estimate unavailable. {exc}"
+        else:
+            text = [f"{pool.checks:,}" + (" *" if pool.sampled else ""),
+                    f"{pool.checks - pool.shuffled:,}", f"{pool.shuffled:,}"]
+            for count in (pool.progression, pool.useful, pool.filler, pool.traps):
+                text.append(f"{count:,} · {count / max(1, pool.shuffled):.1%}")
+            note = (f"{pool.checks - pool.shuffled - pool.planned} built-in rewards and {pool.planned} planned rewards. "
+                    "Percentages use only this player's shuffled items before multiworld placement. "
+                    "Junk checks still count.")
+            if pool.sampled:
+                note += "\n* One repeatable sample of random or weighted settings. Your seed may differ."
+        for label, value in zip(self.estimate_labels.values(), text):
+            label.configure(text=value)
+        for widget in self.estimate_strip.winfo_children():
+            widget.tooltip.text = note + ("\nClick to manage placements." if widget in self.fixed_widgets else "")
+
+    def _manage_placements(self):
+        from .yaml_plando import PlandoDialog
+        PlandoDialog(self)
+
     def change_zoom(self, step):
         size = max(8, min(20, self.font_size + step))
         if size == self.font_size:
@@ -423,7 +494,7 @@ class YamlCreator:
 
     @staticmethod
     def group_label(group):
-        return group.removeprefix("KH3 ").replace("Enemy and Party Pools (Experimental)", "Enemies & party (experimental)")
+        return group.removeprefix("KH3 ").replace("Enemy and Party Pools", "Enemies & party")
 
     def _resize(self, event):
         self.canvas.itemconfigure(self.canvas_window, width=event.width)
@@ -586,10 +657,13 @@ class YamlCreator:
             pass  # Keep partially typed numbers visible; validate again on export.
         self.model.values[key] = value
         self.dirty_rows.add(key)
+        self._settings_changed()
         self.status.set("")
 
     @staticmethod
     def _control_kind(option, value):
+        if option is PlandoItems:
+            return "plando"
         if issubclass(option, (OptionSet, OptionCounter)):
             return "picker"
         if isinstance(value, list) and issubclass(option, (Choice, Range, Toggle)) and option.supports_weighting:
@@ -617,7 +691,9 @@ class YamlCreator:
             return False
         self.updating_controls = True
         try:
-            if row["kind"] == "picker":
+            if row["kind"] == "plando":
+                self._show_placements(row, value)
+            elif row["kind"] == "picker":
                 caption = f"{len(value)} selected…"
                 if row["picker"].cget("text") != caption:
                     row["picker"].configure(text=caption)
@@ -692,7 +768,15 @@ class YamlCreator:
         if row["random"] is not None:
             row["random"].set(kind in ("random", "outcomes") or
                               kind == "choice" and (isinstance(value, list) or value == "random"))
-        if issubclass(option, (OptionSet, OptionCounter)):
+        if kind == "plando":
+            picker = self.button(controls, "Manage placements…", self._manage_placements, primary=True)
+            picker.pack(side="left")
+            row["placements"] = ttk.Label(row["frame"], style="CardMuted.TLabel", justify="left")
+            row["placements"].grid(row=1, column=0, columnspan=2, sticky="ew", pady=(6, 2))
+            row["placements"].bind("<Configure>", lambda event: event.widget.configure(
+                wraplength=max(160, event.width - 4)))
+            self._show_placements(row, value)
+        elif issubclass(option, (OptionSet, OptionCounter)):
             count = len(value)
             picker = self.button(controls, f"{count} selected…", lambda: self.pick_entries(key))
             picker.configure(pady=3, padx=10)
@@ -746,6 +830,13 @@ class YamlCreator:
                 variable.trace_add("write", lambda *_, k=key, v=variable: self._set(k, v.get()))
         row.update(selector=selector, kind=kind, picker=picker, switch=switch, range_fields=range_fields)
         return row
+
+    @staticmethod
+    def _show_placements(row, entries):
+        lines = [f"{entry['location']}  →  {entry['item']}" + ("" if entry["from_pool"] else "  (extra)")
+                 for entry in entries]
+        row["placements"].configure(text="\n".join(lines) or
+                                    "Choose rewards for checks in your world or review built-in fixed rewards.")
 
     def _choose(self, key, name, *, extend=False):
         value = name
@@ -1094,6 +1185,7 @@ class YamlCreator:
         self.dirty_rows.update(self.rows)
         self.name.set(candidate.name)
         self.render()
+        self._settings_changed()
 
     def import_file(self):
         path = filedialog.askopenfilename(parent=self.root, title="Import KH3 player YAML",
@@ -1122,9 +1214,12 @@ class YamlCreator:
         self.name.set(self.model.name)
         self.changed_only.set(False)
         self.show_group(next(iter(self.model.groups)))
+        self._settings_changed()
         self.status.set("Restored default settings.")
 
     def close(self):
+        if self.pending_estimate is not None:
+            self.root.after_cancel(self.pending_estimate)
         if self.pending_name_save is not None:
             self.root.after_cancel(self.pending_name_save)
         if self.name.get() != self.saved_player_name:

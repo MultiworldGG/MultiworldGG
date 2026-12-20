@@ -1183,6 +1183,10 @@ location_data_table: Dict[str, SilksongLocationData] = {
     if name not in RETIRED_LOCATION_NAMES
 }
 
+from .sea_of_sorrow import FISH
+
+location_table.update({name: row['location_id'] for name, row in FISH.items()})
+
 PAIRED_LOCATION_CATEGORIES: tuple[str, ...] = (
     'Soul',
     'OldHeart',

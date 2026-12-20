@@ -14,6 +14,12 @@ if __name__ == "__main__" and not __package__:
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
     __package__ = "worlds.kh3.kh02"
+    # The EGS lookup CLI prints a single path. Loading every Archipelago
+    # world here can add unrelated dependency prompts to that output.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from platform_support import epic_preview
+else:
+    from ..platform_support import epic_preview
 
 GAME = "KINGDOM HEARTS 0.2 Birth by Sleep"
 EXE = GAME + ".exe"
@@ -86,13 +92,20 @@ def discover_installs(*, source: str = "auto", manifest_root: Path | None = None
     candidates = []
     if source in ("auto", "egs"):
         manifests = manifest_root or Path(os.environ.get("PROGRAMDATA", r"C:\ProgramData")) / "Epic/EpicGamesLauncher/Data/Manifests"
-        for path in sorted(manifests.glob("*.item")):
-            try:
-                manifest = json.loads(path.read_text(encoding="utf-8-sig"))
-                if manifest.get("DisplayName") == COLLECTION:
-                    candidates.append((Path(manifest["InstallLocation"]), "egs"))
-            except (OSError, ValueError, KeyError, TypeError):
+        index = epic_preview.registered_preview_index() if manifest_root is None else None
+        for manifest in epic_preview.epic_manifests(manifests, registered=index, explicit=manifest_root is not None):
+            location = manifest.get("InstallLocation")
+            if not isinstance(location, str) or "\0" in location or not Path(location).is_absolute():
                 continue
+            # Preview registers the collection launcher, not the nested KH0.2 game.
+            launch = manifest.get("LaunchExecutable")
+            if manifest.get("DisplayName") == COLLECTION:
+                candidates.append((Path(location), "egs"))
+            elif isinstance(launch, str) and "\0" not in launch:
+                launcher = Path(launch.replace("\\", "/"))
+                if (not launcher.anchor and ".." not in launcher.parts
+                        and launcher.name.casefold() == (COLLECTION + ".exe").casefold()):
+                    candidates.append((Path(location) / launcher.parent, "egs"))
     if source in ("auto", "steam"):
         if steamapps_dirs is None:
             from ..platform_support.game_discovery import _steam_library_steamapps_dirs

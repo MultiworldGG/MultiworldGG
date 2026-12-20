@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from ...platform_support import steam_local_saves
 from .. import seed_policy_service as seed_policy_support, steam_cloud_client as steam_cloud_support
 from ..client_paths import ClientPaths
 from ..save_service import SaveManagementService
@@ -13,8 +14,31 @@ from ..save_service import SaveManagementService
 class ClientPathsMixin:
     """Game and save paths, Steam Cloud checks, and save-management delegation."""
 
+    steam_local_save_dir: Path | None = None
+
+    @property
+    def vanilla_save_dir(self) -> Path:
+        # Vanilla KH3 never loads the mod that redirects Steam saves.
+        return self._configured_save_dir
+
+    @property
+    def bridge_save_dir(self) -> Path:
+        return self.steam_local_save_dir or self._configured_save_dir
+
+    @bridge_save_dir.setter
+    def bridge_save_dir(self, path: Path) -> None:
+        self._configured_save_dir = path
+
+    def set_steam_local_saves(self, enabled: bool) -> None:
+        if self.kh3_run_action_running or self._client_api.is_process_running(self._client_api.KH3_PROCESS_NAME):
+            raise ValueError("Close KH3 and finish any Save Manager action before changing the save directory.")
+        self.steam_local_save_dir = steam_local_saves.select(self.kh3_dir, enabled)
+        self._client_api.logger.info("KH3 Steam save directory set to %s", self.bridge_save_dir)
+        self._schedule_integrated_bridge_restart_for_save_directory_change()
+
     def _apply_initial_paths(self, paths: ClientPaths) -> None:
         self.kh3_dir = paths.kh3_dir
+        self.steam_local_save_dir = steam_local_saves.selected_directory(self.kh3_dir)
         self.bridge_save_dir = paths.save_dir
         self.bridge_ue4ss_log = paths.ue4ss_log
         self.probe_config_path = paths.probe_config
@@ -82,12 +106,13 @@ class ClientPathsMixin:
                 presenter.invalidate_runtime_status_cache()
                 presenter.invalidate_goa_status_cache()
         self.kh3_dir = new_root
+        self.steam_local_save_dir = steam_local_saves.selected_directory(new_root)
         self.bridge_ue4ss_log = paths.ue4ss_log
         self.probe_config_path = paths.probe_config
         self.kh3_mods_dir = paths.mods_dir
         save_dir_decision = self._get_seed_policy_service().select_save_directory_for_game_root(
             new_root,
-            current_save_dir=self.bridge_save_dir,
+            current_save_dir=self._configured_save_dir,
             save_dir_override=self.save_dir_override,
             dynamic_root_override=getattr(self, "save_dir_dynamic_root_override", False),
         )
@@ -105,6 +130,8 @@ class ClientPathsMixin:
             self.try_initialize_offline_bridge_from_installed_pak()
 
     def set_kh3_save_dir(self, save_dir: str | Path, *, persist: bool = False) -> None:
+        if self.steam_local_save_dir:
+            raise ValueError("Turn off the Steam system data workaround before selecting another save directory.")
         self._apply_save_directory_decision(
             self._get_seed_policy_service().select_save_directory(save_dir), persist=persist
         )

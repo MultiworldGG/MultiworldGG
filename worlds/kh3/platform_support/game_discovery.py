@@ -25,7 +25,7 @@ from ..installer_support.paths import (
     kh3_executable_contains_signature,
     ue4ss_path_specific_config_dir,
 )
-from .epic_preview import preview_installs, registered_preview_index
+from .epic_preview import epic_manifests, registered_preview_index
 
 EPIC_MANIFEST_DIR = Path(r"C:\ProgramData\Epic\EpicGamesLauncher\Data\Manifests")
 KH3_EXECUTABLE_NAME = "KINGDOM HEARTS III.exe"
@@ -117,31 +117,8 @@ def _epic_manifests(settings: KH3ClientSettings | None) -> Iterator[dict]:
     settings = settings or load_kh3_client_settings()
     override = settings.kh3_epic_manifest_dir
     manifest_dir = override.expanduser() if override is not None else EPIC_MANIFEST_DIR
-    if override is None:
-        index = registered_preview_index()
-        if index is None and os.name == "nt" and not manifest_dir.is_dir() and (local := os.environ.get("LOCALAPPDATA")):
-            candidate = Path(local) / "com.epicgames.eglv2/installations.jsonl"
-            if candidate.is_file():
-                index = candidate
-        if index is not None:
-            # A registered Preview index takes precedence over stale .item files.
-            for row, app in preview_installs(index):
-                location, launch = row.get("dir"), row.get("launchExecutable")
-                if not isinstance(location, str) or not isinstance(launch, str) or not launch:
-                    continue
-                launch = launch.replace("\\", "/")
-                if ("\0" in location or "\0" in launch or not Path(location).is_absolute()
-                        or Path(launch).anchor or ".." in Path(launch).parts):
-                    continue
-                yield {"InstallLocation": location, "LaunchExecutable": launch, "AppName": app}
-            return
-    for manifest_path in manifest_dir.glob("*.item"):
-        try:
-            manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
-        except (OSError, ValueError):
-            continue
-        if isinstance(manifest, dict):
-            yield manifest
+    yield from epic_manifests(manifest_dir, registered=registered_preview_index() if override is None else None,
+                              explicit=override is not None)
 
 
 def resolve_epic_launch_uri_for_kh3_executable(
@@ -449,25 +426,26 @@ def _epic_manifest_kh3_roots(settings: KH3ClientSettings | None = None) -> list[
         display_name = manifest.get("DisplayName")
         install_location = manifest.get("InstallLocation")
         launch_executable = manifest.get("LaunchExecutable")
-        if not isinstance(install_location, str):
+        if not isinstance(install_location, str) or "\0" in install_location:
             continue
+        if isinstance(launch_executable, str) and launch_executable:
+            executable = Path(install_location) / launch_executable.replace("\\", "/")
+            if "\0" in launch_executable or executable.name.casefold() != KH3_EXECUTABLE_NAME.casefold():
+                continue
+            root = normalize_kh3_root_dir(executable.parent)
+            if executable.is_file() and _paths_equal(executable, resolve_kh3_executable_path(root)):
+                roots.append(root)
+            continue
+        # Some older manifests only describe the installation directory.
         identifiers = {
             str(value or "").replace(" ", "").replace("_", "").casefold()
             for value in (app_name, catalog_namespace, display_name)
         }
-        launch_points_to_kh3 = isinstance(launch_executable, str) and (
-            KH3_EXECUTABLE_NAME.casefold() in launch_executable.casefold()
-        )
-        if not identifiers.intersection(KH3_EPIC_APP_NAMES) and not launch_points_to_kh3:
+        if not identifiers.intersection(KH3_EPIC_APP_NAMES):
             continue
-        candidate_roots = [normalize_kh3_root_dir(Path(install_location))]
-        if isinstance(launch_executable, str):
-            manifest_executable = Path(install_location) / Path(launch_executable)
-            candidate_roots.insert(0, normalize_kh3_root_dir(manifest_executable.parent))
-        for root in candidate_roots:
-            if resolve_kh3_executable_path(root).is_file():
-                roots.append(root)
-                break
+        root = normalize_kh3_root_dir(Path(install_location))
+        if resolve_kh3_executable_path(root).is_file():
+            roots.append(root)
     return roots
 
 

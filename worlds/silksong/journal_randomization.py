@@ -103,7 +103,7 @@ def enemy_graph(names=()):
             owner = f'Journal source: {name} extra {index + 1}'
             spec = RequirementSpec('', RequirementMode.EXPRESSION,
                                    tuple(tuple(branch) for branch in source['dnf']), (), (), 0)
-            graph[owner] = tuple(replace(_compiled_room_clause_requirement(clause), require_any_crest=source.get('crest', True))
+            graph[owner] = tuple(replace(_compiled_room_clause_requirement(clause), require_any_crest=source.get('crest', False))
                                  for clause in _compile_spec(spec, 'Room Node: ' + source['node']))
             if name in names:
                 graph[owner] = tuple(replace(rule, all_of=(*rule.all_of, enemy_souls.item_name(name)))
@@ -113,7 +113,7 @@ def enemy_graph(names=()):
                 repeatable.append(req(owner, crest=False))
         graph[encounter(name)] = tuple(req(source, crest=False) for source in sources)
         if name in enemy_souls.ACT_3_INTRO_SPECIES:
-            graph[encounter(name)] += (req('Act: 3', enemy_souls.ACT_3_INTRO_EVENT),)
+            graph[encounter(name)] += (req('Act: 3', enemy_souls.ACT_3_INTRO_EVENT, crest=False),)
         for scene, owners in row['scene_sources'].items():
             graph[encounter(name) + '@' + scene] = tuple(req(owner, crest=False) for owner in owners)
         completion = list(repeatable)

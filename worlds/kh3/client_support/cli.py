@@ -35,4 +35,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 def parse_launch_arguments(args: tuple[str, ...]) -> argparse.Namespace:
     parser = build_parser()
-    return handle_url_arg(parser.parse_args(args), parser=parser)
+    parsed = handle_url_arg(parser.parse_args(args), parser=parser)
+    if parsed.url and parsed.url.username:
+        # AP already decoded the slot and password. WebSockets rejects a
+        # username-only URI and should never receive AP credentials.
+        parsed.connect = parsed.url.netloc.rsplit("@", 1)[-1]
+    return parsed

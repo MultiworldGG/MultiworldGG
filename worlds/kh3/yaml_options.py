@@ -8,7 +8,7 @@ import re
 import yaml
 
 from BaseClasses import PlandoOptions
-from Options import Choice, NamedRange, OptionCounter, OptionSet, Range, Toggle, Visibility, get_option_groups
+from Options import Choice, NamedRange, OptionCounter, OptionSet, PlandoItems, Range, Toggle, Visibility, get_option_groups
 from .Options import KH3NumericChoice
 
 
@@ -42,11 +42,14 @@ def option_groups():
     groups = get_option_groups(world_type(), Visibility.simple_ui)
     # Put the run's goal first; shared Archipelago settings live at the end.
     return {**{key: value for key, value in groups.items() if key != "Game Options"},
-            "Archipelago": groups.get("Game Options", {})}
+            "Plando": {"plando_items": PlandoItems}, "Archipelago": groups.get("Game Options", {})}
 
 
 def option_description(option):
     """Remove source-code line wrapping without flattening structured help."""
+    if option is PlandoItems:
+        return ("Choose an exact reward for a check in your own world. Use an item from the pool or "
+                "add an extra copy. Your host must enable item plando for planned rewards.")
     lines = []
     fenced = False
     for source_line in cleandoc(option.__doc__ or "").splitlines():
@@ -107,6 +110,8 @@ def is_random(value):
 
 def normalize_value(option, value):
     """Validate without rolling exported random settings into fixed choices."""
+    if option is PlandoItems:
+        return normalize_placements(value)
     if is_random(value) and issubclass(option, (Toggle, Choice, Range)):
         if issubclass(option, Range) and (bounds := re.fullmatch(r"random-range-(\d+)-(\d+)", value)):
             minimum, maximum = map(int, bounds.groups())
@@ -146,6 +151,26 @@ def normalize_value(option, value):
     return plain_value(parsed.value)
 
 
+def normalize_placements(entries):
+    """Only accept exact local placements. Never silently simplify an advanced AP block."""
+    if not isinstance(entries, list):
+        raise ValueError("Expected a list of placements.")
+    result = []
+    seen = set()
+    for entry in entries:
+        if (not isinstance(entry, dict) or set(entry) - {"item", "location", "from_pool", "force"}
+                or entry.get("force", True) is not True or type(entry.get("from_pool", True)) is not bool):
+            raise ValueError("The editor supports one exact, required item and location per placement.")
+        item, location = entry.get("item"), entry.get("location")
+        if not isinstance(item, str) or not isinstance(location, str):
+            raise ValueError("Choose an item and a location for each placement.")
+        if location in seen:
+            raise ValueError(f"Already planned a reward at {location}.")
+        seen.add(location)
+        result.append(dict(item=item, location=location, from_pool=entry.get("from_pool", True), force=True))
+    return result
+
+
 class PlayerOptions:
     def __init__(self):
         self.groups = option_groups()
@@ -168,6 +193,12 @@ class PlayerOptions:
             overlap = set(values.get(first, ())) & set(values.get(second, ()))
             if overlap:
                 issues[first] = issues[second] = message + ", ".join(sorted(overlap))
+        if not issues and values.get("plando_items"):
+            from .yaml_preview import estimate_pool
+            try:
+                estimate_pool(values)
+            except Exception as exc:
+                issues["plando_items"] = f"Plando: {exc}"
         return values, issues
 
     def validated_values(self):
@@ -176,21 +207,23 @@ class PlayerOptions:
             raise SettingsValidationError(issues)
         return values
 
-    def draft_text(self):
-        return yaml.safe_dump({"name": self.name.strip() or "Player", "game": GAME,
-                               "description": self.description, GAME: self.values},
-                              sort_keys=False, allow_unicode=True, width=100)
+    def _document(self, values, name=None):
+        document = {"name": name or self.name.strip() or "Player", "game": GAME, "description": self.description}
+        if values.get("plando_items"):
+            document["requires"] = {"plando": "items"}
+        document[GAME] = {k: v for k, v in values.items() if k != "plando_items" or v}
+        return yaml.safe_dump(document, sort_keys=False, allow_unicode=True, width=100)
 
-    def export_text(self):
-        name = self.name.strip() or "Player"
+    def draft_text(self):
+        return self._document(self.values)
+
+    def export_text(self, *, preset=False):
         values, issues = self._validate_values()
-        if any(character in self.name for character in "\n\r\0"):
+        if not preset and any(character in self.name for character in "\n\r\0"):
             issues["name"] = "Enter a player name on one line."
         if issues:
             raise SettingsValidationError(issues)
-        return yaml.safe_dump({"name": name, "game": GAME, "description": self.description,
-                               GAME: values}, sort_keys=False, allow_unicode=True,
-                              width=100)
+        return self._document(values, "Player" if preset else None)
 
     @classmethod
     def from_text(cls, text):
@@ -198,6 +231,9 @@ class PlayerOptions:
         if not isinstance(document, dict) or document.get("game") != GAME:
             raise SettingsValidationError({"game": "Choose a single-player Kingdom Hearts III YAML."})
         unexpected = set(document) - {"name", "game", "description", GAME}
+        if (document.get("requires") == {"plando": "items"} and isinstance(document.get(GAME), dict)
+                and document[GAME].get("plando_items")):
+            unexpected.discard("requires")
         if unexpected:
             raise SettingsValidationError({str(key): "This editor cannot import this YAML section." for key in unexpected})
         values = document.get(GAME, {})
@@ -214,6 +250,7 @@ class PlayerOptions:
         result.name = document.get("name", "Player")
         result.description = document.get("description", result.description)
         result.values.update(values)
-        result.export_text()
+        if any(character in result.name for character in "\n\r\0"):
+            raise SettingsValidationError({"name": "Enter a player name on one line."})
         result.values = result.validated_values()
         return result

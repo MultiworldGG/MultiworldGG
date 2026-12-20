@@ -1,11 +1,47 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """One prepared tooltip surface shared by every YAML creator row."""
 
+import os
 import tkinter as tk
 from tkinter import font, ttk
 
 from .theme import PANEL, SUBTLE, TEXT
 from .widgets import Tooltip, wrapped_line_count
+
+
+if os.name == "nt":
+    import ctypes
+    from ctypes import wintypes
+
+    class _MonitorInfo(ctypes.Structure):
+        _fields_ = [("size", wintypes.DWORD), ("monitor", wintypes.RECT),
+                    ("work", wintypes.RECT), ("flags", wintypes.DWORD)]
+
+    _user32 = ctypes.WinDLL("user32")
+    _user32.MonitorFromPoint.argtypes = (wintypes.POINT, wintypes.DWORD)
+    _user32.MonitorFromPoint.restype = wintypes.HANDLE
+    _user32.GetMonitorInfoW.argtypes = (wintypes.HANDLE, ctypes.POINTER(_MonitorInfo))
+    _user32.GetMonitorInfoW.restype = wintypes.BOOL
+
+
+def _work_area(widget, x, y):
+    if os.name == "nt":
+        monitor = _user32.MonitorFromPoint(wintypes.POINT(x, y), 2)  # MONITOR_DEFAULTTONEAREST
+        info = _MonitorInfo(ctypes.sizeof(_MonitorInfo))
+        if monitor and _user32.GetMonitorInfoW(monitor, ctypes.byref(info)):
+            area = info.work
+            return area.left, area.top, area.right, area.bottom
+    left, top = widget.winfo_vrootx(), widget.winfo_vrooty()
+    return left, top, left + widget.winfo_vrootwidth(), top + widget.winfo_vrootheight()
+
+
+def _tooltip_geometry(widget, width, height):
+    x, y = widget.winfo_pointerxy()
+    left, top, right, bottom = _work_area(widget, x, y)
+    x = max(left, min(x, right - width - 12))
+    y = y + 18 if y + 18 + height <= bottom else max(top, y - height - 6)
+    # The explicit '+' makes even negative desktop coordinates absolute in Tk.
+    return f"{width}x{height}+{x}+{y}"
 
 
 class TooltipSurface:
@@ -55,12 +91,7 @@ class TooltipSurface:
             self.scroll.pack(side="right", fill="y", before=self.details)
         else:
             self.scroll.pack_forget()
-        anchor_x, anchor_y = owner.widget.winfo_rootx(), owner.widget.winfo_rooty()
-        y = anchor_y + owner.widget.winfo_height() + 6
-        x = min(anchor_x, self.window.winfo_screenwidth() - width - 12)
-        if y + height > self.window.winfo_screenheight():
-            y = anchor_y - height - 6
-        self.window.geometry(f"{width}x{height}+{max(0, x)}+{max(0, y)}")
+        self.window.geometry(_tooltip_geometry(owner.widget, width, height))
         self.window.deiconify()
 
     def hide(self, owner):

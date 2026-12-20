@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 import pkgutil
 
+from .sea_of_sorrow import SEAFARER_ITEM
+
 from dataclasses import dataclass, replace
 from functools import cached_property, lru_cache
 from itertools import combinations, product
@@ -210,6 +212,7 @@ _ATOM_ALTERNATIVES: Mapping[str, tuple[CompiledRoomClause, ...]] = {
         _part("Crest: Wanderer"),
         _part("Crest: Beast"),
         _part("Crest: Witch"),
+        _part(SEAFARER_ITEM),
     ),
     # Spike Pogo needs an owned Crest; skip difficulty is checked separately.
     "macro:spike-pogo": (
@@ -220,6 +223,7 @@ _ATOM_ALTERNATIVES: Mapping[str, tuple[CompiledRoomClause, ...]] = {
         _part("Crest: Wanderer"),
         _part("Crest: Beast"),
         _part("Crest: Witch"),
+        _part(SEAFARER_ITEM),
     ),
     "macro:crest-pogo": (
         _part("Crest: Hunter", "Technique: Crest Pogo 1"),
@@ -748,6 +752,7 @@ _IMPLICIT_EVENT_SOURCE: Mapping[str, tuple[CompiledRoomClause, ...]] = {
             "Crest: Wanderer",
             "Crest: Beast",
             "Crest: Witch",
+            SEAFARER_ITEM,
         )
     ),
     "event:the-marrow/the-marrow-skull-wall/opened-from-shellwood": (
@@ -903,6 +908,7 @@ _IMPLICIT_EVENT_SOURCE: Mapping[str, tuple[CompiledRoomClause, ...]] = {
             "Crest: Wanderer",
             "Crest: Beast",
             "Crest: Witch",
+            SEAFARER_ITEM,
         )
     ),
     "event:hunter-s-march/hunter-s-march-deep-docks-passage/gate-switch-flipped": (

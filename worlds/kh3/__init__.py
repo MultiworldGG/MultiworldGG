@@ -744,9 +744,11 @@ class KH3World(World):
         precollected_counts = Counter(item.name for item in self.multiworld.precollected_items[self.player])
         for name, count in self.options.start_inventory_from_pool.value.items():
             existing_counts[name] -= min(count, precollected_counts[name])
+        pool_counts = goal_required_item_counts(int(self.options.heart_piece_count.value))
+        pool_counts[HEART_PIECE_ITEM_NAME] += self.options.extra_heart_pieces.value
         missing_items = [
             name
-            for name, count in sorted(goal_required_item_counts(int(self.options.heart_piece_count.value)).items())
+            for name, count in sorted(pool_counts.items())
             for _ in range(max(0, count - existing_counts[name]))
         ]
         self._replace_removable_item_pool_items(

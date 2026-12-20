@@ -532,6 +532,7 @@ def export_kh3_debug_bundle(
     kh3_mods_dir: Path,
     save_dir: Path,
     ue4ss_log: Path | None,
+    config_save_dir: Path | None = None,
     output_dir: Path | None = None,
     max_crash_dumps: int | None = None,
     include_crash_dumps: bool = False,
@@ -588,7 +589,7 @@ def export_kh3_debug_bundle(
     sidecars = _runtime_sidecars(win64_dir)
     kh02_summary, kh02_files = capture_movie_evidence(win64_dir)
     randomizer_save_files = _randomizer_debug_save_files(save_dir)
-    pool_config = inspect_uobject_config(save_dir)
+    pool_config = inspect_uobject_config(config_save_dir or save_dir)
     pool_snapshot = snapshot_uobject_pool(kh3_dir)
     summary: dict[str, Any] = {
         "format": "kh3_debug_bundle",

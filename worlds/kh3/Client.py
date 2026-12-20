@@ -659,6 +659,13 @@ class KH3Context(
         if self.kh3_run_action_running:
             logger.info("Finish the current Save Manager action before launching KH3.")
             return
+        if self.steam_local_save_dir:
+            from .platform_support.steam_local_saves import require_support
+            try:
+                require_support(self.kh3_dir)
+            except (OSError, ValueError) as exc:
+                logger.error("Cannot launch KH3 with local Steam saves. %s", exc)
+                return
         if not self.restore_installed_backup_if_empty():
             return
         if not self._ensure_modloader_pak_priority():
@@ -751,9 +758,9 @@ class KH3Context(
         self.kh3_connected_room_url = None
         self.kh3_received_items_snapshot_ready = False
 
-    async def connect(self, address: str | None = None) -> None:
+    async def connect(self, address: str | None = None, *, slot_name: str | None = None) -> None:
         self.connection_attempt_address = address or self.server_address
-        await self._create_connection_flow_service().connect(address)
+        await self._create_connection_flow_service().connect(address, slot_name=slot_name)
 
     async def _prepare_kh3_room_authentication(self, args: dict) -> None:
         self._observe_kh3_room_seed(args.get("seed_name"))
@@ -990,7 +997,11 @@ async def main(
     if offline_startup_safe:
         await ctx.initialize_offline_bridge_after_startup()
     if str(connect or "").strip():
-        ctx.lifecycle_service.start_server(connect, task_name="ServerLoop")
+        if name:
+            ctx.username = name
+        if password:
+            ctx.password = password
+        await ctx.connect(connect, slot_name=name)
     else:
         logger.info("KH3 client started disconnected. Press Connect when the room is ready.")
 
