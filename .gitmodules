@@ -1,8 +1,8 @@
 [submodule "worlds/2048"]
 	path = worlds/2048
 	url = https://github.com/Ishigh1/Archipelago.git
-	tag = 2048-1.1.2
-	version = 1.1.2
+	tag = 2048-1.1.3
+	version = 1.1.3
 [submodule "worlds/adventure"]
 	path = worlds/adventure
 	url = https://github.com/ArchipelagoMW/Archipelago.git
@@ -39,8 +39,8 @@
 [submodule "worlds/animal_well"]
 	path = worlds/animal_well
 	url = https://github.com/ScipioWright/Archipelago-SW.git
-	tag = 0.5.5
-	version = 0.5.5
+	tag = v0.5.6
+	version = 0.5.6
 [submodule "worlds/apeescape"]
 	path = worlds/apeescape
 	url = https://github.com/Thedragon005/Archipelago-Ape-Escape.git
@@ -65,8 +65,8 @@
 [submodule "worlds/archipelaballs"]
 	path = worlds/archipelaballs
 	url = https://github.com/StellatedCUBE/Archipelaballs.git
-	tag = v1.0.1
-	version = 1.0.1
+	tag = v1.1.0
+	version = 1.1.0
 	world-path = APWorld
 [submodule "worlds/aus"]
 	path = worlds/aus
@@ -82,8 +82,8 @@
 [submodule "worlds/banjo_tooie"]
 	path = worlds/banjo_tooie
 	url = https://github.com/jjjj12212/Archipelago-BanjoTooie.git
-	tag = V4.13.2
-	version = 4.13.2
+	tag = V4.13.3
+	version = 4.13.3
 	world-path = worlds/banjo_tooie
 [submodule "worlds/bksim"]
 	path = worlds/bksim
@@ -102,14 +102,14 @@
 [submodule "worlds/brotato"]
 	path = worlds/brotato
 	url = https://github.com/SpenserHaddad/Brotato-ArchipelagoClient.git
-	tag = v0.18.1
-	version = 0.18.1
+	tag = v0.18.2
+	version = 0.18.2
 	world-path = apworld/brotato
 [submodule "worlds/build_a_jetpack"]
 	path = worlds/build_a_jetpack
 	url = https://github.com/NyanMC/build-a-jetpack.git
-	tag = 0.4.0
-	version = 0.4.0
+	tag = 0.4.0b
+	version = 0.4.0b0
 	world-path = apworld
 [submodule "worlds/bumpstik"]
 	path = worlds/bumpstik
@@ -118,8 +118,8 @@
 [submodule "worlds/candybox2"]
 	path = worlds/candybox2
 	url = https://github.com/vicr123/Archipelago.git
-	tag = 20261104-1
-	version = 1.20261104.1
+	tag = 20261216-1
+	version = 1.20261216.1
 [submodule "worlds/cat_quest"]
 	path = worlds/cat_quest
 	url = https://github.com/Nikkilites/Archipelago-CatQuest.git
@@ -197,8 +197,8 @@
 [submodule "worlds/deltarune"]
 	path = worlds/deltarune
 	url = https://github.com/theemeraldsword85/DELTARUNEAP.git
-	tag = v2.3.2
-	version = 2.3.2.post2
+	tag = v2.3.2+hotfix1
+	version = 2.3.2+hotfix1
 [submodule "worlds/diddy_kong_racing"]
 	path = worlds/diddy_kong_racing
 	url = https://github.com/zakwiz/DiddyKongRacingAP.git
@@ -451,8 +451,8 @@
 [submodule "worlds/kh1"]
 	path = worlds/kh1
 	url = https://github.com/gaithernOrg/ArchipelagoKH1FM.git
-	tag = 0.11.0
-	version = 0.11.0
+	tag = 1.0.2
+	version = 1.0.2
 [submodule "worlds/kh2"]
 	path = worlds/kh2
 	url = https://github.com/ArchipelagoMW/Archipelago.git
@@ -470,8 +470,8 @@
 [submodule "worlds/ladx_beta"]
 	path = worlds/ladx_beta
 	url = https://github.com/threeandthreee/Archipelago.git
-	tag = 14.1.1
-	version = 14.1.1
+	tag = 14.1.2
+	version = 14.1.2
 [submodule "worlds/landstalker"]
 	path = worlds/landstalker
 	url = https://github.com/ArchipelagoMW/Archipelago.git
@@ -625,8 +625,8 @@
 [submodule "worlds/nine_sols"]
 	path = worlds/nine_sols
 	url = https://github.com/IxrecsRandomizers/NineSolsArchipelagoRandomizer.git
-	tag = 0.7.3
-	version = 0.7.3
+	tag = 0.7.5
+	version = 0.7.5
 	asset = nine_sols.apworld
 [submodule "worlds/noita"]
 	path = worlds/noita
@@ -676,8 +676,8 @@
 [submodule "worlds/paint"]
 	path = worlds/paint
 	url = https://github.com/MarioManTAW/jspaint.git
-	tag = v0.6.1
-	version = 0.6.1
+	tag = v0.6.2
+	version = 0.6.2
 	asset = paint.apworld
 [submodule "worlds/papermario"]
 	path = worlds/papermario
@@ -789,8 +789,8 @@
 [submodule "worlds/rac2"]
 	path = worlds/rac2
 	url = https://github.com/jacobmix/APRac2.git
-	tag = v0.6.4.5
-	version = 0.6.4.5.post2
+	tag = rac2-v0.6.5
+	version = 0.6.5
 [submodule "worlds/rac3"]
 	path = worlds/rac3
 	url = https://github.com/Taoshix/Archipelago-RaC3.git
@@ -804,8 +804,8 @@
 [submodule "worlds/rac_size_matters"]
 	path = worlds/rac_size_matters
 	url = https://github.com/Panguu/Archipelago-RaCSM.git
-	tag = rac_size_matters-v0.6.0
-	version = 0.6.0
+	tag = rac_size_matters-v0.7.1
+	version = 0.7.1
 	asset = rac_size_matters.apworld
 [submodule "worlds/raft"]
 	path = worlds/raft
@@ -814,6 +814,8 @@
 [submodule "worlds/refunct"]
 	path = worlds/refunct
 	url = https://github.com/spineraks-org/ArchipelagoRefunct.git
+	branch = main
+	version = 2.1.0
 [submodule "worlds/residentevil2remake"]
 	path = worlds/residentevil2remake
 	url = https://github.com/FuzzyGamesOn/RE2R_AP_World.git
@@ -850,8 +852,8 @@
 [submodule "worlds/rotn"]
 	path = worlds/rotn
 	url = https://github.com/studkid/RiftArchipelago.git
-	tag = 1.1.0
-	version = 1.1.0
+	tag = v2.2.1
+	version = 2.2.1
 	asset = rotn.apworld
 [submodule "worlds/sadx"]
 	path = worlds/sadx
@@ -876,8 +878,8 @@
 [submodule "worlds/schedule_i"]
 	path = worlds/schedule_i
 	url = https://github.com/MacH8s/Narcopelago.git
-	tag = v3.6.4
-	version = 3.6.4
+	tag = 3.6.6
+	version = 3.6.6
 	world-path = worlds/Schedule_I
 [submodule "worlds/shapez"]
 	path = worlds/shapez
@@ -952,8 +954,8 @@
 [submodule "worlds/sms"]
 	path = worlds/sms
 	url = https://github.com/Joshark/archipelago-sms.git
-	tag = 0.6.5
-	version = 0.6.3.post3
+	tag = 0.6.6
+	version = 0.6.6
 [submodule "worlds/smz3"]
 	path = worlds/smz3
 	url = https://github.com/ArchipelagoMW/Archipelago.git
@@ -1004,8 +1006,8 @@
 [submodule "worlds/stardew_valley"]
 	path = worlds/stardew_valley
 	url = https://github.com/agilbert1412/StardewArchipelago.git
-	tag = 8.1.17
-	version = 8.1.16.post2
+	tag = 8.1.18
+	version = 8.1.16.post3
 	asset = stardew_valley.apworld
 [submodule "worlds/subnautica"]
 	path = worlds/subnautica
@@ -1020,8 +1022,8 @@
 [submodule "worlds/taylorswift"]
 	path = worlds/taylorswift
 	url = https://github.com/benny-dreamly/Archipelago.git
-	tag = ts-1.3.0
-	version = 1.3.0
+	tag = ts-1.4.0
+	version = 1.4.0
 [submodule "worlds/tboir"]
 	path = worlds/tboir
 	url = https://github.com/NaveTK/Archipelago.git
@@ -1184,8 +1186,8 @@
 [submodule "worlds/xenobladex"]
 	path = worlds/xenobladex
 	url = https://github.com/MaragonMH/Archipelago.git
-	tag = XenoX0.3.3
-	version = 0.3.3
+	tag = XenoX0.3.4
+	version = 0.3.4
 [submodule "worlds/yachtdice"]
 	path = worlds/yachtdice
 	url = https://github.com/spinerak/ArchipelagoYachtDice.git
