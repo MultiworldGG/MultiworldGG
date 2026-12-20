@@ -922,8 +922,8 @@
 [submodule "worlds/sly1"]
 	path = worlds/sly1
 	url = https://github.com/hoppel16/ArchipelagoBranchSly1.git
-	tag = v0.3.5-alpha
-	version = 0.4.1
+	tag = v0.3.5-alpha-hotfix1
+	version = 0.3.5a0
 [submodule "worlds/sm"]
 	path = worlds/sm
 	url = https://github.com/ArchipelagoMW/Archipelago.git
@@ -1043,9 +1043,8 @@
 	branch = main
 [submodule "worlds/tloz"]
 	path = worlds/tloz
-	url = https://github.com/t3hf1gm3nt/Archipelago.git
-	tag = TLOZ-V2
-	version = 2
+	url = https://github.com/ArchipelagoMW/Archipelago.git
+	branch = main
 [submodule "worlds/tloz_ooa"]
 	path = worlds/tloz_ooa
 	url = https://github.com/josephanimate2021/ArchipelagoOoA.git
@@ -1190,9 +1189,9 @@
 [submodule "worlds/yachtdice"]
 	path = worlds/yachtdice
 	url = https://github.com/spinerak/ArchipelagoYachtDice.git
-	tag = v2.3.3
-	version = 2.3.3
-	asset = yachtdice.apworld
+	tag = v2.3.4
+	version = 2.3.4
+	asset = yachtdicebliss.apworld
 [submodule "worlds/yellowtaxi"]
 	path = worlds/yellowtaxi
 	url = https://github.com/soopercool101/Archipelago.git
