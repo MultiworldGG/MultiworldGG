@@ -193,7 +193,8 @@
   "url": "https://github.com/JKLeckr/Archipelago-cuphead.git",
   "sha": "e267f8b31cf57c4055b0d5903ad06d1143c67fdc",
   "tag": "alpha03m",
-  "version": "0.2.20021210"
+  "version": "0.2.20021210",
+  "asset": "cuphead.apworld"
  },
  "cv64": {
   "url": "https://github.com/ArchipelagoMW/Archipelago.git",
@@ -244,7 +245,8 @@
   "url": "https://github.com/TheLX5/Archipelago.git",
   "sha": "0b8a811b674043f877645f4f69bcce37028f4b1b",
   "tag": "dkc-v1.2.3",
-  "version": "1.2.3"
+  "version": "1.2.3",
+  "asset": "dkc.apworld"
  },
  "dkc2": {
   "url": "https://github.com/TheLX5/Archipelago.git",
@@ -373,7 +375,8 @@
   "url": "https://github.com/sg4e/Archipelago.git",
   "sha": "9dde4e1bf89c0835e2382a242a990e96801a105b",
   "tag": "v2.1.4",
-  "version": "2.1.4"
+  "version": "2.1.4",
+  "asset": "fm.apworld"
  },
  "frogmonster": {
   "url": "https://github.com/Rooby-Roo/FrogmonsterAPWorld.git",
@@ -525,6 +528,13 @@
   "url": "https://github.com/ArchipelagoMW/Archipelago.git",
   "sha": "8d0b7201c87e333c65cd8d8fe0a1dc69db50cc47"
  },
+ "kh3": {
+  "url": "https://github.com/ashandarei/KH3APWorld.git",
+  "sha": "7b7d2ceb7df7ae17462041cdeed03eaeb7cb467a",
+  "tag": "2.1.6",
+  "version": "2.1.6",
+  "asset": "kh3.apworld"
+ },
  "kindergarten_2": {
   "url": "https://github.com/agilbert1412/Archipelagarten.git",
   "sha": "c8a5a7f62eb64a5d934832c7d6fa4708821c3c20",
@@ -558,7 +568,7 @@
   "sha": "157420b263e6cf30b71a3776f2cf0a445c94c5c6",
   "tag": "v0.8.0",
   "version": "0.8.0.post2",
-  "path": "APLC_apworld/lethal_company"
+  "asset": "lethal_company.apworld"
  },
  "lingo": {
   "url": "https://github.com/ArchipelagoMW/Archipelago.git",
@@ -1025,10 +1035,10 @@
  },
  "silksong": {
   "url": "https://github.com/Batatvideogames/silksong-archipelago-randomizer.git",
-  "sha": "83dd26c3b01b6f5e7ea573737f8d47beaac3b0a1",
-  "tag": "v0.6.0",
-  "version": "0.6.0",
-  "path": "APWorld/silksong"
+  "sha": "86dc6148219ef9bd43135459a1ebf5250dfe49c9",
+  "tag": "v0.6.1",
+  "version": "0.6.1",
+  "asset": "silksong.apworld"
  },
  "simpsonshitnrun": {
   "url": "https://github.com/nmize1/Archipelago.git",
@@ -1141,7 +1151,8 @@
   "url": "https://github.com/Battlecats59/SS_APWorld.git",
   "sha": "f56a5434a1fd71543064c3441d18153866467537",
   "tag": "v0.5.6",
-  "version": "0.5.6"
+  "version": "0.5.6",
+  "asset": "ss.apworld"
  },
  "star_fox_64": {
   "url": "https://github.com/Auztin/AP-Star-Fox-64.git",
@@ -1203,7 +1214,8 @@
   "url": "https://github.com/josephanimate2021/ArchipelagoOoA.git",
   "sha": "394de3995cf0e1f44d3bed9e3d530b3a84b96ece",
   "tag": "v2.0.1",
-  "version": "2.0.1"
+  "version": "2.0.1",
+  "asset": "tloz_ooa.apworld"
  },
  "tloz_oos": {
   "url": "https://github.com/Ishigh1/Oracle-of-Seasons-apworld.git",
@@ -1315,7 +1327,8 @@
   "url": "https://github.com/TheLX5/Archipelago.git",
   "sha": "ff2eb939488e6ecb6e81159287d7ac8430a3f2ac",
   "tag": "waffles-v1.3.11",
-  "version": "1.3.11"
+  "version": "1.3.11",
+  "asset": "waffles.apworld"
  },
  "wargroove": {
   "url": "https://github.com/ArchipelagoMW/Archipelago.git",
