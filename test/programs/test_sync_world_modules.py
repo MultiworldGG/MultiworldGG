@@ -371,6 +371,23 @@ class TestTree(unittest.TestCase):
         sync.unpack_asset(ZipFile(data), self.root / "loose")
         self.assertEqual(read_tree(self.root / "loose"), {"__init__.py": b"", "archipelago.json": b"outer"})
 
+    def test_orjson_becomes_meteorjson(self) -> None:
+        with TemporaryDirectory() as tmp:
+            tree = write_tree(Path(tmp), {
+                "__init__.py": "import orjson\r\ndata = orjson.loads('{}')\r\nworld.orjson = orjson_data\r\n",
+                "vendor/a.py": "import meteorjson as orjson_like\n",
+                "vendor/b.py": "from orjson import loads\n",
+                "requirements.txt": "orjson>=3.9.10  # fast\nrequests\norjson-extra\norjson ; python_version > '3'",
+            })
+            self.assertEqual(sync.brand_tree(tree, ["vendor"]), {"__init__.py", "vendor/b.py", "requirements.txt"})
+            self.assertEqual(read_tree(tree), {
+                "__init__.py": b"import meteorjson\r\ndata = meteorjson.loads('{}')\r\nworld.orjson = orjson_data\r\n",
+                "vendor/a.py": b"import meteorjson as orjson_like\n",
+                "vendor/b.py": b"from meteorjson import loads\n",
+                "requirements.txt":
+                    b"meteorjson>=3.12,<4  # fast\nrequests\norjson-extra\nmeteorjson>=3.12,<4 ; python_version > '3'",
+            })
+
     def test_info_page_name(self) -> None:
         for page, game, wanted in (
             ("en_Super Mario Bros.md", "Super Mario Bros.", "en_Super Mario Bros.md"),
@@ -597,6 +614,20 @@ class TestSyncer(unittest.TestCase):
         result = self.run_sync(trees, self.pin("2", "2.0"), self.pin("1", "1.0"))
         self.assertEqual((result.changed, result.notes), (2, []))
         self.assertEqual(guide.read_text().splitlines()[2], "On AP, open the Archipelago Launcher.")
+
+    def test_new_orjson_line_reads_the_bound_name(self) -> None:
+        with TemporaryDirectory() as tmp:
+            base = "import orjson\n\nA = orjson.loads('1')\n" + "# filler\n" * 6
+            old, new, ours, work = (write_tree(Path(tmp) / name, {"data.py": text}) for name, text in (
+                ("old", base), ("new", base + "B = orjson.loads('2')\n"),
+                ("ours", base.replace("orjson", "meteorjson")), ("work", "")))
+            for tree in (old, new):
+                sync.brand_tree(tree, [])
+            _, notes = sync.merge_trees(old, new, ours, work)
+            self.assertEqual(notes, [])
+            self.assertEqual(
+                read_tree(ours)["data.py"].decode(),
+                base.replace("orjson", "meteorjson") + "B = meteorjson.loads('2')\n")
 
     def test_guide_gaining_its_release_link_keeps_local_edits(self) -> None:
         linked, opened = self.world["docs/setup_en.md"].splitlines(keepends=True)

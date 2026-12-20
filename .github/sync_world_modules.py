@@ -1,6 +1,6 @@
 """Materialize pinned world submodules into real ``worlds/<name>/`` directories.
 
-Reads the submodules of a ``world-modules`` checkout (never initialized), fetches
+Reads the submodules of a ``world-submodules`` checkout (never initialized), fetches
 each world's folder at the pinned commit, applies the MultiworldGG conventions,
 and three-way merges the upstream change onto the target checkout's existing
 copy. The target's lock file records the upstream pin each directory was last
@@ -475,6 +475,10 @@ BOUND = re.compile(
 BRAND = re.compile(r"(?<![\w./])Archipelago(?![\w/])")
 AP_TOKEN = re.compile(r"\bAP\b")
 TITLE_NAMES = {"base_title", "title"}
+# MultiworldGG reads JSON through meteorjson, which has the same API
+ORJSON = re.compile(rb"(?<![\w.-])orjson(?![\w-])")
+ORJSON_PIN = re.compile(rb"^orjson(?![\w-])[^;#\r\n]*?(?=[ \t]*(?:[;#\r\n]|\Z))", re.M)
+METEORJSON_PIN = b"meteorjson>=3.12,<4"
 
 
 def _tutorial_literal(source: str) -> str:
@@ -853,6 +857,24 @@ def prose_docs(root: Path) -> set[str]:
     return found
 
 
+def swap_orjson(root: Path) -> set[str]:
+    """Point the world's code and requirements at meteorjson; returns the files changed."""
+    changed = set()
+    for rel, path in list_files(root).items():
+        if rel.endswith(".py"):
+            pattern, new = ORJSON, b"meteorjson"
+        elif PurePosixPath(rel).name == "requirements.txt":
+            pattern, new = ORJSON_PIN, METEORJSON_PIN
+        else:
+            continue
+        data = path.read_bytes()
+        swapped = pattern.sub(new, data)
+        if swapped != data:
+            path.write_bytes(swapped)
+            changed.add(rel)
+    return changed
+
+
 def brand_tree(root: Path, vendored: list[str], bind: bool = False, prose: frozenset[str] = frozenset()) -> set[str]:
     """Apply the text conventions under ``root``; returns the files changed.
 
@@ -866,7 +888,7 @@ def brand_tree(root: Path, vendored: list[str], bind: bool = False, prose: froze
     if any(re.search(r"mwgg|multiworldgg", PurePosixPath(rel).name, re.I) for rel in docs):
         docs = []
     pages = [rel for rel in docs if re.fullmatch(r"docs/en_[^/]+", rel) and rel != "docs/en_Setup.md"]
-    changed = set()
+    changed = swap_orjson(root)
     for rel, path in files.items():
         if any(rel.startswith(f"{folder}/") for folder in vendored):
             continue
@@ -1180,7 +1202,7 @@ def write_summary(results: list[Result], path: Path) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--modules", type=Path, required=True, help="world-modules checkout")
+    parser.add_argument("--modules", type=Path, required=True, help="world-submodules checkout")
     parser.add_argument("--target", type=Path, required=True, help="checkout to materialize into")
     parser.add_argument("--only", nargs="*", default=[], help="world names to limit the run to")
     parser.add_argument("--summary", type=Path, help="write a markdown summary here")
