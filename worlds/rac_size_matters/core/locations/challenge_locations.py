@@ -1,11 +1,9 @@
-from dataclasses import dataclass
-from enum import IntEnum, IntFlag
+from enum import IntEnum
 
 from ...constants import (
     Rac5Planets,
     Rac5SkillPoints,
 )
-from ...data.challenges import CHALLENGE_GROUP_DERBY, CHALLENGE_GROUP_GADGETBOT, CHALLENGE_GROUP_GADGETBOT_TOSS
 from ...locations.model import LocationView
 from ...locations.shared import LOCATIONS
 from ..address_maps.us_addresses import PLANET_ADDRESSES  # Canonical catalog addresses.
@@ -16,30 +14,6 @@ _KALIDON_SKY: int = PLANET_ADDRESSES[0x03].skyboard_base
 _OO_SKY: int = PLANET_ADDRESSES[0x06].skyboard_base
 
 
-@dataclass(frozen=True, slots=True)
-class ChallengePickup:
-    address: int
-    name: str
-    planet: str
-
-
-@dataclass(frozen=True, slots=True)
-class SkyboardPickup:
-    attempted_addr: int
-    completed_addr: int  # Four packed two-bit win counters, each saturating at 3.
-    mask: "SkyboardBit"
-    name: str
-    planet: str
-
-
-class SkyboardBit(IntFlag):
-    # Either bit means at least one win, including a counter value of 2.
-    RACE_1 = 0x03
-    RACE_2 = 0x0C
-    RACE_3 = 0x30
-    RACE_4 = 0xC0
-
-
 class ChallengeSection(IntEnum):
     """The three independently-unlockable clank challenge sections on a planet."""
 
@@ -47,15 +21,6 @@ class ChallengeSection(IntEnum):
     GADGETBOT_TOSS = 1
     GADGETBOT = 2
 
-
-METALIS_CLANK_UNLOCK_ADDR: int = _METALIS_BASE
-METALIS_CLANK_UNLOCK_BYTES: bytes = bytes([0x0F, 0x0F, 0x0F])
-
-DAYNI_CLANK_UNLOCK_ADDR: int = _DAYNI_BASE
-DAYNI_CLANK_DERBY_UNLOCK_ADDR: int = _DAYNI_BASE
-DAYNI_CLANK_GADGETBOT_TOSS_UNLOCK_ADDR: int = _DAYNI_BASE + 1
-DAYNI_CLANK_GADGETBOT_UNLOCK_ADDR: int = _DAYNI_BASE + 2
-DAYNI_CLANK_UNLOCK_BYTES: bytes = bytes([0x0F, 0x0F, 0x0F])
 
 CLANK_SECTION_UNLOCK_ADDRESSES: dict[str, dict[ChallengeSection, int]] = {
     Rac5Planets.METALIS: {
@@ -85,22 +50,6 @@ _SKYBOARD = tuple(
 )
 
 
-def _pickups(group):
-    locations = sorted(
-        (location for location in _CHALLENGES if location.options.challenge_group == group),
-        key=lambda location: (location.planet != Rac5Planets.METALIS, location.completed.key),
-    )
-    return [ChallengePickup(location.completed.key, location.name, location.planet) for location in locations]
-
-
-DERBY_CLANK_PICKUPS = _pickups(CHALLENGE_GROUP_DERBY)
-GADGETBOT_TOSS_CLANK_PICKUPS = _pickups(CHALLENGE_GROUP_GADGETBOT_TOSS)
-GADGETBOT_CLANK_PICKUPS = _pickups(CHALLENGE_GROUP_GADGETBOT)
-CHALLENGE_PICKUPS = [
-    ChallengePickup(location.completed.key, location.name, location.planet)
-    for location in _CHALLENGES
-    if "challenge" in location.categories
-]
 CHALLENGE_ADDRESS_MAP = LocationView(
     _CHALLENGES,
     lambda location: "challenge" in location.categories,
@@ -121,21 +70,6 @@ GLADIATOR_FAILSAFE = {
     Rac5Planets.METALIS: Rac5SkillPoints.METALIS_GLADIATOR,
     Rac5Planets.DAYNI_MOON: Rac5SkillPoints.DAYNI_MOON_GLADIATOR,
 }
-CHALLENGE_NAME_TO_GROUP = LocationView(_CHALLENGES, value=lambda location: location.options.challenge_group)
-ALL_SKYBOARD_PICKUPS = [
-    SkyboardPickup(
-        location.completed.key + 1,
-        location.completed.key,
-        SkyboardBit(location.completed.mask),
-        location.name,
-        location.planet,
-    )
-    for location in _SKYBOARD
-]
-KALIDON_SKYBOARD_PICKUPS = [pickup for pickup in ALL_SKYBOARD_PICKUPS if pickup.planet == Rac5Planets.KALIDON]
-OUTPOST_OMEGA_SKYBOARD_PICKUPS = [
-    pickup for pickup in ALL_SKYBOARD_PICKUPS if pickup.planet == Rac5Planets.OUTPOST_OMEGA
-]
 SKYBOARD_ADDRESS_MASK_MAP = LocationView(
     _SKYBOARD,
     key=lambda location: (location.completed.key, location.completed.mask),
@@ -144,14 +78,3 @@ SKYBOARD_ADDRESS_MASK_MAP = LocationView(
 # The adjacent byte counts attempts, including losses. Neither byte is an
 # unlock bitfield: never write attempts or wins just to make a race available.
 
-CHALLENGE_ONLY_ITEMS: frozenset[str] = frozenset(
-    {
-        "Polarizer",
-        "Sludge Mk9 Gloves",
-        "Crystallix Helmet",
-        "Crystallix Gloves",
-        "Mega Bomb Gloves",
-        "Mega Bomb Boots",
-        "Electroshock Boots",
-    }
-)

@@ -16,7 +16,9 @@ def access_rule(level: int) -> Rule:
     rule = HasExpAccess()
     if level > 20:
         # Higher multipliers level fast enough anywhere.
-        rule &= HasGoodExpPlanet(options=[OptionFilter(NanotechExperienceMultiplier, 8, "le")], filtered_resolution=True)
+        rule &= HasGoodExpPlanet(
+            options=[OptionFilter(NanotechExperienceMultiplier, 8, "le")], filtered_resolution=True
+        )
     if level > LAST_NORMAL_LEVEL:
         rule &= HasChallengeMode(1)
     return rule

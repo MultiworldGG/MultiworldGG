@@ -7,6 +7,7 @@ worker asks of the server, so the GUI keeps running while PCSX2 is slow or stall
 import asyncio
 import logging
 import threading
+from collections import deque
 from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
@@ -20,22 +21,23 @@ from ..core.core import Core
 from ..core.location_checks import LocationChecks
 from ..core.notifications import sent_text
 from ..core.options import ClientOptions
+from ..core.planet_progress import describe
 from ..core.save_data import highest_weapon_levels
 from ..core.skins import Skin
-from ..locations import ALL_LOCATIONS
 from ..goals import GOAL_NAMES
+from ..locations import ALL_LOCATIONS
 from ..options import Goal
 from ..pypine import Pine
 from ..world import RACSizeMatterWorld
 from . import protocol
 from .ammo_link import AmmoLinkMixin
-from .ring_link import RingLinkMixin
-from .trap_link import TrapLinkMixin
 from .constants import GAME_NAME
 from .deathlink import DeathLinkMixin
 from .ghost_link import GhostLinkMixin
 from .handlers import CutsceneHandlerMixin, EventsHandlerMixin
 from .pine_mixin import PineMixin
+from .ring_link import RingLinkMixin
+from .trap_link import TrapLinkMixin
 from .vendor import InventoryMixin, VendorHandlerMixin
 from .vendor_scouts import VendorScouts
 
@@ -77,9 +79,7 @@ class GameWorker(
         self.ap_connected = False
 
         self.pine = Pine()
-        self.pine_connected = False
         self._pine_lock = asyncio.Lock()
-        self._pine_connect_lock = asyncio.Lock()
 
         self._location_name_to_id = {name: data.code for name, data in ALL_LOCATIONS.items()}
         self.vendor_scouts = VendorScouts(self._location_name_to_id)
@@ -105,15 +105,15 @@ class GameWorker(
         self._save_data_received = False
         self._items_received_ready = False
         self._connection_sync_pending = True
-        self._starting_skin_option = 0
         self._ap_icon_chosen_by_command = False
-        # /skin_patch choice; None follows the YAML's Experimental Skins option.
-        self._multiplayer_skins_override: bool | None = None
 
         self._death_link_enabled = False
         self._last_death_link = 0.0
+        self._pending_death_link: dict[str, Any] | None = None
+        self._pending_trap_links: deque[str] = deque(maxlen=64)
         self._debug_messages = False
         self._challenge_defaults_written = False
+        self._in_logic: set[str] | None = None
 
         self._ammo_link_enabled = False
         self._last_ammo_link_push: float = 0.0
@@ -135,8 +135,27 @@ class GameWorker(
         self._wiring = Core(self.pine, log=self._log)
         self._wiring.player_bolts.on_change = self._record_ring_link_change
         self._wiring.native.vendor_scouts = self.vendor_scouts
+        self._wiring.native.planet_summary = self._planet_summary
 
-    # --- CommonContext stand-ins: requests the client process carries out ---
+    def _planet_summary(self, destination):
+        wiring = self._wiring
+        goal_completed = wiring.skill_points.completed | wiring.clank.completed | wiring.missions.completed
+        return describe(destination, wiring.native.allowed_locations, self._checked_location_names(),
+                        wiring.options.goals, goal_completed, self._hinted_location_names(), self._in_logic)
+
+    def _hints_key(self) -> str:
+        return f"_read_hints_{self.team}_{self.slot}"
+
+    def _hinted_location_names(self) -> set[str]:
+        """Unfound hints for items sitting in this world, from the server's hint storage."""
+        id_to_name = {location_id: name for name, location_id in self._location_name_to_id.items()}
+        return {
+            id_to_name[hint["location"]] for hint in self.stored_data.get(self._hints_key()) or ()
+            if isinstance(hint, dict) and hint.get("finding_player") == self.slot and not hint.get("found")
+            and hint.get("location") in id_to_name
+        }
+
+    # CommonContext stand-ins: requests the client process carries out.
 
     async def send_msgs(self, msgs: list[dict[str, Any]]) -> None:
         self._post((protocol.SEND_MSGS, msgs))
@@ -155,30 +174,15 @@ class GameWorker(
     async def _update_link_tag(self, tag: str, enabled: bool) -> None:
         self._post((protocol.UPDATE_LINK_TAG, tag, enabled))
 
-    def handle_connection_loss(self, msg: str) -> None:
-        logger.warning(msg)
-        self._post((protocol.GUI_ERROR, msg))
-
-    # --- Shared helpers (formerly on RACContext) ---
-
     async def _guarded_wiring_call(self, fn: Callable[[], None]) -> None:
+        if not self.is_connected_to_game:
+            return
         async with self._pine_lock:
             try:
                 fn()
             except Exception as exc:
-                logger.warning(
-                    f"[RAC] PINE call failed during wiring sync: {exc}. If syncing stops working, use /reconnect."
-                )
-                self.pine_connected = False
-
-    def _set_skin_patch(self, enabled: bool) -> None:
-        """Switch the skin patch and its multiplayer loader, equipping the default skin when disabling;
-        NativeRuntime reloads the planet, which reloads its code without (or with) the patch."""
-        native = self._wiring.native
-        if not enabled and self.pine_connected:
-            self._wiring.skin.set(Skin.DEFAULT)
-        self._multiplayer_skins_override = enabled
-        native.patch_options = replace(native.patch_options, skins=enabled, multiplayer_skins=enabled)
+                logger.warning(f"[RAC] PINE call failed during wiring sync: {exc}")
+                self.disconnect_from_game()
 
     def _filler_applied_key(self) -> str:
         return f"racsm_filler_applied_{self.team}_{self.slot}"
@@ -193,7 +197,7 @@ class GameWorker(
         """Restore levels only, after this connection's storage reply has arrived."""
         if (
             not self._save_data_received
-            or not self.pine_connected
+            or not self.is_connected_to_game
             or (not force and self._weapon_state_restored)
             or not self._wiring.planet.weapons_available
             or self._wiring.at_main_menu
@@ -227,8 +231,7 @@ class GameWorker(
         )
 
     async def _persist_save_data_field(self, field_name: str, data: dict) -> None:
-        """Merge one RAC5SaveData field into the slot's single save-data key, leaving the
-        other fields (pushed independently, on their own triggers/cadence) untouched."""
+        """Merge one RAC5SaveData field into the slot's save-data key."""
         if self.slot is None:
             return
         await self.send_msgs(
@@ -266,8 +269,6 @@ class GameWorker(
         else:
             logger.info(msg)
 
-    # --- Client messages ---
-
     async def handle(self, message: tuple) -> None:
         kind, *args = message
         if kind == protocol.CONNECTED:
@@ -292,6 +293,8 @@ class GameWorker(
                 await self._receive_ring_link(data)
             if "TrapLink" in tags:
                 await self._receive_trap_link(data)
+        elif kind == protocol.IN_LOGIC:
+            self._in_logic = set(args[0])
         elif kind == protocol.VENDOR_REWARDS:
             self.vendor_scouts.rewards = dict(args[0])
         elif kind == protocol.ITEM_SENT:
@@ -313,6 +316,7 @@ class GameWorker(
         self.slot_data = payload["slot_data"]
         self.slot_info = payload["slot_info"]
         self.player_names = payload["player_names"]
+        self._in_logic = None
         self.checked_locations = set(payload["checked_locations"])
         self.server_locations = set(payload["server_locations"])
         self.ap_connected = True
@@ -340,12 +344,13 @@ class GameWorker(
         self._wiring._ap_inventory_ready = False
         self._death_link_enabled = bool(self.slot_data.get(Rac5Options.DEATH_LINK, False))
         self._ammo_link_enabled = bool(self.slot_data.get(Rac5Options.AMMO_LINK, False))
-        # Legacy slot data can opt into the replacement without shared-balance storage.
-        self._ring_link_enabled = bool(self.slot_data.get(Rac5Options.RING_LINK, self.slot_data.get("bolt_link", False)))
+        self._ring_link_enabled = bool(self.slot_data.get(Rac5Options.RING_LINK, False))
         self._reset_ring_link()
         self._wiring.player_bolts._prev = None
         self._trap_link_enabled = bool(self.slot_data.get(Rac5Options.TRAP_LINK, False))
         self._trap_link_seen = set()
+        self._pending_trap_links.clear()
+        self._pending_death_link = None
         self._ghost_link_enabled = bool(self.slot_data.get(Rac5Options.GHOST_LINK, False))
         self._ghost_link_interval = float(self.slot_data.get(Rac5Options.GHOST_LINK_UPDATE_INTERVAL, 5) or 0)
         if self._ghost_link_enabled:
@@ -370,7 +375,6 @@ class GameWorker(
         else:
             challenge_mode_option = int(self.slot_data.get(Rac5Options.CHALLENGE_MODE, 0))
             self._wiring.planet.weapons.challenge_mode = challenge_mode_option
-            self._wiring.vendor.challenge_mode = challenge_mode_option
         self._wiring.player_bolts.multiplier = int(self.slot_data.get(Rac5Options.BOLT_MULTIPLIER, 0)) or 1
         self._wiring.player_health_exp.multiplier = (
             int(self.slot_data.get(Rac5Options.NANOTECH_EXPERIENCE_MULTIPLIER, 0)) or 1
@@ -378,14 +382,9 @@ class GameWorker(
         trap_duration = self.slot_data.get(Rac5Options.TRAP_DURATION)
         if isinstance(trap_duration, dict):
             set_trap_durations(trap_duration)
-        self._starting_skin_option = int(self.slot_data.get(Rac5Options.STARTING_SKIN, 0))
+        self._wiring.skin.choose_by_option(int(self.slot_data.get(Rac5Options.STARTING_SKIN, 0)))
         self._wiring.native.patch_options = replace(
             self._wiring.native.patch_options,
-            multiplayer_skins=(
-                bool(self.slot_data.get(Rac5Options.EXPERIMENTAL_SKINS, False))
-                if self._multiplayer_skins_override is None
-                else self._multiplayer_skins_override
-            ),
             balance_patch=bool(self.slot_data.get(Rac5Options.BALANCE_PATCH, False)),
         )
         if not self._ap_icon_chosen_by_command:
@@ -416,19 +415,9 @@ class GameWorker(
             on_weapon_level_up=self._on_weapon_level_up,
             on_initial_load=lambda: asyncio.create_task(self._send_playing_status()),
         )
-        checked = self._checked_location_names()
-        starting_skin = self._starting_skin_option if self._wiring.native.patch_options.skins else Skin.DEFAULT.equip_id
-        skin_patch = self._wiring.native.patch_options.multiplayer_skins
-        asyncio.create_task(
-            self._guarded_wiring_call(
-                lambda: (
-                    self._wiring.skin.set_by_option(starting_skin),
-                    None if skin_patch else self._wiring.skin.clear_multiplayer(),
-                    self._wiring.challenge_mode.set_by_option(challenge_mode_option),
-                    self._wiring.sync_from_ap(checked),
-                )
-            )
-        )
+        self._wiring.challenge_mode.choose(challenge_mode_option)
+        # The game loop writes options, skin and AP state once PCSX2 is connected.
+        self.game_initialized = False
         self._pending_item_apply = True
         asyncio.create_task(self.force_sync())
         self._write_notification_text(
@@ -439,11 +428,12 @@ class GameWorker(
                 TextColour.WHITE,
             )
         )
-        if not self.pine_connected:
-            if payload.get("pine_port") is not None:
-                self.pine.set_slot(payload["pine_port"])
-            asyncio.create_task(self._attempt_pine_connect(), name="PCSX2 PINE connect")
-        else:
+        pine_port = payload.get("pine_port")
+        if pine_port is not None and pine_port != self.pine._slot:
+            if self.emulator_connected:
+                self.disconnect_from_game(cleanup=True)
+            self.pine.set_slot(pine_port)
+        elif self.game_initialized:
             asyncio.create_task(self._send_map_page(self.current_planet))
         self._wiring.quick_select.on_save = lambda data: asyncio.create_task(self._persist_quick_select(data))
         link_keys = []
@@ -451,7 +441,8 @@ class GameWorker(
             link_keys.append(self._ammo_link_key())
         if self._ghost_link_enabled:
             link_keys += [self._ghost_link_key(slot) for slot in self._ghost_link_slots]
-        keys = [self._filler_applied_key(), self._save_data_key(), self._starting_items_key(), *link_keys]
+        keys = [self._filler_applied_key(), self._save_data_key(), self._starting_items_key(), self._hints_key(),
+                *link_keys]
         self.set_notify(*keys)
         asyncio.create_task(self.send_msgs([{"cmd": "Get", "keys": keys}]))
 
@@ -469,7 +460,8 @@ class GameWorker(
                     self._wiring.quick_select.restore()
             if save_data.armour_slots and self._wiring.planet.is_ready:
                 self._wiring.armour.sync_equipped(save_data.armour_slots)
-            self._ap_loadout_restored = True
+            # Otherwise _on_planet_ready restores it once the game is connected.
+            self._ap_loadout_restored = self._wiring.planet.is_ready
         self._try_restore_weapon_state()
         if self._ammo_link_enabled:
             asyncio.create_task(self._guarded_wiring_call(self._apply_ammo_link_update))
@@ -500,10 +492,11 @@ class GameWorker(
         self._pending_item_apply = True
         asyncio.create_task(self._apply_received_items())
 
-    # --- Commands forwarded from RACCommandProcessor ---
-
-    async def cmd_reconnect(self) -> None:
-        await self.reconnect_pine()
+    def cmd_connect_rac5(self) -> None:
+        if self.get_connection_state():
+            logger.info("Already Connected to Emulator")
+        else:
+            self.connect_to_game()
 
     async def cmd_force_sync(self) -> None:
         await self.force_sync()
@@ -547,7 +540,7 @@ class GameWorker(
             address_maps.GAME_ID, self._wiring.planet.planet_id,
             goal in self._wiring.missions.completed, self.finished_game,
         )
-        if self.pine_connected:
+        if self.is_connected_to_game:
             try:
                 address = address_maps.save_address(completion.key)
                 raw = self.pine.read_int16(address)
@@ -563,28 +556,10 @@ class GameWorker(
         logger.info(f"[RAC] {self._wiring.vendor!r}")
 
     async def cmd_skin(self, skin: Skin) -> None:
-        if not self.pine_connected:
-            logger.info("[RAC] Connect to PCSX2 before changing skins.")
-            return
-        if skin.unlock_mask is None and not self._wiring.native.patch_options.multiplayer_skins:
-            logger.info("[RAC] Multiplayer skins need the skin patch: /skin_patch on.")
-            return
-        await self._guarded_wiring_call(lambda: self._wiring.skin.set(skin))
-        logger.info("[RAC] Skin queued: %s. Applies when gameplay is ready.", skin.name)
-
-    async def cmd_skin_patch(self, enabled: bool | None) -> None:
-        options = self._wiring.native.patch_options
-        if enabled is None:
-            state = ("enabled" if options.multiplayer_skins else "enabled without multiplayer skins") \
-                if options.skins else "disabled"
-            logger.info(f"[RAC] Skin patch {state}. Use /skin_patch on|off.")
-            return
-        if (options.skins and options.multiplayer_skins) if enabled else not options.skins:
-            logger.info(f"[RAC] Skin patch already {'enabled' if enabled else 'disabled'}.")
-            return
-        await self._guarded_wiring_call(lambda: self._set_skin_patch(enabled))
-        logger.info(f"[RAC] Skin patch {'enabled' if enabled else 'disabled and default skin equipped'}. "
-                    "Reloading the planet to apply it.")
+        self._wiring.skin.choose(skin)
+        await self._guarded_wiring_call(self._wiring.skin.setup)
+        logger.info("[RAC] Skin set: %s. Applies on the next planet load%s.", skin.name,
+                    "" if self.is_connected_to_game else " once PCSX2 is connected")
 
     def cmd_apicon(self, style: str) -> None:
         if not style:
@@ -600,6 +575,9 @@ class GameWorker(
         logger.info(f"[RAC] AP icon style set to {vendor_presentation.get_icon_style()}.")
 
     async def cmd_spawn_ghost(self) -> None:
+        if not self.is_connected_to_game:
+            logger.info("[RAC] Connect to PCSX2 before spawning Ghost Ratchet.")
+            return
         async with self._pine_lock:
             spawned = self._wiring.spawn_ghost_ratchet()
         if spawned:
@@ -668,4 +646,4 @@ async def _run(inbox, outbox) -> None:
     finally:
         worker.exit_event.set()
         await watcher
-        await worker._teardown_pine_connection()
+        worker.disconnect_from_game(cleanup=worker.is_connected_to_game)

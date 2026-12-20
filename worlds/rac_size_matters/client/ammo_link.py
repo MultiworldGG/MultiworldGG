@@ -5,8 +5,7 @@ _AMMO_LINK_PUSH_INTERVAL: float = 0.5
 
 
 class AmmoLinkMixin:
-    """Mirrors weapon ammo counts across every linked player as a straight overwrite (not a shared pool).
-    Only weapons a player currently owns are read/written, keyed by weapon name."""
+    """Mirror owned weapons' ammo counts across linked players by overwriting, not pooling."""
 
     def _ammo_link_key(self) -> str:
         return f"rsm_ammo_link_{self.team}"
@@ -20,11 +19,9 @@ class AmmoLinkMixin:
         self._log(f"[RAC] AmmoLink {'enabled' if enabled else 'disabled'}.")
 
     def _maybe_sync_ammo_link(self) -> None:
-        if not self._ammo_link_enabled or self.slot is None or not self.pine_connected:
+        if not self._ammo_link_enabled or self.slot is None or not self.is_connected_to_game:
             return
         if not self._wiring.planet.is_ready:
-            return
-        if self._wiring.vendor.ammo_link_paused:
             return
         now = time.monotonic()
         if now - self._last_ammo_link_push < _AMMO_LINK_PUSH_INTERVAL:
@@ -49,11 +46,8 @@ class AmmoLinkMixin:
         }])
 
     def _apply_ammo_link_update(self) -> None:
-        """Runs under _pine_lock (see context.py's Retrieved/SetReply
-        handler) — writes memory directly, so never call this loose."""
+        """Caller must hold the PINE lock."""
         if not self._ammo_link_enabled or not self._wiring.planet.is_ready:
-            return
-        if self._wiring.vendor.ammo_link_paused:
             return
         data = self.stored_data.get(self._ammo_link_key())
         if not isinstance(data, dict) or data == self._applied_ammo_link:

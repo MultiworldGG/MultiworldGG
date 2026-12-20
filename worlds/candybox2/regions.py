@@ -133,20 +133,23 @@ def mark_room_entrance(world: "CandyBox2World", entrance: Entrance):
 
 
 def entrance_participates_in_er(world: "CandyBox2World", entrance: Entrance):
-    if not world.options.randomise_tower.value and entrance.name == CandyBox2Room.TOWER.value:
+    if world.is_ut_regen():
+        # Disconnect all entrances for randomisation.
+        # These will be reconnected following the ER rules in slot data.
+        return True
+
+    if not world.resolved_options.randomise_tower and entrance.name == CandyBox2Room.TOWER.value:
         return False
 
-    if not world.options.randomise_x_potion.value and entrance.name == CandyBox2Room.QUEST_THE_X_POTION.value:
+    if not world.resolved_options.randomise_x_potion and entrance.name == CandyBox2Room.QUEST_THE_X_POTION.value:
         return False
 
     return True
 
 
 def connect_entrances(world: "CandyBox2World"):
-    if world.options.quest_randomisation == "off":
-        return world.original_entrances
-
     if world.is_ut_regen():
+        # Reconnect disconnected entrances following the ER rules in slot data.
         placements = world.multiworld.re_gen_passthrough["Candy Box 2"]["entranceInformation"]
 
         initial_state_er_targets = sorted([entrance for region in world.multiworld.get_regions(world.player)
@@ -178,6 +181,9 @@ def connect_entrances(world: "CandyBox2World"):
             placement_state.connect(exits[x[0]], er_targets[x[1]])
         world.entrance_randomisation = placement_state
         return world.entrance_randomisation.pairings
+
+    if world.options.quest_randomisation == "off":
+        return world.original_entrances
 
     if world.options.quest_randomisation == "quests_only":
         world.entrance_randomisation = randomize_entrances(
@@ -259,6 +265,15 @@ def manual_connect_entrances(entrance_from: Entrance, entrance_to: Entrance):
 
 
 def entrances_to_add_to_pool(world: "CandyBox2World"):
+    if world.is_ut_regen():
+        # Disconnect all entrances for randomisation.
+        # These will be reconnected following the ER rules in slot data.
+        return [
+            CandyBox2RandomizationGroup.QUEST,
+            CandyBox2RandomizationGroup.ROOM,
+            CandyBox2RandomizationGroup.LOLLIPOP_FARM,
+        ]
+
     if world.options.quest_randomisation == "off":
         return []
 

@@ -7,7 +7,10 @@ from .location_checks import LocationChecks
 from .menu import MenuStateValue
 
 _GAME_FORCED_WEAPONS = frozenset((Rac5Weapons.LACERATOR, Rac5Weapons.ACID_BOMB_GLOVE))
-_GAME_FORCED_GADGETS = frozenset((Rac5Gadgets.HYPERSHOT, Rac5Gadgets.SPROUT_O_MATIC, Rac5Gadgets.SHRINK_RAY, Rac5Gadgets.MAP_O_MATIC, Rac5Gadgets.BOX_BREAKER))
+_GAME_FORCED_GADGETS = frozenset((
+    Rac5Gadgets.HYPERSHOT, Rac5Gadgets.SPROUT_O_MATIC, Rac5Gadgets.SHRINK_RAY, Rac5Gadgets.MAP_O_MATIC,
+    Rac5Gadgets.BOX_BREAKER,
+))
 _BONUS_TRIGGER_WEAPONS = frozenset((Rac5Weapons.CONCUSSION_GUN,))
 _SCRIPTED_PICKUP_GADGETS = frozenset()
 _POKITARU_ID = 1
@@ -18,7 +21,7 @@ class PurchaseChecks:
     core: object
 
     def _suppress_forced_starter_items(self, changed: dict[str, list], is_vendor: bool) -> None:
-        """Strip game-forced weapons/gadgets out of check_weapons()'s "changed" lists when not AP-owned, and zero them back in memory."""
+        """Drop game-forced weapons/gadgets that AP doesn't own and zero them in memory."""
         core = self.core
         if is_vendor:
             return

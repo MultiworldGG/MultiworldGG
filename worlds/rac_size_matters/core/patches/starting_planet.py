@@ -32,14 +32,14 @@ def prepare(pine, base, planet):
             packed(0x8E220000 | pointer_offset, 0xAC401C74, 0x24080000 | planet, 0xAC481C6C),
         )
     ]
-    for offset in travel:
-        edits.append(
-            Patch(
-                base + offset,
-                packed(0x24040001, jump(base + change_level), 0x24050001),
-                packed(0x24040000 | planet, jump(base + change_level), 0x24050001),
-            )
+    edits.extend(
+        Patch(
+            base + offset,
+            packed(0x24040001, jump(base + change_level), 0x24050001),
+            packed(0x24040000 | planet, jump(base + change_level), 0x24050001),
         )
+        for offset in travel
+    )
     plan = Plan(pine, edits, expected_game_id=game_id)
     plan._validate()
     return plan

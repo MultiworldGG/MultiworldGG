@@ -3,7 +3,6 @@
 import struct
 from dataclasses import fields, replace
 
-
 # Distances from the unique movement-state reference in each LEVEL_24.REL.
 # Source excerpts are retained in test/fixtures/treehouse_addresses.json.
 _LAYOUT = {

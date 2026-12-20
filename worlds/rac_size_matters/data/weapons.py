@@ -188,6 +188,3 @@ GADGET_DATA = AttributeView(GADGETS)
 WEAPON_MAX_LEVELS = AttributeView(WEAPONS, "max_level")
 WEAPON_MOD_COUNTS = AttributeView(WEAPONS, "mod_count")
 WEAPON_EXP_THRESHOLDS = AttributeView(WEAPONS, "exp_thresholds")
-WEAPON_VENDOR_DISPLAY_AMMO = AttributeView(WEAPONS, "vendor_ammo")
-WeaponData = Weapon
-GadgetData = Gadget

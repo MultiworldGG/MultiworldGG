@@ -499,7 +499,9 @@ connections_data = [
 
     # Central Transport Hub
     { "from": "CTH - Upper Left Exit", "to": "CTH - Bottom of Large Shaft", "requires": [] }, # elevator combat gauntlet
-    { "from": "CTH - Upper Left Exit", "to": "CTH - Elevator Shaft Alcove", "requires": [] }, # elevator combat gauntlet (or coming back and falling)
+    { "from": "CTH - Bottom of Large Shaft", "to": "CTH - Upper Left Exit", "requires": [] }, # take elevator up
+    # the Alcove can also be reached during the initial combat gauntlet, or by falling from above
+    # if you can get back up another way, but in ER there's no guarantee you can do either
     {
         "from": "CTH - Bottom of Large Shaft", "to": "CTH - Elevator Shaft Alcove",
         "requires": [ # if you must climb up to it
@@ -1533,10 +1535,12 @@ connections_data = [
         "medium_requires": [{ "item": "Trick - Bow Hover" }, { "item": "Cloud Leap" }],
         "ls_requires": [{ "item": "Ledge Grab" }, { "item": "Cloud Leap" }] # parry hover
     },
-    { "from": "AM - Under Left Exit Rope", "to": "AM - Left Exit", "requires": [
-        { "item": "Mystic Nymph: Scout Mode" }, # for lights?
-        { "item": "Grapple" } # for slider
-    ] },
+    {
+        "from": "AM - Under Left Exit Rope", "to": "AM - Left Exit",
+        "requires": [{ "item": "Grapple" }], # for slider
+        "medium_requires": [{"item": "Trick - Bow Hover"}] # this side is slightly higher so no need for CL
+        # but this side has no ledge for ledge storage
+    },
     {
         "from": "AM - Under Left Exit Rope", "to": "AM - Spinner Above Left Exit",
         "requires": [
@@ -1722,6 +1726,27 @@ connections_data = [
         "from": "AM - Bottom Right", "to": "AM - After Tao Fruit",
         "medium_requires": [{ "item": "Trick - Break One-Way Barrier With Bow" }]
     },
+    {
+        "from": "AM - After Tao Fruit", "to": "AM - Tao Fruit",
+        "requires": [
+            { "item": "Grapple" }, # Take the Zipline backwards
+            { "anyOf": [ { "item": "Air Dash" }, { "item": "Cloud Leap" } ] } # and then Dash or jump through the spikes
+        ],
+        "medium_requires": [
+            { "anyOf": [
+                { "item": "Trick - Bow Hover" },  # Bow Hover past the Zipline and then T-Dash (or CS)
+                [ { "item": "Grapple" }, { "item": "Charged Strike" } ] # Or replace AD or CL with CS after taking the Zipline
+            ] },
+        ],
+        "ls_requires": [
+            { "item": "Ledge Grab" }, # Parry Hover replaces Bow Hover/Grapple
+            { "anyOf": [
+                { "item": "Air Dash" }, # then we need either of these two because T-Dash setup for LS leaves us without Qi
+                { "item": "Cloud Leap" }, # and either of these being required to pass the spikes can also do LS setup
+                { "item": "Charged Strike" } # this variation is a little more tight than the above but still very feasible
+            ] }
+        ]
+    },
 
     { "from": "UC - Left Exit", "to": "AM - Upper Right Exit Forced Open By ER", "requires": [], "portal_name": "UC_LEFT_PORTAL" },
     { "from": "AM - Upper Right Exit Forced Open By ER", "to": "AM - Upper Right Exit", "requires": [] },
@@ -1740,41 +1765,137 @@ connections_data = [
     # Prison
     # Because Prison has a single-use entrance in the form of the Jiequan 1 fight and cutscene,
     # we can't let you leave until you've activated the root node, and we can't let you enter
-    # until you have what you need to reach the root node. So we end up with the whole first
-    # half of Prison being a single logical region.
-    { "from": "Factory (GH) - Lower Levels & Root Node", "to": "Prison - Up To Root Node", "requires": [
+    # until you have what you need to reach the root node.
+    # So the logic for the Jiequan 1 event is a summary of what it takes to reach the root node from below.
+    # We still need "real" regions because ER might let you arrive from the elevator.
+    { "from": "Factory (GH) - Lower Levels & Root Node", "to": "Prison - Torture Room", "requires": [
         { "item": "Event - Jiequan 1 Fight Unlocked" } # see event logic for how you're expected to navigate Prison
     ] },
-    {
-        "from": "Prison - Up To Root Node", "to": "Prison - Kanghui Level",
-        "requires": [ { "anyOf": [
-            { "item": "Cloud Leap" }, # solves everything, even the grapple part if you hold up
-            [
-                # the very first gap can be cleared with AD, or G AND LG, or G AND TCK, which is redundant since...
-                { "item": "Air Dash" }, # the two ropes around Jiequan's portrait
-                { "item": "Ledge Grab" }, # the ledge leading out of the warden fight (AND hacking 3)
-                { "item": "Grapple" } # finally the grapple point between cells on the far left
-            ]
-        ] } ],
-        "medium_requires": [ { "anyOf": [
-            [
-                { "item": "Trick - Bow Hover" }, # one long hover replaces the AD and LG
-                { "item": "Grapple" }
-            ],
-            [
-                # replace AD with two T-dashes, using qi from a mine below the node, then the regular enemies
-                # we're assuming you can't get here without nymph so the path back up to the node is free
-                { "item": "Ledge Grab" },
-                { "item": "Grapple" }
-            ]
-        ] } ] # parry hover works too, but the LS logic turns out to be redundant with medium / exactly LG AND G
-    },
-    { "from": "Prison - Kanghui Level", "to": "Prison - After Kanghui", "requires": [] }, # TODO: combat logic?
 
-    { "from": "Prison - After Kanghui", "to": "Factory (MR) - Left Elevator", "requires": [], "portal_name": "PRISON_ELEVATOR" },
+    {"from": "Prison - Torture Room", "to": "Prison - Lower Right Cells", "requires": [{
+        "option": "prevent_weakened_prison_state",
+        "true": [],  # single jump is fine
+        "false": [{"anyOf": [
+            {"item": "Cloud Leap"},
+            {"item": "Mystic Nymph: Scout Mode"},  # to lower the rope on the far side
+        ]}]
+    }]},
+    {"from": "Prison - Lower Right Cells", "to": "Prison - Middle Right Cell", "requires": [{ "anyOf": [
+        {"item": "Cloud Leap"},
+        {"item": "Grapple"}
+    ]}]},
+    {"from": "Prison - Middle Right Cell", "to": "Prison - Bottom Level Right Side", "requires": [{
+        "option": "prevent_weakened_prison_state",
+        "true": [{"anyOf": [
+            {"item": "Cloud Leap"}, # solves gap and ledge
+            [
+                {"anyOf": [ # other solutions for gap
+                    {"item": "Grapple"},
+                    {"item": "Air Dash"} # since this is non-weakened logic
+                ]},
+                {"item": "Ledge Grab"} # only non-CL solution for ledge
+            ]
+        ]}],
+        "false": [
+            {"item": "Grapple"}, # since you can't use AD in weakened state, Grapple is the only option
+            {"anyOf": [ # to get up the ledge after the gap
+                {"item": "Cloud Leap"},
+                {"item": "Ledge Grab"}
+            ]}
+        ]
+    }]},
+
+    {"from": "Prison - Bottom Level Right Side", "to": "Prison - Lower Right Cells", "requires": []},
+    {"from": "Prison - Bottom Level Right Side", "to": "Prison - Torture Room", "requires": [
+        {"item": "Mystic Nymph: Scout Mode"}, # one-way nymph hack door
+    ]},
+
+    {"from": "Prison - Bottom Level Right Side", "to": "Prison - Bottom Level Left Side", "requires": []}, # one-way drop
+    {"from": "Prison - Bottom Level Left Side", "to": "Prison - Bottom Level Right Side", "requires": [
+        {"item": "Cloud Leap"},
+    ]}, # probably never matters, but might as well
+
+    {"from": "Prison - Bottom Level Left Side", "to": "Prison - Lower Left Cells", "requires": [{
+        "option": "prevent_weakened_prison_state",
+        "true": [{ "anyOf": [
+            {"item": "Cloud Leap"},
+            {"item": "Air Dash"}
+        ]}],
+        "false": [
+            {"item": "Cloud Leap"} # only way across the gap without using the nymph rope
+        ]
+    }]},
+    {"from": "Prison - Bottom Level Left Side", "to": "Prison - Second Level", "requires": [
+        {"item": "Mystic Nymph: Scout Mode"} # nymph rope
+    ]},
+    {"from": "Prison - Lower Left Cells", "to": "Prison - Second Level", "requires": [{
+        "option": "prevent_weakened_prison_state",
+        "true": [{ "anyOf": [
+            {"item": "Cloud Leap"},
+            {"item": "Air Dash"}
+        ]}],
+        "false": [
+            {"item": "Cloud Leap"} # kinda tight, but it's the only option besides the nymph rope
+        ]
+    }]},
+
+    {"from": "Prison - Lower Left Cells", "to": "Prison - Bottom Level Left Side", "requires": []}, # fall
+    {"from": "Prison - Second Level", "to": "Prison - Lower Left Cells", "requires": []}, # single jump and fall
+    {"from": "Prison - Second Level", "to": "Prison - Bottom Level Left Side", "requires": []}, # shortcut rope
+    {"from": "Prison - Second Level", "to": "Prison - Bottom Level Right Side", "requires": []}, # shortcut rope
+
+    {"from": "Prison - Second Level", "to": "Prison - Root Node", "requires": [{ "anyOf": [
+        {"item": "Mystic Nymph: Scout Mode"}, # the intended one-way nymph door
+        {"item": "Cloud Leap"} # or use the platforms left of the node
+    ]}]},
+
+    # lots of falling down the right shaft
+    {"from": "Prison - Root Node", "to": "Prison - Torture Room", "requires": []},
+    {"from": "Prison - Root Node", "to": "Prison - Lower Right Cells", "requires": []},
+    {"from": "Prison - Root Node", "to": "Prison - Middle Right Cell", "requires": []},
+    {"from": "Prison - Root Node", "to": "Prison - Bottom Level Right Side", "requires": []},
+
+    # Since you're starting at the root node, this connection can assume you're not weakened.
+    {"from": "Prison - Root Node", "to": "Prison - Node Level Left of Portrait", "requires": [{"anyOf": [
+        {"item": "Cloud Leap"},
+        {"item": "Air Dash"},
+    ]}]}, # grapple and TCK can theoretically help with the first gap, but not between the two ropes later
+    {"from": "Prison - Second Level", "to": "Prison - Node Level Left of Portrait", "requires": [
+        {"item": "Cloud Leap"} # the only way up here while weakened
+    ]},
+    # This connection is only relevant when ER + prevent_weakened_prison_state allows AD to work
+    {"from": "Prison - Node Level Left of Portrait", "to": "Prison - Root Node", "requires": [{
+        "option": "prevent_weakened_prison_state",
+        "true": [{ "anyOf": [
+            {"item": "Cloud Leap"},
+            {"item": "Air Dash"}
+        ]}],
+        "false": [
+            {"item": "Cloud Leap"}
+        ]
+    }]},
+
+    # lots of falling from Node Level
+    {"from": "Prison - Root Node", "to": "Prison - Second Level", "requires": []},
+    {"from": "Prison - Node Level Left of Portrait", "to": "Prison - Second Level", "requires": []},
+    {"from": "Prison - Node Level Left of Portrait", "to": "Prison - Warden Arena", "requires": []},
+
+    {"from": "Prison - Warden Arena", "to": "Prison - After Warden Arena", "requires": []}, # combat & one-way hack door
+    {"from": "Prison - After Warden Arena", "to": "Prison - Kanghui Level", "requires": [{ "anyOf": [
+        {"item": "Cloud Leap"},
+        {"item": "Grapple"}
+    ]}]},
+
+    # finally, falling from Kanghui Level
+    {"from": "Prison - Kanghui Level", "to": "Prison - Node Level Left of Portrait", "requires": []}, # shortcut rope
+    {"from": "Prison - Kanghui Level", "to": "Prison - After Warden Arena", "requires": []},
+
+    # no combat logic for the Kanghui fight itself
+
+    { "from": "Prison - Kanghui Level", "to": "Factory (MR) - Left Elevator", "requires": [], "portal_name": "PRISON_ELEVATOR" },
     # one-way elevator, so this reverse connection is logically redundant / only here to get ER'd
-    { "from": "Factory (MR) - Left Elevator", "to": "Prison - After Kanghui", "requires": [
-        { "region": "Prison - After Kanghui" }
+    { "from": "Factory (MR) - Left Elevator", "to": "Prison - Kanghui Level", "requires": [
+        { "region": "Prison - Kanghui Level" }
     ], "portal_name": "FMR_LOWER_LEFT_ELEVATOR" },
 
     # Factory (Machine Room)
@@ -1911,6 +2032,8 @@ connections_data = [
         ] } ],
         "medium_requires": [{ "item": "Tai-Chi Kick" }] # for qi for a T-dash
     },
+    { "from": "Factory (PA) - Upper Left Fire Zone & Pharmacy", "to": "Factory (PA) - Lower Left Fire Zone Platforms", "requires": [] },  # fall
+    { "from": "Factory (PA) - Lower Left Fire Zone Platforms", "to": "Factory (PA) - Lower Left Fire Zone", "requires": [] },  # fall
     { "from": "Factory (PA) - Upper Left Fire Zone & Pharmacy", "to": "Factory (PA) - Pharmacy Interior", "requires": [
         { "region": "Factory (PA) - Hacked Statue in Left Building" },
         { "item": "Unbounded Counter" } # AND hacking is all you need for the fire zone statue
@@ -1990,9 +2113,7 @@ connections_data = [
 
     { "from": "Lieguan Arena", "to": "Galactic Dock - Left Exit", "requires": [], "portal_name": "PBV_EAST_RIGHT_PORTAL" }, # TODO: combat logic?
     # one-way connection, so this reverse connection is logically redundant / only here to get ER'd
-    { "from": "Galactic Dock - Left Exit", "to": "Lieguan Arena", "requires": [
-        { "region": "Lieguan Arena" }
-    ], "portal_name": "GD_LEFT_PORTAL" },
+    { "from": "Galactic Dock - Left Exit", "to": "Lieguan Arena", "requires": [], "portal_name": "GD_LEFT_PORTAL" },
 
     # Galactic Dock
     { "from": "Galactic Dock - Left Exit", "to": "Galactic Dock - Root Node & Right Exit", "requires": [] }, # one-way door
@@ -2791,6 +2912,11 @@ connections_data = [
         "from": "ED (Living Area) - East Building Rooftops", "to": "ED (Living Area) - East Building Rooftops Chest",
         "requires": [{ "item": "Mystic Nymph: Scout Mode" }], # to lower rope
         "ls_requires": [{ "item": "Cloud Leap" }, { "item": "Ledge Grab" }] # CL + LS vault
+    },
+    {
+        "from": "ED (Living Area) - Opera Theater Roofs", "to": "ED (Living Area) - Tao Fruit",
+        "medium_requires": [{"item": "Trick - Bow Hover"}],
+        "ls_requires": [{"item": "Cloud Leap"}, {"item": "Ledge Grab"}]  # parry hover
     },
     {
         "from": "ED (Living Area) - East Building Rooftops Chest", "to": "ED (Living Area) - Tao Fruit",

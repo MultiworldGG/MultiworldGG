@@ -65,5 +65,5 @@ def prepare(pine, *, gate=None) -> Plan:
     # success branch loads s2 and continues normal ship initialization.
     return Plan(
         pine,
-        [Patch(SITE + delta, bytes(signature[12:16]), packed(m.addiu(m.V0, m.ZERO, 1)))],  # Set V0 to ZERO + 1.
-    )  # Add signed immediate.
+        [Patch(SITE + delta, bytes(signature[12:16]), packed(m.addiu(m.V0, m.ZERO, 1)))],
+    )

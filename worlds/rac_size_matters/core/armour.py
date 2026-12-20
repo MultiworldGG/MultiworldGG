@@ -1,10 +1,6 @@
 from dataclasses import dataclass, replace
 from enum import IntEnum, IntFlag
 
-from ..constants import (
-    Rac5ClankChallenges,
-    Rac5SkyboardChallenges,
-)
 from ..locations.model import LocationView
 from ..locations.shared import LOCATIONS
 from ..pypine import Pine
@@ -15,7 +11,7 @@ _BOOTS_MASK = 0xF0
 
 
 class ArmourSet(IntEnum):
-    """Value set in armour slots to represent what armour is currently equiped."""
+    """Value an equipped armour slot holds."""
 
     Wildfire = 1
     Sludge = 2
@@ -39,7 +35,7 @@ class ArmourPiece(IntFlag):
 
     @classmethod
     def from_raw(cls, value: int) -> "ArmourPiece":
-        """Normalize raw value of armour piece because boots are represented by any value with bit 4 set"""
+        """Boots are any value with bit 4 set."""
         normalized = value & 0x0F
         if value & _BOOTS_MASK:
             normalized |= cls.BOOTS
@@ -48,8 +44,7 @@ class ArmourPiece(IntFlag):
 
 @dataclass
 class ArmourSnapshot:
-    """Snapshot of the player's armour state at a given point in time. Any field left as
-    None is treated as unset — ArmourStruct.write() skips it and leaves memory untouched."""
+    """Armour state; fields left as None are skipped by ArmourStruct.write()."""
 
     chestplate: ArmourSet | None = None
     helmet: ArmourSet | None = None
@@ -74,8 +69,7 @@ class ArmourSnapshot:
         return cls(*slots, *pieces)
 
     def owned_mask(self) -> int:
-        """Bitmask with one bit per armour set (bit i = ArmourStruct.SET_FIELDS order)
-        that has any piece owned. None/NONE fields count as not-owned."""
+        """One bit per armour set (in SET_FIELDS order) with any piece owned."""
         return sum(1 << i for i, name in enumerate(ArmourStruct.SET_FIELDS) if getattr(self, name))
 
 
@@ -129,11 +123,11 @@ class ArmourStruct:
             offset += size
 
     def read(self) -> None:
-        """Batched read of every field, decoded the same way the old per-field descriptors did: a slot is None when unequipped (raw 0) or the matching ArmourSet otherwise; a set is always an ArmourPiece, boots-bit normalized."""
+        """Read every field: a slot is None when unequipped, else its ArmourSet; sets are boots-normalized pieces."""
         self.GameState = ArmourSnapshot.read_bytes(self.pine.read_bytes(self.BASE_ADDRESS, 13))
 
     def write(self, snapshot: ArmourSnapshot) -> None:
-        """Write only the fields set on `snapshot` — unset (None) fields are left untouched in memory."""
+        """Write only the fields set on `snapshot`."""
         writes = [
             (size, address, self.pine.to_bytes(int(value), size))
             for name, size, address in self._iter_fields()
@@ -150,15 +144,6 @@ class ArmourPickup:
     planet: str
 
 
-EQUIPPED_SLOT_TO_PIECE: dict[str, ArmourPiece] = {
-    "chestplate": ArmourPiece.CHESTPLATE,
-    "helmet": ArmourPiece.HELMET,
-    "gloves_left": ArmourPiece.GLOVES,
-    "gloves_right": ArmourPiece.GLOVES,
-    "boots_left": ArmourPiece.BOOTS,
-    "boots_right": ArmourPiece.BOOTS,
-}
-
 ARMOUR_PICKUPS = tuple(
     ArmourPickup(location.completed.key, ArmourPiece(location.completed.mask), location.name, location.planet)
     for location in LOCATIONS
@@ -171,18 +156,10 @@ ARMOUR_FLAG_TO_LOCATION = LocationView(
     value=lambda location: location.name,
 )
 
-CHALLENGE_LOCATION_TO_ARMOUR_FLAG: dict[str, tuple[str, ArmourPiece]] = {
-    Rac5ClankChallenges.METALIS_REVENGE: ("crystallix", ArmourPiece.HELMET),
-    Rac5ClankChallenges.METALIS_UBER: ("crystallix", ArmourPiece.GLOVES),
-    Rac5ClankChallenges.METALIS_NIGHT: ("sludge", ArmourPiece.GLOVES),
-    Rac5ClankChallenges.DAYNI_MOON_SHOWDOWN: ("mega_bomb", ArmourPiece.GLOVES),
-    Rac5ClankChallenges.DAYNI_MOON_INFINITE: ("mega_bomb", ArmourPiece.BOOTS),
-    Rac5SkyboardChallenges.OUTPOST_OMEGA_VERTIGO: ("electroshock", ArmourPiece.BOOTS),
-}
 
 
 class ArmourInventory(BaseState):
-    """Owns a single ArmourStruct plus two logical states: ap_armour (what AP has granted -- the only thing that actually counts as "owned") and game_armour (what's been physically picked up in this playthrough, regardless of AP ownership)."""
+    """ap_armour is what AP granted, the only real ownership; game_armour is what was physically picked up this playthrough."""
 
     def __init__(self, pine: Pine) -> None:
         super().__init__()
@@ -203,20 +180,19 @@ class ArmourInventory(BaseState):
         self.struct.write(ArmourSnapshot(**fields))
 
     def set_ap_armour(self, data: dict[str, int]) -> None:
-        """Replace ap_armour wholesale (not a merge) from an AP data-storage dict.
-        Pure bookkeeping; call apply_full()/apply_collected_only() to write."""
+        """Replace ap_armour from an AP data-storage dict without writing memory."""
         fields = {
             name: ArmourPiece.from_raw(int(value)) for name, value in data.items() if name in ArmourStruct.SET_FIELDS
         }
         self.ap_armour = ArmourSnapshot(**fields)
 
     def record_pickup(self, pieces: dict[str, ArmourPiece]) -> None:
-        """OR-merge newly detected in-game pickups into game_armour -- purely so check() doesn't re-report the same not-(yet)-AP-owned pickup forever."""
+        """Merge new pickups into game_armour so check() doesn't report them again."""
         merged = {name: (getattr(self.game_armour, name) or ArmourPiece.NONE) | piece for name, piece in pieces.items()}
         self.game_armour = replace(self.game_armour, **merged)
 
     def check(self) -> dict[str, ArmourPiece]:
-        """Every-tick diff, titanium-bolt style: read raw memory and return whatever bits aren't already accounted for by ap_armour or game_armour, per set -- i.e."""
+        """Bits in memory not yet accounted for by ap_armour or game_armour, per set."""
         current = self.read()
         new_pieces: dict[str, ArmourPiece] = {}
         for name in ArmourStruct.SET_FIELDS:
@@ -230,18 +206,17 @@ class ArmourInventory(BaseState):
         return new_pieces
 
     def apply_full(self) -> None:
-        """Write ap_armour to memory — only what AP has actually granted."""
+        """Write ap_armour to memory."""
         fields = {name: (getattr(self.ap_armour, name) or ArmourPiece.NONE) for name in ArmourStruct.SET_FIELDS}
         self.struct.write(ArmourSnapshot(**fields))
 
     def apply_collected_only(self) -> None:
-        """Write only game_armour — death-sequence state: shows exactly what's been physically found in this playthrough, regardless of AP ownership (deliberately NOT filtered by ap_armour, unlike apply_full() — this is a transient display during the death sequence, not persistent ownership; _handle_respawn()'s apply_full() call corrects everything back to AP truth immediately after)."""
+        """Show only game_armour during the death sequence; apply_full() restores AP ownership on respawn."""
         fields = {name: (getattr(self.game_armour, name) or ArmourPiece.NONE) for name in ArmourStruct.SET_FIELDS}
         self.struct.write(ArmourSnapshot(**fields))
 
     def clear_unlocked(self) -> None:
-        """Zero every unlocked-set byte in memory to open a clean 0->1 pickup-detection
-        window; never touches ap_armour/game_armour."""
+        """Zero every unlocked-set byte so the next pickup reads as a clean 0->1."""
         self.struct.write(ArmourSnapshot(**dict.fromkeys(ArmourStruct.SET_FIELDS, ArmourPiece.NONE)))
 
     def __repr__(self) -> str:

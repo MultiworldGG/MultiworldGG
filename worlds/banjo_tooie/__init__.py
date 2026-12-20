@@ -61,10 +61,10 @@ class BanjoTooieSettings(settings.Group):
         Leave blank to disable.
         """
 
-    rom_path: RomPath | str = ""
-    patch_path: PatchPath | str = ""
-    program_path: ProgramPath | str = ""
-    program_args: ProgramArgs | str = ""
+    rom_path: RomPath = RomPath("")
+    patch_path: PatchPath = PatchPath("")
+    program_path: ProgramPath = ProgramPath("")
+    program_args: ProgramArgs = ProgramArgs("")
 
 
 class BanjoTooieWeb(WebWorld):
@@ -217,6 +217,11 @@ class BanjoTooieWorld(World):
         self.hints: dict[int, HintData] = {}
 
         super(BanjoTooieWorld, self).__init__(world, player)
+
+    @classmethod
+    def get_setting(cls, key: str, default: Any = None) -> Any:
+        try: return cls.settings.get(key, default)
+        except: return default
 
     def create_item(self, name: str) -> Item:
         item_classification = None

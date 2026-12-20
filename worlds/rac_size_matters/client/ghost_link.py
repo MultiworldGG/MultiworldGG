@@ -9,8 +9,8 @@ _GHOST_LINK_MIN_PUSH_INTERVAL: float = 1.0
 
 
 class GhostLinkMixin:
-    """Shares live player position via per-slot data storage, rendering the nearest linked peer on
-    the same planet as a static ghost clone. Only one ghost struct exists, so the lowest slot wins."""
+    """Share player positions through data storage and show the nearest peer on this planet as a ghost. There is one
+    ghost struct, so the lowest slot wins."""
 
     def _ghost_link_key(self, slot: int) -> str:
         return f"rsm_ghost_link_{self.team}_{slot}"
@@ -26,7 +26,7 @@ class GhostLinkMixin:
                 await self.send_msgs([{"cmd": "Get", "keys": [
                     self._ghost_link_key(slot) for slot in self._ghost_link_slots
                 ]}])
-        else:
+        elif self.is_connected_to_game:
             async with self._pine_lock:
                 self._wiring.ghost_ratchet.stop_following()
             self._ghost_link_peers.clear()
@@ -34,8 +34,7 @@ class GhostLinkMixin:
         self._log(f"[RAC] GhostLink {'enabled' if enabled else 'disabled'}.")
 
     def _refresh_ghost_link_slots(self) -> None:
-        """Watches every other slot playing this game, since which have Ghost Link toggled on
-        is a runtime choice we can't see — a slot that never enables it just never pushes."""
+        """Watch every other slot of this game; who has Ghost Link on is only known once they push."""
         self._ghost_link_slots = [
             slot for slot, info in self.slot_info.items()
             if slot != self.slot and info.game == self.game
@@ -44,9 +43,8 @@ class GhostLinkMixin:
                     f"(update interval: {self._ghost_link_interval}s)")
 
     def _maybe_sync_ghost_link(self) -> None:
-        """Called every poll tick; an uncaught exception here would propagate into game_watcher()'s
-        broad except and be treated as a dead PINE socket, so every call below is guarded locally."""
-        if not self._ghost_link_enabled or self.slot is None or not self.pine_connected:
+        """Guarded locally: an exception here would be treated as a dead PINE socket."""
+        if not self._ghost_link_enabled or self.slot is None or not self.is_connected_to_game:
             return
         if not self._wiring.planet.is_ready:
             return
@@ -87,8 +85,7 @@ class GhostLinkMixin:
         }])
 
     def _refresh_ghost_link_peers(self) -> None:
-        """Pull the latest broadcast position for every watched slot out of stored_data.
-        Just updates a plain dict (no memory access), so needs no lock."""
+        """Copy each watched slot's latest position out of stored_data; no memory access."""
         now = time.monotonic()
         for slot in self._ghost_link_slots:
             data = self.stored_data.get(self._ghost_link_key(slot))
@@ -102,8 +99,7 @@ class GhostLinkMixin:
             self._ghost_link_peers[slot] = (planet_id, float(x), float(y), float(z), now)
 
     def _follow_ghost_link_peer(self) -> None:
-        """Picks the lowest-slot fresh peer on the current planet and keeps the ghost struct
-        pinned to their position, or stops following once nobody qualifies."""
+        """Follow the lowest-slot fresh peer on this planet, or stop when there is none."""
         planet_id = self._wiring.planet.planet_id
         if planet_id is None:
             self._wiring.ghost_ratchet.stop_following()

@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING, NamedTuple
 from ..constants import Rac5CutsceneLocations, Rac5Locations
 from . import address_maps
 from .address_maps import (
-    MENU_ADDR_BY_PLANET_ID,
     PLANET_UNLOCK_ADDRESSES,
     WEAPON_ARRAY_BASE_BY_PLANET,
 )
@@ -39,9 +38,6 @@ if TYPE_CHECKING:
 class Planet:
     name: str
     planet_id: int
-    @property
-    def menu_addr(self) -> int | None:
-        return MENU_ADDR_BY_PLANET_ID.get(self.planet_id)
 
 
 class Planets:
@@ -144,8 +140,7 @@ GIANT_CLANK_CONFIGS: dict[int, GiantClankConfig] = {
 
 
 class PlanetInventory:
-    """Single home for planet-specific runtime logic. Owns every planet-dependent
-    Inventory and rebinds them via set_planet(); never pokes memory directly itself."""
+    """Planet-specific runtime logic; rebinds every planet-dependent inventory in set_planet()."""
 
     def __init__(
         self,
@@ -212,8 +207,7 @@ class PlanetInventory:
         self.starting_planet_id = planet_id
 
     def set_planet(self, planet_id: int) -> None:
-        """Rebind every planet-dependent Inventory to the newly loaded planet, including
-        unbinding for an unrecognized planet_id — otherwise it'd keep stale addresses."""
+        """Rebind every planet-dependent inventory, unbinding for an unknown planet_id."""
         self.planet_id = planet_id
         self.player.set_base(planet_id)
         self.menu.set_base(planet_id)
@@ -223,9 +217,8 @@ class PlanetInventory:
         self.weapon_cycler.set_base(planet_id)
 
     def check_transition(self) -> bool:
-        """Pull-based transition detector — call every tick. Primary signal is the
-        transition gate; falls back to a raw CURRENT_PLANET_ADDRESS comparison for a
-        planet swap that never touches the gate. Returns True once, when ready."""
+        """Call every tick. Detects transitions via the transition gate, or CURRENT_PLANET_ADDRESS for swaps that skip
+        it. True once, when ready."""
         gate = self.pine.read_int32(TransitionGateStruct.BASE_ADDRESS)
         if gate != self._prev_gate:
             prev = self._prev_gate
@@ -277,9 +270,7 @@ class PlanetInventory:
             self._exit_giant_clank()
 
     def _enter_giant_clank(self, config: GiantClankConfig) -> None:
-        """Strip armour on entry so nothing AP-granted shows during the
-        sequence, and so the completion pickup (checked live via
-        check_giant_clank()) is a clean 0->1 transition."""
+        """Strip armour on entry so the completion pickup is a clean 0->1."""
         self.giant_clank_active = True
         self._giant_clank_config = config
         self._giant_clank_had_piece = False
@@ -293,10 +284,8 @@ class PlanetInventory:
         self.armour.apply_full()
 
     def check_giant_clank(self) -> list[str]:
-        """Poll-based: call every tick regardless of is_ready/transition state so a
-        redirect lands ASAP. No-ops unless giant_clank_active. Returns
-        pickup_locations on a genuine armour pickup, and escape_location once
-        when redirecting the game's own scripted exit back to origin_id."""
+        """Call every tick. Returns pickup locations on an armour pickup, and escape_location once when redirecting the
+        scripted exit to origin_id."""
         config = self._giant_clank_config
         if not self.giant_clank_active or config is None:
             return []
@@ -320,15 +309,8 @@ class PlanetInventory:
 
         return to_send
 
-    def show_text(self, text: bytes | str, *, multi_line: bool = False) -> None:
-        if not self.is_ready:
-            return
-        box = self.multi_line_text if multi_line else self.small_text
-        box.set(text)
-
     def check_death(self) -> bool:
-        """Also refreshes self._cached_movement, the single PlayerInventory read this
-        and check_collected_armour() both need this tick, avoiding a second read."""
+        """Also refreshes _cached_movement for check_collected_armour() this tick."""
         if not self.is_ready:
             return False
         movement = self.player.movement_state
@@ -356,13 +338,7 @@ class PlanetInventory:
         _activate_trap(self.pine, trap_name)
 
     def check_collected_armour(self) -> None:
-        """Snapshot equipped slots at pickup-animation start and restore them at
-        pickup-animation end, since the game can auto-equip whatever was just
-        picked up and this must not silently change the player's loadout.
-        Detecting *which* piece was collected no longer happens here -- that's
-        ArmourInventory.check(), called every tick like TitaniumBoltInventory.check()
-        (see its docstring for why the old pickup-animation-window + clear_unlocked()
-        dance is no longer needed)."""
+        """Keep the equipped loadout across the pickup animation; the game auto-equips what was picked up."""
         if not self.is_ready:
             return
         is_picking_up = self._cached_movement == PlayerMovementState.Pickup
@@ -378,8 +354,7 @@ class PlanetInventory:
         self._was_picking_up = is_picking_up
 
     def check_equipped_armour(self) -> bool:
-        """Pull-based: call whenever you want to check for a pause-menu-close
-        transition. Only then does it snapshot + save EquipedArmour."""
+        """Save equipped armour when the pause menu closes."""
         if not self.is_ready:
             return False
         current = self.menu.get()
@@ -417,9 +392,6 @@ class PlanetInventory:
         return f"PlanetInventory(planet_id={self.planet_id})"
 
 
-PLANET_UNLOCK_BASE: int = PlanetProgressStruct.BASE_ADDRESS
-
-
 class PlanetLockValue(IntEnum):
     LOCKED = 0x00
     UNLOCKED = 0x03
@@ -435,11 +407,6 @@ _AUTO_UNLOCK_NAMES: frozenset[str] = frozenset(
 
 _NATURAL_UNLOCK_NAMES: frozenset[str] = frozenset({"INSIDE_CLANK"})
 
-_VENDOR_PLANET_GATE: dict[str, str] = {
-    "DREAMTIME": "OUTPOST_OMEGA",
-    "INSIDE_CLANK": "DAYNI_MOON",
-}
-
 _COUNT = len(PLANET_UNLOCK_ORDER)
 
 
@@ -451,7 +418,6 @@ class PlanetUnlockState(BaseState):
         self._desired: dict[str, bool] = {p: p in _AUTO_UNLOCK_NAMES for p in PLANET_UNLOCK_ORDER}
         self._desired["RYLLUS"] = True
         self._enforce_active: bool = True
-        self._ryllus_released: bool = False
         self._infobot_planets: set[str] = set()
         self._random_start: bool = False
         self.split_infobots: bool = False
@@ -461,8 +427,7 @@ class PlanetUnlockState(BaseState):
         return PlanetProgressStruct.from_bytes(raw)
 
     def check(self) -> None:
-        """Pull-based: re-check + enforce planet unlock state, firing
-        on_planet_unlocked/on_planet_locked for whatever changed."""
+        """Enforce planet unlock state, firing on_planet_unlocked/on_planet_locked for changes."""
         instance = self._read_struct()
         prev = dict(self.unlocked)
         for field, name in zip(PlanetProgressStruct.PLANET_ORDER, PLANET_UNLOCK_ORDER, strict=False):
@@ -483,8 +448,7 @@ class PlanetUnlockState(BaseState):
         self._enforce_desired()
 
     def _enforce_desired(self) -> None:
-        """Unconditionally re-assert every non-natural planet's lock state every call,
-        since _write_desired()'s second state_addr byte can silently drift out of sync."""
+        """Re-assert every lock state; the second state_addr byte can drift."""
         if not self._enforce_active:
             return
         names = [n for n in PLANET_UNLOCK_ORDER if n not in _NATURAL_UNLOCK_NAMES]
@@ -511,17 +475,6 @@ class PlanetUnlockState(BaseState):
         self._infobot_planets = set(planets)
         for name in PLANET_UNLOCK_ORDER:
             self._desired[name] = name in planets or name in _AUTO_UNLOCK_NAMES
-        if not self.split_infobots and not self._random_start and not self._ryllus_released:
-            self._desired["RYLLUS"] = True
-
-    def on_ryllus_cutscene_ended(self) -> None:
-        if self.split_infobots or self._random_start or self._ryllus_released:
-            return
-        self._ryllus_released = True
-        self._desired["RYLLUS"] = "RYLLUS" in self._infobot_planets
-
-    def reset_session(self) -> None:
-        self._ryllus_released = False
         if not self.split_infobots and not self._random_start:
             self._desired["RYLLUS"] = True
 
@@ -534,10 +487,6 @@ class PlanetUnlockState(BaseState):
 
     def is_unlocked(self, planet: str) -> bool:
         return self._desired.get(planet, False)
-
-    def is_vendor_accessible(self, planet: str) -> bool:
-        gate = _VENDOR_PLANET_GATE.get(planet, planet)
-        return self._desired.get(gate, False)
 
     def on_planet_unlocked(self, _planet: str) -> None:
         del _planet

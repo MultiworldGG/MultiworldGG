@@ -78,7 +78,7 @@ class SmsContext(SuperContext):
     game: str = WORLD_NAME
     items_handling: int = 0b111  # full remote
     corona_message_given: bool = False
-    has_send_death: bool = False
+    death_handled: bool = False
     rom_loaded: bool = False
     password_required: bool = False
     victory: bool = False
@@ -101,13 +101,15 @@ class SmsContext(SuperContext):
     req_blue_coins: int = 0
     blue_coin_sanity: bool = False
     has_receive_death: bool = False
+    recv_death_time: float = 0.0
+    pending_deathlinks: int = 0
     starting_nozzle: int
     ticket_mode: int
 
     # Tracker related variables
     map_id: int = 0
     episode_id: int = 0
-    curr_stage: int
+    curr_stage: int | None = None
     next_stage: int
     curr_ep: int
     next_ep: int
@@ -231,7 +233,7 @@ class SmsContext(SuperContext):
             # If on stage select, don't do anything else, ignore and continue.
             # However, when you beat the game it considers current stage AS FILE SELECT
             # Therefore, we should check that as well.
-            if dme.read_word(GP_MARIO) == 0 or self.curr_stage == 15:
+            if dme.read_word(GP_MARIO_DIRECTOR) == 0 or self.curr_stage == 15:
                 return
 
             self.give_fludd()
@@ -242,6 +244,7 @@ class SmsContext(SuperContext):
 
             if "DeathLink" in self.tags:
                 await self.check_death()
+                self.apply_deathlink_queue()
 
             if self.curr_shines >= self.req_shine:
                 self.open_stage(self.tickets[0x34]) # Open Corona Mountain
@@ -311,36 +314,75 @@ class SmsContext(SuperContext):
         if not (mario_flags & MARIO_FLAG_HAS_FLUDD):
             dme.write_byte(ARB_FLUDD_APPLIED, 0x0)
 
+    def apply_deathlink_queue(self) -> bool:
+        if self.pending_deathlinks == 0 or self.has_receive_death:
+            return False
+
+        mario_dir_ptr: int = self.check_mario_status()
+        if mario_dir_ptr == 0:
+            return False
+
+        self.has_receive_death = True
+        self.recv_death_time = time.time()
+        self.kill_mario(mario_dir_ptr)
+        return True
+
+    def check_mario_status(self):
+        if (self.slot is None or not dme.is_hooked() or 
+            self.dolphin_status != CONNECTION_CONNECTED_STATUS):
+            return 0
+
+        if self.curr_stage is None or self.curr_stage == 15:
+            return 0
+
+        mario_dir_ptr: int = dme.read_word(GP_MARIO_DIRECTOR)
+        if mario_dir_ptr == 0:
+            return 0
+
+        # If mario is not in a playing game state
+        if dme.read_byte(mario_dir_ptr + MARIO_DIR_STATE_OFFSET) != 4:
+            return 0
+
+        # If mario's game mode is not "normal play"
+        if dme.read_byte(mario_dir_ptr + MARIO_DIR_GAME_MODE_OFFSET) != 0:
+            return 0
+
+        # Don't receive DL if these flags are set (Transitioning, Shine Get, demo)
+        director_flags: int = int.from_bytes(dme.read_bytes(mario_dir_ptr + 
+            MARIO_DIR_FLAGS_OFFSET, 2), "big")
+        if director_flags & 0x03EF:
+            return 0
+
+        # If mario is dying
+        mario_ptr: int = dme.read_word(ORIG_MARIO_PTR)
+        if mario_ptr == 0 or dme.read_word(mario_ptr + MARIO_FLAG_OFFSET) & 0x400:
+            return 0
+
+        return mario_dir_ptr
+
     def on_deathlink(self, data: dict):
         super().on_deathlink(data)
         # Allows for death links to be received only while in a playable state to avoid dolphin errors
-        game_state = dme.read_byte(GAME_STATE)
-        if game_state != 4:
-            return
-
+        self.pending_deathlinks += 1
         source = data.get('source', 'Unknown')
         cause = data.get('cause', 'No cause specified')
         logger.info(f"DeathLink received! Source: {source}")
         logger.info(f"DeathLink message: {cause}")
-        logger.info("Killing Mario now...")
-        self.has_receive_death = True
-        self.kill_mario()
 
-        # Wait for mario to be alive again, then reset.
-        game_state = 0
-        wait_mario_alive = time.time() + 30
-        while game_state != 4 and time.time() <= wait_mario_alive:
-            game_state = dme.read_byte(GAME_STATE)
-            if game_state == 4:
-                self.has_receive_death = False
-                break
+        try:
+            if not self.apply_deathlink_queue():
+                logger.info(f"Unable to kill Mario, adding to DeathLink queue. Total Pending: {self.pending_deathlinks}")
+            else:
+                logger.info("Killing Mario now...")
+        except Exception as dmeEx:
+            logger.error(f"Unable to kill Mario. Details ({type(dmeEx).__name__}): {dmeEx}")
         return
 
-    def kill_mario(self):
+    def kill_mario(self, mario_dir_ptr: int):
         """Uses the same logic as Gecko code death trigger"""
-        if self.slot is not None and dme.is_hooked() and self.dolphin_status == CONNECTION_CONNECTED_STATUS:
-            dme.write_bytes(dme.follow_pointers(GP_MARIO, [0x4C]),
-                            (0x4020).to_bytes(2, byteorder="big"))
+        flags_addr: int  = mario_dir_ptr + MARIO_DIR_FLAGS_OFFSET
+        director_flags: int = int.from_bytes(dme.read_bytes(flags_addr, 2), "big")
+        dme.write_bytes(flags_addr, (director_flags | 0x20).to_bytes(2, "big"))
         return
 
     def make_gui(self):
@@ -381,10 +423,6 @@ class SmsContext(SuperContext):
             if self.starting_nozzle == 2 and self.ticket_mode == 0:
                 self.open_stage(self.tickets[0x2])
 
-            if self.ticket_mode == 1 and self.next_ep in [0, 1, 5, 6, 7]:
-                next_episode = 8
-                dme.write_byte(SMS_NEXT_EPISODE, next_episode)
-
         if self.curr_stage != self.next_stage:
             await self.send_map_id(self.next_stage)
             if (self.ticket_mode == 1 and self.next_stage != 0x34 and self.next_stage in self.tickets.keys() and
@@ -394,9 +432,8 @@ class SmsContext(SuperContext):
                 logger.info("Entering a stage without a ticket! Initiating boot-out...")
                 # Byte 1 should correspond to Delfino Plaza
                 dme.write_byte(SMS_NEXT_STAGE, 1)
-                delfino_state: int = 1 if not self.curr_shines > self.req_shine else 8
                 dme.write_byte(SMS_CURRENT_STAGE, 1)
-                dme.write_byte(SMS_NEXT_EPISODE, delfino_state)
+                dme.write_byte(SMS_NEXT_EPISODE, 8)
                 await self.send_map_id(1)
                 return
 
@@ -480,25 +517,34 @@ class SmsContext(SuperContext):
 
     async def check_death(self):
         """Check if Mario died by checking if in the 'Mario is dying' game mode, then send DeathLink."""
-        game_state = dme.read_byte(GAME_STATE)
+        mario_dir_ptr: int = dme.read_word(GP_MARIO_DIRECTOR)
+        if mario_dir_ptr == 0:
+            return
 
+        mario_dir_state: int = dme.read_byte(mario_dir_ptr + MARIO_DIR_STATE_OFFSET)
         # Check to see if Mario is dying
-        if game_state == 7:
+        if mario_dir_state == 7:
+            if self.death_handled:
+                return
 
-            # Only sends a death link if they are the person dying and have not been sent a death link
-            if not self.has_send_death and not self.has_receive_death:
+            self.death_handled = True
+            if self.has_receive_death:
+                self.has_receive_death = False
+                self.pending_deathlinks = max(self.pending_deathlinks - 1, 0)
+                if self.pending_deathlinks > 0:
+                    logger.info(f"Pending DeathLinks remaining: {self.pending_deathlinks}")
+            else:
                 player_name = self.player_names[self.slot]
                 await self.send_death(f"{player_name} died!")
                 logger.info(f"Sent DeathLink: Mario died")
 
-            # Set variables to combat niche cases where a death link is sent during an abnormal time
-            # i.e. game paused, cutscene, shine get, etc.
-            self.has_send_death = True
-            self.has_receive_death = False
-
         # Allows for death links to be sent once respawned
-        elif game_state == 4:
-            self.has_send_death = False
+        elif mario_dir_state == 4:
+            self.death_handled = False
+
+            if self.has_receive_death and (time.time() - self.recv_death_time) > 10:
+                self.has_receive_death = False
+
 
     def sms_give_items(self):
         last_recv_idx: int = dme.read_word(dme.read_word(SMS_FLAGS_PTR) + RECEIVED_ITEM_OFFSET)
@@ -611,7 +657,8 @@ class SmsContext(SuperContext):
             if self.has_item(sms_ticket.item_name):
                 self.open_stage(self.tickets[ticket_id])
 
-        self.receive_blue_coin()
+        if self.blue_coin_sanity == 1:
+            self.receive_blue_coin()
         self.receive_shine_sprite()
         return
 

@@ -20,6 +20,7 @@ class ClientOptions:
     all_cutscenes_enabled: bool = False
     hig_treehouse_enabled: bool = False
     goals: tuple[int, ...] = (0,)
+    lock_otto: bool = False
 
     @classmethod
     def from_slot_data(cls, data):
@@ -44,11 +45,12 @@ class ClientOptions:
             all_cutscenes_enabled=bool(data.get(Rac5Options.ALL_CUTSCENES, False)),
             hig_treehouse_enabled=bool(data.get(Rac5Options.ENABLE_HIG_TREEHOUSE, False)),
             goals=selected_goals(int(data.get(Rac5Options.GOAL, 0)), data.get(Rac5Options.PICK_AND_MIX_GOALS, ())),
+            lock_otto=bool(data.get(Rac5Options.LOCK_OTTO, False)),
         )
 
 
 class ClientOption:
-    """Keep existing client integrations backed by the single option snapshot."""
+    """Read-through to the matching field on the options snapshot."""
 
     def __set_name__(self, owner, name):
         self.name = name

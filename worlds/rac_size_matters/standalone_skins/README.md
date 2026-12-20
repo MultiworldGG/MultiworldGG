@@ -1,8 +1,8 @@
 # Size Matters: standalone skins for PCSX2
 
 Adds all seven single-player skins (including Trash Ratchet) and all 13
-multiplayer skins with secondary textures for Kangaroo and Tuxedo Ratchet to the single-player Skins menu. No Archipelago client,
-server, Python, or PINE connection is needed to use these files.
+multiplayer skins with secondary textures for Kangaroo and Tuxedo Ratchet to the single-player Skins menu. This is the only way to
+get the multiplayer skins; no Python or PINE connection is needed to use these files.
 
 | Disc | Patch file |
 | --- | --- |
@@ -28,8 +28,8 @@ https://pcsx2.net/docs/advanced/writing-patches/
 
 ## Use and limitations
 
-- These are standalone single-player patches. Do not run them together with
-  the Archipelago client, which installs its own skin loader.
+- These patches work on their own or alongside the Archipelago client, which
+  only sets the Starting Skin and never installs a skin loader of its own.
 - Enable before a cold boot. A save state created before enabling the patch
   can bypass the level-loading step where it installs. Use a normal memory-card
   save instead.

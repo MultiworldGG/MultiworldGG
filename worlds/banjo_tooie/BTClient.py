@@ -173,7 +173,7 @@ bt_loc_name_to_id = BanjoTooieWorld.location_name_to_id
 bt_itm_name_to_id = BanjoTooieWorld.item_name_to_id
 script_version: int = 5
 version: str = BanjoTooieWorld.world_version.as_simple_string()
-patch_md5: str = "21ce23dc59dea7ada4198fd984197dd7"
+patch_md5: str = "51fd2fba4ec7e3ca97b931e57365d050"
 bt_options = BanjoTooieWorld.settings
 program = None
 
@@ -216,7 +216,7 @@ def patch_rom(rom_path: str, dst_path: str, patch_path: str):
 async def patch_and_run(show_path: bool):
   global program
   game_name = "Banjo-Tooie"
-  patch_path = bt_options.get("patch_path", "")
+  patch_path = BanjoTooieWorld.get_setting("patch_path", "")
   patch_name = f"{game_name} AP {version}.z64"
   if patch_path and os.access(patch_path, os.W_OK):
     patch_path = os.path.join(patch_path, patch_name)
@@ -233,7 +233,7 @@ async def patch_and_run(show_path: bool):
   await asyncio.sleep(0.01)
   patch_successful = True
   if not patch_path or existing_md5 != patch_md5:
-    rom = bt_options.get("rom_path", "")
+    rom = BanjoTooieWorld.get_setting("rom_path", "")
     if not rom or not os.path.isfile(rom):
       rom = Utils.open_filename(f"Open your {game_name} US ROM", (("Rom Files", (".z64", ".n64")), ("All Files", "*"),))
     if not rom:
@@ -257,11 +257,15 @@ async def patch_and_run(show_path: bool):
   if patch_successful:
     if show_path:
       logger.info(f"Patched {game_name} is located here: {patch_path}")
-    program_path = bt_options.get("program_path", "")
+    program_path = BanjoTooieWorld.get_setting("program_path", "")
     if program_path and os.path.isfile(program_path) and (not program or program.poll() != None):
       import shlex, subprocess
       logger.info(f"Automatically starting {program_path}")
-      args = [*shlex.split(program_path)]
+      if "RMG" in program_path:
+          args = []
+          args.append(program_path)
+      else:
+        args = [*shlex.split(program_path)]
       program_args = bt_options.program_args
       if program_args == "--lua=":
         # Fix old host yaml settings
@@ -312,7 +316,7 @@ class BanjoTooieCommandProcessor(ClientCommandProcessor):
         """Configure a program to automatically start with the client (e.g.
             launch your emulator with the patched ROM).
             If already configured, disables the configuration."""
-        program_path = bt_options.get("program_path", "")
+        program_path = BanjoTooieWorld.get_setting("program_path", "")
         if program_path == "" or not os.path.isfile(program_path):
             program_path = Utils.open_filename(f"Select your program to automatically start", (("All Files", "*"),))
             if program_path:
@@ -578,6 +582,10 @@ class BanjoTooieContext(CommonContext):
                     "Please update to the latest version. " +
                     f"Your connection to the {apname} server will not be accepted."
                 )
+            self.items_received = []
+            if self.emu_loader is not None and self.emu_loader.is_connected():
+                emu_game.write_clear_items(self.emu_loader)
+                self.startup = False
             self.deathlink_enabled = bool(self.slot_data["options"]["death_link"])
             self.taglink_enabled = bool(self.slot_data["options"]["tag_link"])
             async_start(self.update_death_link(self.deathlink_enabled), name="Update Deathlink")

@@ -1,7 +1,7 @@
 import logging
 from typing import Any, ClassVar
 
-from BaseClasses import CollectionState, ItemClassification, Tutorial
+from BaseClasses import CollectionState, ItemClassification, LocationProgressType, Tutorial
 
 from Options import OptionError
 from worlds.AutoWorld import WebWorld, World
@@ -20,8 +20,8 @@ from .items import (
     ARMOUR_PROGRESSIVE_UNIFIED_ITEM_TABLE,
     ARMOUR_SETS,
     CLANK_PACK_NAME,
-    GADGET_ITEM_TABLE,
     FILLER_ITEM_TABLE,
+    GADGET_ITEM_TABLE,
     GLITCHES_ITEM_NAME,
     INFOBOT_ITEM_TABLE,
     ITEM_NAME_GROUPS,
@@ -48,18 +48,16 @@ from .options import (
     ArmourSetChecks,
     ClankChallenges,
     EnableClankChallengeSkillPoints,
-    SingleWeaponMode,
     EnableSkyboardChallengeSkillPoints,
-    ExperimentalSkins,
     ProgressiveArmour,
     ProgressiveWeapons,
     RACSizeMatterOptions,
     RandomStartingPlanet,
     ShrinkRayOptions,
+    SingleWeaponMode,
     SkillPoints,
     SkyboardChallenges,
     StartingGadgets,
-    StartingSkin,
     StartingWeapons,
     WeaponLevelChecks,
     racsm_option_groups,
@@ -97,7 +95,7 @@ class RACWeb(WebWorld):
 
 
 # Free sphere-0 slots at or below which one is reserved for an item that opens more locations.
-TIGHT_SPHERE_ZERO_SLOTS = 2
+TIGHT_SPHERE_ZERO_SLOTS = 8
 
 
 class RACSizeMatterWorld(World):
@@ -156,7 +154,6 @@ class RACSizeMatterWorld(World):
     def generate_early(self) -> None:
         setup_options_from_slot_data(self)
         self._validate_weapon_options()
-        self._validate_skin_options()
         validate_goals(self)
         self._clamp_nanotech_level_max()
 
@@ -164,19 +161,6 @@ class RACSizeMatterWorld(World):
         """Nanotech Levels 51-75 only exist in Challenge Mode, so cap the max at 50 without it."""
         if self.options.challenge_mode.value < 1 and self.options.nanotech_level_max.value > 50:
             self.options.nanotech_level_max.value = 50
-
-    def _validate_skin_options(self) -> None:
-        """Multiplayer skins only exist in-game when Experimental Skins patches them in, so fall back to a random original skin."""
-        skin = self.options.starting_skin
-        if self.options.experimental_skins or skin.value < StartingSkin.option_mp_ratchet:
-            return
-        original = skin.current_key
-        skin.value = self.random.randrange(StartingSkin.option_mp_ratchet)
-        logging.warning(
-            f"{self.multiworld.get_player_name(self.player)}'s RAC Size Matters: {StartingSkin.display_name} "
-            f"'{original}' is a multiplayer skin and needs {ExperimentalSkins.display_name} enabled; "
-            f"using '{skin.current_key}' instead."
-        )
 
     def _validate_weapon_options(self) -> None:
         """Require a long-range projectile weapon that will actually survive item-pool filtering."""
@@ -222,8 +206,10 @@ class RACSizeMatterWorld(World):
     def _validate_sphere_zero(self) -> None:
         """Some starting planets have almost no checks reachable with the starting items; when the
         early items use them all up, nothing else can go in sphere 0 and fill always fails."""
-        if self.multiworld.players != 1:
+        if self.multiworld.players != 1 or self.using_ut:
             return
+        self._validate_excluded_filler()
+        self._validate_armour_set_progression()
         early_items = {**self.multiworld.early_items[self.player], **self.multiworld.local_early_items[self.player]}
         early_count = sum(early_items.values())
         reachable = self._sphere_zero_reachable(early_items)
@@ -239,6 +225,31 @@ class RACSizeMatterWorld(World):
             f"{StartingWeapons.display_name} or {StartingGadgets.display_name}, changing "
             f"{RandomStartingPlanet.display_name}, or enabling more location options."
         )
+
+    def _validate_excluded_filler(self) -> None:
+        """Excluded locations only take filler or traps, and solo there's no other world's filler to use."""
+        excluded = sum(
+            1 for location in self.multiworld.get_unfilled_locations(self.player)
+            if location.progress_type == LocationProgressType.EXCLUDED
+        )
+        filler = sum(
+            1 for item in self.multiworld.itempool
+            if item.player == self.player and not item.advancement and not item.useful
+        )
+        if excluded > filler:
+            self.handle_not_enough_locations(excluded - filler)
+
+    def _validate_armour_set_progression(self) -> None:
+        """Armour set checks need most of the armour, so they're only reachable at the very end of
+        fill; progression that can only go there fails on some seeds instead of every seed."""
+        unfilled = self.multiworld.get_unfilled_locations(self.player)
+        armour_set_checks = sum(1 for location in unfilled if location.name in ARMOUR_SET_CHECK_LOCATIONS)
+        progression_count = sum(
+            1 for item in self.multiworld.itempool if item.player == self.player and item.advancement
+        )
+        progression_deficit = progression_count - (len(unfilled) - armour_set_checks)
+        if progression_deficit > 0:
+            self.handle_not_enough_locations(progression_deficit)
 
     def _reserve_sphere_zero_opener(self, early_items: dict[str, int], reachable: int) -> None:
         """With only a slot or two free at the start, fill can put items there that open nothing new
@@ -371,26 +382,9 @@ class RACSizeMatterWorld(World):
 
         unfilled = len(self.multiworld.get_unfilled_locations(self.player))
         deficit = len(pool) - unfilled
-        filler_count = -deficit
-
-        excluded_count = self.get_excluded_count()
-        if excluded_count > filler_count and self.multiworld.players == 1:
-            self.handle_not_enough_locations(excluded_count - filler_count)
-
         if deficit > 0:
             self.handle_not_enough_locations(deficit)
-
-        # Armour set checks need most of the armour, so they're only reachable at the very end of
-        # fill; progression that can only go there fails on some seeds instead of every seed.
-        if self.multiworld.players == 1:
-            armour_set_checks = sum(
-                1 for location in self.multiworld.get_unfilled_locations(self.player)
-                if location.name in ARMOUR_SET_CHECK_LOCATIONS
-            )
-            progression_count = sum(1 for name in pool if self.create_item(name).advancement)
-            progression_deficit = progression_count - (unfilled - armour_set_checks)
-            if progression_deficit > 0:
-                self.handle_not_enough_locations(progression_deficit)
+        filler_count = -deficit
 
         pool += [self.get_filler_item_name() for _ in range(max(0, filler_count))]
 
@@ -461,11 +455,13 @@ class RACSizeMatterWorld(World):
 
     def fill_slot_data(self) -> dict[str, Any]:
         return {
+            Rac5Options.WORLD_VERSION: self.world_version.as_simple_string(),
             "vendor_rules": self.vendor_rules,
             "split_infobots": True,
             Rac5Options.LOGIC: self.options.logic.value,
             Rac5Options.GOAL: self.options.goal.value,
             Rac5Options.PICK_AND_MIX_GOALS: sorted(self.options.pick_and_mix_goals.value),
+            Rac5Options.LOCK_OTTO: bool(self.options.lock_otto.value),
             Rac5Options.DEATH_LINK: bool(self.options.death_link.value),
             Rac5Options.AMMO_LINK: bool(self.options.ammo_link.value),
             Rac5Options.RING_LINK: self.options.ring_link.value,
@@ -507,7 +503,6 @@ class RACSizeMatterWorld(World):
             Rac5Options.RANDOM_STARTING_PLANET: self.options.random_starting_planet.value,
             "starting_planet_id": self.starting_planet_id,
             "preplaced_items": self.preplaced_items,
-            Rac5Options.EXPERIMENTAL_SKINS: bool(self.options.experimental_skins.value),
             Rac5Options.BALANCE_PATCH: bool(self.options.balance_patch.value),
             Rac5Options.STARTING_SKIN: self.options.starting_skin.value,
             Rac5Options.AP_ICON: self.options.ap_icon.current_key,

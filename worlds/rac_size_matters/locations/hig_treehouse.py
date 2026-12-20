@@ -23,8 +23,8 @@ CHALLENGE_NAMES = (
 
 # The arena table selects save-byte IDs 148 onward for Treehouse's Gadgetbot
 # section. Save byte IDs are relative to the canonical save block + 0x8C0.
-LOCATIONS = tuple(
-    Rac5Locations(
+LOCATIONS = (
+    *(Rac5Locations(
         name, Rac5Planets.HIG_TREEHOUSE, True_(),
         Completion("challenges", 0x1F4B454 + index, increasing=True),
         code=BASE_ID + 375 + index,
@@ -35,8 +35,7 @@ LOCATIONS = tuple(
         categories=frozenset(("challenge",)),
         check_order=30 + index, definition_order=375 + index,
     )
-    for index, name in enumerate(CHALLENGE_NAMES)
-) + (
+    for index, name in enumerate(CHALLENGE_NAMES)),
     Rac5Locations(
         Rac5ShrinkRayGrindrail.HIG_TREEHOUSE_GRINDRAIL, Rac5Planets.HIG_TREEHOUSE,
         Has(Rac5Gadgets.SHRINK_RAY),

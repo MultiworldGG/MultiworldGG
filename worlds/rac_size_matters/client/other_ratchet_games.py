@@ -1,5 +1,4 @@
 class OTHERRATCHETGAMES:
-    """Constant strings for the IDs of other Ratchet and Clank games"""
     RAC1_US = "SCUS-97199"
     RAC1_EU = "SCES-50916"
     RAC2_BL_US = "SCUS-97268"

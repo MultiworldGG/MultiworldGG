@@ -291,5 +291,10 @@ items_data = [
 
     { "category": "skill", "code": 941, "name": "Qi Boost", "count": 4, "type": "useful" },
     { "category": "skill", "code": 942, "name": "Enhanced Talisman", "count": 2, "type": "useful" },
-    { "category": "skill", "code": 943, "name": "Enhanced Blade", "count": 2, "type": "useful" }
+    { "category": "skill", "code": 943, "name": "Enhanced Blade", "count": 2, "type": "useful" },
+
+    # trap items
+    {"code": 1001, "name": "Yanlao Sniper Trap", "type": "trap"},
+    {"code": 1002, "name": "Prison State Trap", "type": "trap"},
+    {"code": 1003, "name": "Perfect Parries Trap", "type": "trap"}
 ]

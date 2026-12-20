@@ -96,18 +96,52 @@ Ratchet & Clank 2:
   # reward. If enabled, this option makes all spaceship challenges reward an item on first completion.
   extra_spaceship_challenge_locations: false
 
+  # In the vanilla game, only the first challenge gives an item as a reward.
+  # If enabled, this option makes all arena challenges reward an item on first completion.
+  extra_arena_challenge_locations: false
+
+  # In the vanilla game, only the first race gives an item as a reward.
+  # If enabled, this option makes all races reward an item on first completion.
+  extra_hoverbike_race_locations: false
+
   # If enabled, make all weapon tiers obtainable through weapon experience. This means LV2 (orange) weapons can
   # upgrade into LV3 (yellow) weapons, which can then upgrade into LV4 (blue) weapons.
   # This effectively makes all weapons that are usually restricted to NG+ available with enough grinding.
   extend_weapon_progression: false
 
-  # Determines if logic should take first person mode glitches into account when evaluating which locations are reachable.
+  # Determines the kind of logic that should taken into account when evaluating which locations are reachable.
   # Various difficulty levels can be picked:
-  # - Easy: simple climbs (e.g. getting the Platinum Bolt near Oozla scientist)
-  # - Medium: harder climbs and basic lateral movement (e.g. Getting to the Notak Worker Bots without the Heli-pack nor the Thermanator)
-  # - Hard: full navigation following walls (e.g. Getting to the Mutated Protopet only with the Infiltrator)
-  # Can be disabled with value disabled.
-  first_person_mode_glitch_in_logic: disabled
+  # - Beginner: Intended way of doing things, or things you can deduce from a casual playthrough
+  # - Medium: Obscure knowledge, out-of-the-box thinking, unintuitive usage of game mechanics but no glitch involved (e.g. tight heli-pack glide, tight hyperstrike wrench jumps, simple macaroni & sideflip movement tech etc...)
+  # - Hard: Simple to intermediate glitches allowed (e.g. most decoy glove clip-outs, most charge boots tech, most decoy proxies, pack switch, etc...)
+  # - Expert: All known glitches allowed (e.g. hardest clip-outs, complex movement chains where keeping momentum is required, etc...)
+  glitch_logic_difficulty: beginner
+
+  # Determines the objectives of the run.
+  # The list of objectives is as follows:
+  #    - Defeat the Mutated Protopet
+  #    - Get all Platinum Bolts
+  #    - Get all Weapons
+  #    - Get all Gadgets (includes all items in the Gadgets page as well as Mapper, Armor Magnetizer, Levitator, Glider, ELectrolyzer, Qwark Statuette, Box Breaker and Infiltrator)
+  # Note: if the list is empty, the objective will default to "Defeat the Mutated Protopet".
+  victory_conditions:
+    [
+      "Defeat the Mutated Protopet"
+    ]
+
+  # List of coordinates you can start with.
+  # You will get 3 out of those.
+  # Note: if the combination of this list and your starting inventory leads to fewer than 3 coordinates,
+  # the list will default to Oozla, Maktar Nebula, Endako, Feltzin System, Notak and Todano.
+  startable_coords:
+    [
+      "Oozla Coordinates",
+      "Maktar Nebula Coordinates",
+      "Endako Coordinates",
+      "Feltzin System Coordinates",
+      "Notak Coordinates",
+      "Todano Coordinates"
+    ]
 
   # Item & Location Options
   local_items:

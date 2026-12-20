@@ -17,5 +17,6 @@ quest_rules: dict[str, Rule] = {
         & (pip_squeak_rule | handy_manon_rule | thats_incredible_rule)
     ),
     "Quest Weaponized": Has("WPN: Ramjet Rifle_1"),
+    "Quest What the Skell": Has("WPN: Sparkjet Rifle"),
     "Quest Thats Incredible": thats_incredible_rule,
 }

@@ -1,4 +1,5 @@
-from typing import TYPE_CHECKING, Callable
+from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 from . import address_maps
 
@@ -9,8 +10,7 @@ MAX_PLAYER_BOLTS = 20_000_000
 
 
 class PlayerBoltInventory:
-    """Pine-backed accessor + gain-multiplier tracking for the player's
-    spendable bolt count (global fixed address, no per-planet base)."""
+    """Spendable bolt count with gain multiplier."""
 
     def __init__(self, pine: "Pine") -> None:
         self.pine = pine
@@ -25,13 +25,11 @@ class PlayerBoltInventory:
         self.pine.write_int32(address_maps.PLAYER_BOLT_COUNT, max(0, min(value, MAX_PLAYER_BOLTS)))
 
     def rebaseline(self, value: int | None = None) -> None:
-        """Re-sync the baseline apply_boost() diffs against, without boosting anything.
-        Callers writing PLAYER_BOLT_COUNT directly must call this right after."""
+        """Rebaseline apply_boost(); call after writing PLAYER_BOLT_COUNT directly."""
         self._prev = value if value is not None else self.get()
 
     def apply_boost(self) -> None:
-        """Inflate ordinary bolt gain (crates, enemies, etc.) by multiplier,
-        every tick, by diffing against the last raw reading."""
+        """Multiply ordinary bolt gains since the last reading."""
         current = self.get()
         if self._prev is None:
             self._prev = current

@@ -1,12 +1,14 @@
 """Hold the resident MCP loop after relocation and before level-thread startup."""
 
-from .asm import branch, packed
+import struct
+
+from .asm import branch
 
 
 class LoaderGate:
     SITE = 0x01E66414
     ORIGINAL = 0x24040005
-    HELD = branch(SITE, 0x01E66A60)  # Branch from SITE to 31877728.
+    HELD = branch(SITE, 0x01E66A60)
     SIGNATURE_START = 0x01E66400
     SIGNATURE = (
         0x0C7993A8,
@@ -63,22 +65,38 @@ class LoaderGate:
             self.LOAD_THREAD = 0x01EDF808
             self.MODULES = 0x01FBE790
         self.armed = False
+        self.resident = (self.ORIGINAL, self.SIGNATURE[6])
+        self.hook_code = None
+
+    def _foreign_hook(self, site, delay):
+        # The standalone skins PNACH replaces SITE with `j entry; nop` and chains back itself.
+        return site >> 26 == 2 and delay == 0
 
     def validate(self, *, patched=False):
         if self.pine.get_game_id() != self.game_id:
             raise RuntimeError(f"Loader gate requires {self.game_id}")
         expected = list(self.SIGNATURE)
+        raw = self.pine.read_bytes(self.SIGNATURE_START, len(expected) * 4)
+        actual = list(struct.unpack(f"<{len(expected)}I", raw))
         if patched:
-            expected[5] = self.HELD
-        if self.pine.read_bytes(self.SIGNATURE_START, len(expected) * 4) != packed(*expected):
+            expected[5], expected[6] = self.HELD, self.resident[1]
+        elif self._foreign_hook(actual[5], actual[6]):
+            expected[5], expected[6] = actual[5], actual[6]
+        if actual != expected:
             raise RuntimeError("Resident loader signature changed")
+        return actual[5], actual[6]
 
     def arm(self):
-        self.validate(patched=self.armed)
+        site, delay = self.validate(patched=self.armed)
         if not self.armed:
+            self.resident = (site, delay)
+            self.hook_code = self._hook_code(site) if site != self.ORIGINAL else None
             self.armed = True  # allows recovery after an uncertain write
             self.pine.write_int32(self.SITE, self.HELD)
             self.validate(patched=True)
+
+    def _hook_code(self, site):
+        return self.pine.read_bytes((site & 0x3FFFFFF) << 2, 16)
 
     def held_module(self):
         if not self.armed:
@@ -101,6 +119,13 @@ class LoaderGate:
         if not self.armed:
             return
         self.validate(patched=True)
-        self.pine.write_int32(self.SITE, self.ORIGINAL)
+        site, delay = self.resident
+        # Only hand the hook back if its code is still resident; otherwise fall back to stock.
+        if site != self.ORIGINAL and self._hook_code(site) != self.hook_code:
+            site, delay = self.ORIGINAL, self.SIGNATURE[6]
+            self.pine.write_int32(self.SITE + 4, delay)
+        self.pine.write_int32(self.SITE, site)
         self.validate()
         self.armed = False
+        self.resident = (self.ORIGINAL, self.SIGNATURE[6])
+        self.hook_code = None

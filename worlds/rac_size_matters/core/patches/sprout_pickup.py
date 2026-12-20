@@ -62,9 +62,11 @@ def prepare(pine, *, checked=False, gate=None):
         gate_original = packed(0x24040011, 0x0C355E2A, 0x2405FFFF)
     journal = start + 0x50
     held = gate.held_module() if gate is not None else None
-    correct_level = (
-        held is not None and held[0] == 2 and gate.pine is pine if gate is not None else pine.read_int32(0x1F4C5AC if game_id == "SCPS-15120" else 0x1F4C76C) == 2
-    )
+    if gate is not None:
+        correct_level = held is not None and held[0] == 2 and gate.pine is pine
+    else:
+        current_planet = 0x1F4C5AC if game_id == "SCPS-15120" else 0x1F4C76C
+        correct_level = pine.read_int32(current_planet) == 2
     if game_id not in ("SCUS-97615", "SCES-55019", "SCPS-15120") or not correct_level:
         raise RuntimeError("Sprout pickup patch requires US, EU or JP PS2 Ryllus")
     if pine.read_bytes(start, len(signature)) != signature:
@@ -85,8 +87,8 @@ def prepare(pine, *, checked=False, gate=None):
     gate_code = packed(
         m.lui(m.V0, (journal + 0x8000) >> 16),
         m.lbu(m.V0, journal & 0xFFFF, m.V0),
-        m.addiu(m.V0, m.V0, -1),  # Set V0 to V0 + -1.
-    )  # Load byte; Add signed immediate.
+        m.addiu(m.V0, m.V0, -1),
+    )
     plan = Plan(
         pine, [Patch(start + 0x40, signature[0x40:0x58], replacement), Patch(gate_address, gate_original, gate_code)],
         expected_game_id=game_id,

@@ -59,26 +59,26 @@ def prepare(pine, *, code_start, code, locations, checked=(), bypass_tier_gate=T
         flags[slot] = 2 if name in checked else 1
     # v0 = hi(table) + a0 (item id), via the classic lui/addu-then-offset split
     # (+0x8000 compensates for the offset's sign-extension when its top bit is set).
-    prefix = [m.lui(m.V0, (table + 0x8000) >> 16), m.addu(m.V0, m.V0, m.A0)]  # Load upper immediate; Add registers.
+    prefix = [m.lui(m.V0, (table + 0x8000) >> 16), m.addu(m.V0, m.V0, m.A0)]
     arena = bytes(flags) + packed(
         *prefix,
-        m.lbu(m.V0, table & 0xFFFF, m.V0),  # Load V0 from V0 + table & 65535.
-        m.jr(m.RA),  # Jump to RA.
-        m.addiu(m.V0, m.V0, -1),  # Set V0 to V0 + -1.
-    )  # Jump to register; Add signed immediate.
+        m.lbu(m.V0, table & 0xFFFF, m.V0),
+        m.jr(m.RA),
+        m.addiu(m.V0, m.V0, -1),
+    )
     arena += packed(
         *prefix,
-        m.addiu(m.V1, m.ZERO, 2),  # Set V1 to ZERO + 2.
-        m.jr(m.RA),  # Add signed immediate; Jump to register.
-        m.sb(m.V1, table & 0xFFFF, m.V0),  # Store V1 at V0 + table & 65535.
-    )  # Store byte.
+        m.addiu(m.V1, m.ZERO, 2),
+        m.jr(m.RA),
+        m.sb(m.V1, table & 0xFFFF, m.V0),
+    )
     arena += b"SMARMOURCHECKS!!"
     assert len(arena) <= 0x58
     arena = arena.ljust(0x58, b"\0")
     edits = [
-        (getter_site, packed(jump(get))),  # Call get.
-        (give + 0x44, packed(jump(record))),  # Call record.
-        (give + 0x4C, packed(branch(give + 0x4C, give + 0xAC), 0)),  # Branch from give + 76 to give + 172.
+        (getter_site, packed(jump(get))),
+        (give + 0x44, packed(jump(record))),
+        (give + 0x4C, packed(branch(give + 0x4C, give + 0xAC), 0)),
         (table, arena),
     ]
     if bypass_tier_gate:

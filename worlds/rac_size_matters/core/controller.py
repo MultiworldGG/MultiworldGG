@@ -35,8 +35,7 @@ PLANET_MENU_HOTKEY: tuple[PauseSelectButtons | ControllerButtons, ...] = (
 
 
 class GlobalButtonState:
-    """Snapshot of both controller bytes, read each tick. These bytes start at 0xFF and
-    are decremented while held, so a bit reads 0 when pressed — hence the inversion below."""
+    """Both controller bytes. They start at 0xFF and a held button reads 0, hence the inversion."""
 
     def __init__(self, pause_sel: int, buttons: int) -> None:
         self.pause_sel = PauseSelectButtons(~pause_sel & 0xFF)
@@ -44,8 +43,7 @@ class GlobalButtonState:
 
     @classmethod
     def read(cls, ipc: Pine, planet_id: int) -> "GlobalButtonState | None":
-        """None for a planet id with no known controller address (e.g. the Kalidon
-        skyboard sub-level). Callers must treat None as "nothing held"."""
+        """None where the planet has no controller address (e.g. the Kalidon skyboard sub-level)."""
         addrs = PLANET_ADDRESSES.get(planet_id)
         pause_select_addr = addrs.controller_pause_select_v2 if addrs is not None else None
         if pause_select_addr is None:

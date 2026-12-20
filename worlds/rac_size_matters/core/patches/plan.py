@@ -1,5 +1,6 @@
 """Checked writes shared by the native patch experiments."""
 
+from itertools import pairwise
 
 
 def supported_game_id(pine):
@@ -24,7 +25,7 @@ class Plan:
         ranges = sorted((e.address, e.address + len(e.original)) for e in self.edits)
         if any(len(e.original) != len(e.replacement) or not e.original for e in self.edits):
             raise ValueError("Patch length changed")
-        if any(a[1] > b[0] for a, b in zip(ranges, ranges[1:])):
+        if any(a[1] > b[0] for a, b in pairwise(ranges)):
             raise ValueError("Overlapping patches")
 
     def _validate(self, replacement=False):
@@ -63,11 +64,11 @@ class Plan:
             # The write outcome is unknown and the transport is unusable.
             # Do not replay writes or hide the original failure with rollback.
             raise
-        except Exception:
+        except Exception as error:
             for edit in reversed(attempted):
                 self.pine.write_bytes(edit.address, edit.original)
                 if self.pine.read_bytes(edit.address, len(edit.original)) != edit.original:
-                    raise RuntimeError("Native patch rollback failed")
+                    raise RuntimeError("Native patch rollback failed") from error
             raise
         self.installed = True
 

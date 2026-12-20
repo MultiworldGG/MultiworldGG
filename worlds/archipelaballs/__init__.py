@@ -1,8 +1,7 @@
 from worlds.AutoWorld import WebWorld, World
-from BaseClasses import Region, Tutorial, ItemClassification, Item, Location
+from BaseClasses import Region, Tutorial, ItemClassification, Item, Location, LocationProgressType
 from rule_builder.rules import Has
 from .options import BallOptions, MAX_LEVEL
-
 GAME = "Archipelaballs"
 
 class WebBalls(WebWorld):
@@ -37,12 +36,16 @@ class Archipelaballs(World):
 	}
 	ut_can_gen_without_yaml = True
 
-	def create_item(self, _ = None):
-		return Ball('ball', ItemClassification.progression | ItemClassification.deprioritized, 1, self.player)
+	def get_filler_item_name(self):
+		return 'filler'
+
+	def create_item(self, name = None):
+		return Ball('ball', ItemClassification.filler if name == 'filler' else ItemClassification.progression_deprioritized, 1, self.player)
 	
 	def generate_early(self):
 		if getattr(self.multiworld, "generation_is_fake", False):
-			self.options.target_score.value = MAX_LEVEL
+			self.options.force_local_or_filler_percent.value = 0
+			self.options.target_score.value = getattr(self.multiworld, "re_gen_passthrough", {}).get(GAME, {}).get('t', MAX_LEVEL)
 	
 	def create_regions(self):
 		region = Region("Menu", self.player, self.multiworld)
@@ -50,19 +53,39 @@ class Archipelaballs(World):
 
 		self.rows = []
 		for i in range(2, self.options.target_score.value):
-			row = Row(self.player, 'row %d' % i, i, region)
+			row = Row(self.player, 'Row %d' % i, i, region)
 			self.rows.append(row);
 			region.locations.append(row)
-			if i > 3:
-				self.set_rule(row, Has('ball', i - 3))
+			if i > 4:
+				self.set_rule(row, Has('ball', i - max(3, i >> 3)))
 
-		self.set_completion_rule(Has('ball', self.options.target_score.value - 5))
+		self.set_completion_rule(Has('ball', int(self.options.target_score.value * .9)))
 	
 	def create_items(self):
 		if not self.multiworld.precollected_items[self.player]:
 			self.push_precollected(self.create_item())
 		for i in range(2, self.options.target_score.value):
 			self.multiworld.itempool.append(self.create_item())
+	
+	def fill_hook(self, ballpool, _, filler, locations):
+		li = self.options.target_score.value - 2
+		fi = len(filler)
+		lfl = round(li * self.options.force_local_or_filler_percent.value / 100)
+		ll = round(lfl * li / (li + fi))
+		fl = min(lfl - ll, fi >> 1)
+		ll = lfl - fl
+
+		sample = self.random.sample([l for l in locations if l.player == self.player], k=lfl)
+		for i, location in enumerate(sample):
+			if i < fl:
+				location.progress_type = LocationProgressType.EXCLUDED
+			else:
+				for j, item in enumerate(ballpool):
+					if item.player == self.player:
+						del ballpool[j]
+						location.place_locked_item(item)
+						locations.remove(location)
+						break
 	
 	def fill_slot_data(self):
 		slot_data = {

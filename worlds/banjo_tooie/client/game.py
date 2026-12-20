@@ -766,6 +766,24 @@ def write_received_items(
         "total_received": sum(counts.values()),
     }
 
+def write_clear_items(
+    loader: BTEmuLoaderClient) -> Dict[str, int]:
+    """Write the player's current items_received state into pc.items[] and pc.traps[]"""
+    reader = BTHReader(loader)
+    items_ptr = reader.items_ptr()
+    traps_ptr = reader.traps_ptr()
+    if items_ptr is None or traps_ptr is None:
+        return {"error": -1}
+
+
+    for ap_id, _ in AP_ITEM_INDEX.items():
+        loader.write_u8(items_ptr + AP_ITEM_INDEX[ap_id], 0 & 0xFF)
+
+    for ap_id, _ in AP_TRAP_INDEX.items():
+        loader.write_u8(traps_ptr + AP_TRAP_INDEX[ap_id], 0 & 0xFF)
+
+    return
+
 
 # ---------------------------------------------------------------------------
 # Pre-opened silos

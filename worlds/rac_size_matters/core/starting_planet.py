@@ -50,9 +50,8 @@ _GADGET_LOCATION_NAMES = frozenset(GADGET_PICKUP_LOCATIONS) | frozenset(GADGET_V
 
 
 def _planet_location_weight(world: "RACSizeMatterWorld", planet: str) -> int:
-    """Locations available on `planet` under the current options. Weapon/gadget vendor
-    locations only count when starting with random weapons/gadgets; weapon level checks
-    are excluded entirely since they're all anchored to Pokitaru."""
+    """Locations on `planet` under the current options. Vendors only count with random starting weapons/gadgets; weapon
+    levels never count."""
     region = world.multiworld.get_region(planet, world.player)
     count_weapons = world.options.starting_weapons.value > 0
     count_gadgets = world.options.starting_gadgets.value > 0
@@ -68,9 +67,7 @@ def _planet_location_weight(world: "RACSizeMatterWorld", planet: str) -> int:
 
 
 def choose_starting_planets(world: "RACSizeMatterWorld", weighted: bool, count: int = 2) -> list[str]:
-    """Pick `count` distinct planets from STARTING_PLANET_CANDIDATES (HIG Treehouse only with
-    Enable HIG Treehouse on). weighted=True
-    samples by _planet_location_weight; weighted=False samples uniformly at random."""
+    """Pick `count` distinct starting planets, weighted by location count or uniformly."""
     candidates = [
         planet for planet in STARTING_PLANET_CANDIDATES
         if planet != Rac5Planets.HIG_TREEHOUSE or world.options.enable_hig_treehouse

@@ -39,6 +39,8 @@ ITEM_NAME_TO_ID = {
     "Secret Message": 2009,
     "Studio Session": 2010,
     "Friendship Bracelet": 2011,
+    "Audio Reversal": 2012,
+    "Folklore: The Long Pond Studio Sessions": 2013
 }
 
 DEFAULT_ITEM_CLASSIFICATIONS = {
@@ -58,6 +60,7 @@ DEFAULT_ITEM_CLASSIFICATIONS = {
     "1989 (Taylor's Version)": ItemClassification.progression,
     "The Tortured Poets Department": ItemClassification.progression,
     "The Life of a Showgirl": ItemClassification.progression,
+    "Folklore: The Long Pond Studio Sessions": ItemClassification.progression,
     "Vault Tracks": ItemClassification.progression,
     "Re-recordings": ItemClassification.progression,
     "Easter Egg": ItemClassification.filler,
@@ -65,6 +68,7 @@ DEFAULT_ITEM_CLASSIFICATIONS = {
     "Secret Message": ItemClassification.filler,
     "Studio Session": ItemClassification.filler,
     "Friendship Bracelet": ItemClassification.filler,
+    "Audio Reversal": ItemClassification.trap
 }
 
 ALBUM_OPTIONS = {
@@ -84,6 +88,7 @@ ALBUM_OPTIONS = {
     "Midnights":              "include_midnights",
     "The Tortured Poets Department": "include_ttpd",
     "The Life of a Showgirl": "include_tloas",
+    "Folklore: The Long Pond Studio Sessions": "include_long_pond",
 }
 
 ALBUM_OPTION_TO_NAME = {
@@ -96,6 +101,10 @@ FILLER_NAMES = [
     "Secret Message",
     "Studio Session",
     "Friendship Bracelet",
+]
+
+TRAP_NAMES = [
+    "Audio Reversal"
 ]
 
 
@@ -123,6 +132,10 @@ def create_all_items(world) -> None:
 
     number_of_unfilled_locations = len(world.multiworld.get_unfilled_locations(world.player))
     needed_filler = number_of_unfilled_locations - len(itempool)
+    number_of_traps = int(needed_filler * 0.1)
+    needed_filler -= number_of_traps
+    for i in range(number_of_traps):
+        itempool.append(world.create_item(world.random.choice(TRAP_NAMES)))
     itempool += [world.create_filler() for _ in range(needed_filler)]
 
     world.multiworld.itempool += itempool

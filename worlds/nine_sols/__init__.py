@@ -238,10 +238,31 @@ class NineSolsWorld(World):
     # }
     def reconnect_found_entrances(self, _found_key, data_storage_value):
         if data_storage_value:
-            for (k, v) in data_storage_value.items():
-                if v:
-                    entrance = self.portal_name_to_entrance[k]
-                    entrance.connected_region = self.deferred_entrances[entrance]
+            for (portal, v) in data_storage_value.items():
+                if not v:
+                    continue
+                entrance = self.portal_name_to_entrance[portal]
+                entrance.connected_region = self.deferred_entrances[entrance]
+
+                # For coupled ER, we would like to "un-defer"/reconnect the destination portal too.
+                if not self.er_pairings:
+                    continue
+                forward_pairing = None
+                reverse_pairing = None
+                for p in self.er_pairings:
+                    if p[0] == portal:
+                        forward_pairing = p
+                    elif p[1] == portal:
+                        reverse_pairing = p
+                if not forward_pairing or not reverse_pairing:
+                    continue # probably a one-way entrance
+                if forward_pairing[1] != reverse_pairing[0]:
+                    continue # probably uncoupled ER
+                destination_portal = forward_pairing[1]
+
+                # actually reconnect the destination portal's entrance
+                destination_entrance = self.portal_name_to_entrance[destination_portal]
+                destination_entrance.connected_region = self.deferred_entrances[destination_entrance]
 
     def get_filler_item_name(self) -> str:
         # Used in corner cases (e.g. plando, item_links, start_inventory_from_pool)

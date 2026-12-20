@@ -68,13 +68,13 @@ The weapon/gadget array's memory location is resolved directly from the loaded p
 
 | Command | Description |
 |---------|-------------|
-| `/reconnect` | Disconnect and reconnect to PCSX2, then re-apply all received items. Use this if the client loses sync with the emulator. |
-| `/force_sync` | Force the player's in-game state to match what was received from MultiworldGG. |
+| `/connect_rac5` | Attempt to connect the client to PCSX2. The client also retries automatically. |
+| `/force_sync` | Force the player's in-game state to match what was received from Archipelago. |
 | `/states` | Print every active internal state — useful when reporting a bug. |
 | `/rac5_info` | Print the current slot options plus every active state's repr. |
 | `/goal` | Show each selected goal as completed or incomplete. Pick and Mix also shows the completed/total goal count. |
 | `/vendor_refresh` | Force-rewrite the vendor's item list immediately, instead of waiting for the next menu open/close. |
-| `/skin <name>` | Set Ratchet's skin directly, e.g. `/skin trash`, `/skin tuxedo`, or an id 0-19. Multiplayer skins need Experimental Skins enabled in your YAML. |
+| `/skin <name>` | Set Ratchet's skin, e.g. `/skin pirate`, `/skin trash`, or an id 0-6. Applies on the next planet load. |
 | `/apicon [style]` | Choose the Archipelago icon shown on vendor items: `original`, `purple`, `grey`, or `blue`. No argument prints the current style. |
 | `/debug` | Toggle verbose per-tick state-change logging in the client console. |
 | `/spawn_ghost` | Spawn a static ghost clone of yourself at your current position - debug tool. |
@@ -97,18 +97,18 @@ Set `balance_patch: true` in your player YAML to enable, this is taken from User
 
 ## Troubleshooting
 
-**Client says "Wrong game in PCSX2"**
+**Client says "Connected to the wrong game"**
 Make sure you are running a recognized serial: `SCUS-97615` (US), `SCES-55019` (EU), or `SCPS-15120` (JP). Restart the client after updating so it loads the regional detection code.
 
 **Weapons are not appearing after receiving items**
-Use `/reconnect` in the client console to re-apply everything received so far.
+Use `/force_sync` in the client console to re-apply everything received so far.
 
-**Experimental Skins causing large texture or is missing textures.** The experimental skins are as they say experimental, there are patches located in the `standalone_skins` folder for all 3 versions of the game (EU, US and JP). If you are using Experiemental skins without the patch it will work but you must connected the client to the game before loading a planet. the patch is applied during load transitions so as long as you dont enter a level transition while disconnected to the client it should work as intended. this is a toggleable option and is optional you are not forced into this patch.
+**Multiplayer skins** are not part of the client. To use them, install the standalone skins patch from the `standalone_skins` folder (US, EU and JP); see its README. Pick the skin in the in-game Skins menu and the client will keep it.
 
 **Vendor purchases are not registering**
 Make sure you are standing at a vendor on a planet that has vendor locations. Purchases are detected when you buy from the vendor menu - the client needs to be connected before you open the menu.
 
 **Ratchet's model is invisible after a planet load (Starting Skin set to anything other than Default)**
-Open the in-game Skins menu and close it again — the chosen skin doesn't fully apply on its own after a planet load, and skipping this step can leave the model invisible instead.
+Open the in-game Skins menu and close it again to reload the skin.
 
 **If you need further help**, join the [Archipelago Discord](https://discord.gg/archipelago) and visit the `[PSP/PS2] Ratchet & Clank Size Matters` thread in the `future-game-design` forum channel.

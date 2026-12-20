@@ -1055,19 +1055,24 @@ locations_data = [
     # see comments in connections.jsonc
     {
         "address": 2401, "name": "Prison: Examine Scroll in Lower Right Cell",
-        "region": "Prison - Up To Root Node", "requires": []
+        "region": "Prison - Lower Right Cells", "requires": []
     },
     {
         "address": 2402, "name": "Prison: Lower Left Cell",
-        "region": "Prison - Up To Root Node", "requires": [ { "item": "Mystic Nymph: Scout Mode" } ]
+        "region": "Prison - Lower Left Cells", "requires": [ { "item": "Mystic Nymph: Scout Mode" } ]
     },
     {
         "address": 2403, "name": "Prison: Above Stairs on Second Level",
-        "region": "Prison - Up To Root Node", "requires": [] # might need to come back with an "un-weakened" single jump
+        "region": "Prison - Second Level", "requires": [{ "anyOf": [
+            {"item": "Cloud Leap"},
+            {"item": "Ledge Grab"},
+            {"region": "Prison - Root Node"} # or come back with an "un-weakened" single jump
+        ]}]
     },
     {
         "address": 2404, "name": "Prison: Near Root Node",
-        "region": "Prison - Up To Root Node",
+        "region": "Prison - Root Node",
+        # the only location where we can safely assume the player is no longer in the "weakened" state
         "requires": [ { "anyOf": [
             { "item": "Air Dash" }, { "item": "Cloud Leap" }
         ] } ],
@@ -1093,7 +1098,7 @@ locations_data = [
     },
     {
         "address": 2409, "name": "Prison: Defeat Kanghui",
-        "region": "Prison - After Kanghui", "requires": []
+        "region": "Prison - Kanghui Level", "requires": []
     },
 
     # Factory (Machine Room)

@@ -8,7 +8,7 @@ from .asm import Patch, jump, packed
 from .plan import Plan, supported_game_id
 
 
-def prepare(pine, *, code_start, code, small_box, starter, frame_hook=None, status_hook=None, balance_hook=None):
+def prepare(pine, *, code_start, code, small_box, starter, status_hook=None, balance_hook=None):
     game_id = supported_game_id(pine)
     def read(address, count):
         offset = address - code_start
@@ -36,7 +36,7 @@ def prepare(pine, *, code_start, code, small_box, starter, frame_hook=None, stat
         raise RuntimeError("Expected one small-prompt renderer")
     draw = code_start + hits[0]
     wrapper = draw + 0x190
-    expected = packed(0x27BDFFF0, 0xFFBF0000, jump(draw), 0x0000202D, 0xDFBF0000, 0x03E00008, 0x27BD0010)  # Call draw.
+    expected = packed(0x27BDFFF0, 0xFFBF0000, jump(draw), 0x0000202D, 0xDFBF0000, 0x03E00008, 0x27BD0010)
     if read(wrapper, len(expected)) != expected:
         raise RuntimeError("Small-prompt renderer wrapper changed")
     font, colour, text = (target(draw + offset) for offset in (0x30, 0xCC, 0x100))
@@ -46,60 +46,52 @@ def prepare(pine, *, code_start, code, small_box, starter, frame_hook=None, stat
     timer = entry + 128
     message = timer + 4
     words = [
-        m.addiu(m.SP, m.SP, -16),  # Set SP to SP + -16.
-        m.sd(m.RA, 8, m.SP),  # Store RA at SP + 8.
-        jump(draw),  # Call draw.
-        m.daddu(m.A0, m.ZERO, m.ZERO),  # Add signed immediate; Save 64-bit register; Add 64-bit registers.
-        m.lui(m.T0, (timer + 0x8000) >> 16),  # Load upper half of T0 with timer + 32768 >> 16.
-        m.lw(m.T1, timer & 0xFFFF, m.T0),  # Load T1 from T0 + timer & 65535.
+        m.addiu(m.SP, m.SP, -16),
+        m.sd(m.RA, 8, m.SP),
+        jump(draw),
+        m.daddu(m.A0, m.ZERO, m.ZERO),
+        m.lui(m.T0, (timer + 0x8000) >> 16),
+        m.lw(m.T1, timer & 0xFFFF, m.T0),
         m.beq(m.T1, m.ZERO, 27 - 6 - 1),  # empty -> epilogue (word 27)
-        m.addiu(m.T1, m.T1, -1),  # Set T1 to T1 + -1.
-        m.sw(m.T1, timer & 0xFFFF, m.T0),  # Store T1 at T0 + timer & 65535.
-        m.daddu(m.A0, m.ZERO, m.ZERO),  # Set A0 to ZERO + ZERO.
-        jump(font),  # Call font.
-        m.daddu(m.A1, m.ZERO, m.ZERO),  # Add 64-bit registers.
-        m.lui(m.A0, 0xFFFF),  # Load upper half of A0 with 65535.
-        jump(colour),  # Call colour.
-        m.ori(m.A0, m.A0, 0xFFFF),  # Load upper immediate; OR immediate.
-        m.lui(m.A2, (message + 0x8000) >> 16),  # Load upper half of A2 with message + 32768 >> 16.
-        m.addiu(m.A2, m.A2, message & 0xFFFF),  # Set A2 to A2 + message & 65535.
-        m.addiu(m.A0, m.ZERO, 0xEF),  # Set A0 to ZERO + 239.
-        jump(text),  # Call text.
-        m.addiu(m.A1, m.ZERO, 0xCD),  # Set A1 to ZERO + 205.
+        m.addiu(m.T1, m.T1, -1),
+        m.sw(m.T1, timer & 0xFFFF, m.T0),
+        m.daddu(m.A0, m.ZERO, m.ZERO),
+        jump(font),
+        m.daddu(m.A1, m.ZERO, m.ZERO),
+        m.lui(m.A0, 0xFFFF),
+        jump(colour),
+        m.ori(m.A0, m.A0, 0xFFFF),
+        m.lui(m.A2, (message + 0x8000) >> 16),
+        m.addiu(m.A2, m.A2, message & 0xFFFF),
+        m.addiu(m.A0, m.ZERO, 0xEF),
+        jump(text),
+        m.addiu(m.A1, m.ZERO, 0xCD),
     ]
-    if frame_hook is not None:
-        # Run with no notification too; preserve the fixed data offsets.
-        words[2:2] = [jump(frame_hook), m.NOP]  # Call frame_hook.
-        words[8] = m.beq(m.T1, m.ZERO, 27 - 8 - 1)  # Branch 27 - 8 - 1 words if T1 == ZERO.
     if status_hook is not None:
         # Draw after the native prompt, even when no item message is queued.
-        insert = 6 if frame_hook is not None else 4
-        words[insert:insert] = [jump(status_hook), m.NOP]  # Call status_hook.
-        empty_branch = 10 if frame_hook is not None else 8
-        words[empty_branch] = m.beq(
-            m.T1, m.ZERO, 27 - empty_branch - 1
-        )  # Branch 27 - empty_branch - 1 words if T1 == ZERO.
+        words[4:4] = [jump(status_hook), m.NOP]
+        words[8] = m.beq(m.T1, m.ZERO, 27 - 8 - 1)
     if balance_hook is not None:
-        # A third callback still fits before the fixed epilogue/data offsets.
+        # Another callback still fits before the fixed epilogue/data offsets.
         words[2:2] = [jump(balance_hook), m.NOP]
-        empty_branch = 8 + (2 if frame_hook is not None else 0) + (2 if status_hook is not None else 0)
+        empty_branch = 8 + (2 if status_hook is not None else 0)
         words[empty_branch] = m.beq(m.T1, m.ZERO, 27 - empty_branch - 1)
     if len(words) > 27:
         raise RuntimeError("Item message callbacks exceed reserved storage")
     words += [0] * (27 - len(words))
     words += [
-        m.ld(m.RA, 8, m.SP),  # Load RA from SP + 8.
-        m.jr(m.RA),  # Jump to RA.
-        m.addiu(m.SP, m.SP, 16),  # Set SP to SP + 16.
+        m.ld(m.RA, 8, m.SP),
+        m.jr(m.RA),
+        m.addiu(m.SP, m.SP, 16),
         m.NOP,
         m.NOP,
-    ]  # Load 64-bit register; Jump to register; Add signed immediate; No operation.
+    ]
     replacement = packed(*words) + bytes(100)
     plan = Plan(
         pine,
         [
             Patch(entry, read(entry, len(replacement)), replacement),
-            Patch(wrapper + 8, packed(jump(draw)), packed(jump(entry))),  # Call draw. Call entry.
+            Patch(wrapper + 8, packed(jump(draw)), packed(jump(entry))),
         ],
         expected_game_id=game_id,
     )
@@ -129,7 +121,7 @@ def _wrap_text(value):
     result = bytearray()
     line, width = 0, 0
     words = raw.replace(b"\n", b" \n ").split(b" ")
-    for word_index, word in enumerate(words):
+    for word in words:
         if word == b"\n":
             if line:
                 result.extend(b"...")

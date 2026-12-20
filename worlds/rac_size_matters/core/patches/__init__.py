@@ -5,14 +5,12 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True, slots=True)
 class PatchOptions:
-    """Native patch switches; dependent UI hooks also require vendor and skin hooks."""
+    """Native patch switches; dependent UI hooks also require the vendor hook."""
 
     ship_menu: bool = True
     vendor: bool = True
     vendor_presentation: bool = True
     shrink_ray: bool = True
-    skins: bool = True
-    multiplayer_skins: bool = True
     item_toast: bool = True
     connection_warning: bool = True
     armour_pickup: bool = True

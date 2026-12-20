@@ -1,5 +1,3 @@
-"""String constants for every in-game cutscene and mission event, grouped by planet."""
-
 from dataclasses import dataclass
 
 

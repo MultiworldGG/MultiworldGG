@@ -1,10 +1,12 @@
 class Rac5Options:
     """Shared option keys for world definitions, requirements, and slot data."""
 
+    WORLD_VERSION = "world_version"
     START_INVENTORY_FROM_POOL = "start_inventory_from_pool"
     LOGIC = "logic"
     GOAL = "goal"
     PICK_AND_MIX_GOALS = "pick_and_mix_goals"
+    LOCK_OTTO = "lock_otto"
     PROGRESSIVE_WEAPONS = "progressive_weapons"
     CLANK_PACK = "clank_pack"
     PROGRESSIVE_MODS = "progressive_mods"
@@ -36,7 +38,6 @@ class Rac5Options:
     STARTING_GADGETS = "starting_gadgets"
     RANDOM_STARTING_PLANET = "random_starting_planet"
     STARTING_BOLTS = "starting_bolts"
-    EXPERIMENTAL_SKINS = "experimental_skins"
     BALANCE_PATCH = "balance_patch"
     STARTING_SKIN = "starting_skin"
     AP_ICON = "ap_icon"

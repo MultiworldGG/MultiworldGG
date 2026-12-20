@@ -1,12 +1,8 @@
-"""This module contains string constants for each general game location"""
-
 from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
 class Rac5Locations:
-    """String constants for locations"""
-
     HIG_TREEHOUSE_ALL_SKILL_POINTS = "HIG Treehouse: All Skill Points"
 
     POKITARU_FIGHT = "Pokitaru: Fight some robots (Complete Luna's photoshoot)"

@@ -18,9 +18,9 @@ class RACCommandProcessor(ClientCommandProcessor):
 
     ctx: "RACContext"
 
-    def _cmd_reconnect(self) -> bool:
-        """Reconnect to PCSX2 and re-apply received Archipelago items."""
-        self.ctx.call_worker("cmd_reconnect")
+    def _cmd_connect_rac5(self) -> bool:
+        """Attempt to connect the client to the emulator"""
+        self.ctx.call_worker("cmd_connect_rac5")
         return True
 
     def _cmd_force_sync(self) -> bool:
@@ -49,28 +49,15 @@ class RACCommandProcessor(ClientCommandProcessor):
         return True
 
     def _cmd_skin(self, skin: str = "") -> bool:
-        """Set a skin directly: /skin trash, /skin tuxedo, or an id 0-19."""
+        """Set a single-player skin: /skin pirate, /skin trash, or an id 0-6. Applies on the next planet load."""
         names = {s.name.lower(): s for s in Skin}
         names.update({s.name.lower().removesuffix("_ratchet"): s for s in Skin})
         names.update({str(s.equip_id): s for s in Skin})
         selected = names.get(skin.lower().replace("-", "_").replace(" ", "_"))
         if selected is None:
-            logger.info("[RAC] /skin default|pirate|trash|tuxedo|qwark|ninja (or 0-19). "
-                        "Kangaroo and Tuxedo Ratchet include their secondary texture.")
+            logger.info("[RAC] /skin default|pirate|godzilla|trash|swim|kanga|hiro (or 0-6).")
             return False
         self.ctx.call_worker("cmd_skin", selected)
-        return True
-
-    def _cmd_skin_patch(self, state: str = "") -> bool:
-        """Enable or disable the skin patch, including multiplayer skins: /skin_patch on|off.
-        Reloads the current planet. Disabling equips Ratchet's default skin; item toasts and
-        the connection warning share the skin hook, so they stop too while it is off."""
-        choices = {"on": True, "enable": True, "off": False, "disable": False}
-        state = state.lower().strip()
-        if state and state not in choices:
-            logger.info("[RAC] Use /skin_patch on|off.")
-            return False
-        self.ctx.call_worker("cmd_skin_patch", choices.get(state))
         return True
 
     def _cmd_apicon(self, style: str = "") -> bool:

@@ -1,23 +1,46 @@
 import asyncio
 import time
+from traceback import format_exc
 
 from CommonClient import logger
 
 from ..core import TextColour, address_maps, colored_text, reconcile_traps
 from ..core.address_maps import SUPPORTED_GAMES
 from ..core.save_data import highest_weapon_levels
+from ..core.traps import traps_ready
 from ..universal_tracker import PLANET_ID_TO_REGION
-from .constants import PINE_CONNECT_SETTLE_DELAY_S, POLL_INTERVAL
+from .constants import GAME_NAME, POLL_INTERVAL
 from .other_ratchet_games import GAME_ID_TO_OTHER_RATCHET
 
 _WEAPON_STATE_PUSH_INTERVAL: float = 5.0
 
 
 class PineMixin:
-    """Detect the supported region before driving Core and recheck every poll. Runs in the worker process."""
+    """Mirrors the RaC3 client's GameInterface and pcsx2_sync_task. Runs in the worker process."""
+
+    current_game: str = "None"
+    game_id_error: str | None = None
+    is_connecting: bool = False
+    emulator_connected: bool = False
+    is_connected_to_game: bool = False
+    game_initialized: bool = False
+    last_pine_message: str | None = None
+    last_server_message: str | None = None
+
+    def _in_level(self) -> bool:
+        """Synced with PCSX2, a save loaded and the planet ready: queued link events may land."""
+        wiring = self._wiring
+        return (self.is_connected_to_game and self.game_initialized and not wiring.at_main_menu
+                and wiring.planet.is_ready and not wiring.native.waiting and traps_ready(self.pine))
+
+    def _deliver_link_events(self) -> None:
+        """Called under the PINE lock each poll; DeathLink, RingLink and TrapLink queue until here."""
+        if not self._in_level() or self._deliver_death_link():
+            return
+        self._deliver_ring_link()
+        self._deliver_trap_link()
 
     def _select_game_region(self, game_id: str) -> None:
-        """Called under the PINE lock, before any initial reads or game ticks."""
         if self._wiring.select_game(game_id):
             self._weapon_state_restored = False
             self._ap_loadout_restored = False
@@ -26,130 +49,216 @@ class PineMixin:
             self.current_planet = "Galaxy"
             self._log(f"[RAC] Selected {SUPPORTED_GAMES[game_id]} addresses [{game_id}].")
 
-    async def _teardown_pine_connection(self) -> None:
-        """Drop the raw socket. Safe to call even if it's already down."""
-        self.pine_connected = False
+    def connect_to_game(self) -> None:
+        """Initializes the connection to PCSX2 and verifies it is connected to the right game"""
+        self.is_connecting = True
+        logger.debug("Begin attempting emulator connection...")
+        try:
+            self.pine.connect()
+        except self.pine.ConnectionError:
+            self.is_connecting = False
+            self.emulator_connected = False
+            logger.debug("No Connection to PCSX2 Emulator")
+            return
+        except self.pine.DuplicateConnectionError:
+            self.is_connecting = False
+            self.emulator_connected = False
+            logger.warning("Duplicate connection to PCSX2 Emulator detected")
+            return
+        self.is_connecting = False
+        if not self.pine.is_connected():
+            self.emulator_connected = False
+            logger.debug("No Connection to PCSX2 Emulator")
+            return
+        logger.info("Connected to PCSX2 Emulator")
+        self.emulator_connected = True
+        self.current_game = "None"
+        try:
+            self.verify_game_version()
+        except RuntimeError:
+            logger.warning("PCSX2 Emulator is unreachable")
+            self.emulator_connected = False
+        except ConnectionError as error:
+            logger.warning(f"Connection to PCSX2 Emulator lost: {error}")
+            self.emulator_connected = False
+
+    def disconnect_from_game(self, cleanup: bool = False) -> None:
+        """Disconnect from PCSX2. Patches are only undone while still connected: pypine reopens the socket on demand,
+        so cleanup after a loss could write into a new boot."""
+        self._release_game(cleanup)
+        self.pine.disconnect()
+        self.current_game = "None"
+        logger.info("Disconnected from PCSX2 Emulator")
+        self.emulator_connected = False
+
+    def _release_game(self, cleanup: bool) -> None:
+        """The emulator can travel/reset while disconnected. Retain AP ownership,
+        but never reuse a previous overlay's patches, inventory, or XP baseline."""
+        self.is_connected_to_game = False
+        self.game_initialized = False
         self._ring_link_remainder = 0
-        try:
-            self._wiring.native.close()
-        except Exception:
-            logger.debug("[RAC] Could not release native loader gate during teardown", exc_info=True)
-        try:
-            self.pine.disconnect()
-        except Exception:
-            logger.debug("[RAC] pine.disconnect() raised during teardown", exc_info=True)
-        # The emulator can travel/reset while disconnected. Retain AP ownership,
-        # but never reuse a previous overlay's patches, inventory, or XP baseline.
-        self._wiring.select_game(address_maps.GAME_ID, reset_connection=True)
+        self._applied_ammo_link = {}
+        if cleanup:
+            try:
+                self._wiring.native.close()
+            except Exception:
+                logger.debug("[RAC] Could not release native loader gate during disconnect", exc_info=True)
+        if address_maps.GAME_ID in SUPPORTED_GAMES:
+            self._wiring.select_game(address_maps.GAME_ID, reset_connection=True)
         self._weapon_state_restored = False
         self._ap_loadout_restored = False
         self._connection_sync_pending = True
         self._pending_item_apply = True
 
-    async def reconnect_pine(self) -> None:
-        async with self._pine_connect_lock:
-            async with self._pine_lock:
-                await self._teardown_pine_connection()
-            await self._connect_pine_locked(is_reconnect=True)
+    def verify_game_version(self) -> bool:
+        """Verify that the current game loaded in the PCSX connection has a valid game ID for Size Matters"""
+        try:
+            game_id = self.pine.get_game_id()
+        except ConnectionError as error:
+            logger.debug(f"Game Verify Connection Error: {error}")
+            return False
+        # The first read of the address will be null if the client is faster than the emulator
+        if game_id is None:
+            logger.info("No Game Loaded")
+            return False
+        if game_id != self.current_game:
+            logger.info("Detecting new game version...")
+            match game_id:
+                case "SCUS-97615":
+                    self.current_game = game_id
+                    logger.info("Version Detected: US release")
+                case "SCES-55019":
+                    self.current_game = game_id
+                    logger.info("Version Detected: EU release")
+                case "SCPS-15120":
+                    self.current_game = game_id
+                    logger.info("Version Detected: Japanese release")
+                case _:
+                    self.current_game = "None"
+                    other_ratchet_game = GAME_ID_TO_OTHER_RATCHET.get(game_id)
+                    if other_ratchet_game is not None:
+                        logger.warning(f"Connected to {other_ratchet_game} instead of {GAME_NAME}!\n"
+                                       f"This client is for {GAME_NAME} only, please load the correct Ratchet "
+                                       "game to play.")
+                    else:
+                        logger.info("Unknown game version detected")
+            if self.current_game != "None":
+                self._select_game_region(self.current_game)
+        if self.current_game == "None":
+            if self.game_id_error != game_id and game_id != "\x00\x00\x00\x00\x00\x00":
+                logger.warning(f"Connected to the wrong game ({game_id})")
+                self.game_id_error = game_id
+            return False
+        return True
 
-    async def _reject_wrong_game(self, game_id: str, *, is_disconnect: bool) -> None:
-        known_game = GAME_ID_TO_OTHER_RATCHET.get(game_id)
-        if is_disconnect:
-            msg = (
-                f"PCSX2 is now running {known_game or game_id} — Size Matters client disconnected. "
-                "Use /reconnect once R&C: Size Matters is loaded again."
-            )
-            try:
-                raise ConnectionError(msg)
-            except ConnectionError:
-                self.handle_connection_loss(f"[RAC] {msg}")
-        elif known_game:
-            logger.warning(
-                f"[RAC] Wrong game in PCSX2: detected {known_game} [{game_id}]. This client is for "
-                "Ratchet & Clank: Size Matters (US/EU/JP). Connection rejected."
-            )
-        else:
-            logger.warning(f"[RAC] Unsupported game in PCSX2: {game_id!r} (supported: {', '.join(SUPPORTED_GAMES)}). "
-                            "Connection rejected.")
+    def get_connection_state(self) -> bool:
+        """Safe connection test"""
+        try:
+            if not self.pine.is_connected():
+                return False
+            return self.verify_game_version()
+        except RuntimeError:
+            return False
+
+    async def game_watcher(self) -> None:
+        """Connects to PCSX2 and loops through update functions until the connection is closed."""
+        logger.info(f"Starting {GAME_NAME} Connector")
+        connection_retry_attempts: int = 0
+        try:
+            while not self.exit_event.is_set():
+                try:
+                    connected_to_server = self.ap_connected and self.slot is not None
+                    connected_to_game = self.get_connection_state()
+                    if connected_to_game and not self.is_connected_to_game:
+                        logger.info(f"Connected to {GAME_NAME}")
+                        self.last_pine_message = None
+                        self.is_connected_to_game = connected_to_game
+                        if not connected_to_server:
+                            logger.info("Waiting for server connection...")
+
+                    if not connected_to_game and not self.is_connecting:
+                        if self.is_connected_to_game:
+                            self.disconnect_from_game()
+                            logger.info("Connection to game lost")
+                        elif self.last_pine_message is None:
+                            message = "Not connected to the PCSX2 instance"
+                            self.emulator_connected = False
+                            logger.info(message)
+                            self.last_pine_message = message
+                        self.connect_to_game()
+                        if not self.get_connection_state():
+                            if connection_retry_attempts < 3:
+                                connection_retry_attempts += 1
+
+                            retry_wait = connection_retry_attempts * 10
+                            if self.emulator_connected:
+                                connection_retry_attempts = 0
+                                retry_wait = 10
+                                logger.warning(
+                                    f"Could not connect to {GAME_NAME}! Will retry connection in {retry_wait} "
+                                    f"seconds...\nEmulator already connected. Please launch {GAME_NAME}.")
+                            else:
+                                logger.warning(
+                                    f"Could not connect to {GAME_NAME}! Will retry connection in {retry_wait} "
+                                    "seconds...\nPlease check your PINE settings both global and game specific, "
+                                    "and restart PCSX2 if you changed them.")
+                            try:
+                                await asyncio.wait_for(self.exit_event.wait(), retry_wait)
+                            except TimeoutError:
+                                pass
+                        else:
+                            connection_retry_attempts = 0
+
+                    if not connected_to_server:
+                        if self.ap_connected:
+                            self.last_server_message = None
+                        elif self.last_server_message is None:
+                            message = "Waiting for player to connect to server"
+                            logger.info(message)
+                            self.last_server_message = message
+
+                    if connected_to_game and connected_to_server:
+                        if not self.game_initialized:
+                            await self._init_game()
+                            self.game_initialized = True
+                        await self._poll_game()
+
+                except ConnectionError:
+                    logger.info("ConnectionError")
+                    self.disconnect_from_game()
+                except Exception as e:
+                    logger.info("ExceptionError")
+                    if isinstance(e, RuntimeError):
+                        logger.error(str(e))
+                    else:
+                        logger.error(format_exc())
+
+                await asyncio.sleep(POLL_INTERVAL)
+            logger.info(f"{GAME_NAME} Client Shutdown")
+        finally:
+            if self.is_connected_to_game:
+                try:
+                    self._wiring.native.close()
+                except Exception:
+                    logger.debug("[RAC] Could not release native loader gate on shutdown", exc_info=True)
+
+    async def _init_game(self) -> None:
         async with self._pine_lock:
-            await self._teardown_pine_connection()
-
-    async def _attempt_pine_connect(self, is_reconnect: bool = False) -> None:
-        async with self._pine_connect_lock:
-            await self._connect_pine_locked(is_reconnect=is_reconnect)
-
-    async def _connect_pine_locked(self, is_reconnect: bool = False) -> None:
-        async with self._pine_lock:
-            def _connect_and_get_game_id() -> str:
-                self.pine.connect()
-                return self.pine.get_game_id()
-            try:
-                game_id = _connect_and_get_game_id()
-            except Exception:
-                logger.warning("[RAC] Could not connect to PCSX2. Use /reconnect once the emulator is running.")
-                await self._teardown_pine_connection()
-                return
-
-        if game_id not in SUPPORTED_GAMES:
-            await self._reject_wrong_game(game_id, is_disconnect=False)
-            return
-
-        await asyncio.sleep(PINE_CONNECT_SETTLE_DELAY_S)
-
-        # PCSX2 may have changed games during the settle delay.
-        async with self._pine_lock:
-            try:
-                game_id = self.pine.get_game_id()
-            except Exception:
-                logger.warning("[RAC] PINE connection lost during startup. Use /reconnect.")
-                await self._teardown_pine_connection()
-                return
-        if game_id not in SUPPORTED_GAMES:
-            await self._reject_wrong_game(game_id, is_disconnect=False)
-            return
-
-        async with self._pine_lock:
-            self._log(
-                f"[RAC] {'Reconnected' if is_reconnect else 'Connected'} to PCSX2 - "
-                f"R&C: Size Matters {SUPPORTED_GAMES[game_id]} [{game_id}] detected."
-            )
-            self.pine_connected = True
-            try:
-                self._select_game_region(game_id)
-                self._wiring.sync_from_ap(self._checked_location_names())
-                self._connection_sync_pending = True
-                self._wiring._ap_inventory_ready = False
-                self._read_initial_state_sync()
-                if not self._wiring.at_main_menu:
-                    reconcile_traps(self.pine)
-            except Exception as exc:
-                logger.warning(
-                    f"[RAC] Initial state read failed: {exc}. Use /reconnect once the game is fully loaded."
-                )
-                await self._teardown_pine_connection()
-                return
+            self._wiring.sync_from_ap(self._checked_location_names())
+            self._wiring.skin.setup()
+            self._wiring.challenge_mode.setup()
+            self._connection_sync_pending = True
+            self._wiring._ap_inventory_ready = False
+            self._read_initial_state_sync()
+            if not self._wiring.at_main_menu:
+                reconcile_traps(self.pine)
             self._write_notification_text(colored_text(
-                "Reconnected to " if is_reconnect else "Connected to ", TextColour.YELLOW,
-                "PCSX2", TextColour.WHITE,
+                "Connected to ", TextColour.YELLOW, "PCSX2", TextColour.WHITE,
             ))
-
-        try:
-            self._notification_item_index = len(self.items_received)
-            if is_reconnect:
-                self._weapon_state_restored = False
-            await self.force_sync()
-            await self._send_map_page(self.current_planet)
-        except Exception as exc:
-            logger.warning(f"[RAC] Lost PCSX2 connection while starting up: {exc}. Use /reconnect.")
-            async with self._pine_lock:
-                await self._teardown_pine_connection()
-
-    async def _read_initial_state(self) -> None:
-        try:
-            async with self._pine_lock:
-                self._read_initial_state_sync()
-        except Exception as exc:
-            self._log(f"[RAC] Initial state read failed: {exc}", "warning")
+        self._notification_item_index = len(self.items_received)
+        self._weapon_state_restored = False
+        await self.force_sync()
+        await self._send_map_page(self.current_planet)
 
     def _read_initial_state_sync(self) -> None:
         if self._items_received_ready and self._save_data_received:
@@ -157,33 +266,7 @@ class PineMixin:
         planet_id = self._wiring.planet.planet_id
         self.current_planet = PLANET_ID_TO_REGION.get(planet_id, "Galaxy")
 
-    async def game_watcher(self) -> None:
-        try:
-            while not self.exit_event.is_set():
-                await asyncio.sleep(POLL_INTERVAL)
-                if not self.pine_connected:
-                    continue
-                try:
-                    await self._poll_game()
-                except Exception as exc:
-                    logger.warning(f"[RAC] Lost PINE connection or poll failed: {exc}", exc_info=True)
-                    async with self._pine_lock:
-                        await self._teardown_pine_connection()
-        finally:
-            try:
-                self._wiring.native.close()
-            except Exception:
-                logger.debug("[RAC] Could not release native loader gate on shutdown", exc_info=True)
-
     async def _poll_game(self) -> None:
-        async with self._pine_lock:
-            game_id = self.pine.get_game_id()
-            if game_id in SUPPORTED_GAMES:
-                self._select_game_region(game_id)
-        if game_id not in SUPPORTED_GAMES:
-            await self._reject_wrong_game(game_id, is_disconnect=True)
-            return
-
         if self._connection_sync_pending:
             await self.force_sync()
         prev_planet = self.current_planet
@@ -203,11 +286,12 @@ class PineMixin:
         self._maybe_sync_ammo_link()
         async with self._pine_lock:
             self._maybe_sync_ring_link()
+            self._deliver_link_events()
         self._maybe_sync_ghost_link()
 
     def _maybe_persist_weapon_state(self, *, force: bool = False) -> None:
         """Cache live levels and publish changes, never temporary vendor values."""
-        if (self.slot is None or not self.pine_connected or not self._weapon_state_restored
+        if (self.slot is None or not self.is_connected_to_game or not self._weapon_state_restored
                 or not self._save_data_received or not self._items_received_ready
                 or not self._wiring.planet.weapons_available or self._wiring.at_main_menu
                 or self._wiring.vendor_active or self._wiring.native.waiting):
@@ -242,8 +326,7 @@ class PineMixin:
         }])
 
     def _append_location_by_name(self, name: str) -> None:
-        """Wired as Core.wire(send_location=...). Silently no-ops for a name outside the location
-        table, already checked, or excluded from this seed's pool (e.g. an option-gated location)."""
+        """No-op for unknown, already checked or out-of-pool locations."""
         loc_id = self._location_name_to_id.get(name)
         if loc_id is None:
             return

@@ -1,11 +1,11 @@
 from dataclasses import dataclass, field
-from functools import lru_cache
+from functools import cache
 
 from ..core import address_maps
 from .shared import LOCATIONS
 
 
-@lru_cache(maxsize=None)
+@cache
 def source_addresses(source):
 
     return tuple(sorted({location.completed.key for location in LOCATIONS if location.completed.source == source}))

@@ -66,6 +66,8 @@ item_table["Relocate Minigame"] = ItemData(9999860, ItemClassification.progressi
 
 item_table["Object Rando Objects"] = ItemData(9999850, ItemClassification.progression)
 
+item_table["Memory of a Bird Minigame"] = ItemData(9999840, ItemClassification.progression)
+
 
 # for i in range(0, 101):
 #     item_table[f"DEBUGA {i}"] = ItemData(20000000 + i, ItemClassification.filler)
@@ -210,6 +212,7 @@ item_groups = {
         "Defunct Minigame",
         "Defunct Rando Minigame",
         "Relocate Minigame",
+        "Memory of a Bird Minigame",
     },
     "Abilities": {
         "Ledge Grab",

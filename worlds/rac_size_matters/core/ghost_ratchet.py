@@ -10,8 +10,7 @@ if TYPE_CHECKING:
 
 
 class GhostRatchetInt32Field:
-    """Pine-backed accessor for a raw int32 ghost-struct field — a pre-encoded
-    float bit pattern or plain flag, written verbatim, not float-encoded."""
+    """Raw int32 ghost-struct field, written verbatim (pre-encoded float bits or a flag)."""
 
     def __init__(self, field_name: str) -> None:
         self.field_name = field_name
@@ -29,8 +28,7 @@ class GhostRatchetInt32Field:
 
 
 class GhostRatchetFloatField:
-    """Pine-backed accessor for a genuine float ghost-struct field (X/Y/Z,
-    timer). Pine has no read_float, so reads go through read_bytes + struct.unpack."""
+    """Float ghost-struct field (X/Y/Z, timer)."""
 
     def __init__(self, field_name: str) -> None:
         self.field_name = field_name
@@ -48,9 +46,7 @@ class GhostRatchetFloatField:
 
 
 class GhostRatchetAddresses:
-    """Pine-backed live accessor for one Ghost Ratchet entity struct instance.
-    The rotation/scale/base/visibility fields are fixed int32 bit patterns, the
-    same for every spawn regardless of position; x/y/z/timer are genuine floats."""
+    """One Ghost Ratchet entity. Rotation/scale/base/visibility are fixed int32 patterns; x/y/z/timer are floats."""
 
     _OFFSETS: dict[str, int] = {
         "rotation_scale_1": -0x14,
@@ -98,9 +94,8 @@ _DESPAWN_AFTER_SECONDS: float = 1.0
 
 
 class GhostRatchetInventory:
-    """Pine-backed accessor for the Ghost Ratchet feature: spawns a static clone of
-    Ratchet at his own current position. Position must be written LAST, after the
-    trigger and other fixed fields — writing it first reproducibly froze the game."""
+    """Spawns a static clone of Ratchet at his position. Position must be written last; writing it first froze the
+    game."""
 
     def __init__(self, pine: "Pine") -> None:
         self.pine = pine
@@ -155,7 +150,7 @@ class GhostRatchetInventory:
         player = planet_addrs.player_position - 0x30
         payload = p.read_int32(matrix + 0x58)
         if p.read_int32(matrix + 0x64) == 0x8000:
-            p.write_bytes(payload, struct.pack('<I', player) + bytes(0x188))
+            p.write_bytes(payload, struct.pack("<I", player) + bytes(0x188))
         return p.read_int32(payload) == player
 
     def spawn(self, planet_id: int) -> bool:
@@ -183,9 +178,8 @@ class GhostRatchetInventory:
         return True
 
     def keep_alive(self, planet_id: int) -> None:
-        """Re-arm the trigger/rotation/scale/visibility/timer fields every tick while
-        `active`. If `planet_id` no longer matches, the struct address is stale — deactivate
-        without writing further rather than risk corrupting unrelated memory."""
+        """Re-arm the fixed fields every tick while active. A different planet_id means the struct is stale, so
+        deactivate without writing."""
         if not self.active or self._addr is None or self._trigger_address is None:
             return
         if planet_id != self._planet_id:
@@ -217,17 +211,15 @@ class GhostRatchetInventory:
         self._spawned_at = None
 
     def read_own_position(self, planet_id: int) -> tuple[float, float, float] | None:
-        """Read this client's own live X/Y/Z on `planet_id`, for GhostLink to broadcast
-        to other linked players. None until its addresses are resolved."""
+        """This player's live X/Y/Z for GhostLink, or None until resolved."""
         planet_addrs = self.resolve_addresses(planet_id)
         if planet_addrs is None:
             return None
         return struct.unpack_from("<3f", self.pine.read_bytes(planet_addrs.player_position, 12))
 
     def follow(self, planet_id: int, x: float, y: float, z: float) -> bool:
-        """Render another GhostLink player at (x, y, z) on `planet_id`, rewriting X/Y/Z
-        every call so the ghost tracks movement. No despawn timer — caller must call
-        stop_following() once that peer's data goes stale or they leave the planet."""
+        """Show a GhostLink peer at (x, y, z). There is no despawn timer; call stop_following() when the peer goes
+        stale or leaves."""
         planet_addrs = self.resolve_addresses(planet_id)
         if planet_addrs is None:
             return False

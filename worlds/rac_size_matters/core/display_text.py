@@ -91,15 +91,10 @@ SmallTextBoxAddrs: list[SmallTextBox] = [
     for pid, addr in SMALL_TEXT_BOX_BY_PLANET.items()
 ]
 
-MultiLineTextBoxAddrs: list[MultiLineTextBox] = [
-    MultiLineTextBox(planet_id=pid, base_addr=addr)
-    for pid, addr in MULTI_LINE_TEXT_BOX_BY_PLANET.items()
-]
 
 
 class TextBoxInventory:
-    """Pine-backed accessor for a planet's text box (small or multi-line).
-    Planet-dependent: call set_base(planet_id) whenever the loaded planet changes."""
+    """A planet's text box; call set_base(planet_id) when the planet changes."""
 
     def __init__(self, pine: "Pine", boxes: list[TextBoxConfig]) -> None:
         self.pine = pine

@@ -1,4 +1,3 @@
-import struct as _struct
 from collections.abc import Callable
 from contextlib import contextmanager
 from functools import wraps
@@ -20,7 +19,6 @@ if TYPE_CHECKING:
 
 
 WEAPON_STRUCT_SIZE = 0x58
-WEAPON_MIN_CONSECUTIVE = 4
 
 PROGRESSIVE_OFF = 0
 PROGRESSIVE_MANUAL = 1
@@ -40,50 +38,8 @@ def exp_threshold_for_level(weapon: str, level: int) -> int | None:
     return thresholds[idx]
 
 
-def is_weapon_candidate(data: bytes, i: int) -> bool:
-    if i + 0x46 > len(data):
-        return False
-    if data[i + 0x3D] > 1 or data[i + 0x3E] > 1 or data[i + 0x3F] > 1:
-        return False
-    if data[i + 0x45] > 1:
-        return False
-    (level,) = _struct.unpack_from("<I", data, i + 0x2D)
-    if level > 7:
-        return False
-    (ammo,) = _struct.unpack_from("<I", data, i + 0x31)
-    if ammo > 9999:
-        return False
-    (icon,) = _struct.unpack_from("<I", data, i + 0x1D)
-    if icon == 0:
-        return False
-    return True
-
-
-def is_ps2_weapon_candidate(data: bytes, i: int) -> bool:
-    if i + 0x46 > len(data):
-        return False
-    if data[i + 0x3D] > 1 or data[i + 0x3E] > 1 or data[i + 0x3F] > 1:
-        return False
-    if data[i + 0x45] > 1:
-        return False
-    (level,) = _struct.unpack_from("<I", data, i + 0x2D)
-    if level > 7:
-        return False
-    (ammo,) = _struct.unpack_from("<I", data, i + 0x31)
-    if ammo > 9999:
-        return False
-    (icon,) = _struct.unpack_from("<I", data, i + 0x1D)
-    if icon == 0:
-        return False
-    (item,) = _struct.unpack_from("<I", data, i + 0x15)
-    if item == 0:
-        return False
-    return True
-
-
 class WeaponByteField:
-    """Pine-backed accessor for a single-byte weapon struct field
-    (unlocked, mod_slot_N, mod_unlock_N)."""
+    """Single-byte weapon field (unlocked, mod_slot_N, mod_unlock_N)."""
 
     def __init__(self, field_name: str) -> None:
         self.field_name = field_name
@@ -108,7 +64,7 @@ class WeaponByteField:
 
 
 class WeaponInt32Field:
-    """Pine-backed accessor for a single int32 weapon struct field."""
+    """Int32 weapon field."""
 
     def __init__(self, field_name: str) -> None:
         self.field_name = field_name
@@ -162,8 +118,7 @@ def batched_inventory(method):
 
 
 class WeaponAddresses(InventoryMemory):
-    """Pine-backed live accessor for one weapon struct instance — every
-    field reads/writes memory directly via its descriptor."""
+    """One weapon struct."""
 
     _OFFSETS: dict[str, int] = {
         "level": 0x2D,
@@ -198,7 +153,7 @@ class WeaponAddresses(InventoryMemory):
 
 
 class GadgetAddresses(InventoryMemory):
-    """Pine-backed live accessor for one gadget struct instance."""
+    """One gadget struct."""
 
     _OFFSETS: dict[str, int] = {
         "unlocked": 0x45,
@@ -244,7 +199,9 @@ GADGET_ORDER: list[str | None] = [
 ]
 
 
-def build_weapons(array_base: int | None, pine: "Pine") -> tuple[dict[str, WeaponAddresses], dict[str, GadgetAddresses]]:
+def build_weapons(
+    array_base: int | None, pine: "Pine",
+) -> tuple[dict[str, WeaponAddresses], dict[str, GadgetAddresses]]:
     if array_base is None:
         return {}, {}
 
@@ -266,8 +223,7 @@ _MOD_SLOTS = ("mod_slot_one", "mod_slot_two", "mod_slot_three")
 
 
 class WeaponInventory:
-    """Pine-backed live accessor + ownership/vendor tracking for weapons, gadgets and
-    mods. Planet-dependent: call set_base(array_base) whenever the loaded planet changes."""
+    """Weapon, gadget and mod ownership; call set_base(array_base) when the planet changes."""
 
     weapons = InventoryField("owned", gadget=False)
     ap_weapons = InventoryField("ap_owned", gadget=False)
@@ -360,8 +316,7 @@ class WeaponInventory:
                     self._prev_experience[name] = addr.experience
 
     def set_base(self, array_base: int | None) -> None:
-        """Rebind every weapon/gadget address to the planet's array base, or unbind
-        entirely (check()/sync() become no-ops) when array_base is None."""
+        """Rebind to array_base, or unbind when None."""
         self._weapon_addrs, self._gadget_addrs = build_weapons(array_base, self.pine)
 
     def get(self, name: str) -> bool:
@@ -378,19 +333,10 @@ class WeaponInventory:
     def delete(self, name: str) -> None:
         self.set(name, False)
 
-    def get_mod(self, weapon: str, slot: str) -> bool:
-        addr = self._weapon_addrs.get(weapon)
-        if addr is None:
-            return False
-        return bool(getattr(addr, slot))
-
     def set_mod(self, weapon: str, slot: str, value: bool) -> None:
         addr = self._weapon_addrs.get(weapon)
         if addr is not None:
             setattr(addr, slot, value)
-
-    def delete_mod(self, weapon: str, slot: str) -> None:
-        self.set_mod(weapon, slot, False)
 
     def get_experience(self, weapon: str) -> int:
         addr = self._weapon_addrs.get(weapon)
@@ -410,8 +356,7 @@ class WeaponInventory:
         return addr.ammo
 
     def set_ammo(self, weapon: str, value: int) -> None:
-        """Write a weapon's ammo directly, for AmmoLink to mirror a shared value in;
-        doesn't distinguish that from organic gain/spend, unlike set_level()/experience."""
+        """Write a weapon's ammo (AmmoLink)."""
         addr = self._weapon_addrs.get(weapon)
         if addr is not None:
             addr.ammo = value
@@ -423,8 +368,7 @@ class WeaponInventory:
         return addr.level
 
     def set_level(self, weapon: str, level: int) -> None:
-        """Write a weapon's level directly (a synthetic write, not an organic level-up).
-        Also rebaselines _raw_level so check() doesn't fire spurious level checks."""
+        """Write a level and rebaseline _raw_level so check() doesn't report it."""
         addr = self._weapon_addrs.get(weapon)
         if addr is not None:
             addr.level = level
@@ -432,7 +376,7 @@ class WeaponInventory:
 
     @batched_inventory
     def zero_levels_for_vendor(self, purchasable: frozenset[str] | None = None) -> dict[str, int]:
-        """Snapshot every weapon's level, then zero out the ones in `purchasable` so the vendor's level-derived price doesn't leak a leveled-but-unowned weapon's real price; caller must pass the snapshot to restore_levels() once the vendor closes."""
+        """Zero `purchasable` levels so the vendor price doesn't leak; restore with restore_levels()."""
         snapshot = {name: addr.level for name, addr in self._weapon_addrs.items()}
         for name, addr in self._weapon_addrs.items():
             if purchasable is None or name in purchasable:
@@ -442,8 +386,7 @@ class WeaponInventory:
 
     @batched_inventory
     def restore_levels(self, snapshot: dict[str, int]) -> None:
-        """Write back a snapshot taken by zero_levels_for_vendor(), also rebaselining
-        _raw_level so check() doesn't misread the restore as a fresh level-up."""
+        """Restore zero_levels_for_vendor()'s snapshot and rebaseline _raw_level."""
         for name, level in snapshot.items():
             addr = self._weapon_addrs.get(name)
             if addr is not None:
@@ -451,8 +394,7 @@ class WeaponInventory:
             self._raw_level[name] = level
 
     def snapshot_ammo(self, names: frozenset[str] | None = None) -> dict[str, int]:
-        """Read live ammo for `names` (or every weapon) — the counterpart to
-        restore_ammo(), for VendorInventory's display override."""
+        """Live ammo for `names`, or every weapon."""
         if names is None:
             return {name: addr.ammo for name, addr in self._weapon_addrs.items()}
         return {name: addr.ammo for name, addr in self._weapon_addrs.items() if name in names}
@@ -464,22 +406,15 @@ class WeaponInventory:
             if addr is not None:
                 addr.ammo = ammo
 
-    def get_mod_unlock(self, weapon: str, attr: str) -> bool:
-        addr = self._weapon_addrs.get(weapon)
-        if addr is None:
-            return False
-        return bool(getattr(addr, attr))
-
     def set_mod_unlock(self, weapon: str, attr: str, value: bool) -> None:
-        """Write the mod_unlock_N "purchasable" byte — separate from set_mod (ownership),
-        this just controls whether the mod vendor shows that slot as buyable."""
+        """Whether the mod vendor offers this slot; ownership is set_mod()."""
         addr = self._weapon_addrs.get(weapon)
         if addr is not None:
             setattr(addr, attr, value)
 
     @batched_inventory
     def check(self) -> dict[str, list]:
-        """Batch-read every weapon/gadget/mod byte, update ownership state, and return what newly changed since the raw memory's last reading (not weapons/gadgets/mods, which never regress, so a repurchase of an already-owned item wouldn't show)."""
+        """Read every weapon/gadget/mod byte, update ownership and return changes since the last read."""
         newly_weapons: list[str] = []
         newly_gadgets: list[str] = []
         newly_mods: list[tuple[str, str]] = []
@@ -561,15 +496,14 @@ class WeaponInventory:
                 self._prev_experience[name] = current
 
     def _level_cap(self, name: str) -> int:
-        """Progressive Weapon level cap for `name`, held at V4 for a Titan-eligible weapon until
-        Challenge Mode 1 is reached, since V5+ is Challenge Mode content even with enough copies."""
+        """Progressive Weapon level cap; Titan-eligible weapons stay at V4 until Challenge Mode 1."""
         cap = self.level_caps.get(name, -1)
         if self.challenge_mode < 1 and name in TITAN_ELIGIBLE_WEAPONS:
             return min(cap, 3)
         return cap
 
     def level_ceiling(self, name: str) -> int | None:
-        """Highest level apply_progressive_leveling() currently lets `name` keep, or None if it never lowers it."""
+        """Highest level apply_progressive_leveling() allows, or None."""
         if self.progressive_mode == PROGRESSIVE_OFF:
             return None
         cap = self._level_cap(name)
@@ -578,8 +512,7 @@ class WeaponInventory:
         return None if cap < 0 else cap
 
     def within_level_ceilings(self, levels: dict[str, int]) -> dict[str, int]:
-        """`levels` with each weapon lowered to its level_ceiling(), so a guarded save/restore
-        never fights the Progressive Weapon cap."""
+        """`levels` clamped to level_ceiling()."""
         capped = {}
         for name, level in levels.items():
             ceiling = self.level_ceiling(name)
@@ -588,8 +521,7 @@ class WeaponInventory:
 
     @batched_inventory
     def apply_progressive_leveling(self) -> None:
-        """Gate weapon leveling behind Progressive Weapon items, and step V4 weapons up to V5
-        once Challenge Mode allows it, every tick. Buying a Titan never changes a level itself."""
+        """Cap levels by Progressive Weapon count and step V4 to V5 once Challenge Mode allows it."""
         mode = self.progressive_mode
         if mode == PROGRESSIVE_OFF and self.challenge_mode < 1:
             return
@@ -675,8 +607,7 @@ class WeaponInventory:
 
     @batched_inventory
     def sync_slots(self) -> None:
-        """Read the current planet's array into the ownership dicts (no change report).
-        Also re-baselines check()'s raw-memory dicts so it doesn't see this resync as a change."""
+        """Read the array into the ownership dicts and rebaseline check()."""
         for name, addr in self._weapon_addrs.items():
             unlocked = bool(addr.unlocked)
             self.weapons[name] = unlocked
@@ -695,8 +626,7 @@ class WeaponInventory:
 
     @batched_inventory
     def apply_vendor_locations(self, allowed_extra: frozenset[str] = frozenset()) -> None:
-        """Zero all weapon/gadget/mod memory then restore what the player may keep:
-        purchased-and-owned or in allowed_extra for weapons/gadgets; purchased-only for mods."""
+        """Zero everything, then restore owned purchases and allowed_extra; mods need a purchase."""
         weapon_unlocked = dict.fromkeys(self._weapon_addrs, False)
         weapon_mods: dict[str, dict[str, bool]] = {
             name: dict.fromkeys(_MOD_SLOTS, False) for name in self._weapon_addrs
@@ -732,25 +662,6 @@ class WeaponInventory:
         for name, addr in self._gadget_addrs.items():
             addr.unlocked = gadget_unlocked[name]
 
-    @batched_inventory
-    def zero_unpurchased_mod_slots(self, names: frozenset[str]) -> None:
-        """Re-zero mod_slot_N unless bought from this vendor, since a Progressive-item
-        grant can race back in after apply_vendor_locations()'s own zero/restore pass."""
-        purchased_slots = {
-            _weapon_locations._MOD_LOC[loc]
-            for loc, bought in self.vendor_locations.items()
-            if bought and loc in _weapon_locations._MOD_LOC
-        }
-        for name in names:
-            addr = self._weapon_addrs.get(name)
-            if addr is None:
-                continue
-            for slot in _MOD_SLOTS:
-                if (name, slot) in purchased_slots:
-                    continue
-                if getattr(addr, slot):
-                    setattr(addr, slot, False)
-
     def sync_from_ap(self, checked_locations: "set[str]") -> None:
         for loc in checked_locations:
             if loc in self.vendor_locations:
@@ -773,7 +684,7 @@ class WeaponInventory:
 
     @batched_inventory
     def revert_unowned(self, is_ap_owned: Callable[[str], bool]) -> None:
-        """Zero unlocked + every mod slot for every weapon is_ap_owned says no to."""
+        """Zero unlocked and mod slots for weapons AP doesn't own."""
         for weapon, addr in self._weapon_addrs.items():
             if is_ap_owned(weapon):
                 continue
@@ -786,12 +697,6 @@ class WeaponInventory:
 
     def has_weapon(self, name: str) -> bool:
         return self.weapons.get(name, False)
-
-    def has_gadget(self, name: str) -> bool:
-        return self.gadgets.get(name, False)
-
-    def has_mod(self, weapon: str, slot: str) -> bool:
-        return self.mods.get(weapon, {}).get(slot, False)
 
     def __repr__(self) -> str:
         unlocked_w = [n for n, v in self.weapons.items() if v]

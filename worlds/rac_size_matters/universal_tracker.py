@@ -1,5 +1,3 @@
-"""Universal Tracker integration for Ratchet & Clank: Size Matters"""
-
 from typing import TYPE_CHECKING, Any
 
 from .constants.options import Rac5Options
@@ -46,6 +44,7 @@ def setup_options_from_slot_data(world: "RACSizeMatterWorld") -> None:
             world.options.logic.value = world.passthrough.get(Rac5Options.LOGIC, 0)
             world.options.goal.value = world.passthrough.get(Rac5Options.GOAL, 0)
             world.options.pick_and_mix_goals.value = set(world.passthrough.get(Rac5Options.PICK_AND_MIX_GOALS, ()))
+            world.options.lock_otto.value = world.passthrough.get(Rac5Options.LOCK_OTTO, False)
             world.options.all_missions.value = world.passthrough.get(Rac5Options.ALL_MISSIONS, True)
             world.options.clank_pack.value = world.passthrough.get(Rac5Options.CLANK_PACK, False)
             world.options.all_cutscenes.value = world.passthrough.get(Rac5Options.ALL_CUTSCENES, False)
@@ -82,7 +81,6 @@ def setup_options_from_slot_data(world: "RACSizeMatterWorld") -> None:
             world.options.starting_weapons.value = world.passthrough[Rac5Options.STARTING_WEAPONS]
             world.options.starting_gadgets.value = world.passthrough[Rac5Options.STARTING_GADGETS]
             world.options.starting_bolts.value = world.passthrough[Rac5Options.STARTING_BOLTS]
-            world.options.experimental_skins.value = world.passthrough.get(Rac5Options.EXPERIMENTAL_SKINS, False)
             world.options.starting_skin.value = world.passthrough.get(Rac5Options.STARTING_SKIN, 0)
             world.options.ap_icon.value = world.options.ap_icon.options.get(
                 world.passthrough.get(Rac5Options.AP_ICON, "original"), 0

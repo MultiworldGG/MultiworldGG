@@ -1,8 +1,9 @@
+import random
 from dataclasses import dataclass
 from enum import Enum
 from typing import TYPE_CHECKING
 
-from .patches.skins import MODEL_IDS
+from . import address_maps
 from .structs.game import SkinStruct
 
 if TYPE_CHECKING:
@@ -11,35 +12,23 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True)
 class SkinData:
-    unlock_mask: int | None
+    unlock_mask: int
     equip_id:    int
 
 
 class Skin(Enum):
-    """Unlock mask / equip id pairs for each player skin."""
+    """Unlock mask / equip id pairs for each single-player skin. Multiplayer skins come from the
+    standalone skins patch, outside the client."""
     DEFAULT          = SkinData(unlock_mask=0x01, equip_id=0x00)
     PIRATE_RATCHET   = SkinData(unlock_mask=0x02, equip_id=0x01)
     GODZILLA_RATCHET = SkinData(unlock_mask=0x04, equip_id=0x02)
-    TRASH_RATCHET    = SkinData(unlock_mask=0x08,  equip_id=0x03)
-    SWIM_RATCHET     = SkinData(unlock_mask=0x10,  equip_id=0x04)
-    KANGA_RATCHET    = SkinData(unlock_mask=0x20,  equip_id=0x05)
-    HIRO_RATCHET     = SkinData(unlock_mask=0x40,  equip_id=0x06)
-    MP_RATCHET = SkinData(None, 7)
-    SNOWMAN = SkinData(None, 8)
-    HOTBOT = SkinData(None, 9)
-    QWARK = SkinData(None, 10)
-    NINJA = SkinData(None, 11)
-    TRAINING_BOT = SkinData(None, 12)
-    NURSE = SkinData(None, 13)
-    TECHNOMITE = SkinData(None, 14)
-    DAN = SkinData(None, 15)
-    LOW_RIDER_RATCHET = SkinData(None, 16)
-    SAMURAI_RATCHET = SkinData(None, 17)
-    KANGAROO_RATCHET = SkinData(None, 18)
-    TUXEDO_RATCHET = SkinData(None, 19)
+    TRASH_RATCHET    = SkinData(unlock_mask=0x08, equip_id=0x03)
+    SWIM_RATCHET     = SkinData(unlock_mask=0x10, equip_id=0x04)
+    KANGA_RATCHET    = SkinData(unlock_mask=0x20, equip_id=0x05)
+    HIRO_RATCHET     = SkinData(unlock_mask=0x40, equip_id=0x06)
 
     @property
-    def unlock_mask(self) -> int | None:
+    def unlock_mask(self) -> int:
         return self.value.unlock_mask
 
     @property
@@ -49,10 +38,30 @@ class Skin(Enum):
 
 SKIN_BY_EQUIP_ID: dict[int, Skin] = {s.equip_id: s for s in Skin}
 ALL_SKINS_UNLOCK_MASK: int = 0x7F
+MULTIPLAYER_SKIN_NAMES: tuple[str, ...] = (
+    "Multiplayer Ratchet", "Snowman", "HotBot", "Qwark", "Ninja", "Training Bot", "Nurse",
+    "Technomite", "Dan", "Low Rider Ratchet", "Samurai Ratchet", "Kangaroo Ratchet", "Tuxedo Ratchet",
+)
+FIRST_MULTIPLAYER_EQUIP_ID: int = 7
+# The menu stores an equip id; the save keeps the loaded hero model id separately.
+# Multiplayer skins added by the standalone PNACH use the same id for both.
+MODEL_IDS: tuple[int, ...] = (
+    0, 5, 4, 6, 3, 1, 2,
+    *range(FIRST_MULTIPLAYER_EQUIP_ID, FIRST_MULTIPLAYER_EQUIP_ID + len(MULTIPLAYER_SKIN_NAMES)),
+)
+MODEL_ID_SAVE_ADDRESS: int = 0x1F4C77E
+# The PNACH points the hero descriptor table at this offset inside the hero buffer.
+PNACH_DESCRIPTORS_OFFSET: int = 0x74800
+
+
+def skin_name(equip_id: int) -> str:
+    if equip_id >= FIRST_MULTIPLAYER_EQUIP_ID:
+        return MULTIPLAYER_SKIN_NAMES[equip_id - FIRST_MULTIPLAYER_EQUIP_ID]
+    return SKIN_BY_EQUIP_ID[equip_id].name.replace("_", " ").title()
 
 
 class SkinSlot:
-    """Pine-backed accessor for one SkinStruct field (unlocked bitmask or equipped id)."""
+    """One SkinStruct field (unlocked bitmask or equipped id)."""
 
     def __init__(self, field: str) -> None:
         self.field = field
@@ -71,62 +80,61 @@ class SkinSlot:
             return
         instance.pine.write_int8(self.address, value)
 
-    def __delete__(self, instance) -> None:
-        if instance is None:
-            return
-        instance.pine.write_int8(self.address, 0)
-
 
 class SkinInventory:
-    """Pine-backed live accessor for the equipped/unlocked skin bytes, replacing SkinState."""
+    """Equips a chosen skin through the save's skin bytes; the game loads it on the next planet load."""
 
     unlocked = SkinSlot("unlocked")
     equipped = SkinSlot("equipped")
 
     def __init__(self, pine: "Pine") -> None:
         self.pine = pine
-        self._skin: Skin = Skin.DEFAULT
-        self._apply_pending = False
+        self._equip_id = Skin.DEFAULT.equip_id
+        self._pending = False
 
     def get(self) -> Skin:
         return SKIN_BY_EQUIP_ID.get(self.equipped, Skin.DEFAULT)
 
+    def choose(self, skin: Skin) -> None:
+        """Queue a skin without touching memory; setup() writes it once the game is connected."""
+        self._choose_equip_id(skin.equip_id)
+
+    def _choose_equip_id(self, equip_id: int) -> None:
+        self._equip_id = equip_id
+        self._pending = True
+
+    def choose_by_option(self, value: int) -> None:
+        self.choose(SKIN_BY_EQUIP_ID.get(value, Skin.DEFAULT))
+
     def set(self, skin: Skin) -> None:
-        self._skin = skin
-        self.equipped = skin.equip_id
-        self.unlocked = ALL_SKINS_UNLOCK_MASK
-        self._apply_pending = True
-
-    def set_by_option(self, value: int) -> None:
-        self.set(SKIN_BY_EQUIP_ID.get(value, Skin.DEFAULT))
-
-    def delete(self) -> None:
-        self.set(Skin.DEFAULT)
-
-    def clear_multiplayer(self) -> None:
-        """Fall back to the default skin so a planet without the multiplayer loader can load Ratchet."""
-        if self._skin.unlock_mask is None or self.get().unlock_mask is None:
-            self.set(Skin.DEFAULT)
+        self.choose(skin)
+        self.setup()
 
     def setup(self) -> None:
-        """Write the currently selected skin's unlock/equip bytes into game memory."""
-        self.equipped = self._skin.equip_id
+        """Rewrite a chosen skin after a save load could replace it; then leave the menu choice alone."""
         self.unlocked = ALL_SKINS_UNLOCK_MASK
-        self._apply_pending = True
+        if self._pending:
+            self.equipped = self._equip_id
+            self.pine.write_int8(address_maps.save_address(MODEL_ID_SAVE_ADDRESS), MODEL_IDS[self._equip_id])
 
-    def apply_pending(self, plan, *, allowed: bool) -> None:
-        """Queue a game-thread model refresh without opening the skin menu."""
-        if plan is None or not allowed:
-            return
-        if not self._apply_pending:
-            # Keep a skin selected in the game menu on the next planet too.
-            self._skin = self.get()
-            return
-        plan._validate(replacement=True)
-        if MODEL_IDS[self._skin.equip_id] >= plan.model_count:
-            return  # Wait for a level with the extended loader installed.
-        self.pine.write_int8(plan.request, MODEL_IDS[self._skin.equip_id])
-        self._apply_pending = False
+    def multiplayer_skins_installed(self) -> bool:
+        buffer = self.pine.read_int32(address_maps.HERO_BUFFER_POINTER)
+        if buffer == 0:
+            return False
+        return self.pine.read_int32(address_maps.HERO_DESCRIPTORS_POINTER) == buffer + PNACH_DESCRIPTORS_OFFSET
+
+    def randomize(self, rng: random.Random | None = None) -> int:
+        """Pick a different skin, including multiplayer skins when the standalone PNACH is loaded."""
+        count = len(MODEL_IDS) if self.multiplayer_skins_installed() else len(Skin)
+        current = self.equipped
+        choice = (rng or random).choice([equip_id for equip_id in range(count) if equip_id != current])
+        self._choose_equip_id(choice)
+        self.setup()
+        return choice
+
+    def planet_ready(self) -> None:
+        self.setup()
+        self._pending = False
 
     def __repr__(self) -> str:
-        return f"SkinInventory(skin={self._skin.name})"
+        return f"SkinInventory(skin={skin_name(self._equip_id)}, pending={self._pending})"

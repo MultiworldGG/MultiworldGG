@@ -95,7 +95,7 @@ class _Code:
 
 
 def prepare_callback(pine, *, balance, arena, max_health, toast):
-    """Use vendor-reserved storage, disjoint from skins and connection warnings."""
+    """Use vendor-reserved storage, disjoint from connection warnings."""
     if balance.planet not in (2, 10):
         return None
     game_id = balance.expected_game_id

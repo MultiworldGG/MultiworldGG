@@ -25,14 +25,13 @@ class QuickSelectState(BaseState):
         self.is_ap_owned: Callable[[int], bool] = lambda _weapon_id: True
 
     def load(self, data: dict[str, int]) -> None:
-        """Load a saved quick-select snapshot (e.g. from AP data storage)."""
+        """Load a saved quick-select snapshot."""
         for name in QuickSelectStruct.SLOT_ORDER:
             if name in data:
                 self._snapshot[name] = int(data[name])
 
     def push_save(self) -> None:
-        """Push the current snapshot to AP data storage. Called explicitly rather than on
-        every poll-detected change, since that would echo back and re-trigger restores."""
+        """Push the snapshot to data storage; pushing every change would echo back as restores."""
         self.on_save(dict(self._snapshot))
 
     def freeze(self) -> None:
@@ -44,8 +43,7 @@ class QuickSelectState(BaseState):
         self._polling = True
 
     def check(self) -> None:
-        """Pull-based: call every tick while not frozen — re-reads the wheel and updates
-        the snapshot, unless still inside the cooldown window after our own write."""
+        """Re-read the wheel into the snapshot, except during the cooldown after our own write."""
         if not self._polling:
             return
         if time.monotonic() - self._write_time < _WRITE_COOLDOWN_S:
@@ -61,9 +59,7 @@ class QuickSelectState(BaseState):
             self._snapshot[name] = getattr(instance, name)
 
     def _filter_unowned_slots(self) -> bool:
-        """Zero any snapshot slot referencing a weapon/gadget id the player doesn't
-        currently AP-own, since restore() would otherwise keep resurfacing it.
-        Returns whether anything changed, so callers only write memory when needed."""
+        """Clear slots holding items AP doesn't own; True if anything changed."""
         changed = False
         for name in QuickSelectStruct.SLOT_ORDER:
             weapon_id = self._snapshot[name]
@@ -73,15 +69,13 @@ class QuickSelectState(BaseState):
         return changed
 
     def zero(self) -> None:
-        """Zero all slots in memory, then start polling. The in-memory snapshot is
-        preserved so a previously saved loadout can be written back by restore()."""
+        """Zero all slots in memory and resume polling, keeping the snapshot for restore()."""
         self._write_time = time.monotonic()
         self.pine.write_bytes(QuickSelectStruct.BASE_ADDRESS, _ZERO_BYTES)
         self._polling = True
 
     def restore(self) -> None:
-        """Write the current snapshot to memory without checking polling state. Call
-        this BEFORE unfreeze() so the next check() sees our values, not game defaults."""
+        """Write the snapshot regardless of polling. Call before unfreeze() so check() sees our values."""
         self._filter_unowned_slots()
         self._write_time = time.monotonic()
         instance = QuickSelectStruct()

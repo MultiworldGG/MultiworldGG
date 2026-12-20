@@ -1,4 +1,9 @@
-"""SAC-style receipt colours for the non-blocking item HUD."""
+"""Native 0x90 colour codes for every in-game text that names an AP item or player."""
+
+ITEM_COLOUR = 0x0D
+TRAP_COLOUR = 0x03
+PLAYER_COLOUR = 0x0B
+_WHITE = b"\x90\x01"
 
 
 def _clean(value, limit):
@@ -6,14 +11,17 @@ def _clean(value, limit):
     return value if len(value) <= limit else value[:limit - 3] + "..."
 
 
+def item_text(item, trap=False, limit=32):
+    return bytes((0x90, TRAP_COLOUR if trap else ITEM_COLOUR)) + _clean(item, limit).encode("ascii") + _WHITE
+
+
+def player_text(player, limit=30):
+    return bytes((0x90, PLAYER_COLOUR)) + _clean(player, limit).encode("ascii") + _WHITE
+
+
 def receipt_text(item, sender, trap=False):
-    colour = 3 if trap else 13
-    return (b"Received " + bytes((0x90, colour)) + _clean(item, 32).encode("ascii")
-            + b"\x90\x01\nfrom \x90\x0b" + _clean(sender, 30).encode("ascii")
-            + b"\x90\x01\0")
+    return b"Received " + item_text(item, trap) + b"\nfrom " + player_text(sender) + b"\0"
 
 
-def sent_text(item, receiver):
-    return (b"Sent " + bytes((0x90, 13)) + _clean(item, 32).encode("ascii")
-            + b"\x90\x01\nto \x90\x0b" + _clean(receiver, 30).encode("ascii")
-            + b"\x90\x01\0")
+def sent_text(item, receiver, trap=False):
+    return b"Sent " + item_text(item, trap) + b"\nto " + player_text(receiver) + b"\0"

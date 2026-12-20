@@ -15,8 +15,9 @@ RECEIVED_ITEMS = "received_items"  # (items: list[NetworkItem], index: int)
 STORED = "stored"                  # (updated: dict[str, Any])
 BOUNCED = "bounced"                # (tags: list[str], data: dict)
 VENDOR_REWARDS = "vendor_rewards"  # (rewards: dict[int, VendorReward])
-ITEM_SENT = "item_sent"            # (item_name: str, player_name: str)
-CALL = "call"                      # (method: str, args: tuple) -- only worker cmd_* methods
+ITEM_SENT = "item_sent"            # (item_name: str, player_name: str, trap: bool)
+IN_LOGIC = "in_logic"              # (location_names: set[str]), from Universal Tracker
+CALL = "call"  # (method: str, args: tuple), worker cmd_* methods only
 SHUTDOWN = "shutdown"
 
 # Worker -> client
@@ -27,7 +28,6 @@ SET_NOTIFY = "set_notify"          # (keys: list[str])
 UPDATE_DEATH_LINK = "update_death_link"  # (enabled: bool)
 UPDATE_LINK_TAG = "update_link_tag"      # (tag: str, enabled: bool)
 UPDATE_LINK_TAGS = "update_link_tags"    # (states: dict[str, bool])
-GUI_ERROR = "gui_error"            # (text: str)
 
 
 class ForwardingLogHandler(logging.Handler):

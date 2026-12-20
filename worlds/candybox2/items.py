@@ -3,7 +3,6 @@ from enum import StrEnum
 from typing import TYPE_CHECKING, NamedTuple
 
 from BaseClasses import Item, ItemClassification
-from .locations import extra_location_count
 
 if TYPE_CHECKING:
     from . import CandyBox2World
@@ -103,7 +102,7 @@ class CandyBox2ItemName(StrEnum):
 
 
 items: dict[CandyBox2ItemName, CandyBox2ItemData] = {
-    CandyBox2ItemName.CANDY: CandyBox2ItemData(candy_box_2_base_id + 0, lambda _: 0, ItemClassification.skip_balancing | ItemClassification.filler),
+    CandyBox2ItemName.CANDY: CandyBox2ItemData(candy_box_2_base_id + 0, lambda _: 0, ItemClassification.filler),
     CandyBox2ItemName.LOLLIPOP: CandyBox2ItemData(candy_box_2_base_id + 1, lambda _: 8, ItemClassification.progression),
     CandyBox2ItemName.CHOCOLATE_BAR: CandyBox2ItemData(
         candy_box_2_base_id + 2, lambda _: 3, ItemClassification.progression
@@ -255,13 +254,13 @@ items: dict[CandyBox2ItemName, CandyBox2ItemData] = {
         candy_box_2_base_id + 46, lambda _: 1, ItemClassification.progression
     ),
     CandyBox2ItemName.TWENTY_CANDIES: CandyBox2ItemData(
-        candy_box_2_base_id + 47, lambda _: 1, ItemClassification.skip_balancing | ItemClassification.filler
+        candy_box_2_base_id + 47, lambda _: 1, ItemClassification.filler
     ),
     CandyBox2ItemName.ONE_HUNDRED_CANDIES: CandyBox2ItemData(
-        candy_box_2_base_id + 48, lambda _: 1, ItemClassification.skip_balancing | ItemClassification.filler
+        candy_box_2_base_id + 48, lambda _: 1, ItemClassification.filler
     ),
     CandyBox2ItemName.FIVE_HUNDRED_CANDIES: CandyBox2ItemData(
-        candy_box_2_base_id + 49, lambda _: 1, ItemClassification.skip_balancing | ItemClassification.filler
+        candy_box_2_base_id + 49, lambda _: 1, ItemClassification.filler
     ),
     CandyBox2ItemName.THREE_LOLLIPOPS: CandyBox2ItemData(
         candy_box_2_base_id + 50, lambda _: 1, ItemClassification.progression
@@ -368,7 +367,7 @@ item_groups = {
     },
     "Lollipops": {
         CandyBox2ItemName.LOLLIPOP.value,
-        CandyBox2ItemName.LOLLIPOP.value,
+        CandyBox2ItemName.THREE_LOLLIPOPS.value,
     },
     "Candies": {
         CandyBox2ItemName.CANDY.value,
@@ -379,11 +378,11 @@ item_groups = {
 }
 
 def weapon_item_count(world: "CandyBox2World", weapon: int):
-    if world.starting_weapon == weapon:
+    if world.resolved_options.starting_weapon == weapon:
         # We start with this weapon, so none of these are required
         return 0
 
-    if world.starting_weapon == -1:
+    if world.resolved_options.starting_weapon == -1:
         # We are using Progressive Weapons, so no weapons will be added to the pool
         return 0
 
@@ -391,7 +390,7 @@ def weapon_item_count(world: "CandyBox2World", weapon: int):
 
 
 def progressive_weapon_count(world: "CandyBox2World"):
-    if world.starting_weapon == -1:
+    if world.resolved_options.starting_weapon == -1:
         return 11
 
     # Progressive Weapons are disabled
@@ -399,7 +398,7 @@ def progressive_weapon_count(world: "CandyBox2World"):
 
 
 def progressive_grimoire_count(world: "CandyBox2World"):
-    if world.grimoires == 1:  # Progressive Grimoires
+    if world.resolved_options.grimoires == 1:  # Progressive Grimoires
         return 3
 
     # Progressive Grimoires are disabled
@@ -407,28 +406,28 @@ def progressive_grimoire_count(world: "CandyBox2World"):
 
 
 def grimoire_item_count(world: "CandyBox2World"):
-    if world.grimoires == 0:  # Individual Grimoires
+    if world.resolved_options.grimoires == 0:  # Individual Grimoires
         return 1
 
     return 0
 
 
 def spell_item_count(world: "CandyBox2World"):
-    if world.grimoires == 2:  # Individual Spells
+    if world.resolved_options.grimoires == 2:  # Individual Spells
         return 1
 
     return 0
 
 
 def jump_item_count(world: "CandyBox2World"):
-    if world.progressive_jump:
+    if world.resolved_options.progressive_jump:
         return 0
 
     return 1
 
 
 def progressive_jump_count(world: "CandyBox2World"):
-    if world.progressive_jump:
+    if world.resolved_options.progressive_jump:
         return 3
 
     # Progressive Jump is disabled
@@ -436,7 +435,7 @@ def progressive_jump_count(world: "CandyBox2World"):
 
 
 def hp_bar_count(world: "CandyBox2World"):
-    if world.options.randomise_hp_bar:
+    if world.resolved_options.should_randomize_hp_bar:
         return 1
 
     return 0
@@ -444,18 +443,20 @@ def hp_bar_count(world: "CandyBox2World"):
 
 def pain_au_chocolat_count(world: "CandyBox2World", value: int):
     if value == 1:
-        return 10 - world.pains_au_chocolat
+        return 10 - world.resolved_options.pains_au_chocolat
 
     if value == 2:
-        return world.pains_au_chocolat - 5
+        return world.resolved_options.pains_au_chocolat - 5
 
     return 0
 
 
 def font_trap_count(world: "CandyBox2World"):
-    return world.font_traps
+    return world.resolved_options.font_traps
 
 def create_items(world: "CandyBox2World"):
+    from .locations import extra_location_count
+
     for name, data in items.items():
         required_amount = data.required_amount(world)
         for _ in range(required_amount):

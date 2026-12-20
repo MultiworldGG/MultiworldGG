@@ -1,4 +1,5 @@
 from ..constants import Rac5CutsceneLocations, Rac5Locations, Rac5SkyboardChallenges
+from ..goals import OTHER_BOSSES, otto_lock_goals
 from ..locations import ALL_LOCATIONS, WEAPON_LEVEL_LOOKUP
 from ..locations.observation import LocationObservation
 from ..options import Goal
@@ -6,6 +7,7 @@ from . import address_maps
 from .armour import ARMOUR_PICKUPS
 from .locations.challenge_locations import ALL_CLANK_ADDRESS_MAP
 from .locations.skill_point_locations import TIERED_SKILL_POINTS
+from .locations.titanium_bolt_locations import TITANIUM_BOLTS
 
 CLANK_CHALLENGE_NAMES = frozenset(ALL_CLANK_ADDRESS_MAP.values())
 
@@ -38,13 +40,36 @@ class LocationChecks:
         core = self.core
         if core._goal_reported:
             return dict.fromkeys(core.options.goals, True)
-        conditions = {
-            Goal.option_defeat_otto: (self.otto_defeated if observe_otto else
-                                    lambda: Rac5CutsceneLocations.QUODRONA_GOAL in core.missions.completed),
+        conditions = self._conditions(observe_otto)
+        return {goal: conditions[goal]() for goal in core.options.goals}
+
+    def _conditions(self, observe_otto=False):
+        core = self.core
+        otto = (self.otto_defeated if observe_otto else
+                lambda: Rac5CutsceneLocations.QUODRONA_GOAL in core.missions.completed)
+        return {
+            Goal.option_defeat_otto: otto,
+            Goal.option_defeat_all_bosses: lambda: self.other_bosses_defeated() and otto(),
             Goal.option_all_skill_points: lambda: self.all_in_seed(TIERED_SKILL_POINTS, core.skill_points.completed),
             Goal.option_all_clank_challenges: lambda: self.all_in_seed(CLANK_CHALLENGE_NAMES, core.clank.completed),
+            Goal.option_all_titanium_bolts: lambda: self.all_in_seed(TITANIUM_BOLTS, core.bolts.completed),
         }
-        return {goal: conditions[goal]() for goal in core.options.goals}
+
+    def otto_gate(self):
+        """None without Lock Otto; otherwise whether every other selected goal is done so the clone room's
+        exit may open."""
+        options = self.core.options
+        locked = otto_lock_goals(options.goals, options.lock_otto)
+        if not locked:
+            return None
+        conditions = self._conditions()
+        conditions[Goal.option_defeat_all_bosses] = self.other_bosses_defeated
+        return all(conditions[goal]() for goal in locked)
+
+    def other_bosses_defeated(self):
+        """Luna by her mission flag; Mungo and the Dropship by their checked armour drops."""
+        core = self.core
+        return all(name in core.native.checked or name in core.missions.completed for name in OTHER_BOSSES)
 
     def otto_defeated(self):
         """Latch Otto's defeat before loader/menu gates can hide the ending transition."""
@@ -100,8 +125,7 @@ class LocationChecks:
             self.events(core.shrink_ray.check(core.planet.planet_id))
 
     def all_skill_points(self):
-        """Fires once every easy/hard skill point in this seed's pool is done; the server's location
-        set already reflects the Skill Points tier and any weapon-gated skill points."""
+        """Every easy/hard skill point in this seed's pool is done."""
         core = self.core
         allowed = core.native.allowed_locations
         if allowed is None or Rac5Locations.HIG_TREEHOUSE_ALL_SKILL_POINTS not in allowed:
@@ -135,6 +159,7 @@ class LocationChecks:
         for pickup in ARMOUR_PICKUPS:
             if ALL_LOCATIONS[pickup.name].completed(observation):
                 core.send_location(pickup.name)
+                core.native.checked.add(pickup.name)
 
     def weapon_levels(self, levels):
 

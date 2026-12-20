@@ -2,6 +2,7 @@
 import struct
 from importlib.resources import files
 
+from .notifications import item_text, player_text
 from .patches.asm import packed
 from .patches.plan import supported_game_id
 
@@ -104,7 +105,7 @@ class VendorPresentation:
         return address
 
     def _rows(self):
-        pointer, count, columns, selected = struct.unpack("<4I", self.pine.read_bytes(self.header, 16))
+        pointer, count, _columns, selected = struct.unpack("<4I", self.pine.read_bytes(self.header, 16))
         if count == 0:
             return []
         if not 0 < count <= 64 or selected >= count or pointer % 4:
@@ -166,13 +167,11 @@ class VendorPresentation:
         if end < 24:
             return
         capacity = end + 1
-        clean = lambda text: "".join(c if 32 <= ord(c) < 127 else "?" for c in text).encode("ascii")
-        title = clean(reward.item_name)
-        recipient = b"For " + clean(reward.recipient_name)
-        title_limit = min(96, capacity - min(len(recipient) + 1, 48) - 5)
-        title = title[:max(1, title_limit)]
-        title = bytes((0x90, reward.title_color)) + title + b"\x90\x01\0"
-        recipient = recipient[:capacity - len(title) - 1] + b"\0"
+        # Visible characters left after both colour pairs, "For " and two terminators.
+        room = capacity - 14
+        player = player_text(reward.recipient_name, min(30, max(4, room // 2)))
+        recipient = b"For " + player + b"\0"
+        title = item_text(reward.item_name, reward.trap, min(96, max(4, room - (len(player) - 4)))) + b"\0"
         payload = (title + recipient).ljust(capacity, b"\0")
         if row[6] == 2:
             branch = self.render + TITAN_TITLE_BRANCH_OFFSET

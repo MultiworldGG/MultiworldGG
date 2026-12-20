@@ -1,5 +1,6 @@
 from typing import Set
 
+from ..TextManager import COLOR_ORANGE, COLOR_WHITE
 from .Locations import *
 
 
@@ -26,6 +27,19 @@ MAKTAR_NEBULA = PlanetData("Maktar Nebula", 2, [
     MAKTAR_DEACTIVATE_JAMMING_ARRAY,
     MAKTAR_JAMMING_ARRAY_PB,
     MAKTAR_CRANE_PB,
+    MAKTAR_ARENA_HAZARD_CHALLENGE,
+    MAKTAR_ARENA_CHAINBLADE_CHALLENGE,
+    MAKTAR_ARENA_TIME_CHALLENGE_30,
+    MAKTAR_ARENA_BRAWLER,
+    MAKTAR_ARENA_TIME_CHALLENGE_60,
+    MAKTAR_ARENA_MEGA_CHALLENGE,
+    MAKTAR_ARENA_LANCER_CHALLENGE,
+    MAKTAR_ARENA_NUKE_CHALLENGE,
+    MAKTAR_ARENA_TAG_TEAM_BATTLE,
+    MAKTAR_ARENA_ENDURANCE_CHALLENGE,
+    MAKTAR_ARENA_ULTIMATE_CHALLENGE,
+    # MAKTAR_ARENA_TIME_AVOIDANCE,
+    # MAKTAR_ARENA8WRENCH_CHALLENGE,
 ])
 ENDAKO = PlanetData("Endako", 3, [
     ENDAKO_CLANK_APARTMENT_SS,
@@ -50,6 +64,10 @@ BARLOW = PlanetData("Barlow", 4, [
     BARLOW_GADGETRON_4,
     BARLOW_GADGETRON_5,
     BARLOW_GADGETRON_6,
+    BARLOW_HOVERBIKE_RACE_2,
+    BARLOW_HOVERBIKE_RACE_3,
+    BARLOW_HOVERBIKE_RACE_4,
+    BARLOW_HOVERBIKE_RACE_5,
 ])
 FELTZIN_SYSTEM = PlanetData("Feltzin System", 5, [
     FELTZIN_DEFEAT_THUG_SHIPS,
@@ -110,6 +128,21 @@ JOBA = PlanetData("Joba", 11, [
     JOBA_TIMED_DYNAMO_NT,
     JOBA_VENDOR_WEAPON_1,
     JOBA_VENDOR_WEAPON_2,
+    JOBA_ARENA_ARACHNOID_BATTLE,
+    JOBA_ARENA_DAMAGE_AVOIDANCE_CHALLENGE,
+    JOBA_ARENA_HAZARD_CAGE_MATCH,
+    JOBA_ARENA_TIME_CHALLENGE_90,
+    JOBA_ARENA_MEGAPEDE_BATTLE,
+    JOBA_ARENA_WRENCH_CHALLENGE,
+    JOBA_ARENA_TIMED_LANCER_60,
+    JOBA_ARENA_TIMED_MEGAPEDE,
+    JOBA_ARENA_IMPOSSIBLE_CHALLENGE,
+    # JOBA_ARENA_DAMAGE_AVOIDANCE,
+    # JOBA_ARENA_TIMED_CAGE_MATCH_100,
+    JOBA_HOVERBIKE_RACE_2,
+    JOBA_HOVERBIKE_RACE_3,
+    JOBA_HOVERBIKE_RACE_4,
+    JOBA_HOVERBIKE_RACE_5,
 ])
 TODANO = PlanetData("Todano", 12, [
     TODANO_SEARCH_ROCKET_SILO,
@@ -214,7 +247,10 @@ ALL_LOCATIONS: Sequence[LocationData] = [
 def get_location_groups() -> Dict[str, Set[str]]:
     groups: Dict[str, Set[str]] = {}
     for planet in LOGIC_PLANETS:
-        groups[planet.name] = {loc.name for loc in planet.locations}
+        groups[planet.name] = {
+            loc.name for loc in planet.locations
+            if loc.location_id is not None
+        }
     groups.update({
         "Spaceship": {
             *groups[FELTZIN_SYSTEM.name],
@@ -223,8 +259,16 @@ def get_location_groups() -> Dict[str, Set[str]]:
         },
         "Hoverbike": {
             BARLOW_HOVERBIKE_RACE_TRANSMISSION.name,
+            BARLOW_HOVERBIKE_RACE_2.name,
+            BARLOW_HOVERBIKE_RACE_3.name,
+            BARLOW_HOVERBIKE_RACE_4.name,
+            BARLOW_HOVERBIKE_RACE_5.name,
             BARLOW_HOVERBIKE_RACE_PB.name,
             JOBA_FIRST_HOVERBIKE_RACE.name,
+            JOBA_HOVERBIKE_RACE_2.name,
+            JOBA_HOVERBIKE_RACE_3.name,
+            JOBA_HOVERBIKE_RACE_4.name,
+            JOBA_HOVERBIKE_RACE_5.name,
             JOBA_HOVERBIKE_RACE_SHORTCUT_NT.name,
         },
         "Giant Clank": {
@@ -233,8 +277,28 @@ def get_location_groups() -> Dict[str, Set[str]]:
         },
         "Arena": {
             MAKTAR_ARENA_CHALLENGE.name,
+            MAKTAR_ARENA_HAZARD_CHALLENGE.name,
+            MAKTAR_ARENA_CHAINBLADE_CHALLENGE.name,
+            MAKTAR_ARENA_TIME_CHALLENGE_30.name,
+            MAKTAR_ARENA_BRAWLER.name,
+            MAKTAR_ARENA_TIME_CHALLENGE_60.name,
+            MAKTAR_ARENA_MEGA_CHALLENGE.name,
+            MAKTAR_ARENA_LANCER_CHALLENGE.name,
+            MAKTAR_ARENA_NUKE_CHALLENGE.name,
+            MAKTAR_ARENA_TAG_TEAM_BATTLE.name,
+            MAKTAR_ARENA_ENDURANCE_CHALLENGE.name,
+            MAKTAR_ARENA_ULTIMATE_CHALLENGE.name,
             JOBA_ARENA_BATTLE.name,
             JOBA_ARENA_CAGE_MATCH.name,
+            JOBA_ARENA_ARACHNOID_BATTLE.name,
+            JOBA_ARENA_DAMAGE_AVOIDANCE_CHALLENGE.name,
+            JOBA_ARENA_HAZARD_CAGE_MATCH.name,
+            JOBA_ARENA_TIME_CHALLENGE_90.name,
+            JOBA_ARENA_MEGAPEDE_BATTLE.name,
+            JOBA_ARENA_WRENCH_CHALLENGE.name,
+            JOBA_ARENA_TIMED_LANCER_60.name,
+            JOBA_ARENA_TIMED_MEGAPEDE.name,
+            JOBA_ARENA_IMPOSSIBLE_CHALLENGE.name,
         },
         "Tanky Bosses": {
             SNIVELAK_RESCUE_ANGELA.name,
@@ -290,6 +354,161 @@ SPACESHIP_SYSTEMS: Dict[int, SpaceshipSystemTextInfo] = {
         perfect_race_location=GORN_RACE_PB.location_id,
         challenge_1_completed_text=0x11FF,
     )
+}
+
+
+class ArenaSystemTextInfo(NamedTuple):
+    challenge_description_offsets: Sequence[int]
+    challenge_descriptions: Sequence[str]
+    challenge_locations: Sequence[int]
+
+
+# This dictionary is used by the `process_arena_text` function in the game client in order to know how to properly
+# set dynamic text in the arena challenge menus
+ARENA_SYSTEMS: Dict[int, ArenaSystemTextInfo] = {
+    MAKTAR_NEBULA.number: ArenaSystemTextInfo(# Battle for the Electrolyzer: 0x1B7E650
+        challenge_description_offsets=[
+            0x2F48,
+            0x2F4E,
+            0x2F49,
+            0x2F4D,
+            0x2F4A,
+            0x2F4F,
+            0x2F4C,
+            0x2F6E,
+            0x3240,
+            0x2F4B,
+            0x2F50,
+            0x2F51,
+            # Those are NG+ challenges, not tested
+            0x3241,
+            0x3242
+        ],
+        challenge_descriptions=[
+            "Battle for the Electrolyzer",
+            "Hazard Challenge",
+            "Chainblade Challenge",
+            "Kill 30 enemies in 30 seconds",
+            "Battle the B2 Brawler",
+            "Kill 60 enemies in 60 seconds",
+            "Mega Challenge!",
+            f"Use Only {COLOR_ORANGE}Lancer",
+            f"Use Only {COLOR_ORANGE}Gravity Bomb",
+            "Chainblade and B2 Brawler",
+            "Endurance Challenge!",
+            "Ultimate Challenge!",
+            "Timed Avoidance Challenge Dodge Chainblade for two minutes",
+            "Wrench Expert Challenge Don't Get Hit",
+        ],
+        challenge_locations=[
+            MAKTAR_ARENA_CHALLENGE.location_id,
+            MAKTAR_ARENA_HAZARD_CHALLENGE.location_id,
+            MAKTAR_ARENA_CHAINBLADE_CHALLENGE.location_id,
+            MAKTAR_ARENA_TIME_CHALLENGE_30.location_id,
+            MAKTAR_ARENA_BRAWLER.location_id,
+            MAKTAR_ARENA_TIME_CHALLENGE_60.location_id,
+            MAKTAR_ARENA_MEGA_CHALLENGE.location_id,
+            MAKTAR_ARENA_LANCER_CHALLENGE.location_id,
+            MAKTAR_ARENA_NUKE_CHALLENGE.location_id,
+            MAKTAR_ARENA_TAG_TEAM_BATTLE.location_id,
+            MAKTAR_ARENA_ENDURANCE_CHALLENGE.location_id,
+            MAKTAR_ARENA_ULTIMATE_CHALLENGE.location_id,
+            # MAKTAR_ARENA_TIME_AVOIDANCE.location_id,
+            # MAKTAR_ARENA8WRENCH_CHALLENGE.location_id,
+        ],
+    ),
+
+    JOBA.number: ArenaSystemTextInfo(
+        challenge_description_offsets=[
+            0x2F66,
+            0x2F67,
+            0x2F68,
+            0x2F69,
+            0x2F6A,
+            0x2F6B,
+            0x2F6C,
+            0x2F6D,
+            0x3243,
+            0x2F70,
+            0x2F71,
+            # Those are NG+ challenges, not tested
+            0x3244,
+            0x3245
+        ],
+        challenge_descriptions=[
+            "Battle for the Gravity Boots",
+            "Battle for the Infiltrator",
+            "Arachnoid Battle",
+            "Damage Avoidance Challenge",
+            "Hazard Cage Match",
+            "Kill 90 Enemies in 90 Seconds",
+            "Megapede Battle",
+            f"Use Only {COLOR_ORANGE}Wrench",
+            f"{COLOR_ORANGE}Lancer{COLOR_WHITE} all enemies in 60 seconds",
+            "Kill Megapede in 3 Minutes",
+            "The Impossible Challenge",
+            "Don't get hit by Megapede!",
+            "Kill 100 Enemies in 100 Seconds",
+        ],
+        challenge_locations=[
+            JOBA_ARENA_BATTLE.location_id,
+            JOBA_ARENA_CAGE_MATCH.location_id,
+            JOBA_ARENA_ARACHNOID_BATTLE.location_id,
+            JOBA_ARENA_DAMAGE_AVOIDANCE_CHALLENGE.location_id,
+            JOBA_ARENA_HAZARD_CAGE_MATCH.location_id,
+            JOBA_ARENA_TIME_CHALLENGE_90.location_id,
+            JOBA_ARENA_MEGAPEDE_BATTLE.location_id,
+            JOBA_ARENA_WRENCH_CHALLENGE.location_id,
+            JOBA_ARENA_TIMED_LANCER_60.location_id,
+            JOBA_ARENA_TIMED_MEGAPEDE.location_id,
+            JOBA_ARENA_IMPOSSIBLE_CHALLENGE.location_id,
+            # JOBA_ARENA_DAMAGE_AVOIDANCE.location_id,
+            # JOBA_ARENA_TIMED_CAGE_MATCH_100.location_id,
+        ],
+    )
+}
+
+
+class RaceSystemTextInfo(NamedTuple):
+    challenge_description_offsets: Sequence[int]
+    challenge_locations: Sequence[int]
+
+
+# This dictionary is used by the `process_race_text` function in the game client in order to know how to properly
+# set dynamic text in the race challenge menus
+RACE_SYSTEMS: Dict[int, RaceSystemTextInfo] = {
+    BARLOW.number: RaceSystemTextInfo(
+        challenge_description_offsets=[
+            0x2F74,
+            0x2F75,
+            0x2F76,
+            0x2F77,
+            0x2F78,
+        ],
+        challenge_locations=[
+            BARLOW_HOVERBIKE_RACE_TRANSMISSION.location_id,
+            BARLOW_HOVERBIKE_RACE_2.location_id,
+            BARLOW_HOVERBIKE_RACE_3.location_id,
+            BARLOW_HOVERBIKE_RACE_4.location_id,
+            BARLOW_HOVERBIKE_RACE_5.location_id,
+        ],
+    ),
+    JOBA.number: RaceSystemTextInfo(
+        challenge_description_offsets=[
+            0x2F74,
+            0x2F75,
+            0x2F98,
+            0x2F77,
+            0x2F78,
+        ],
+        challenge_locations=[
+            JOBA_FIRST_HOVERBIKE_RACE.location_id,
+            JOBA_HOVERBIKE_RACE_2.location_id,
+            JOBA_HOVERBIKE_RACE_3.location_id,
+            JOBA_HOVERBIKE_RACE_4.location_id,
+            JOBA_HOVERBIKE_RACE_5.location_id,
+        ],
+    ),
 }
 
 

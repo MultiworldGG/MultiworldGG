@@ -17,10 +17,10 @@ from Options import (
 )
 
 from .constants.options import Rac5Options
-from .items import FILLER_ITEM_TABLE
 from .data.challenges import DEFAULT_CLANK_CHALLENGE_GROUPS
 from .data.traps import TRAP_DURATIONS
 from .data.weapons import WEAPON_DATA
+from .items import FILLER_ITEM_TABLE
 
 
 class Logic(Choice):
@@ -133,29 +133,50 @@ class Goal(Choice):
     - All Skill Points: Complete every skill point of the Skill Points tier (Easy, or Easy and Hard).
       Clank/Skyboard Challenge skill points don't count. Sets Skill Points to Easy if it is off.
     - All Clank Challenges: Complete every Clank Challenge check in the seed. Requires Clank Challenges to be on.
+    - All Titanium Bolts: Collect every titanium bolt location.
+    - Defeat All Bosses: Defeat Mungo on Kalidon, the Dropship on Challax, Luna on Dayni Moon and Otto Destruct on
+      Quodrona, in any order. Mungo and the Dropship count once the armour they drop is picked up.
     - Pick and Mix: Complete every goal you select in Pick and Mix Goals."""
 
     display_name = "Goal"
     option_defeat_otto = 0
     option_all_skill_points = 1
     option_all_clank_challenges = 2
-    option_pick_and_mix = 3
+    option_all_titanium_bolts = 3
+    option_defeat_all_bosses = 4
+    option_pick_and_mix = 5
     default = 0
 
 
 class PickAndMixGoals(OptionSet):
     """Add or remove victory conditions. All selected conditions must be completed.
     If none are selected when Goal is Pick and Mix, Defeat Otto is used.
-    The valid options are: defeat_otto, all_skill_points, all_clank_challenges"""
+    The valid options are: Defeat Otto, Skill Points, Clank Challenges, Titanium Bolts, Defeat All Bosses"""
 
     display_name = "Pick and Mix Goals"
-    valid_keys = {"defeat_otto", "all_skill_points", "all_clank_challenges"}
+    goal_values = {
+        "Defeat Otto": Goal.option_defeat_otto,
+        "Skill Points": Goal.option_all_skill_points,
+        "Clank Challenges": Goal.option_all_clank_challenges,
+        "Titanium Bolts": Goal.option_all_titanium_bolts,
+        "Defeat All Bosses": Goal.option_defeat_all_bosses,
+    }
+    valid_keys = set(goal_values)
     default = frozenset()
 
 
+class LockOtto(Toggle):
+    """Makes Otto the last fight: the clone training room's exit on Quodrona stays shut until everything else the
+    goal needs is completed. Applies with Goal set to Defeat All Bosses (Otto waits on the other bosses), or with
+    Pick and Mix when Defeat All Bosses is selected or Defeat Otto is selected alongside another goal.
+    Does nothing otherwise."""
+
+    display_name = "Lock Otto"
+
+
 class EnableHIGTreehouse(Toggle):
-    """Include the HIG Treehouse's four Gadgetbot challenges as locations, plus its grind rail when Shrink Ray Options is
-    set to Locations and an All Skill Points check when Skill Points is on
+    """Include the HIG Treehouse's four Gadgetbot challenges as locations, plus its grind rail when Shrink Ray
+    Options is set to Locations and an All Skill Points check when Skill Points is on
     (every skill point of the chosen Easy/Hard tier). Challenges also require Clank Challenges to be on
     and Gadgetbot to be included in Clank Challenge Groups. The planet remains
     available in the ship menu regardless of these settings."""
@@ -236,7 +257,7 @@ class GhostLink(Toggle):
     """See another connected player as a ghost clone whenever you're both on
     the same planet (and they also have Ghost Link enabled and toggled on
     client-side, same as DeathLink). Only one ghost can be rendered at a
-    time -- if more than one linked player shares your planet, one is
+    time; if more than one linked player shares your planet, one is
     picked automatically."""
 
     display_name = "Ghost Link"
@@ -436,7 +457,8 @@ class TrapChance(Range):
 class FillerWeight(ItemDict):
     """Relative frequency of Bolts, Nanotech XP, Weapon XP, and Refill Ammo.
     Zero disables a filler. If all weights are zero, falls back to Bolts.
-    Nanotech XP grants 10% and Weapon XP grants 25% of the next level requirement; weapon items affect the equipped weapon.
+    Nanotech XP grants 10% and Weapon XP grants 25% of the next level requirement; weapon items affect the
+    equipped weapon.
     """
 
     display_name = "Filler Weight"
@@ -449,7 +471,8 @@ class FillerWeight(ItemDict):
 class TrapWeight(ItemDict):
     """Sets the relative weights of trap types in the filler pool. A higher value increases
     how often that trap is chosen over the others when a filler item rolls as a trap (see
-    Trap Chance). When Trap Chance is 0, or every weight here is 0, the Filler Weight option chooses the filler. A zero weight also disables that trap when received through Trap Link."""
+    Trap Chance). When Trap Chance is 0, or every weight here is 0, the Filler Weight option chooses the filler.
+    A zero weight also disables that trap when received through Trap Link."""
 
     display_name = "Trap Weight"
     min = 0
@@ -472,7 +495,7 @@ class GadgetronDebtPercent(Range):
 
 class TrapDuration(OptionCounter):
     """How many seconds each trap type stays active once triggered.
-    Instant traps (Reset Level, Gadgetron Debt, and Dropped Ammo) ignore duration.
+    Instant traps (Reset Level, Gadgetron Debt, Dropped Ammo, and Skin Change) ignore duration.
     """
 
     display_name = "Trap Duration"
@@ -570,19 +593,10 @@ class BalancePatch(Toggle):
     default = 0
 
 
-class ExperimentalSkins(Toggle):
-    """Patches the thirteen multiplayer skins with secondary textures for Kangaroo and Tuxedo Ratchet into the single-player skin menu.
-    Experimental. When off, the multiplayer skins aren't patched in at all, and
-    a multiplayer Starting Skin falls back to a random original skin."""
-
-    display_name = "Experimental Skins"
-
-
 class StartingSkin(Choice):
-    """Cosmetic skin for Ratchet. Applied automatically on each planet load.
-    Includes the thirteen multiplayer skins with secondary textures for Kangaroo and Tuxedo Ratchet (MP Ratchet onwards), which need
-    Experimental Skins on (otherwise a random original skin is used); optional extra textures are not loaded.
-    All skins are unlocked in-game regardless of this choice."""
+    """Cosmetic skin for Ratchet, equipped from the next planet load after connecting. Pick "random" for a random one.
+    Only the seven single-player skins; the multiplayer skins come from the standalone skins patch.
+    All single-player skins are unlocked in-game regardless of this choice."""
 
     display_name = "Starting Skin"
     option_default = 0
@@ -592,19 +606,6 @@ class StartingSkin(Choice):
     option_swim_ratchet = 4
     option_kanga_ratchet = 5
     option_hiro_ratchet = 6
-    option_mp_ratchet = 7
-    option_snowman = 8
-    option_hotbot = 9
-    option_qwark = 10
-    option_ninja = 11
-    option_training_bot = 12
-    option_nurse = 13
-    option_technomite = 14
-    option_dan = 15
-    option_low_rider_ratchet = 16
-    option_samurai_ratchet = 17
-    option_kangaroo_ratchet = 18
-    option_tuxedo_ratchet = 19
     default = 0
 
 
@@ -627,6 +628,7 @@ class RACSizeMatterOptions(PerGameCommonOptions):
         Rac5Options.LOGIC: Logic,
         Rac5Options.GOAL: Goal,
         Rac5Options.PICK_AND_MIX_GOALS: PickAndMixGoals,
+        Rac5Options.LOCK_OTTO: LockOtto,
         Rac5Options.PROGRESSIVE_WEAPONS: ProgressiveWeapons,
         Rac5Options.CLANK_PACK: ClankPack,
         Rac5Options.PROGRESSIVE_MODS: ProgressiveMods,
@@ -658,7 +660,6 @@ class RACSizeMatterOptions(PerGameCommonOptions):
         Rac5Options.STARTING_GADGETS: StartingGadgets,
         Rac5Options.RANDOM_STARTING_PLANET: RandomStartingPlanet,
         Rac5Options.STARTING_BOLTS: StartingBolts,
-        Rac5Options.EXPERIMENTAL_SKINS: ExperimentalSkins,
         Rac5Options.BALANCE_PATCH: BalancePatch,
         Rac5Options.STARTING_SKIN: StartingSkin,
         Rac5Options.AP_ICON: ApIcon,
@@ -686,7 +687,7 @@ racsm_option_groups = [
             BalancePatch,
         ],
     ),
-    OptionGroup("RACSM Goal Options", [Goal, PickAndMixGoals]),
+    OptionGroup("RACSM Goal Options", [Goal, PickAndMixGoals, LockOtto]),
     OptionGroup(
         "RACSM Game Links",
         [
@@ -752,7 +753,6 @@ racsm_option_groups = [
     OptionGroup(
         "RACSM Cosmetic Options",
         [
-            ExperimentalSkins,
             StartingSkin,
             ApIcon,
         ],

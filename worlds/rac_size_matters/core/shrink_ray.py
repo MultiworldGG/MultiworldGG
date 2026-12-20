@@ -10,7 +10,6 @@ from .patches import shrink_ray as native
 if TYPE_CHECKING:
     from ..pypine import Pine
 
-SHRINK_RAY_SKIP_LOCATION_NAMES: list[str] = list(SHRINK_RAY_PUZZLE_BITS)
 
 
 class ShrinkRaySkipInventory:

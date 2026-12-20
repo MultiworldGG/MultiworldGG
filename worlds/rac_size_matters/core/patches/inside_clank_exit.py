@@ -25,7 +25,7 @@ def prepare(pine, *, code_start, code, arena, gate):
         return code[offset : offset + size]
 
     transition = unique(packed(0x27BDFFF0, 0xFFB00000, 0xFFBF0008, 0x10A00006, 0x0080802D))
-    menu_call = unique(packed(0x24050001, jump(transition))) + 4  # Call transition.
+    menu_call = unique(packed(0x24050001, jump(transition))) + 4
     if int.from_bytes(read(menu_call + 4, 4), "little") & 0xFFFF0000 != 0x8C440000:
         raise RuntimeError("Inside Clank ship destination load changed")
     completion_call = unique(packed(0x2402000A, 0x0043102B, 0x10400002)) - 16
@@ -38,30 +38,30 @@ def prepare(pine, *, code_start, code, arena, gate):
 
     entry, completion, flag = arena + 0x300, arena + 0x320, arena + 0x360
     menu_code = packed(
-        *m.li32(m.T0, flag),  # Load flag into T0.
-        m.addiu(m.T1, m.ZERO, 1),  # Add signed immediate; Load 32-bit constant.
-        m.sw(m.T1, 0, m.T0),  # Store T1 at T0 + 0.
-        j(transition),  # Jump to transition.
+        *m.li32(m.T0, flag),
+        m.addiu(m.T1, m.ZERO, 1),
+        m.sw(m.T1, 0, m.T0),
+        j(transition),
         m.NOP,
-    )  # Store word; No operation.
+    )
     check_code = packed(
-        *m.li32(m.T0, flag),  # Load flag into T0.
-        m.lw(m.T0, 0, m.T0),  # Load word; Load 32-bit constant.
-        m.beq(m.T0, m.ZERO, 3),  # Branch 3 words if T0 == ZERO.
-        m.NOP,  # Branch if equal; No operation.
-        m.jr(m.RA),  # Jump to RA.
-        m.daddu(m.V0, m.ZERO, m.ZERO),  # Jump to register; Add 64-bit registers.
-        j(evaluator),  # Jump to evaluator.
+        *m.li32(m.T0, flag),
+        m.lw(m.T0, 0, m.T0),
+        m.beq(m.T0, m.ZERO, 3),
         m.NOP,
-    )  # No operation.
+        m.jr(m.RA),
+        m.daddu(m.V0, m.ZERO, m.ZERO),
+        j(evaluator),
+        m.NOP,
+    )
     payload = menu_code.ljust(completion - entry, b"\0") + check_code
     payload = payload.ljust(flag - entry + 4, b"\0")
     plan = Plan(
         pine,
         [
             Patch(entry, pine.read_bytes(entry, len(payload)), payload),
-            Patch(menu_call, packed(jump(transition)), packed(jump(entry))),  # Call transition. Call entry.
-            Patch(completion_call, packed(original), packed(jump(completion))),  # Call completion.
+            Patch(menu_call, packed(jump(transition)), packed(jump(entry))),
+            Patch(completion_call, packed(original), packed(jump(completion))),
         ],
         expected_game_id=game_id,
     )

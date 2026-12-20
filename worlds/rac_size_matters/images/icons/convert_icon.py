@@ -44,7 +44,7 @@ def convert(src: Path, dest_dir: Path) -> None:
     dest_dir.mkdir(parents=True, exist_ok=True)
     (dest_dir / "archipelago-icon.indices").write_bytes(indices)
     (dest_dir / "archipelago-icon.clut").write_bytes(clut)
-    print(f"{len(palette)} unique colors -> {dest_dir}")
+    print(f"{len(palette)} unique colors -> {dest_dir}")  # noqa: T201 - command-line tool output
 
 
 if __name__ == "__main__":

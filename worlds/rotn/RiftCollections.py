@@ -62,7 +62,7 @@ class RotNCollections:
         "Got Danged": SongData(83, "Got Danged", "MeatBoy", 7, 12, 20, 27),
         "Bootus Bleez": SongData(84, "Bootus Bleez", "MeatBoy", 5, 11, 19, 27),
         #Celeste
-        "Resurrections (dannyBstyle Remix)": SongData(85, "TrackName_DLC_Banana01", "Celeste", 5, 12, 17, 24),
+        "Resurrections (dannyBstyle Remix)": SongData(85, "Resurrections (dannyBstyle Remix)", "Celeste", 5, 12, 17, 24),
         "Scattered and Lost": SongData(86, "Scattered and Lost", "Celeste", 4, 8, 16, 25),
         "Reach for the Summit": SongData(87, "Reach for the Summit", "Celeste", 7, 11, 18, 30),
         "Confronting Myself": SongData(88, "Confronting Myself", "Celeste", 6, 9, 17, 26),
@@ -90,7 +90,7 @@ class RotNCollections:
         "Ahoy!! 我ら宝鐘海賊団☆": SongData(106, "Ahoy!! 我ら宝鐘海賊団☆", "Hololive", 6, 13, 19, 28),
         "Carbonated Love": SongData(107, "Carbonated Love", "Hololive", 5, 9, 14, 21),
         #Everhood
-        "Powers Of Destruction": SongData(108, "Powers of Destruction", "Everhood", 6, 10, 13, 19),
+        "Powers Of Destruction": SongData(108, "Powers Of Destruction", "Everhood", 6, 10, 13, 19),
         "The Final Battle": SongData(109, "The Final Battle", "Everhood", 5, 9, 15, 20),
         "Feisty Flowers": SongData(110, "Feisty Flowers", "Everhood", 5, 11, 19, 27),
         "Revenge": SongData(111, "Revenge", "Everhood", 5, 11, 19, 27),
@@ -100,7 +100,7 @@ class RotNCollections:
         "Final Boss": SongData(114, "Final Boss", "Monstercat", 2, 8, 16, 22),
         "New Game": SongData(115, "New Game", "Monstercat", 5, 10, 17, 23),
         "PLAY": SongData(116, "PLAY", "Monstercat", 5, 10, 15, 25),
-        "Waiting For You (feat. Joanna Jones)": SongData(117, "Waiting for you (feat. Joanna Jones)", "Monstercat", 5, 9, 15, 20),
+        "Waiting For You (feat. Joanna Jones)": SongData(117, "Waiting For You (feat. Joanna Jones)", "Monstercat", 5, 9, 15, 20),
         #Shovel Knight
         "Main Theme": SongData(118, "Main Theme", "Shovel Knight", 4, 9, 17, 24),
         "La Danse Macabre (Lich Yard)": SongData(119, "La Danse Macabre (Lich Yard)", "Shovel Knight", 5, 7, 20, 27),
@@ -176,6 +176,8 @@ class RotNCollections:
         "The Grim Reaper is a Live-Streamer": SongData(184, "The Grim Reaper is a Live-Streamer", "Hololive 2", 5, 11, 20, 26),
         "POP-TALK": SongData(185, "POP-TALK", "Hololive 2", 6, 12, 17, 23),
         "PSYCHO": SongData(186, "PSYCHO", "Hololive 2", 5, 13, 19, 27),
+        #Christmas 26'
+        "Six Feet Thunder": SongData(187, "Six Feet Thunder", "Crypt of the Necrodancer", 8, 14, 19, 26),
     }
 
     EXTRA_DATA: Dict[str, ExtraSongData] = {
@@ -534,22 +536,18 @@ class RotNCollections:
         return health_items
 
     groups = {
-        "Song Item": [],
         "Rhythm Rift": [],
         "Remix Rift": [],
         "Minigame": [],
         "Boss Battle": [],
-        "Custom": [],
         "Vanilla": [],
-        "Workshop": [],
-        "Local": [],
         "Base Songs": [],
     }
 
     base_dlc = ["Dove", "Heph & Merlin", "Nocturna", "Suzu", "Necrodancer", "Boss Tracks"]
 
     for group in FREE_PACKS:
-        if group == "Boss":
+        if group == "Boss" or group == "Local" or group == "Workshop":
             continue
         groups[group] = []
 
@@ -560,6 +558,7 @@ class RotNCollections:
     
     def getItemNameGroups(self) -> Dict[str, str]:
         newGroup = deepcopy(self.groups)
+        newGroup["Song Item"] = []
         
         for name, data in self.song_items.items():
             newGroup["Song Item"].append(name)
@@ -574,11 +573,17 @@ class RotNCollections:
                 newGroup["Boss Battle"].append(name)
                 continue
             elif data.type == "Custom":
+                if "Custom" not in newGroup.keys():
+                    newGroup["Custom"] = []
                 newGroup["Custom"].append(name)
 
             if data.DLC == "Local":
+                if "Local" not in newGroup.keys():
+                    newGroup["Local"] = []
                 newGroup["Local"].append(name)
             elif data.DLC == "Workshop":
+                if "Workshop" not in newGroup.keys():
+                    newGroup["Workshop"] = []
                 newGroup["Workshop"].append(name)
             else:
                 newGroup["Vanilla"].append(name)
@@ -610,11 +615,17 @@ class RotNCollections:
                 newGroup["Boss Battle"].append(name)
                 continue
             elif data.type == "Custom":
+                if "Custom" not in newGroup.keys():
+                    newGroup["Custom"] = []
                 newGroup["Custom"].append(name)
 
             if data.DLC == "Local":
+                if "Local" not in newGroup.keys():
+                    newGroup["Local"] = []
                 newGroup["Local"].append(name)
             elif data.DLC == "Workshop":
+                if "Workshop" not in newGroup.keys():
+                    newGroup["Workshop"] = []
                 newGroup["Workshop"].append(name)
             else:
                 newGroup["Vanilla"].append(name)

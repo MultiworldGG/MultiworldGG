@@ -263,12 +263,22 @@ class AnimalWellTracker:
                                 and destination_name in [lname.bunny_mural.value, lname.bunny_dream.value,
                                                          lname.bunny_uv.value, lname.bunny_lava.value]):
                             self.check_logic_status[destination_name] = CheckStatus.dont_show.value
+                        # not created with this option combination
+                        if destination_name == lname.bunny_disc_spike:
+                            if self.get_option_value(DiscHopping) != DiscHopping.option_multiple:
+                                if not (self.get_option_value(WheelTricks) and self.get_option_value(PreciseTricks)):
+                                    self.check_logic_status[destination_name] = CheckStatus.dont_show.value
                     elif destination_data.loc_type == LocType.candle:
                         if not self.get_option_value(CandleChecks):
                             self.check_logic_status[destination_name] = CheckStatus.dont_show.value
                     elif destination_data.loc_type == LocType.fruit:
                         if not self.get_option_value(Fruitsanity):
                             self.check_logic_status[destination_name] = CheckStatus.dont_show.value
+                        # not created with this option combination
+                        if destination_name == lname.fruit_1:
+                            if self.get_option_value(DiscHopping) != DiscHopping.option_multiple:
+                                if not (self.get_option_value(WheelTricks) and self.get_option_value(PreciseTricks)):
+                                    self.check_logic_status[destination_name] = CheckStatus.dont_show.value
                     # if it's excluded due to the option, don't show it
                     elif (self.get_option_value(ExcludeSongChests) == ExcludeSongChests.option_true
                           and destination_name in [lname.wheel_chest.value, lname.key_office.value]):

@@ -1,7 +1,5 @@
-
 class BaseState:
-    """Lightweight lifecycle marker for state classes wanting enter()/exit()
-    semantics. Everything reads/writes pine directly now."""
+    """Lifecycle marker for states with enter()/exit()."""
 
     _active: bool = False
 

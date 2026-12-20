@@ -19,9 +19,6 @@ from MultiServer import mark_raw, Context, Client, Endpoint
 from Utils import async_start, logging
 from worlds.deltarune.LinuxProxy import encode, proxy, proxy_loop
 
-
-apname = getattr(Utils, "instance_name", None) or "Archipelago"
-
 ap_world_version = "v2.3.2+hotfix1"
 deltarune_mod_github = "https://github.com/Tenebrosful/DeltaruneAP-mod/releases"
 
@@ -56,6 +53,11 @@ except ImportError:
     if not gui_loaded_from_utils:
         from CommonClient import gui_enabled
 
+
+try:
+    from Utils import instance_name as apname
+except ImportError:
+    apname = "Archipelago"
 
 def guess_deltarune_path(path: str | None):
     tempInstall = ""

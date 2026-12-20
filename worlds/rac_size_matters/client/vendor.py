@@ -3,6 +3,8 @@ from collections import Counter
 
 from CommonClient import logger
 
+from ..constants import Rac5Traps
+from ..constants.options import Rac5Options
 from ..core import (
     ALL_TRAPS,
     INFOBOT_ITEM_TO_PLANET,
@@ -10,13 +12,11 @@ from ..core import (
     activate_trap,
     address_maps,
 )
-from ..constants import Rac5Traps
-from ..constants.options import Rac5Options
 from ..core.filler import grant_filler
 from ..core.menu import MenuStateValue
-from ..core.traps import traps_ready
 from ..core.notifications import receipt_text
 from ..core.player_bolts import MAX_PLAYER_BOLTS
+from ..core.traps import traps_ready
 from ..items import (
     ARMOUR_DISPLAY_TO_INTERNAL,
     ARMOUR_PIECE_BITMASKS,
@@ -43,9 +43,8 @@ _SLOT_ATTR: dict[int, str] = {1: "mod_slot_one", 2: "mod_slot_two", 3: "mod_slot
 
 class VendorHandlerMixin:
     async def _send_vendor_hints(self) -> None:
-        """Send AP location hints for all currently purchasable vendor items, skipping locations
-        already hinted or checked. Whichever vendor menu is active decides which list to hint."""
-        if self.slot is None or not self.pine_connected:
+        """Hint every purchasable location at the open vendor that isn't already hinted or checked."""
+        if self.slot is None or not self.is_connected_to_game:
             return
         vendor = self._wiring.vendor
         if self._wiring.planet.menu.get() == MenuStateValue.PDA:
@@ -184,12 +183,9 @@ class InventoryMixin:
                 vendor.force_refresh()
 
     async def force_sync(self) -> None:
-        """Force the player's in-game state to match AP, wiping the current planet's weapon/gadget/mod
-        array first. Skipped if the planet isn't ready or a vendor is open, which already zero/restore.
-        Also skipped entirely while no save is loaded (see Core.at_main_menu) — apply_inventory()/
-        restore_world_states() already no-op in that case, but weapons.wipe() below doesn't
-        go through either of them and would otherwise write to a stale/invalid planet base."""
-        if not self.pine_connected or not self._items_received_ready or not self._save_data_received:
+        """Force in-game state to match AP, wiping the current planet's weapon array first. Skipped with no save
+        loaded, no ready planet, or a vendor open."""
+        if not self.is_connected_to_game or not self._items_received_ready or not self._save_data_received:
             return
         inventory = self._parse_inventory()
         checked   = self._checked_location_names()
@@ -215,7 +211,7 @@ class InventoryMixin:
         if self._wiring.native.waiting:
             self._pending_item_apply = True
             return
-        if not self.pine_connected:
+        if not self.is_connected_to_game:
             self._pending_item_apply = True
             return
         if self._wiring.at_main_menu:
@@ -236,8 +232,7 @@ class InventoryMixin:
         self._pending_item_apply = False
 
     async def _persist_filler_checkpoint(self) -> None:
-        """Persist how far into items_received bolts/traps have been granted, so a restart can resume.
-        Uses "max" rather than "replace" to guard against racing a stale read of the checkpoint."""
+        """Persist how far into items_received bolts and traps were granted; "max" guards against a stale read."""
         checkpoint = max(self._processed_item_count, self._processed_trap_count)
         await self.send_msgs([{
             "cmd": "Set",
@@ -247,22 +242,9 @@ class InventoryMixin:
             "operations": [{"operation": "max", "value": checkpoint}],
         }])
 
-    async def _restore_world_states(self) -> None:
-        """Seed and apply bolt/skill-point/armour state from already-checked
-        locations. Called only on connection events (crash recovery)."""
-        if not self.pine_connected:
-            return
-        checked = self._checked_location_names()
-        async with self._pine_lock:
-            self._wiring.restore_world_states(checked)
-            self._wiring.restore_armour_from_locations(checked)
-
-
     def _grant_random_bonus_item(self, trigger_name: str) -> None:
-        """Called when lacerator/acid_bomb_glove/concussion_gun's unlocked bit transitions 0->1, from
-        either a real pickup or our own re-apply. Guards on the *location* since a precollected
-        weapon's resync write flips the bit before the real pickup happens."""
-        if not self.pine_connected or not self._wiring.planet.is_ready:
+        """Guarded on the location: a precollected weapon's resync sets the unlocked bit before the real pickup."""
+        if not self.is_connected_to_game or not self._wiring.planet.is_ready:
             return
         wi = self._wiring.planet.weapons
         loc = WEAPON_TO_LOCATION.get(trigger_name)
@@ -279,9 +261,8 @@ class InventoryMixin:
         wi.set(random.choice(candidates), True)
 
     def _handle_scripted_gadget_pickup(self, trigger_name: str) -> None:
-        """Called when hypershot's unlocked bit transitions 0->1 during Pokitaru's scripted tutorial.
-        Same already-checked-location guard as _grant_random_bonus_item, for the same reason."""
-        if not self.pine_connected or not self._wiring.planet.is_ready:
+        """Hypershot from Pokitaru's tutorial, guarded like _grant_random_bonus_item."""
+        if not self.is_connected_to_game or not self._wiring.planet.is_ready:
             return
         loc = GADGET_TO_LOCATION.get(trigger_name)
         if loc is not None and loc in self._checked_location_names():
@@ -291,14 +272,14 @@ class InventoryMixin:
             self._append_location_by_name(loc)
 
     def _write_notification_text(self, msg: bytes) -> None:
-        if not self.pine_connected:
+        if not self.is_connected_to_game:
             return
         self._wiring.notify(msg)
 
     def _show_new_item_notifications(self) -> None:
         new_items = self.items_received[self._notification_item_index:]
         self._notification_item_index = len(self.items_received)
-        if not new_items or not self.pine_connected:
+        if not new_items or not self.is_connected_to_game:
             return
         for net_item in new_items:
             item_name = self.item_names[self.game].get(net_item.item, "???")
@@ -322,7 +303,7 @@ class InventoryMixin:
                 continue
             bolt_items_to_grant += 1
 
-        if bolt_items_to_grant <= 0 or not self.pine_connected:
+        if bolt_items_to_grant <= 0 or not self.is_connected_to_game:
             return
         try:
             current = self.pine.read_int32(address_maps.PLAYER_BOLT_COUNT)
@@ -337,12 +318,12 @@ class InventoryMixin:
             self._log(f"[RAC] Could not grant bolts: {exc}", "warning")
 
     def _grant_new_trap_items(self) -> None:
-        if not self.pine_connected or not traps_ready(self.pine):
+        if not self.is_connected_to_game or not traps_ready(self.pine):
             return
         new_items = self.items_received[self._processed_trap_count:]
         self._processed_trap_count = len(self.items_received)
 
-        if not self.pine_connected:
+        if not self.is_connected_to_game:
             return
         for network_item in new_items:
             item_name = self.item_names[self.game].get(network_item.item, "")
@@ -363,6 +344,8 @@ class InventoryMixin:
                         self._ring_link_remainder += after - before
                 elif item_name == Rac5Traps.TRAP_DROPPED_AMMO:
                     activate_trap(self.pine, item_name, weapons=self._wiring.planet.weapons)
+                elif item_name == Rac5Traps.TRAP_SKIN_CHANGE:
+                    activate_trap(self.pine, item_name, skins=self._wiring.skin)
                 else:
                     activate_trap(self.pine, item_name)
                 self._send_trap_link(item_name)

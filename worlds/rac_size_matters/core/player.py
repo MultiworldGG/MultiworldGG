@@ -24,7 +24,7 @@ class PlayerMovementState(IntEnum):
 
 
 class PlayerMovementSlot:
-    """Pine-backed accessor for the player's movement-state byte."""
+    """Player movement-state byte."""
 
     def __get__(self, instance, owner) -> PlayerMovementState | None:
         if instance is None or instance.movement_addr is None:
@@ -46,7 +46,7 @@ class PlayerMovementSlot:
 
 
 class PlayerHealthSlot:
-    """Pine-backed accessor for the player's health (4-byte int)."""
+    """Player health (int32)."""
 
     def __get__(self, instance, owner) -> int | None:
         if instance is None or instance.health_addr is None:
@@ -65,8 +65,7 @@ class PlayerHealthSlot:
 
 
 class PlayerMaxHealthSlot:
-    """Pine-backed accessor for the player's max health (4-byte float).
-    Rises with Nanotech level — see core/player_health_exp.py."""
+    """Player max health (float); rises with Nanotech level."""
 
     def __get__(self, instance, owner) -> float | None:
         if instance is None or instance.max_health_addr is None:
@@ -80,8 +79,7 @@ class PlayerMaxHealthSlot:
 
 
 class PlayerInventory:
-    """Pine-backed live accessor for player movement/health. Planet-dependent:
-    call set_base(planet_id) whenever the loaded planet changes."""
+    """Player movement and health; call set_base(planet_id) when the planet changes."""
 
     movement_state = PlayerMovementSlot()
     health         = PlayerHealthSlot()

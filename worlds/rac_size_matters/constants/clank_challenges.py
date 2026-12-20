@@ -1,12 +1,8 @@
-"""This module contains string constants for Clank Challenge locations"""
-
 from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
 class Rac5ClankChallenges:
-    """String constants for Clank Challenge locations"""
-
     HIG_TREEHOUSE_1 = "HIG Treehouse: Clank Challenge: ^_________^"
     HIG_TREEHOUSE_2 = "HIG Treehouse: Clank Challenge: (>'.')>"
     HIG_TREEHOUSE_3 = 'HIG Treehouse: Clank Challenge: ("\\(.:...:.)/")'

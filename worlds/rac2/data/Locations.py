@@ -1,4 +1,5 @@
 from typing import Optional, NamedTuple, Dict, Callable, TYPE_CHECKING, Any, Sequence
+from rule_builder.rules import Rule, True_
 from ..Logic import *
 
 if TYPE_CHECKING:
@@ -8,7 +9,7 @@ if TYPE_CHECKING:
 class LocationData(NamedTuple):
     location_id: Optional[int]
     name: str
-    access_rule: Optional[Callable[[CollectionState, int], bool]] = None
+    access_rule: Rule = True_()
     checked_flag_address: Optional[Callable[["Addresses"], int]] = None
     enable_if: Optional[Callable[[Dict[str, Any]], bool]] = None
     is_vendor: bool = False
@@ -28,6 +29,73 @@ MAKTAR_PHOTO_BOOTH = LocationData(21, "Maktar: Photo Booth", maktar_photo_booth_
 MAKTAR_DEACTIVATE_JAMMING_ARRAY = LocationData(22, "Maktar: Deactivate Jamming Array", maktar_deactivate_jamming_array_rule)
 MAKTAR_JAMMING_ARRAY_PB = LocationData(23, "Maktar: Jamming Array - Platinum Bolt", maktar_jamming_array_pb_rule)
 MAKTAR_CRANE_PB = LocationData(24, "Maktar: Crane - Platinum Bolt")
+MAKTAR_ARENA_HAZARD_CHALLENGE = LocationData(
+    211, "Maktar: Arena Challenge - Hazard Challenge - Watch Your Step!",
+    checked_flag_address=lambda ram: ram.maktar_battle_victories + 0x3,
+    enable_if=lambda options_dict: options_dict["extra_arena_challenge_locations"]
+)
+MAKTAR_ARENA_CHAINBLADE_CHALLENGE = LocationData(
+    212, "Maktar: Arena Challenge - Chainblade Challenge",
+    checked_flag_address=lambda ram: ram.maktar_battle_victories + 0x1,
+    enable_if=lambda options_dict: options_dict["extra_arena_challenge_locations"]
+)
+MAKTAR_ARENA_TIME_CHALLENGE_30 = LocationData(
+    213, "Maktar: Arena Challenge - Time Challenge - Kill 30 enemies in 30 seconds",
+    checked_flag_address=lambda ram: ram.maktar_battle_victories + 0x2,
+    enable_if=lambda options_dict: options_dict["extra_arena_challenge_locations"]
+)
+MAKTAR_ARENA_BRAWLER = LocationData(
+    214, "Maktar: Arena Challenge - Battle the B2 Brawler",
+    checked_flag_address=lambda ram: ram.maktar_battle_victories + 0x4,
+    enable_if=lambda options_dict: options_dict["extra_arena_challenge_locations"]
+)
+MAKTAR_ARENA_TIME_CHALLENGE_60 = LocationData(
+    215, "Maktar: Arena Challenge - Time Challenge - Kill 60 enemies in 60 seconds",
+    checked_flag_address=lambda ram: ram.maktar_battle_victories + 0x5,
+    enable_if=lambda options_dict: options_dict["extra_arena_challenge_locations"]
+)
+MAKTAR_ARENA_MEGA_CHALLENGE = LocationData(
+    216, "Maktar: Arena Challenge - Mega Challenge!",
+    checked_flag_address=lambda ram: ram.maktar_battle_victories + 0x6,
+    enable_if=lambda options_dict: options_dict["extra_arena_challenge_locations"]
+)
+MAKTAR_ARENA_LANCER_CHALLENGE = LocationData(
+    217, "Maktar: Arena Challenge - Limited Weapon Challenge - Use Only 200 Lancer Shots",
+    maktar_arena_lancer_challenge_rule,
+    checked_flag_address=lambda ram: ram.maktar_battle_victories + 0x7,
+    enable_if=lambda options_dict: options_dict["extra_arena_challenge_locations"]
+)
+MAKTAR_ARENA_NUKE_CHALLENGE = LocationData(
+    218, "Maktar: Arena Challenge - Limited Weapon Challenge - Kill all enemies with 8 Mini-Nuke shots",
+    maktar_arena_nuke_challenge_rule,
+    checked_flag_address=lambda ram: ram.maktar_battle_victories + 0x60, # outside of range ? 0x139649 ?
+    enable_if=lambda options_dict: options_dict["extra_arena_challenge_locations"]
+)
+MAKTAR_ARENA_TAG_TEAM_BATTLE = LocationData(
+    219, "Maktar: Arena Challenge - Tag Team Battle - Chainblade and B2 Brawler",
+    checked_flag_address=lambda ram: ram.maktar_battle_victories + 0x8,
+    enable_if=lambda options_dict: options_dict["extra_arena_challenge_locations"]
+)
+MAKTAR_ARENA_ENDURANCE_CHALLENGE = LocationData(
+    220, "Maktar: Arena Challenge - Endurance Challenge!",
+    checked_flag_address=lambda ram: ram.maktar_battle_victories + 0x9,
+    enable_if=lambda options_dict: options_dict["extra_arena_challenge_locations"]
+)
+MAKTAR_ARENA_ULTIMATE_CHALLENGE = LocationData(
+    221, "Maktar: Arena Challenge - Ultimate Challenge!",
+    checked_flag_address=lambda ram: ram.maktar_battle_victories + 0xA,
+    enable_if=lambda options_dict: options_dict["extra_arena_challenge_locations"]
+)
+# MAKTAR_ARENA_TIME_AVOIDANCE = LocationData(
+#     222, "Maktar: Arena Challenge - Timed Avoidance Challenge - Dodge Chainblade for two minutes",
+#     checked_flag_address=lambda ram: ram.maktar_battle_victories + 0x1, # ???
+#     enable_if=lambda options_dict: options_dict["extra_arena_challenge_locations"]
+# )
+# MAKTAR_ARENA_WRENCH_CHALLENGE = LocationData(
+#     223, "Maktar: Arena Challenge - Wrench Expert Challenge - Don't Get Hit",
+#     checked_flag_address=lambda ram: ram.maktar_battle_victories + 0x1, # ???
+#     enable_if=lambda options_dict: options_dict["extra_arena_challenge_locations"]
+# )
 
 """ Endako """
 ENDAKO_CLANK_APARTMENT_SS = LocationData(30, "Endako: Clank's Apartment - Swingshot")
@@ -40,9 +108,33 @@ ENDAKO_CRANE_NT = LocationData(36, "Endako: Crane - Nanotech Boost", endako_cran
 
 """ Barlow """
 BARLOW_INVENTOR = LocationData(40, "Barlow: Inventor - Thermanator", barlow_inventor_rule)
-BARLOW_HOVERBIKE_RACE_TRANSMISSION = LocationData(41, "Barlow: Hoverbike Race Transmission", barlow_overbike_race_rule)
-BARLOW_HOVERBIKE_RACE_PB = LocationData(42, "Barlow: Hoverbike Race - Platinum Bolt", barlow_overbike_race_rule)
+BARLOW_HOVERBIKE_RACE_TRANSMISSION = LocationData(41, "Barlow: Hoverbike Race Transmission", barlow_hoverbike_race_rule)
+BARLOW_HOVERBIKE_RACE_PB = LocationData(42, "Barlow: Hoverbike Race - Platinum Bolt", barlow_hoverbike_race_rule)
 BARLOW_HOUND_CAVE_PB = LocationData(43, "Barlow: Hound Cave - Platinum Bolt", barlow_hound_cave_pb_rule)
+BARLOW_HOVERBIKE_RACE_2 = LocationData(
+    251, "Barlow: Hoverbike Race - Intermediate Circuit",
+    barlow_hoverbike_race_rule,
+    checked_flag_address=lambda ram: ram.barlow_hoverbike_victories + 0x1,
+    enable_if=lambda options_dict: options_dict["extra_hoverbike_race_locations"]
+)
+BARLOW_HOVERBIKE_RACE_3 = LocationData(
+    252, "Barlow: Hoverbike Race - Vukovar Circuit",
+    barlow_hoverbike_race_rule,
+    checked_flag_address=lambda ram: ram.barlow_hoverbike_victories + 0x2,
+    enable_if=lambda options_dict: options_dict["extra_hoverbike_race_locations"]
+)
+BARLOW_HOVERBIKE_RACE_4 = LocationData(
+    253, "Barlow: Hoverbike Race - Assault Circuit",
+    barlow_hoverbike_race_rule,
+    checked_flag_address=lambda ram: ram.barlow_hoverbike_victories + 0x3,
+    enable_if=lambda options_dict: options_dict["extra_hoverbike_race_locations"]
+)
+BARLOW_HOVERBIKE_RACE_5 = LocationData(
+    254, "Barlow: Hoverbike Race - Expert Circuit",
+    barlow_hoverbike_race_rule,
+    checked_flag_address=lambda ram: ram.barlow_hoverbike_victories + 0x4,
+    enable_if=lambda options_dict: options_dict["extra_hoverbike_race_locations"]
+)
 
 """ Feltzin System """
 FELTZIN_DEFEAT_THUG_SHIPS = LocationData(50, "Feltzin: Defeat Thug Ships")
@@ -78,9 +170,9 @@ SIBERIUS_FLAMEBOT_LEDGE_PB = LocationData(71, "Siberius: Flamebot Ledge - Platin
 SIBERIUS_FENCED_AREA_PB = LocationData(72, "Siberius: Fenced Area - Platinum Bolt", siberius_fenced_area_pb_rule)
 
 """ Tabora """
-TABORA_MEET_ANGELA = LocationData(80, "Tabora: Meet Angela", tabora_meet_angelar_rule)
+TABORA_MEET_ANGELA = LocationData(80, "Tabora: Meet Angela", tabora_meet_angela_rule)
 TABORA_UNDERGROUND_MINES_END = LocationData(81, "Tabora: Underground Mines - Glider", tabora_underground_mines_end_rule)
-TABORA_UNDERGROUND_MINES_PB = LocationData(82, "Tabora: Underground Mines - Platinum Bolt", tabora_underground_mines_end_rule)
+TABORA_UNDERGROUND_MINES_PB = LocationData(82, "Tabora: Underground Mines - Platinum Bolt", tabora_underground_mines_pb_rule)
 TABORA_CANYON_GLIDE_PB = LocationData(83, "Tabora: Canyon Glide - Platinum Bolt", tabora_canyon_glide_pb_rule)
 TABORA_NORTHEAST_DESERT_PB = LocationData(84, "Tabora: Northeast Desert - Platinum Bolt", tabora_northeast_desert_pb_rule)
 TABORA_CANYON_GLIDE_PILLAR_NT = LocationData(85, "Tabora: Canyon Glide Pillar - Nanotech Boost", tabora_canyon_glide_pillar_nt_rule)
@@ -119,11 +211,101 @@ HRUGIS_RACE = LocationData(
 JOBA_FIRST_HOVERBIKE_RACE = LocationData(110, "Joba: First Hoverbike Race - Charge Boots", joba_hoverbike_race_rule)
 JOBA_SHADY_SALESMAN = LocationData(111, "Joba: Shady Salesman - Levitator", joba_shady_salesman_rule)
 JOBA_ARENA_BATTLE = LocationData(112, "Joba: Arena Battle - Gravity Boots", joba_arena_battle_rule)
-JOBA_ARENA_CAGE_MATCH = LocationData(113, "Joba: Arena Cage Match - Infiltrator", joba_arena_cage_match_rule)
+JOBA_ARENA_CAGE_MATCH = LocationData(113, "Joba: Arena Cage Match - Infiltrator", joba_arena_battle_rule)
 JOBA_HIDDEN_CLIFF_PB = LocationData(114, "Joba: Hidden Cliff - Platinum Bolt", joba_hidden_cliff_pb_rule)
 JOBA_LEVITATOR_TOWER_PB = LocationData(115, "Joba: Levitator Tower - Platinum Bolt", joba_levitator_tower_pb_rule)
 JOBA_HOVERBIKE_RACE_SHORTCUT_NT = LocationData(116, "Joba: Hoverbike Race Shortcut - Nanotech Boost", joba_hoverbike_race_rule)
 JOBA_TIMED_DYNAMO_NT = LocationData(117, "Joba: Timed Dynamo Course - Nanotech Boost", joba_timed_dynamo_nt_rule)
+JOBA_ARENA_ARACHNOID_BATTLE = LocationData(
+    231, "Joba: Arena Challenge - Arachnoid Battle",
+    joba_arena_battle_rule,
+    checked_flag_address=lambda ram: ram.joba_battle_victories + 0x2,
+    enable_if=lambda options_dict: options_dict["extra_arena_challenge_locations"]
+)
+JOBA_ARENA_DAMAGE_AVOIDANCE_CHALLENGE = LocationData(
+    232, "Joba: Arena Challenge - Damage Avoidance Challenge - Don't Take A Hit!",
+    joba_arena_battle_rule,
+    checked_flag_address=lambda ram: ram.joba_battle_victories + 0x3,
+    enable_if=lambda options_dict: options_dict["extra_arena_challenge_locations"]
+)
+JOBA_ARENA_HAZARD_CAGE_MATCH = LocationData(
+    233, "Joba: Arena Challenge - Hazard Cage Match - Look Out Below!",
+    joba_arena_battle_rule,
+    checked_flag_address=lambda ram: ram.joba_battle_victories + 0x4,
+    enable_if=lambda options_dict: options_dict["extra_arena_challenge_locations"]
+)
+JOBA_ARENA_TIME_CHALLENGE_90 = LocationData(
+    234, "Joba: Arena Challenge - Time Challenge - Kill 90 Enemies in 90 Seconds",
+    joba_arena_battle_rule,
+    checked_flag_address=lambda ram: ram.joba_battle_victories + 0x5,
+    enable_if=lambda options_dict: options_dict["extra_arena_challenge_locations"]
+)
+JOBA_ARENA_MEGAPEDE_BATTLE = LocationData(
+    235, "Joba: Arena Challenge - Megapede Battle",
+    joba_arena_battle_rule,
+    checked_flag_address=lambda ram: ram.joba_battle_victories + 0x6,
+    enable_if=lambda options_dict: options_dict["extra_arena_challenge_locations"]
+)
+JOBA_ARENA_WRENCH_CHALLENGE = LocationData(
+    236, "Joba: Arena Challenge - Limited Weapon Challenge - Use Only The Wrench",
+    joba_arena_battle_rule,
+    checked_flag_address=lambda ram: ram.joba_battle_victories + 0x7,
+    enable_if=lambda options_dict: options_dict["extra_arena_challenge_locations"]
+)
+JOBA_ARENA_TIMED_LANCER_60 = LocationData(
+    237, "Joba: Arena Challenge - Timed Limited Weapon Challenge - Lancer all enemies in 60 seconds",
+    joba_arena_timed_lancer_60_rule,
+    checked_flag_address=lambda ram: ram.joba_battle_victories + 0xA,
+    enable_if=lambda options_dict: options_dict["extra_arena_challenge_locations"]
+)
+JOBA_ARENA_TIMED_MEGAPEDE = LocationData(
+    238, "Joba: Arena Challenge - Timed Challenge - Kill Megapede in 3 Minutes",
+    joba_arena_battle_rule,
+    checked_flag_address=lambda ram: ram.joba_battle_victories + 0x8,
+    enable_if=lambda options_dict: options_dict["extra_arena_challenge_locations"]
+)
+JOBA_ARENA_IMPOSSIBLE_CHALLENGE = LocationData(
+    239, "Joba: Arena Challenge - The Impossible Challenge",
+    joba_arena_battle_rule,
+    checked_flag_address=lambda ram: ram.joba_battle_victories + 0x9,
+    enable_if=lambda options_dict: options_dict["extra_arena_challenge_locations"]
+)
+# JOBA_ARENA_DAMAGE_AVOIDANCE = LocationData(
+#     240, "Joba: Arena Challenge - Damage Avoidance Challenge - Don't get hit by Megapede!",
+#     joba_arena_battle_rule,
+#     checked_flag_address=lambda ram: ram.joba_battle_victories + 0x1, # ???
+#     enable_if=lambda options_dict: options_dict["extra_arena_challenge_locations"]
+# )
+# JOBA_ARENA_TIMED_CAGE_MATCH_100 = LocationData(
+#     241, "Joba: Arena Challenge - Timed Cage Match Challenge - Kill 100 Enemies in 100 Seconds",
+#     joba_arena_battle_rule,
+#     checked_flag_address=lambda ram: ram.joba_battle_victories + 0x1, # ???
+#     enable_if=lambda options_dict: options_dict["extra_arena_challenge_locations"]
+# )
+JOBA_HOVERBIKE_RACE_2 = LocationData(
+    261, "Joba: Hoverbike Race - Intermediate Circuit",
+    joba_hoverbike_race_rule,
+    checked_flag_address=lambda ram: ram.joba_hoverbike_victories + 0x1,
+    enable_if=lambda options_dict: options_dict["extra_hoverbike_race_locations"]
+)
+JOBA_HOVERBIKE_RACE_3 = LocationData(
+    262, "Joba: Hoverbike Race - Joba Circuit",
+    joba_hoverbike_race_rule,
+    checked_flag_address=lambda ram: ram.joba_hoverbike_victories + 0x2,
+    enable_if=lambda options_dict: options_dict["extra_hoverbike_race_locations"]
+)
+JOBA_HOVERBIKE_RACE_4 = LocationData(
+    263, "Joba: Hoverbike Race - Assault Circuit",
+    joba_hoverbike_race_rule,
+    checked_flag_address=lambda ram: ram.joba_hoverbike_victories + 0x3,
+    enable_if=lambda options_dict: options_dict["extra_hoverbike_race_locations"]
+)
+JOBA_HOVERBIKE_RACE_5 = LocationData(
+    264, "Joba: Hoverbike Race - Expert Circuit",
+    joba_hoverbike_race_rule,
+    checked_flag_address=lambda ram: ram.joba_hoverbike_victories + 0x4,
+    enable_if=lambda options_dict: options_dict["extra_hoverbike_race_locations"]
+)
 
 """ Todano """
 TODANO_SEARCH_ROCKET_SILO = LocationData(120, "Todano: Search Rocket Silo", todano_search_rocket_silo_rule)
@@ -169,7 +351,7 @@ GORN_RACE = LocationData(
 )
 
 """ Snivelak """
-SNIVELAK_RESCUE_ANGELA = LocationData(160, "Snivelak: Rescue Angela", snivelak_rescue_angelak_rule)
+SNIVELAK_RESCUE_ANGELA = LocationData(160, "Snivelak: Rescue Angela", snivelak_rescue_angela_rule)
 SNIVELAK_DYNAMO_PLATFORMS_PB = LocationData(161, "Snivelak: Dynamo Platforms - Platinum Bolt", snivelak_dynamo_pb_rule)
 SNIVELAK_SWINGSHOT_TOWER_NT = LocationData(162, "Snivelak: Swingshot Tower - Nanotech Boost", snivelak_swingshot_tower_nt_rule)
 

@@ -92,6 +92,10 @@ def wrap_for_spaceship_menu(text: str) -> str:
     return wrap_text(text, 25, 10000)
 
 
+def wrap_for_arena_menu(text: str) -> str:
+    return wrap_text(text, 48, 10000)
+
+
 RESERVED_HUD_NOTIFICATION_TEXT_ID = 0x322D
 RESERVED_HUD_NOTIFICATION_SIZE = 0x3DC
 

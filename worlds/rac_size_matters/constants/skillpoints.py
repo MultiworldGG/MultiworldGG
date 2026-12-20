@@ -1,12 +1,8 @@
-"""This module contains string constants for skillpoint locations"""
-
 from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
 class Rac5SkillPoints:
-    """String constants for skillpoint locations"""
-
     POKITARU_TRAIN = "Pokitaru: Skill Point: Train Faster"
     POKITARU_BOAT = "Pokitaru: Skill Point: Don't Rock the Boat"
     POKITARU_COWS = "Pokitaru: Skill Point: Do Cows Get Crabby?"

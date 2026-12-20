@@ -23,6 +23,8 @@ NEW_PLANET_START_LOAD_ADDR = 0x1f4a744
 PLANET_LOAD_IDLE_VALUE = 0xffffffff
 QUICK_SELECT_BASE = 0x1f4b364
 SKIN_BASE = 0x1f4b45a
+HERO_DESCRIPTORS_POINTER = 0x1f4aa14
+HERO_BUFFER_POINTER = 0x1f4aa1c
 CHALLENGE_MODE_BASE = 0x1f4c778
 CURRENT_WEAPON_IN_VENDOR = 0x1f4ab8c
 WEAPON_VENDOR_SLOTS = 0x1f4abe4
@@ -42,11 +44,10 @@ CONTROLLER_PAUSE_SELECT_ADDRESS = 0x00F7ED14
 CONTROLLER_BUTTONS_ADDRESS = 0x00F7ED15
 POKITARU_RYLLUS_ALT_TRIGGER = 0x002F9CC6
 
-PLANET_UNLOCK_ADDRESSES = {'POKITARU': 32818785, 'RYLLUS': 32818786, 'KALIDON': 32818787, 'METALIS': 32818788, 'DREAMTIME': 32818789, 'OUTPOST_OMEGA': 32818790, 'CHALLAX': 32818791, 'DAYNI_MOON': 32818792, 'INSIDE_CLANK': 32818793, 'QUODRONA': 32818794}
+PLANET_UNLOCK_ADDRESSES = {"POKITARU": 32818785, "RYLLUS": 32818786, "KALIDON": 32818787, "METALIS": 32818788, "DREAMTIME": 32818789, "OUTPOST_OMEGA": 32818790, "CHALLAX": 32818791, "DAYNI_MOON": 32818792, "INSIDE_CLANK": 32818793, "QUODRONA": 32818794}
 SHRINK_RAY_SKIP_ADDRESSES = {}
 
 PLANET_ADDRESSES = {
-    # LEVEL_24.REL references and weapon table: docs/research/treehouse_addresses.md.
     0x18: PlanetAddresses(
         "HIG Treehouse", 0xF85540, 0xF85DAC,
         menu=0x1078D00, weapon_array=0xF48717,
@@ -57,7 +58,7 @@ PLANET_ADDRESSES = {
         max_health=0xF85DB0,
     ),
     0x01: PlanetAddresses(
-        name='Pokitaru',
+        name="Pokitaru",
         player_state=0x00f80640,
         player_health=0x00f80eac,
         menu=0x01073e40,
@@ -74,7 +75,7 @@ PLANET_ADDRESSES = {
         mission=0x01f4b3c4,
     ),
     0x02: PlanetAddresses(
-        name='Ryllus',
+        name="Ryllus",
         player_state=0x00f7f350,
         player_health=0x00f7fbbc,
         menu=0x01072b40,
@@ -91,7 +92,7 @@ PLANET_ADDRESSES = {
         mission=0x01f4b3c6,
     ),
     0x03: PlanetAddresses(
-        name='Kalidon',
+        name="Kalidon",
         player_state=0x00f7ed40,
         player_health=0x00f7f5ac,
         menu=0x01072540,
@@ -109,7 +110,7 @@ PLANET_ADDRESSES = {
         skyboard_base=0x01f4b407,
     ),
     0x04: PlanetAddresses(
-        name='Metalis',
+        name="Metalis",
         player_state=0x00f7e6d0,
         player_health=0x00f7ef3c,
         menu=0x01071ec0,
@@ -127,7 +128,7 @@ PLANET_ADDRESSES = {
         clank_challenge_base=0x01f4b3db,
     ),
     0x05: PlanetAddresses(
-        name='Dreamtime',
+        name="Dreamtime",
         player_state=0x00f75b40,
         player_health=0x00f763ac,
         menu=0x01069500,
@@ -144,7 +145,7 @@ PLANET_ADDRESSES = {
         mission=0x01f4b3cc,
     ),
     0x06: PlanetAddresses(
-        name='Outpost Omega',
+        name="Outpost Omega",
         player_state=0x00f81440,
         player_health=0x00f81cac,
         menu=0x01074c40,
@@ -162,7 +163,7 @@ PLANET_ADDRESSES = {
         skyboard_base=0x01f4b409,
     ),
     0x07: PlanetAddresses(
-        name='Challax',
+        name="Challax",
         player_state=0x00f7ffc0,
         player_health=0x00f8082c,
         menu=0x010737c0,
@@ -179,7 +180,7 @@ PLANET_ADDRESSES = {
         mission=0x01f4b3d0,
     ),
     0x08: PlanetAddresses(
-        name='Dayni Moon',
+        name="Dayni Moon",
         player_state=0x00f79150,
         player_health=0x00f799bc,
         menu=0x0106c940,
@@ -197,7 +198,7 @@ PLANET_ADDRESSES = {
         clank_challenge_base=0x01f4b3f3,
     ),
     0x09: PlanetAddresses(
-        name='Inside Clank',
+        name="Inside Clank",
         player_state=0x00f81e40,
         player_health=0x00f826ac,
         menu=0x01075640,
@@ -214,7 +215,7 @@ PLANET_ADDRESSES = {
         mission=0x01f4b3d4,
     ),
     0x0a: PlanetAddresses(
-        name='Quodrona',
+        name="Quodrona",
         player_state=0x00f802c0,
         player_health=0x00f80b2c,
         menu=0x01073ac0,
@@ -231,7 +232,7 @@ PLANET_ADDRESSES = {
         mission=0x01f4b3d6,
     ),
     0x17: PlanetAddresses(
-        name='Outpost Omega 2',
+        name="Outpost Omega 2",
         player_state=0x00f821c0,
         player_health=0x00f82a2c,
         menu=0x01079980,

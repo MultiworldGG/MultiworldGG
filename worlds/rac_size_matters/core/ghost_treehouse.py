@@ -54,7 +54,7 @@ class TreehouseGhost:
             self.cursor = 0x100000
         else:
             self.retry_at = 0.0
-        offset = data.find(b'\x34\xc3\x05\x08')
+        offset = data.find(b"\x34\xc3\x05\x08")
         while offset != -1:
             ghost_obj = start + offset - 0x24
             if pointer(ghost_obj):
@@ -64,5 +64,5 @@ class TreehouseGhost:
                     if valid(candidate):
                         self.addresses = candidate
                         return candidate
-            offset = data.find(b'\x34\xc3\x05\x08', offset + 4)
+            offset = data.find(b"\x34\xc3\x05\x08", offset + 4)
         return None

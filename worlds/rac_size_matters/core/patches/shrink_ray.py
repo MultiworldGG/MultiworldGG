@@ -50,15 +50,15 @@ class DoorLocks:
         result = []
         for ref in _hits(data, packed(self.getter + 16)):
             cls = start + ref - 0x14
-            for ref in _hits(data, packed(cls)):
-                moby = start + ref - 0x40
+            for moby_ref in _hits(data, packed(cls)):
+                moby = start + moby_ref - 0x40
                 if not start <= moby <= end - 0x80:
                     continue
-                pv, rt = struct.unpack_from('<II', data, moby - start + 0x54)
+                pv, rt = struct.unpack_from("<II", data, moby - start + 0x54)
                 if not (start <= pv <= end - 0x20 and start <= rt <= end - 0x58):
                     continue
-                puzzle = struct.unpack_from('<I', data, pv - start + 12)[0]
-                backlink = struct.unpack_from('<I', data, rt - start + 4)[0]
+                puzzle = struct.unpack_from("<I", data, pv - start + 12)[0]
+                backlink = struct.unpack_from("<I", data, rt - start + 4)[0]
                 if puzzle <= 10 and backlink == moby:
                     result.append((moby, cls, pv, rt, puzzle))
         self.locks = result

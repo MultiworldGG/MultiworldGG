@@ -22,7 +22,7 @@ _ADDRESSES: tuple[int, ...] = tuple(sorted({address for address, _mask in _NAME_
 
 
 class MissionInventory:
-    """Pine-backed live accessor + completion tracking for story/cutscene missions."""
+    """Completion tracking for story and cutscene missions."""
 
     def __init__(self, pine: "Pine") -> None:
         self.pine = pine
@@ -46,8 +46,7 @@ class MissionInventory:
         self.set(name, False)
 
     def check(self, planet_id: int | None, raw_by_address=None) -> list[str]:
-        """Read every tracked bit and return newly completed AP location names. A location
-        tied to a planet is only accepted while `planet_id` matches, else left unmarked."""
+        """Newly completed locations; planet-bound ones only count while on that planet."""
 
         if raw_by_address is None:
             raw_by_address = self._read_all()
@@ -61,8 +60,7 @@ class MissionInventory:
         return newly
 
     def sync(self) -> None:
-        """Baseline read: populate completed without reporting anything as newly
-        completed, and without the planet gate — a reconnect trusts whatever's in memory."""
+        """Baseline read without reporting or the planet gate; a reconnect trusts memory."""
         raw_by_address = self._read_all()
         for name, (address, mask) in _NAME_TO_ADDR_MASK.items():
             if raw_by_address[address] & mask:

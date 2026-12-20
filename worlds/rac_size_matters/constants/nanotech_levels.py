@@ -1,26 +1,9 @@
-"""This module provides string constants for Nanotech Level location names.
-
-Nanotech Level locations are checked by reading the player's max health
-(PlayerInventory.max_health, a float — see core/player.py and
-MAX_HEALTH_ADDR_BY_PLANET_ID in core/address_maps/ps2.py) directly as the
-level number itself — e.g. a max_health reading of 6.0 means Nanotech Level
-6 — rather than by tracking cumulative health EXP against thresholds.
-PLAYER_HEALTH_EXP (core/player_health_exp.py) still exists and is still
-boosted by the Nanotech Experience Multiplier option — it's just not what
-location detection reads from. See PlayerHealthExpInventory.check_level().
-
-The player starts at Nanotech Level 5 by default, so levels 1-5 are never
-locations — only levels 6-75 are.
-"""
-
 from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
 class Rac5NanotechLevels:
-    """String constants for each Nanotech Level location name (levels 6-75;
-    the player starts at Nanotech Level 5 by default, so levels 1-5 are
-    never locations)."""
+    """Levels 6-75; the player starts at Nanotech Level 5."""
 
     LEVEL_6 = "Nanotech Level: 6"
     LEVEL_7 = "Nanotech Level: 7"

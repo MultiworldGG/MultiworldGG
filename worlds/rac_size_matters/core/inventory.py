@@ -48,7 +48,7 @@ class InventoryEntry:
 
 
 class EntryView(MutableMapping):
-    """Compatibility access to a field stored on inventory entries."""
+    """Mapping view of one field across inventory entries."""
 
     def __init__(self, entries, field, gadget=False):
         self.entries, self.field, self.gadget = entries, field, gadget

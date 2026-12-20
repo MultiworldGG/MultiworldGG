@@ -1,4 +1,3 @@
-from ...constants import Rac5Gadgets, Rac5Planets
 from ...locations import shared
 from ...locations.model import LocationView
 
@@ -7,7 +6,6 @@ _SLOT_TO_UNLOCK_ATTR = {
     "mod_slot_two": "mod_unlock_two",
     "mod_slot_three": "mod_unlock_three",
 }
-MOD_UNLOCK_EXTRA_GADGETS = {Rac5Planets.CHALLAX: (Rac5Gadgets.SHRINK_RAY, Rac5Gadgets.POLARIZER)}
 
 
 VENDOR_WEAPON_LOC = shared.VENDOR_WEAPON_LOC
@@ -22,9 +20,3 @@ _MOD_LOC = LocationView(
     value=lambda location: (location.weapon, location.mod_slot),
 )
 _TITAN_LOC = shared.VENDOR_TITAN_LOC
-MOD_UNLOCK_PLANET = LocationView(
-    shared.LOCATIONS,
-    lambda location: location.mod_slot is not None,
-    key=lambda location: (location.weapon, _SLOT_TO_UNLOCK_ATTR[location.mod_slot]),
-    value=lambda location: location.planet,
-)

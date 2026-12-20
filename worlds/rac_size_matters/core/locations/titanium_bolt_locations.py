@@ -11,9 +11,6 @@ class TitaniumBolt:
     def delta(self) -> int:
         return 1 << self.bit
 
-    @property
-    def planet_ids(self) -> tuple[int, ...]:
-        return self.planet_id if isinstance(self.planet_id, tuple) else (self.planet_id,)
 
 
 from ...locations.model import FlatLocationView, LocationView

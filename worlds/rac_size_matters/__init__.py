@@ -13,10 +13,11 @@ from .world import RACSizeMatterWorld
 __all__ = ["RACSizeMatterWorld"]
 
 
-def run_client(_url: str | None = None):
+def run_client(*args: str):
     """Launch the R&C: Size Matters Archipelago client."""
     from .client import run_client as _run
-    launch_subprocess(_run, name="RACSmClient")
+    args = tuple(arg for arg in args if not arg.lower().endswith(".aprsm"))
+    launch_subprocess(_run, name="RACSmClient", args=args)
 
 
 components.append(Component(

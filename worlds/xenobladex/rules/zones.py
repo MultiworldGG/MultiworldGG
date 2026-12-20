@@ -80,6 +80,7 @@ zone_rules: dict[str, Rule["XenobladeXWorld"]] = {
     "Obli 30": HasZoneCount("Obli", 29),
     "Obli 40": HasZoneCount("Obli", 38),
     "Obli 50": HasZoneCount("Obli", 48),
+    "Obli 60": HasZoneCount("Obli", 57),
     "Obli 70": HasZoneCount("Obli", 67),
     # 92 Segments
     "Sylv 15": HasZoneCount("Sylv", 14),

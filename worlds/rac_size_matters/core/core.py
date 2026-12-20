@@ -113,6 +113,7 @@ class Core:
         self._ap_owned_weapons: dict[str, bool] = {}
         self._ap_owned_gadgets: dict[str, bool] = {}
         self._ap_inventory_ready: bool = False
+        self._completion_warning_pending: bool = False
 
         self.send_location: Callable[[str], None] = lambda _: None
         self.send_deathlink: Callable[[int], None] = lambda _: None
@@ -214,7 +215,7 @@ class Core:
         self.planet.weapons.ap_gadgets = values
 
     def _refresh_main_menu_state(self) -> bool:
-        """Fresh, unconditional read of the raw in-game planet id — independent of PlanetInventory.planet_id, which only ever holds the LAST real planet seen and never regresses to 0 on its own."""
+        """Raw in-game planet id; unlike PlanetInventory.planet_id this can read 0."""
         raw_planet_id = self.pine.read_int8(address_maps.CURRENT_PLANET_ADDRESS)
         now_at_main_menu = not raw_planet_id
         if now_at_main_menu != self.at_main_menu or not self._main_menu_state_known:
@@ -275,7 +276,7 @@ class Core:
         return self.weapon_vendor.active or self.mod_vendor.active
 
     def _planet_settled(self) -> bool:
-        """False for _PLANET_SETTLE_SECONDS after a planet becomes ready — see that constant's comment."""
+        """False for _PLANET_SETTLE_SECONDS after a planet becomes ready."""
         return time.monotonic() >= self._planet_settle_until
 
     def apply_inventory(
@@ -311,7 +312,8 @@ class Core:
         return InventorySync(self).restore_armour_from_locations(checked_locations)
 
     def sync_from_ap(self, checked_locations: set[str]) -> None:
-        return InventorySync(self).sync_from_ap(checked_locations)
+        InventorySync(self).sync_from_ap(checked_locations)
+        self.native.otto_gate = LocationChecks(self).otto_gate()
 
     def spawn_ghost_ratchet(self) -> bool:
         """Manually triggered via /spawn_ghost; requires validated ghost addresses."""
@@ -326,10 +328,25 @@ class Core:
         """Draw a timed item message without activating a Triangle prompt."""
         self.native.notify(text)
 
+    def _warn_missing_planet_requirements(self) -> None:
+        """Check once per arrival, after the AP inventory has been restored."""
+        if not self._completion_warning_pending or not self._ap_inventory_ready:
+            return
+        self._completion_warning_pending = False
+        requirements = {
+            0x06: (Rac5Gadgets.SHRINK_RAY,),  # Medical Outpost Omega 1
+            0x09: (Rac5Gadgets.HYPERSHOT, Rac5Gadgets.POLARIZER, Rac5Gadgets.SHRINK_RAY),
+        }.get(self.planet.planet_id, ())
+        if any(not self._ap_owned_gadgets.get(name, False) for name in requirements):
+            # Separate HUD pages keep the full warning within the native text limit.
+            self.notify("you currently dont have the completion requirements for this planet,")
+            self.notify("press R1 + R2 + L1 + L2 and Select to open planet select menu")
+
     def tick(self) -> None:
-        """One poll cycle, called once per tick by the client's poll loop. Doesn't
-        manage its own timing or swallow errors, so connection problems surface to the caller."""
-        LocationChecks(self).goal()
+        """One poll cycle. Errors propagate so the caller sees connection problems."""
+        checks = LocationChecks(self)
+        checks.goal()
+        self.native.otto_gate = checks.otto_gate()
         service_traps(self.pine)
         if self.native.tick():
             self.player_bolts._prev = None
@@ -364,6 +381,7 @@ class Core:
             return
 
         if became_ready:
+            self._completion_warning_pending = True
             self.player_bolts._prev = None
             self._planet_settle_until = time.monotonic() + _PLANET_SETTLE_SECONDS
             self.planet.weapons.wipe(preserve_levels=previous_planet_id == _KALIDON_RACE_ID)
@@ -383,7 +401,7 @@ class Core:
                     self.armour.apply_full()
             if self.native.armour is None:
                 self.armour_spawn_gate.apply(self.planet.planet_id)
-            self.skin.setup()
+            self.skin.planet_ready()
             self.challenge_mode.setup()
             if self.clank_enabled:
                 self.clank.setup(self.clank_all_challenges)
@@ -395,16 +413,7 @@ class Core:
         if not self._ap_inventory_ready:
             return
 
-        self.skin.apply_pending(
-            self.native.skin,
-            allowed=(
-                self._planet_settled()
-                and self.planet.menu.get() == MenuStateValue.CLOSED
-                and not self.planet.player.is_dead
-                and not self.planet.player.is_picking_up
-                and not self.planet.giant_clank_active
-            ),
-        )
+        self._warn_missing_planet_requirements()
         self.quick_select.check()
 
         if self._planet_settled():
@@ -435,16 +444,14 @@ class Core:
         )
 
     def _is_weapon_id_ap_owned(self, weapon_id: int) -> bool:
-        """WEAPON_VENDOR_IDS-scheme id -> AP ownership, shared by
-        WeaponCyclerInventory and QuickSelectState."""
+        """WEAPON_VENDOR_IDS id -> AP ownership."""
         name = _CYCLER_ID_TO_WEAPON_NAME.get(weapon_id)
         if name is None:
             return False
         return self._ap_owned_weapons.get(name, False) or self._ap_owned_gadgets.get(name, False)
 
     def _first_owned_weapon_id(self) -> int | None:
-        """Lowest WEAPON_VENDOR_IDS id among AP-owned weapons (gadgets excluded),
-        or None if AP hasn't granted any weapon yet; fills an empty current_weapon."""
+        """Lowest AP-owned weapon id (gadgets excluded), used to fill an empty current_weapon."""
         owned_ids = [
             WEAPON_VENDOR_IDS[name]
             for name, owned in self._ap_owned_weapons.items()
@@ -453,7 +460,7 @@ class Core:
         return min(owned_ids) if owned_ids else None
 
     def _check_armour_pickups(self) -> None:
-        """Every-tick diff (titanium-bolt style, see ArmourInventory.check()) -- also runs planet.check_collected_armour() first, which now only preserves the equipped loadout across the pickup animation and no longer does any pickup detection itself."""
+        """Report new armour pickups, keeping the equipped loadout across the pickup animation."""
         self.planet.check_collected_armour()
         self._report_new_armour_pickups()
 

@@ -732,7 +732,7 @@ class AnimalWellContext(CommonContext):
             #    room = struct.unpack("<ii", self.process_handle.read_bytes(self.bean_patcher.application_state_address + 0x93670 + 0x20, 8))
             #    bean_x = int(pos[0]/8) + int(room[0])*40
             #    bean_y = int(pos[1]/8) + int(room[1])*22
-            #    self.stamps.append(Stamp(bean_x-3, bean_y-13, stamp))"""
+            #    self.stamps.append(Stamp(bean_x-3, bean_y-13, stamp))
             elif loc.tracker.tile in self.tiles and len(self.tiles[loc.tracker.tile]) > loc.tracker.index:
                 self.stamps.append(self.tiles[loc.tracker.tile][loc.tracker.index].stamp(stamp))
                 self.stamps[-1].x += loc.tracker.stamp_x
@@ -1353,12 +1353,27 @@ class AWItems:
 
                 # Read Other Items
                 flags = int.from_bytes(ctx.process_handle.read_bytes(slot_address + 0x1DE, 1), byteorder="little")
+                quest = int.from_bytes(ctx.process_handle.read_bytes(slot_address + 0x1EC, 8), byteorder="little")
+
                 possess_m_disc = self.m_disc and (bool(flags >> 0 & 1) or ctx.first_m_disc)
                 if self.m_disc:
-                    if ctx.first_m_disc:
-                        quest = int.from_bytes(ctx.process_handle.read_bytes(slot_address + 0x1EC, 8), byteorder="little")
-                        quest |= 0x60000000
-                        buffer = quest.to_bytes(8, byteorder="little")
+                    if not ctx.first_m_disc:
+                        # let the game code handle it
+                        pass
+                    if bool(flags >> 0 & 1):  # already in inventory
+                        pass
+                    elif ((quest >> 29) & 0b11) == 0b11:
+                        # both shrine and statue are empty but we should have the mock disc
+                        possess_m_disc = True
+                    elif bool((quest >> 29) & 0b11):
+                        # one shrine but not both are empty, that's where the disc is, don't move it
+                        possess_m_disc = False
+                    # elif ctx.first_m_disc:
+                    else:
+                        # neither shrine is empty, need to initialize quest state and give mock disc
+                        possess_m_disc = True
+                        no_shrines = quest | 0x60000000
+                        buffer = no_shrines.to_bytes(8, byteorder="little")
                         ctx.process_handle.write_bytes(slot_address + 0x1EC, buffer, 8)
                     ctx.first_m_disc = False
 

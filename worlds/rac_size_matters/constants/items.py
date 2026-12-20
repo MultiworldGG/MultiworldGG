@@ -1,12 +1,8 @@
-"""This module contains string constants used for items"""
-
 from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
 class Rac5Armours:
-    """String constants for each armour piece"""
-
     WILDFIRE_CHESTPLATE = "Wildfire Chestplate"
     WILDFIRE_HELMET = "Wildfire Helmet"
     WILDFIRE_GLOVES = "Wildfire Gloves"
@@ -45,8 +41,6 @@ class Rac5Armours:
 
 @dataclass(frozen=True)
 class Rac5ProgressiveArmours:
-    """String constants for each progressive armour piece"""
-
     PROGRESSIVE_WILDFIRE = "Progressive Wildfire Armor"
     PROGRESSIVE_SLUDGE_MK9 = "Progressive Sludge Mk9 Armor"
     PROGRESSIVE_CRYSTALLIX = "Progressive Crystallix Armor"
@@ -60,8 +54,6 @@ class Rac5ProgressiveArmours:
 
 @dataclass(frozen=True)
 class Rac5Infobots:
-    """String constants for each infobot"""
-
     POKITARU = "Infobot: Pokitaru"
     RYLLUS = "Infobot: Ryllus"
     KALIDON = "Infobot: Kalidon"
@@ -75,7 +67,7 @@ class Rac5Infobots:
 
 @dataclass(frozen=True)
 class Rac5EventInfobots:
-    """String constants for infobots that only exist as logic events, never as real items"""
+    """Infobots that only exist as logic events, never as real items."""
 
     DREAMTIME = "Infobot: Dreamtime"
     OUTPOST_OMEGA_1 = "Infobot: Outpost Omega 1"
@@ -83,8 +75,6 @@ class Rac5EventInfobots:
 
 
 class Rac5Filler:
-    """String constants for each filler item"""
-
     BOLTS = "Bolts"
     NANOTECH_EXP = "Nanotech XP"
     WEAPON_EXP = "Weapon XP"
@@ -92,8 +82,6 @@ class Rac5Filler:
 
 
 class Rac5Traps:
-    """String constants for each trap"""
-
     TRAP_DROPPED_AMMO = "Trap: Dropped Ammo"
     TRAP_GADGETRON_DEBT = "Trap: Gadgetron Debt"
     TRAP_FEVERDREAMTIME = "Trap: Feverdream"
@@ -103,3 +91,4 @@ class Rac5Traps:
     TRAP_REVERSE_CONTROLS = "Trap: Reverse Controls"
     TRAP_WEAPON_SWITCHING = "Trap: Weapon Switching"
     TRAP_NO_CLANK = "Trap: No Clank"
+    TRAP_SKIN_CHANGE = "Trap: Skin Change"

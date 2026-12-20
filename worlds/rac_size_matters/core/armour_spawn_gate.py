@@ -1,4 +1,4 @@
-"""Compatibility fallback for clients without the native armour journal."""
+"""Story-tier bypass used when the native armour journal is not installed."""
 
 from ..pypine import Pine
 from . import address_maps
@@ -25,14 +25,7 @@ def _scan(pine: Pine, pattern: bytes, start: int = 0, end: int = 0x02000000, chu
 
 
 class ArmourSpawnGate:
-    """Bypass only ArmorPickup::Init's story-tier branch.
-
-    The previous scratch-pointer approach overwrote the pickup's required-tier
-    load, whose location had been mistaken for a LUI instruction. A NOP of the
-    conditional branch leaves both data loads and the collected-piece gate intact.
-    NativeRuntime installs this bypass before object initialization as part of
-    the independent armour pickup journal; this is the legacy late-attach fallback.
-    """
+    """NOP ArmorPickup::Init's story-tier branch, leaving both data loads and the collected-piece gate intact."""
 
     def __init__(self, pine: Pine):
         self.pine = pine

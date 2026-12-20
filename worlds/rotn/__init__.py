@@ -247,7 +247,7 @@ class RotNWorld(World):
             self.multiworld.itempool.append(self.create_item(self.rift_collection.DIAMOND_NAME))
 
         # Add Health Increases
-        health_count = self.options.max_health - self.options.starting_health
+        health_count = self.get_health_count()
         for _ in range(0, health_count):
             self.multiworld.itempool.append(self.create_item(self.rift_collection.HEALTH_NAME))
 
@@ -257,7 +257,7 @@ class RotNWorld(World):
             self.multiworld.itempool.append(self.create_item(song))
 
         # At this point, if a player is using traps, it's possible that they have filled all locations
-        items_left = self.location_count - item_count
+        items_left = self.location_count - item_count - health_count
         if items_left <= 0:
             return
 
@@ -284,8 +284,10 @@ class RotNWorld(World):
 
         # Trap fill
         trapWeights = self.options.trap_weights
-        traps = self.random.choices([trap for trap in trapWeights.keys()], [weight for weight in trapWeights.values()],
-                                    k = round(items_left * (self.options.trap_percentage.value / 100)))
+        trap_count = round(items_left * (self.options.trap_percentage.value / 100))
+        traps = self.random.choices([trap for trap in trapWeights.keys()], [weight for weight in trapWeights.values()], 
+                                    k = trap_count)
+        items_left -= trap_count
         for trap in traps:
             self.multiworld.itempool.append(self.create_item(trap))
 

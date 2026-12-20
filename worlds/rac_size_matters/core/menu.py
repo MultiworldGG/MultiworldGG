@@ -15,6 +15,7 @@ class MenuStateValue(IntEnum):
     PAUSE_MENU        = 0x03
     WEAPONS_VENDOR    = 0x09
     QUICK_SELECT_MENU = 0x0A
+    CLANK_CHALLENGES   = 0x0B
     MOD_VENDOR        = 0x0E
     PLANET_MENU       = 0x10
     PDA               = 0x12
@@ -22,7 +23,7 @@ class MenuStateValue(IntEnum):
 
 
 class MenuStateSlot:
-    """Pine-backed accessor for the current menu state byte."""
+    """Current menu state byte."""
 
     def __get__(self, instance, owner) -> MenuStateValue | None:
         if instance is None or instance.base is None:
@@ -44,7 +45,7 @@ class MenuStateSlot:
 
 
 class MenuUpdateSlot:
-    """Pine-backed accessor for the menu-change-request byte (write-only in practice)."""
+    """Menu-change-request byte (write-only in practice)."""
 
     def __get__(self, instance, owner) -> int | None:
         if instance is None or instance.base is None:
@@ -63,8 +64,7 @@ class MenuUpdateSlot:
 
 
 class MenuInventory:
-    """Pine-backed live accessor for the current menu state. Planet-dependent:
-    call set_base(planet_id) whenever the loaded planet changes."""
+    """Current menu state; call set_base(planet_id) when the planet changes."""
 
     current = MenuStateSlot()
     update  = MenuUpdateSlot()
@@ -89,26 +89,6 @@ class MenuInventory:
     @property
     def is_vendor(self) -> bool:
         return self.current in (MenuStateValue.WEAPONS_VENDOR, MenuStateValue.MOD_VENDOR, MenuStateValue.PDA)
-
-    @property
-    def is_weapons_vendor(self) -> bool:
-        return self.current == MenuStateValue.WEAPONS_VENDOR
-
-    @property
-    def is_mod_vendor(self) -> bool:
-        return self.current == MenuStateValue.MOD_VENDOR
-
-    @property
-    def is_pause_menu(self) -> bool:
-        return self.current == MenuStateValue.PAUSE_MENU
-
-    @property
-    def is_planet_menu(self) -> bool:
-        return self.current == MenuStateValue.PLANET_MENU
-
-    @property
-    def is_quick_select_menu(self) -> bool:
-        return self.current == MenuStateValue.QUICK_SELECT_MENU
 
     def __repr__(self) -> str:
         return f"MenuInventory(current={self.current})"

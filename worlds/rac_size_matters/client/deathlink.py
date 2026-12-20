@@ -9,6 +9,7 @@ from ..core import (
     address_maps,
     colored_text,
 )
+from ..core.notifications import player_text
 
 _DEATH_CAUSES: dict[PlayerState, list[str]] = {
     PlayerState.FishDeath: [
@@ -56,10 +57,6 @@ _DEATH_CAUSES: dict[PlayerState, list[str]] = {
 }
 
 
-def _dead(player_state: int) -> bool:
-    return PlayerState.is_dead(player_state)
-
-
 def _death_cause(player_state: int) -> str:
     causes = _DEATH_CAUSES.get(player_state)
     return random.choice(causes) if causes else "died"
@@ -67,9 +64,10 @@ def _death_cause(player_state: int) -> str:
 
 class DeathLinkMixin:
     async def _set_death_link_enabled(self, enabled: bool) -> None:
-        """Toggle DeathLink at runtime, updating both the local gate flag and
-        the server-side "DeathLink" connection tag."""
+        """Toggle DeathLink locally and its server-side connection tag."""
         self._death_link_enabled = enabled
+        if not enabled:
+            self._pending_death_link = None
         await self.update_death_link(enabled)
         self._log(f"[RAC] DeathLink {'enabled' if enabled else 'disabled'}.")
 
@@ -80,12 +78,14 @@ class DeathLinkMixin:
         if now - self._last_death_link < 1:
             return
         self._last_death_link = now
+        # Our own death already covers anything queued for us.
+        self._pending_death_link = None
         self._log("[RAC] DeathLink sent.")
         source = self.auth or "Ratchet"
         planet_name = self.current_planet or "an unknown planet"
         cause_text = _death_cause(player_state)
         self._write_notification_text(colored_text(
-            TextColour.RED, "Deathlink: ", source, TextColour.WHITE, " ", cause_text,
+            TextColour.RED, "Deathlink: ", player_text(source), " ", cause_text,
         ))
         asyncio.create_task(
             self.send_msgs([
@@ -102,26 +102,38 @@ class DeathLinkMixin:
         )
 
     async def _receive_death_link(self, data: dict[str, Any]) -> None:
-        if not self.pine_connected:
-            return
+        """Queue one death; later deaths replace it, so a backlog never kills more than once."""
         timestamp = float(data.get("time", 0))
         if timestamp and timestamp <= self._last_death_link:
             return
-        self._last_death_link = max(timestamp, time.time())
+        self._pending_death_link = data
+
+    def _deliver_death_link(self) -> bool:
+        """Runs under the PINE lock in a level; True once a death was applied."""
+        data = self._pending_death_link
+        if data is None or self._wiring.planet.player.is_dead:
+            return False
+        self._pending_death_link = None
+        if not self._death_link_enabled:
+            return False
+        # Stamp delivery time so the death this causes isn't sent back out.
+        self._last_death_link = time.time()
         source = data.get("source", "Unknown")
         cause  = data.get("cause") or f"{source} died"
         self._log(f"[RAC] DeathLink received: {cause}")
         self._write_notification_text(colored_text(
-            TextColour.RED, "Deathlink: ", source, TextColour.WHITE, " ", cause,
+            TextColour.RED, "Deathlink: ", player_text(source), " ", cause,
         ))
-        async with self._pine_lock:
-            self._kill_player_sync()
+        self._kill_player_sync()
+        return True
 
     def _kill_player_sync(self) -> None:
         if self._wiring.at_main_menu:
             return
         planet_id = self._wiring.planet.planet_id
-        state_addr, health_addr = address_maps.PLAYER_ADDRS.get(planet_id, (address_maps.PLAYER_STATE, address_maps.PLAYER_HEALTH))
+        state_addr, health_addr = address_maps.PLAYER_ADDRS.get(
+            planet_id, (address_maps.PLAYER_STATE, address_maps.PLAYER_HEALTH)
+        )
         death_state = random.choice(list(_DEATH_CAUSES))
         self.pine.write_int16(state_addr, death_state)
         self.pine.write_int16(health_addr, 0)

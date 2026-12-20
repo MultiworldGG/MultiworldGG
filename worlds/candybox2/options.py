@@ -1,29 +1,29 @@
-from dataclasses import dataclass
-from enum import StrEnum
+from dataclasses import asdict, dataclass, fields
+from typing import Any
 
 from Options import Choice, DeathLink, DefaultOnToggle, OptionGroup, PerGameCommonOptions, Range, Toggle, OptionCounter
 
-class GoalConditions(StrEnum):
-    PLAY_STONES = "Obtain the PLAY Stones"
-    DIE_TO_CASTLE_TRAP_ROOM = "Die to the Castle Trap Room at least once"
-    SWIM_3000_METERS = "Swim 3000 meters"
-
-class GoalCondition(OptionCounter):
+class GoalPlayStones(DefaultOnToggle):
     """
-    The conditions required to complete the game.
+    True if you want to require the PLAY stones to complete the game.
 
-    At least one condition must be set.
-    Regardless of your goal condition, you still need the Locked Candy Box.
+    In the event that no goal condition is set, this will be forcibly set as the only goal condition.
     """
-    display_name = "Goal Conditions"
-    min = 0
-    max = 1
-    default = {
-        GoalConditions.PLAY_STONES.value: 1,
-        GoalConditions.DIE_TO_CASTLE_TRAP_ROOM.value: 0,
-        GoalConditions.SWIM_3000_METERS.value: 0
-    }
-    valid_keys = [condition.value for condition in GoalConditions]
+
+    display_name = "Require PLAY Stones"
+
+
+class GoalDieToCastleTrapRoom(Toggle):
+    """True if you want to require that you die at least onee in the Castle Trap Room to complete the game."""
+
+    display_name = "Require Death in Trap Room"
+
+
+class GoalSwim(Toggle):
+    """True if you want to require that you swim at least 3000 meters to complete the game."""
+
+    display_name = "Require Swimming 3000 Meters in the sea"
+
 
 class QuestRandomisation(Choice):
     """
@@ -230,6 +230,7 @@ class RandomiseXPotion(DefaultOnToggle):
 
 
 candy_box_2_options_groups = [
+    OptionGroup("Goal", [GoalPlayStones, GoalDieToCastleTrapRoom, GoalSwim]),
     OptionGroup("Entrances", [QuestRandomisation, RandomiseTowerEntrance, RandomiseXPotion]),
     OptionGroup(
         "Inventory Customisation", [StartingWeapon, ProgressiveJump, Grimoire, PainAuChocolatCount, RandomiseHpBar]
@@ -251,7 +252,9 @@ candy_box_2_options_groups = [
 
 @dataclass
 class CandyBox2Options(PerGameCommonOptions):
-    goal_conditions: GoalCondition
+    goal_play_stones: GoalPlayStones
+    goal_die_to_castle_trap_room: GoalDieToCastleTrapRoom
+    goal_swim: GoalSwim
     quest_randomisation: QuestRandomisation
     randomise_tower: RandomiseTowerEntrance
     randomise_x_potion: RandomiseXPotion
@@ -273,3 +276,42 @@ class CandyBox2Options(PerGameCommonOptions):
     gifting: Gifting
     scouting: CreateHints
     font_traps: FontTrap
+
+
+@dataclass(frozen=True)
+class CandyBox2ResolvedOptions:
+    goal_play_stones: bool
+    goal_die_to_castle_trap_room: bool
+    goal_swim: bool
+
+    should_randomize_hp_bar: bool
+    starting_weapon: int
+    progressive_jump: bool
+    grimoires: int
+    pains_au_chocolat: int
+    font_traps: int
+    randomise_tower: bool
+    randomise_x_potion: bool
+
+    @classmethod
+    def from_options(cls, options: CandyBox2Options):
+        return cls(
+            goal_play_stones=bool(options.goal_play_stones.value),
+            goal_die_to_castle_trap_room=bool(options.goal_die_to_castle_trap_room.value),
+            goal_swim=bool(options.goal_swim.value),
+            should_randomize_hp_bar=bool(options.randomise_hp_bar.value),
+            starting_weapon=options.starting_weapon.value,
+            progressive_jump=bool(options.progressive_jump.value),
+            grimoires=options.grimoires.value,
+            pains_au_chocolat=options.pain_au_chocolat_count.value,
+            font_traps=options.font_traps.value,
+            randomise_tower=bool(options.randomise_tower.value),
+            randomise_x_potion=bool(options.randomise_x_potion.value),
+        )
+
+    @classmethod
+    def from_slot_data(cls, slot_data: dict[str, Any]):
+        return cls(**{f.name: slot_data[f.name] for f in fields(cls)})
+
+    def write_slot_data(self) -> dict[str, Any]:
+        return asdict(self)

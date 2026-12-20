@@ -24,8 +24,8 @@ def prepare(pine, *, code_start, code, checked=False):
             raise RuntimeError("Truncated Treehouse grind rail code")
         return raw
 
-    init = struct.unpack('<4I', read(0x104, 16))
-    finish = struct.unpack('<4I', read(0x4C0, 16))
+    init = struct.unpack("<4I", read(0x104, 16))
+    finish = struct.unpack("<4I", read(0x4C0, 16))
     if (init[0], init[1], init[3]) != (0x2404004E, 0xAE200048, 0x90A5000C) or init[2] >> 26 != 3:
         raise RuntimeError("Treehouse grind rail initialization changed")
     if (finish[0], finish[1], finish[3]) != (0x2404004E, 0x24050001, 0x92A6000C) or finish[2] >> 26 != 3:

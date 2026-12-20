@@ -215,7 +215,8 @@ def create_region(region: SmsRegion, world: "SmsWorld"):
         elif region.name == SmsRegionName.AIRSTRIP:
             # If User chose to be fludd-less, don't create the Dilemma shine.
             if (
-                world.options.starting_nozzle.value == 2
+                (world.options.starting_nozzle.value == 2 or
+                world.options.level_access.value == 1)
                 and shine.name == "Delfino Airstrip Dilemma"
             ):
                 continue

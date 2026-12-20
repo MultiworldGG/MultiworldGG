@@ -17,7 +17,7 @@ Make sure to configure the Riftipelago options in the in game mod options if you
 ## How to play with Custom Songs
 1. Open the Custom Song menu with the mod loaded.  Favorite the songs you wish to have included and click "Dump Favorited Songs"
 2. Navigate to your Rift of the Necrodancer installation folder, there should be a new folder called `Output` with a `CustomSongs.json` file inside.
-3. Copy and paste the contents of the json into the `rotn_mod_data` option in your yaml.  Make sure you have '' around the string and remove the option weight (the `:50`) if working off of a template yaml.
+3. Copy and paste the contents of the json into the `rotn_mod_data` option in your yaml.  Make sure you have ' ' around the string and remove the option weight (the `:50`) if working off of a template yaml.
 
 Notes:
 - Currently this will include every custom song you have installed, so you'll want to manually exclude songs you don't want to roll.

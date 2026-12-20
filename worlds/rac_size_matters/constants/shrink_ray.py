@@ -1,13 +1,9 @@
-"""This module contains string constants for Shrink Ray puzzle-gate locations"""
-
 from dataclasses import dataclass
 from enum import IntFlag
 
 
 @dataclass(frozen=True)
 class Rac5ShrinkRayGrindrail:
-    """String constants for Shrink Ray puzzle-gate locations"""
-
     KALIDON_ENTER_FACTORY = "Kalidon: Shrink Ray Enter the Factory"
     KALIDON_INSIDE_FACTORY = "Kalidon: Shrink Ray Inside the Factory"
     CHALLAX_GRINDRAIL = "Challax: Shrink Ray Grindrail"
@@ -49,4 +45,4 @@ SHRINK_RAY_PUZZLE_BITS: dict[str, ShrinkRayPuzzleBit] = {
     Rac5ShrinkRayGrindrail.OUTPOST_OMEGA_SECOND_GRINDRAIL: ShrinkRayPuzzleBit.OUTPOST_OMEGA_SECOND_GRINDRAIL,
 }
 
-SHRINK_RAY_LOCATION_PLANETS = dict(zip(SHRINK_RAY_PUZZLE_BITS, (3, 3, 7, 8, 9, 10, 10, 6, 7, 6)))
+SHRINK_RAY_LOCATION_PLANETS = dict(zip(SHRINK_RAY_PUZZLE_BITS, (3, 3, 7, 8, 9, 10, 10, 6, 7, 6), strict=True))

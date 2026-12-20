@@ -1,12 +1,8 @@
-"""This module provides a class with all the string constants used for Weapon Vendor names."""
-
 from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
 class Rac5VendorLocations:
-    """Constant strings for each Weapon location name."""
-
     POKITARU_LACERATOR = "Pokitaru: Gadgetron Vendor: Lacerator - 0"
     POKITARU_ACID = "Pokitaru: Gadgetron Vendor: Acid Bomb Glove - 0"
     POKITARU_CONCUSSION = "Pokitaru: Gadgetron Vendor: Concussion Gun - 10,000"
@@ -35,8 +31,6 @@ class Rac5VendorLocations:
 
 
 class Rac5ModVendorLocations:
-    """String constants for Weapon Mod locations"""
-
     KALIDON_LACERATOR_LOCK = "Kalidon: Slim Cognito: Lacerator Lock On Mod - 5,000"
     KALIDON_CONCUSSION_SPLIT = "Kalidon: Slim Cognito: Concussion Gun Split Barrel Mod - 15,000"
 
@@ -66,9 +60,7 @@ class Rac5ModVendorLocations:
 
 
 class Rac5TitanVendorLocations:
-    """String constants for Titan variant purchase locations (Challenge Mode
-    1+ only). Buying a weapon's Titan variant floors its level at 5 and opens
-    up leveling to 8. RYNO has no Titan variant."""
+    """Titan purchases, Challenge Mode 1+ only. RYNO has no Titan variant."""
 
     POKITARU_LACERATOR_TITAN = "Pokitaru: Gadgetron Vendor: Lacerator Titan - 250,000"
     POKITARU_ACID_TITAN = "Pokitaru: Gadgetron Vendor: Acid Bomb Glove Titan - 250,000"

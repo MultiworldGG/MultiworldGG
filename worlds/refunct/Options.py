@@ -92,7 +92,7 @@ class NumberOfMinigames(Range):
     display_name = "Number of Minigames"
     default = 8
     range_start = -1
-    range_end = 18
+    range_end = 19
     
 class NerfMinigameChecks(Toggle):
     """
@@ -216,6 +216,10 @@ class MinigamesLikeliness(OptionCounter):
     
     Relocate Minigame:
     You see a picture on screen, recreate it perfectly and press T for 2 checks. There are 3 photos.
+    
+    Memory of a Bird Minigame:
+    You start in the sky with 3 buttons activated. Remember them carefully, because once on the ground,
+    you have to hit exactly those 3 buttons for 3 checks.
     """
    
     display_name = "Likeliness of minigames"
@@ -239,6 +243,7 @@ class MinigamesLikeliness(OptionCounter):
         Optional("Defunct Minigame"): int,
         Optional("Defunct Rando Minigame"): int,
         Optional("Relocate Minigame"): int,
+        Optional("Memory of a Bird Minigame"): int,
     })
     min = 0
     default = {
@@ -260,6 +265,7 @@ class MinigamesLikeliness(OptionCounter):
         "Defunct Minigame": 2,
         "Defunct Rando Minigame": 4,
         "Relocate Minigame": 4,
+        "Memory of a Bird Minigame": 1,
     }
     
 

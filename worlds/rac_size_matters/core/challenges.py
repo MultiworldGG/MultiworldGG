@@ -50,8 +50,7 @@ class ChallengeInventory:
         self.pine.write_int8(save_address(CLANK_SECTION_UNLOCK_ADDRESSES[planet][section]), value)
 
     def setup(self, all_challenges: bool = False) -> None:
-        """Unlock every section on every tracked planet. Never writes individual
-        challenge-completion bytes — those are the game's own save data."""
+        """Unlock every section on every tracked planet; never writes completion bytes."""
         del all_challenges
         for planet, sections in CLANK_SECTION_UNLOCK_ADDRESSES.items():
             for section in sections:
@@ -80,8 +79,7 @@ class ChallengeInventory:
         return newly
 
     def _check_gladiator_failsafe(self) -> list[str]:
-        """Report a planet's Ultimate Gladiator skill point once every individual
-        challenge on it is complete, even if its own in-game detection never fired."""
+        """Report Ultimate Gladiator once every challenge on its planet is complete, even if the game never did."""
         newly: list[str] = []
         if Rac5Planets.METALIS not in self.gladiator_sent and METALIS_CHALLENGE_NAMES <= self.completed:
             self.gladiator_sent.add(Rac5Planets.METALIS)
@@ -114,8 +112,7 @@ _SKYBOARD_ADDRESSES: tuple[int, ...] = tuple({address for address, _mask in SKYB
 
 
 class SkyboardInventory:
-    """Pine-backed live accessor + completion tracking for every skyboard
-    race's two-bit win counter, keyed by (address, mask)."""
+    """Completion tracking for each skyboard race's two-bit win counter, keyed by (address, mask)."""
 
     def __init__(self, pine: "Pine") -> None:
         self.pine = pine
@@ -151,7 +148,7 @@ class SkyboardInventory:
         if raw_by_address is None:
             raw_by_address = self._read_all()
         newly: list[str] = []
-        for (address, mask), name in SKYBOARD_ADDRESS_MASK_MAP.items():
+        for name in SKYBOARD_ADDRESS_MASK_MAP.values():
             if name in self.completed:
                 continue
             if ALL_LOCATIONS[name].completed(LocationObservation(skyboard=raw_by_address)):

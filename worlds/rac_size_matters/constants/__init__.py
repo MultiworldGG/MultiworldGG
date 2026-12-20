@@ -12,7 +12,6 @@ from .skillpoints import Rac5SkillPoints
 from .skyboard_challenges import Rac5SkyboardChallenges
 from .tbolts import Rac5TBolts
 from .vendors import Rac5ModVendorLocations, Rac5TitanVendorLocations, Rac5VendorLocations
-from .weapon_levels import Rac5WeaponLevels
 from .weapons import (
     Rac5ProgressiveWeaponMods,
     Rac5ProgressiveWeapons,
@@ -44,7 +43,6 @@ __all__ = [
     "Rac5TitanVendorLocations",
     "Rac5VendorLocations",
     "Rac5Weapons",
-    "Rac5WeaponLevels",
     "Rac5WeaponMods",
     "Rac5CutsceneLocations",
 ]

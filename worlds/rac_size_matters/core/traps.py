@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import time
 from typing import TYPE_CHECKING
 
@@ -7,10 +8,14 @@ from ..data.traps import TRAP_DURATIONS
 from . import address_maps
 from .no_clank import NoClank
 from .patches.loader_gate import LoaderGate
+from .skins import skin_name
 
 if TYPE_CHECKING:
     from ..pypine import Pine
+    from .skins import SkinInventory
     from .weapons import WeaponInventory
+
+logger = logging.getLogger("CommonClient")
 
 _DIRECT_ADDRESSES: dict[str, str] = {
     Rac5Traps.TRAP_FEVERDREAMTIME: "DREAMTIME_EFFECT",
@@ -34,8 +39,7 @@ _trap_durations: dict[str, float] = dict(TRAP_DURATIONS)
 
 
 def set_trap_durations(overrides: dict[str, float]) -> None:
-    """Apply the TrapDuration option's per-trap seconds, called once on connect.
-    Only overwrites known trap names — anything unrecognized keeps its default."""
+    """Apply TrapDuration; unknown trap names keep their default."""
     for trap_name, seconds in overrides.items():
         if trap_name in _trap_durations:
             _trap_durations[trap_name] = seconds
@@ -98,9 +102,7 @@ def traps_ready(pine: "Pine") -> bool:
 
 
 def service_traps(pine: "Pine") -> None:
-    """Called every tick: expire overdue traps and re-assert every trap's effect, so
-    effects the game resets (level loads, save loads) are re-applied while active and
-    reverts that failed to write are retried until they stick. Write errors propagate."""
+    """Expire overdue traps and re-assert active effects, retrying failed reverts. Write errors propagate."""
     # Deadlines come from loop.time(), which is time.monotonic() on the default loop.
     now = time.monotonic()
     for trap_name, deadline in list(_active_deadlines.items()):
@@ -136,10 +138,9 @@ def close_no_clank_trap(pine: "Pine") -> None:
 
 def activate_trap(
     pine: "Pine", trap_name: str, *, weapons: "WeaponInventory | None" = None,
-    debt_percent: int = 20,
+    debt_percent: int = 20, skins: "SkinInventory | None" = None,
 ) -> None:
-    """Activate a trap by name and schedule it to automatically revert. Re-activating
-    a still-active trap extends (stacks) its deadline rather than reverting at the first."""
+    """Activate a trap; re-activating one extends its deadline."""
     if trap_name == Rac5Traps.TRAP_DROPPED_AMMO:
         if weapons is None or not traps_ready(pine):
             return
@@ -154,6 +155,12 @@ def activate_trap(
         percent = max(10, min(99, int(debt_percent)))
         deduction = current * percent // 100
         pine.write_int32(address_maps.PLAYER_BOLT_COUNT, max(0, current - deduction))
+        return
+    if trap_name == Rac5Traps.TRAP_SKIN_CHANGE:
+        if skins is None or not traps_ready(pine):
+            return
+        name = skin_name(skins.randomize())
+        logger.info(f"[RAC] Skin Change Trap: Ratchet becomes {name} on the next planet load.")
         return
     if trap_name == Rac5Traps.TRAP_RESET_LEVEL:
         if not traps_ready(pine):
@@ -191,9 +198,7 @@ def activate_trap(
 
 
 def reconcile_traps(pine: "Pine") -> None:
-    """Clear any trap effect in game memory with no bookkeeping in _active_deadlines,
-    called on PINE (re)connect and on each save load — catches a bit left stuck by a client
-    restart, a dropped revert, or a save written while a trap was active."""
+    """Clear trap effects with no active deadline, on connect and save load."""
     service_traps(pine)
     if not traps_ready(pine):
         return

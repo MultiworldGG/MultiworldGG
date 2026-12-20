@@ -63,12 +63,6 @@ class ChallengeModeStruct(MemoryStruct):
     _fields_ = [("tier", ctypes.c_uint8)]
 
 
-class VendorVisibilityStruct(MemoryStruct):
-
-    BASE_ADDRESS = 0
-    _pack_ = 1
-    _fields_ = [("visibility", ctypes.c_int16)]
-
 TRANSITION_GATE_IDLE:    int = 0x000000FF
 TRANSITION_GATE_ARRIVED: int = 0x00000100
 

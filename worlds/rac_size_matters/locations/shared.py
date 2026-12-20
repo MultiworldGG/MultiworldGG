@@ -1,4 +1,4 @@
-# ruff: noqa: I001 -- import order sets location IDs, see the comment above the location imports.
+# ruff: noqa: I001
 from ..constants.options import Rac5Options
 # Import order is load-bearing: location IDs are handed out as each module is first imported
 # (see model.py's _LOCATION_IDS), so reordering these renumbers every location after the move.
@@ -66,6 +66,15 @@ def required_skill_points(options) -> tuple[str, ...]:
     )
 
 
+def required_titanium_bolts(options) -> tuple[str, ...]:
+    """Titanium bolt locations the All Titanium Bolts goal condition waits on."""
+    return tuple(
+        location.name
+        for location in LOCATIONS
+        if Rac5Categories.TITANIUM_BOLT in location.categories and location.available(options)
+    )
+
+
 def required_clank_challenges(options) -> tuple[str, ...]:
     """Clank Challenge locations the All Clank Challenges goal waits on."""
     return tuple(
@@ -114,12 +123,6 @@ WEAPON_VENDOR_LOCATIONS = LocationView(LOCATIONS, lambda location: "weapon_vendo
 GADGET_VENDOR_LOCATIONS = LocationView(LOCATIONS, lambda location: "gadget_vendor" in location.categories)
 WEAPON_MOD_VENDOR_LOCATIONS = LocationView(LOCATIONS, lambda location: "weapon_mod_vendor" in location.categories)
 ARMOUR_SET_CHECK_LOCATIONS = LocationView(LOCATIONS, lambda location: "armour_set_check" in location.categories)
-CHALLENGE_MODE_1_ARMOUR_SET_LOCATIONS = frozenset(
-    LocationView(LOCATIONS, lambda location: "challenge_mode_1_armour_set" in location.categories)
-)
-CHALLENGE_MODE_2_ARMOUR_SET_LOCATIONS = frozenset(
-    LocationView(LOCATIONS, lambda location: "challenge_mode_2_armour_set" in location.categories)
-)
 CHALLENGE_MODE_1_ARMOUR_LOCATIONS = frozenset(
     LocationView(LOCATIONS, lambda location: "challenge_mode_1_armour" in location.categories)
 )

@@ -245,6 +245,9 @@ location_table = {
        for i in range(1, 4)},
 
     **{f"Object Rando: {i} point{'' if i == 1 else 's'}": LocData(10180000 + i, i, None, "OR", "OR") for i in range(1, 341)},
+    
+    **{f"Memory of a Bird Minigame: Button {i}": LocData(10190000 + i, i, None, "Minigame", "Memory of a Bird")
+       for i in range(1, 4)},
 }
 location_table["Funny Bridge Game Minigame: Cube"] = LocData(10130000, None, None, "Minigame", "Funny Bridge Game")
 location_table["Clique: The Button"] = LocData(10130001, None, None, "Minigame", "Clique")

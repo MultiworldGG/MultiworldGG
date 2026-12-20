@@ -109,6 +109,7 @@ void __free (void* ptr);
 // 1e = Appendage Fragments			https://xenoblade.github.io/xbx/bdat/common_local_us/ITM_PieceList.html
 // 1f = Consumeable Items			https://xenoblade.github.io/xbx/bdat/common_local_us/ITM_BattleItem.html
 // 41 = Blueprints                  https://xenoblade.github.io/xbx/bdat/common_local_us/ITM_Blueprint.html
+// 42 = Town Info					https://xenoblade.github.io/xbx/bdat/common_local_us/FLD_TownInfo1001.html
 void _addItem(int type, int id, int count = 1){
 	if(type != 9){
 		if(type == 0x1f)

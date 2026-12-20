@@ -31,7 +31,7 @@ __all__ = [
 
 
 class SkillPointSlot:
-    """Pine-backed accessor for the 5-byte (40-bit) skill-point earned bitmask."""
+    """5-byte skill-point bitmask."""
 
     address = address_maps.Address("SKILL_POINTS_BASE")
 
@@ -52,8 +52,7 @@ class SkillPointSlot:
 
 
 class SkillPointInventory:
-    """Pine-backed live accessor + completion tracking for skill points,
-    replacing SkillPointState. Global fixed address — no per-planet base."""
+    """Skill point completion tracking."""
 
     bits = SkillPointSlot()
 

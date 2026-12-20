@@ -1,6 +1,6 @@
 # Ratchet & Clank: Size Matters
 
-A MultiworldGG implementation for Ratchet & Clank: Size Matters
+An Archipelago implementation for Ratchet & Clank: Size Matters
 
 ## FAQ
 - [Where is the settings page?](#where-is-the-settings-page)
@@ -56,8 +56,9 @@ of everything specific to this game:
 | Option | Default | What it does |
 |---|---|---|
 | Logic | Easy | Easy preserves the original equipment requirements. Normal allows the approved Kalidon and Quodrona routes with Shrink Ray + Hypershot without Clank Pack. Glitched also allows Pokitaru routes with Clank Pack instead of a projectile weapon, the Kalidon factory-side T-Bolt without gadgets, and Wildfire Boots with Shrink Ray only. Other requirements, including planet access, Challenge Mode and Mootator, still apply. |
-| Goal | Defeat Otto | Defeat Otto, All Skill Points, All Clank Challenges, or Pick and Mix. See [What is the goal?](#what-is-the-goal). |
+| Goal | Defeat Otto | Defeat Otto, All Skill Points, All Clank Challenges, All Titanium Bolts, Defeat All Bosses, or Pick and Mix. See [What is the goal?](#what-is-the-goal). |
 | Pick and Mix Goals | none | With Goal set to Pick and Mix, every selected goal must be completed. |
+| Lock Otto | off | Otto stays locked until everything else the goal needs is completed. Applies to Defeat All Bosses, and to Pick and Mix with `Defeat All Bosses` selected or `Defeat Otto` plus another goal. |
 | Starting Weapons | 2 | Number of random weapons precollected at the start. |
 | Starting Gadgets | 1 | Number of random gadgets precollected at the start (1 grants the Hypershot). |
 | Clank Pack | Off | Adds one Clank Pack unlock item. Ratchet starts without Clank's backpack abilities and regains them when it arrives. This is not a progressive item. |
@@ -95,8 +96,7 @@ of everything specific to this game:
 | Max Challenge Mode | 0 | Enables the game's Challenge Mode (New Game Plus) tier and controls how far generation reaches into it. 0: vanilla, no Challenge Mode content. 1: adds the RYNO vendor purchase, 10 Challenge-Mode-only weapon mod purchases, and the 4 Hyperborean armour pickup locations. 2: everything from tier 1, plus the 4 Chameleon armour pickup locations (the armour items themselves are controlled by NG+ Items alone). Without Progressive Challenge Mode, this is the tier the game starts in (written to memory on connect); with it, this is the highest tier the progressive items can raise you to. Everything this unlocks is still gated by NG+ Items — with that off, this option alone has no effect. |
 | Progressive Challenge Mode | Off | On: adds one Progressive Challenge Mode item per tier (Max Challenge Mode 2 adds 2 copies). Tier 1 content requires 1 copy received, tier 2 content requires 2, and the in-game Challenge Mode tier rises as copies arrive instead of being fixed at connect. Off: Challenge Mode content is reachable as soon as its planet is. |
 | Death Amnesty | 0 | Number of deaths allowed before items are removed from your inventory on death. Higher is more forgiving. |
-| Experimental Skins | Off | Patches the thirteen multiplayer skins with secondary textures for Kangaroo and Tuxedo Ratchet into the single-player skin menu. Experimental. When off, the multiplayer skins aren't patched in and Starting Skin can't be set to one of them. |
-| Starting Skin | Default | Cosmetic skin for Ratchet, applied automatically on each planet load. Includes the seven single-player skins and thirteen multiplayer skins with secondary textures for Kangaroo and Tuxedo Ratchet (the multiplayer skins need Experimental Skins on). All skins are unlocked in-game regardless of this choice. Can also be changed while playing with `/skin`. |
+| Starting Skin | Default | Cosmetic skin for Ratchet, equipped from the next planet load after connecting. One of the seven single-player skins, or `random`. All single-player skins are unlocked in-game regardless of this choice. Can also be changed while playing with `/skin`. For the multiplayer skins, use the standalone skins patch in the `standalone_skins` folder. |
 | AP Icon | Original | Archipelago icon shown on vendor items: Original, Purple, Grey, or Blue. Can also be changed while playing with `/apicon`. |
 
 ### Clank Pack and No Clank trap
@@ -145,7 +145,7 @@ Trap Link uses these wire names in both directions, while also accepting native 
 
 These mappings preserve the Size Matters effects: the gamma effect remains its native brightness distortion, and Teleport Trap reloads the current level. No Clank has no unrelated cross-game alias.
 
-Plus the standard MultiworldGG options (Death Link, Progression Balancing, Accessibility, Start Inventory From Pool,
+Plus the standard Archipelago options (Death Link, Progression Balancing, Accessibility, Start Inventory From Pool,
 etc.) shared across every game.
 
 ## What is the goal?
@@ -155,9 +155,13 @@ Set by the **Goal** option (default: Defeat Otto):
 - **Defeat Otto:** Defeat **Otto Destruct** on Quodrona.
 - **All Skill Points:** Complete every skill point of your Skill Points tier: every Easy skill point on Easy, or every Easy and Hard skill point on Hard. Clank/Skyboard Challenge skill points don't count. Requires Skill Points to be on.
 - **All Clank Challenges:** Complete every Clank Challenge check in your seed (the reward challenges on Item Challenges, every challenge on All, filtered by Clank Challenge Groups and including HIG Treehouse when enabled). Requires Clank Challenges to be on.
-- **Pick and Mix:** Complete every goal you select in **Pick and Mix Goals** (`defeat_otto`, `all_skill_points`, `all_clank_challenges`). At least one must be selected.
+- **All Titanium Bolts:** Collect every titanium bolt location. Otto stays an ordinary location and Quodrona isn't gated.
+- **Defeat All Bosses:** Defeat **Mungo** on Kalidon, the **Dropship** on Challax, **Luna** on Dayni Moon and **Otto Destruct** on Quodrona, in any order. Mungo and the Dropship count once you pick up the armour they drop (the Sludge Mk9 Chestplate and the Electroshock Helmet). Otto stays an ordinary location.
+- **Pick and Mix:** Complete every goal you select in **Pick and Mix Goals** (`Defeat Otto`, `Skill Points`, `Clank Challenges`, `Titanium Bolts`, `Defeat All Bosses`). At least one must be selected.
 
-The client detects completion and automatically sends goal completion to the MultiworldGG server.
+**Lock Otto** makes Otto the final fight. The clone training room's exit on Quodrona stays shut until everything else the goal needs is completed, so you can't reach Otto early: with Defeat All Bosses (as the Goal or a Pick and Mix pick) that means Mungo, the Dropship and Luna, plus any other Pick and Mix goals. With Pick and Mix and `Defeat Otto`, it means every other selected goal. If you complete the last one while on Quodrona, the client reloads the planet to open the exit. Lock Otto does nothing with any other Goal, or with Pick and Mix when neither `Defeat Otto` nor `Defeat All Bosses` is selected, or when `Defeat Otto` is the only selection.
+
+The client detects completion and automatically sends goal completion to the Archipelago server.
 
 ## What items can be in another player's world?
 
@@ -180,11 +184,21 @@ The PDA is ammo-only: it uses the game's normal PDA prices and ammo restrictions
 
 With Challenge Mode 1+, a Titan-eligible weapon's kiosk also lists its Titan variant once the base weapon has reached level 4 — buying it is just a location check and never changes the weapon's level. The weapon moves up to level 5 on its own (with Progressive Weapons Off, as soon as Challenge Mode is 1+; with Manual or Automatic, once its 5th Progressive Weapon copy is received), and the check for the Titan purchase location fires the moment the level 4→5 transition happens, vendor visit or not.
 
+## How do I see what's left on a planet?
+
+Highlight a destination in the ship's planet menu and the description box shows that planet's checks, counted only
+from locations in your seed: skill points, titanium bolts, missions, cutscenes, armour, vendors, challenges and so on,
+each as done/total. Outpost Omega's two visits are counted separately. When a goal needs checks on that planet,
+a "Goal condition" line shows how many of those are done. The counts appear once the client is connected to both
+PCSX2 and the Archipelago server.
+
 
 ## Setup guide
 
-See [the Setup Guide](/tutorial/Ratchet%20&%20Clank:%20Size%20Matters/setup_en) for full instructions on connecting PCSX2 to MultiworldGG.
+See [the Setup Guide](setup_en.md) for full instructions on connecting PCSX2 to Archipelago.
 
-Gadgetron Debt removes a configurable 10%�99% of current bolts (the Gadgetron Debt Percent slider defaults to 20%), rounded down to whole bolts, with no minimum or maximum deduction. This is an instant trap. TrapLink recognizes `Gadgetron Debt Trap` and `Trap: Gadgetron Debt`; no other-game currency trap aliases are currently mapped.
+Gadgetron Debt removes a configurable 10%–99% of current bolts (the Gadgetron Debt Percent slider defaults to 20%), rounded down to whole bolts, with no minimum or maximum deduction. This is an instant trap. TrapLink recognizes `Gadgetron Debt Trap` and `Trap: Gadgetron Debt`; no other-game currency trap aliases are currently mapped.
 
-Dropped Ammo instantly empties every owned weapon�s ammo. Its Trap Weight controls generation and TrapLink receipt; Trap Duration does not apply. TrapLink recognizes `Dropped Ammo Trap` and `Trap: Dropped Ammo`.
+Dropped Ammo instantly empties every owned weapon's ammo. Its Trap Weight controls generation and TrapLink receipt; Trap Duration does not apply. TrapLink recognizes `Dropped Ammo Trap` and `Trap: Dropped Ammo`.
+
+Skin Change instantly picks a random skin different from the current one; Ratchet wears it from the next planet load. The pool is the seven single-player skins, plus the 13 multiplayer skins when the standalone skins patch is loaded in PCSX2. Trap Duration does not apply. It has no agreed cross-game equivalent, so it is never sent over TrapLink; `Trap: Skin Change` is still accepted on receipt.

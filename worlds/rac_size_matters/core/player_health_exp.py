@@ -10,8 +10,7 @@ NANOTECH_XP_THRESHOLDS = tuple(75 * index * (index + 23) for index in range(71))
 
 
 class PlayerHealthExpInventory:
-    """Pine-backed accessor + gain-multiplier tracking for the player's Nanotech
-    EXP counter. Level checks use saved XP, never challenge-overridden HP."""
+    """Nanotech EXP with gain multiplier. Level checks use saved XP, never challenge HP."""
 
     def __init__(self, pine: "Pine") -> None:
         self.pine = pine
@@ -26,13 +25,11 @@ class PlayerHealthExpInventory:
         self.pine.write_int32(address_maps.PLAYER_HEALTH_EXP, value)
 
     def rebaseline(self, value: int | None = None) -> None:
-        """Re-sync the baseline apply_boost() diffs against, without boosting anything.
-        Callers writing PLAYER_HEALTH_EXP directly must call this right after."""
+        """Rebaseline apply_boost(); call after writing PLAYER_HEALTH_EXP directly."""
         self._prev = value if value is not None else self.get()
 
     def apply_boost(self) -> None:
-        """Inflate ordinary Nanotech EXP gain by multiplier, every tick, by
-        diffing against the last raw reading."""
+        """Multiply ordinary Nanotech EXP gains since the last reading."""
         current = self.get()
         if self._prev is None:
             self._prev = current

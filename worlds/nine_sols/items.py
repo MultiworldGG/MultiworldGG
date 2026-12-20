@@ -50,7 +50,7 @@ item_name_groups = {
     "progression": prog_items,
     "useful": set(entry["name"] for entry in items_data if entry["type"] == "useful"),
     "filler": set(entry["name"] for entry in items_data if entry["type"] == "filler"),
-    # "trap": set(entry["name"] for entry in items_data if entry["type"] == "trap"),
+    "trap": set(entry["name"] for entry in items_data if entry["type"] == "trap"),
 
     "Sol Seals": set(entry["name"] for entry in items_data if entry["name"].startswith("Seal of ")),
     "Jades": jade_items,
@@ -72,6 +72,15 @@ def get_item_classification(name: str, world: "NineSolsWorld") -> ItemClassifica
     while isinstance(item_type, dict):
         option_name = item_type["option"]
         option_str_value = getattr(world.options, option_name).current_key
+
+        # Unfortunately UT doesn't do a second generation for glitch logic; it only adds a "glitch item".
+        # Thus, any items that would be prog on the next higher difficulty need to actually be prog in UT.
+        if world.using_ut and option_name == "logic_difficulty":
+            if option_str_value == "vanilla":
+                option_str_value = "medium"
+            elif option_str_value == "medium":
+                option_str_value = "ledge_storage"
+
         if option_str_value in item_type:
             item_type = item_type[option_str_value]
         elif "default" in item_type:
@@ -151,7 +160,9 @@ def create_items(world: "NineSolsWorld") -> None:
         elif classification == ItemClassification.filler:
             if name not in repeatable_filler_weights:
                 unique_filler.append(create_item(world, name))
-        elif classification != ItemClassification.trap:
+        elif classification == ItemClassification.trap:
+            pass # TODO
+        else:
             count = item.count
             if isinstance(count, dict):
                 if "option" in count:

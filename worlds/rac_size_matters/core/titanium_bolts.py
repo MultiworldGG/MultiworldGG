@@ -20,7 +20,7 @@ _TOTAL_ADDR = address_maps.TITANIUM_BOLT_BASE + 0x05
 
 
 class TitaniumBoltSlot:
-    """Pine-backed accessor for the 5-byte cumulative bolt-pickup bitmask."""
+    """5-byte titanium bolt pickup bitmask."""
 
     address = address_maps.Address("TITANIUM_BOLT_BASE")
 
@@ -41,7 +41,7 @@ class TitaniumBoltSlot:
 
 
 class TitaniumBoltTotalSlot:
-    """Pine-backed accessor for the single-byte cumulative bolt count."""
+    """Titanium bolt count byte."""
 
     address = address_maps.Address("TITANIUM_BOLT_BASE", 5)
 
@@ -62,8 +62,7 @@ class TitaniumBoltTotalSlot:
 
 
 class TitaniumBoltInventory:
-    """Pine-backed live accessor + completion tracking for titanium bolts,
-    replacing TitaniumBoltState. Global fixed address — no per-planet base."""
+    """Titanium bolt completion tracking."""
 
     pickup = TitaniumBoltSlot()
     total = TitaniumBoltTotalSlot()

@@ -15,14 +15,6 @@ class MemoryStruct(ctypes.LittleEndianStructure):
         return ctypes.sizeof(cls)
 
     @classmethod
-    def field_size(cls, field_name: str) -> int:
-        return getattr(cls, field_name).size
-
-    @classmethod
-    def field_offset(cls, field_name: str) -> int:
-        return getattr(cls, field_name).offset
-
-    @classmethod
     def field_names(cls) -> list[str]:
         return [name for name, *_ in cls._fields_]
 
@@ -37,11 +29,6 @@ class MemoryStruct(ctypes.LittleEndianStructure):
 
     def to_dict(self) -> dict[str, Any]:
         return {name: getattr(self, name) for name in self.field_names()}
-
-    def update_from_dict(self, data: dict[str, Any]) -> None:
-        for name, value in data.items():
-            if hasattr(self, name):
-                setattr(self, name, value)
 
     def __repr__(self) -> str:
         fields = ", ".join(f"{k}={v!r}" for k, v in self.to_dict().items())

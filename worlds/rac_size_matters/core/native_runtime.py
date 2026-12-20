@@ -5,7 +5,7 @@ from collections import deque
 
 from ..constants import Rac5Locations, Rac5ShrinkRayGrindrail
 from ..locations import GADGET_TO_LOCATION, TITAN_TO_LOCATION, WEAPON_TO_LOCATION
-from . import address_maps, vendor_presentation
+from . import address_maps, planet_progress, reward_menus, vendor_presentation
 from .address_maps import PLANET_ADDRESSES
 from .armour import ARMOUR_PICKUPS, ArmourPiece, ArmourStruct
 from .menu import MenuStateValue
@@ -16,11 +16,9 @@ from .patches import (
     connection_warning,
     inside_clank_exit,
     item_toast,
-    multiplayer_skins,
     pokitaru_ship,
     quodrona_replay,
     ship_menu,
-    skins,
     sprout_pickup,
     treehouse_grindrail,
     vendor as vendor_patch,
@@ -44,6 +42,8 @@ class NativeRuntime:
         self.missions = missions
         self.vendor_scouts = None
         self.presentation = None
+        self.reward_menus = None
+        self._reward_menus_pending = None
         self._presentation_pending = None
         self.enabled = False
         self.checked = set()
@@ -55,11 +55,13 @@ class NativeRuntime:
         self.pickup = None
         self.treehouse_grindrail = None
         self.ship_menu = None
+        self.planet_summary = None
         self._treehouse_unlocked = True
+        self._otto_gate = None
+        self.quodrona_gate = None
         self.toast = None
         self.connection_warning = None
         self.ap_connected = False
-        self.skin = None
         self.armour = None
         self._released = False
         self._attach_reload_requested = False
@@ -67,8 +69,6 @@ class NativeRuntime:
         self.balance = None
         self.balance_callback = None
         self._installed_balance_option = self.patch_options.balance_patch
-        self._installed_multiplayer_skins_option = self.patch_options.multiplayer_skins
-        self._installed_skins_option = self.patch_options.skins
 
     @property
     def treehouse_unlocked(self):
@@ -84,9 +84,30 @@ class NativeRuntime:
         if self.ship_menu is not None and self.ship_menu.installed:
             self.pine.write_int32(self.ship_menu.treehouse_flag, int(value))
 
+    @property
+    def otto_gate(self):
+        return self._otto_gate
+
+    @otto_gate.setter
+    def otto_gate(self, value):
+        """None without Lock Otto; otherwise whether the clone room's exit is open.
+
+        Quodrona's MovieTeleports are set up on load, so opening the gate (or a gate appearing
+        after Quodrona loaded without one) reloads Quodrona."""
+        if value == self._otto_gate:
+            return
+        opened = self._otto_gate is False and value is True
+        self._otto_gate = value
+        gate = self.quodrona_gate
+        if gate is not None and gate.installed:
+            self.pine.write_int32(gate.gate_flag, int(value is not False))
+        if self.module == 10 and (opened or (value is not None) != (gate is not None)):
+            self.module = None
+
     def _prepare_ship_menu(self, base, code):
         self.ship_menu = ship_menu.prepare(
             self.pine, code_start=base, code=code, treehouse_unlocked=self._treehouse_unlocked,
+            progress=self.planet_summary is not None,
         )
         return self.ship_menu
 
@@ -106,6 +127,8 @@ class NativeRuntime:
                 connection_warning.refresh(self.connection_warning, False)
             if self.presentation is not None:
                 self.presentation.close()
+            if self.reward_menus is not None:
+                self.reward_menus.close()
             if (
                 self.shrink_ray is not None
                 and self.shrink_ray.plan is not None
@@ -124,14 +147,16 @@ class NativeRuntime:
         planet._pending_planet_id = target
         planet._prev_gate = -1
         self.presentation = None
+        self.reward_menus = None
+        self._reward_menus_pending = None
         self._presentation_pending = None
         self.plans = []
         self.pickup = None
         self.treehouse_grindrail = None
         self.ship_menu = None
+        self.quodrona_gate = None
         self.toast = None
         self.connection_warning = None
-        self.skin = None
         self.armour = None
         self.vendor.native_plan = None
         # The old overlay is gone. Special levels return before bind(), so
@@ -143,9 +168,11 @@ class NativeRuntime:
         self.balance = None
         self.balance_callback = None
         self._installed_balance_option = self.patch_options.balance_patch
-        self._installed_multiplayer_skins_option = self.patch_options.multiplayer_skins
-        self._installed_skins_option = self.patch_options.skins
-        if target not in PLANET_ADDRESSES and target != 24 and not (target == 15 and self.patch_options.balance_patch):
+        if (
+            target not in PLANET_ADDRESSES
+            and target not in (24, reward_menus.KALIDON_RACE)
+            and not (target == 15 and self.patch_options.balance_patch)
+        ):
             if target == 15:
                 self.module = target
                 self._attach_reload_requested = False
@@ -155,6 +182,27 @@ class NativeRuntime:
         # Include relocated switch tables too (Dayni Moon's ship-menu table
         # lies beyond the old 0x240000-byte executable-only window).
         code = b"".join(p.read_bytes(base + offset, 0x10000) for offset in range(0, 0x280000, 0x10000))
+        if target == reward_menus.KALIDON_RACE:
+            if options.vendor and options.vendor_presentation:
+                try:
+                    unlocks = reward_menus.skyboard_unlocks(p, base, code)
+                except RuntimeError as exc:
+                    logger.warning("[RAC] Kalidon race unlocks unavailable: %s", exc)
+                else:
+                    unlocks.install()
+                    self.plans.append(unlocks)
+                if self.vendor_scouts is not None:
+                    try:
+                        # Resolve verified spare row storage without installing purchase hooks.
+                        storage = vendor_patch.prepare(p, code_start=base, code=code,
+                                                       base_locations={}, titan_locations={})
+                        text = vendor_presentation.prepare(p, base, code)
+                        self._reward_menus_pending = reward_menus.prepare_race_text(p, text, storage.arena)
+                    except RuntimeError as exc:
+                        logger.warning("[RAC] Kalidon race descriptions unavailable: %s", exc)
+            self.module = target
+            self._attach_reload_requested = False
+            return
         if target == 24:
             address_maps.bind_treehouse(base, code)
             if options.ship_menu:
@@ -229,51 +277,36 @@ class NativeRuntime:
             if options.vendor
             else None
         )
-        skin_plans = []
         hud_plans = []
+        if presentation is not None and plan is not None:
+            try:
+                self._reward_menus_pending = reward_menus.prepare(p, base, code, presentation, plan.arena, target)
+            except RuntimeError as exc:
+                logger.warning("[RAC] Reward menus unavailable for this level: %s", exc)
+            else:
+                if self._reward_menus_pending.unlock_plan is not None:
+                    hud_plans.append(self._reward_menus_pending.unlock_plan)
         box = PLANET_ADDRESSES[target].small_text_box
-        # Skin menus do not depend on the optional HUD text-box mapping.
-        # US Outpost Omega 1 has no mapped text box but still needs skins.
-        if plan is not None and options.skins:
-            has_hero_buffer = p.read_int32(multiplayer_skins.mcp_address(self.gate.game_id) + 0x2DC) != 0
-            extended = has_hero_buffer and options.multiplayer_skins
-            self.skin = skins.prepare(
-                p,
-                code_start=base,
-                code=code,
-                arena=plan.arena,
-                menu=PLANET_ADDRESSES[target].menu,
-                model_count=multiplayer_skins.COUNT if extended else 7,
-            )
-            skin_plans.append(self.skin)
-            if extended:
-                skin_plans.append(multiplayer_skins.prepare(p, code_start=base, code=code, skin=self.skin))
-            if options.item_toast and box is not None:
-                self.toast = item_toast.prepare(
-                    p, code_start=base, code=code, small_box=box, starter=plan.starter, frame_hook=self.skin.entry
+        if plan is not None and options.item_toast and box is not None:
+            self.toast = item_toast.prepare(p, code_start=base, code=code, small_box=box, starter=plan.starter)
+            if options.connection_warning:
+                self.connection_warning = connection_warning.prepare(
+                    p, arena=plan.arena, font=self.toast.font, colour=self.toast.colour, text=self.toast.text
                 )
-                if options.connection_warning:
-                    self.connection_warning = connection_warning.prepare(
-                        p, arena=plan.arena, font=self.toast.font, colour=self.toast.colour, text=self.toast.text
-                    )
-                    hud_plans.append(self.connection_warning)
-                    self.toast = item_toast.prepare(
-                        p,
-                        code_start=base,
-                        code=code,
-                        small_box=box,
-                        starter=plan.starter,
-                        frame_hook=self.skin.entry,
-                        status_hook=self.connection_warning.entry,
-                    )
+                hud_plans.append(self.connection_warning)
+                self.toast = item_toast.prepare(
+                    p,
+                    code_start=base,
+                    code=code,
+                    small_box=box,
+                    starter=plan.starter,
+                    status_hook=self.connection_warning.entry,
+                )
         if self.balance is not None and target in (2, 10):
             if plan is None:
                 raise RuntimeError("Balance patch conditional effects require the native vendor storage")
             if self.toast is None:
-                self.toast = item_toast.prepare(
-                    p, code_start=base, code=code, small_box=box, starter=plan.starter,
-                    frame_hook=self.skin.entry if self.skin is not None else None,
-                )
+                self.toast = item_toast.prepare(p, code_start=base, code=code, small_box=box, starter=plan.starter)
             callback = balance_patch.prepare_callback(
                 p, balance=self.balance, arena=plan.arena,
                 max_health=PLANET_ADDRESSES[target].max_health, toast=self.toast,
@@ -282,7 +315,6 @@ class NativeRuntime:
             hud_plans.append(callback)
             self.toast = item_toast.prepare(
                 p, code_start=base, code=code, small_box=box, starter=plan.starter,
-                frame_hook=self.skin.entry if self.skin is not None else None,
                 status_hook=self.connection_warning.entry if self.connection_warning is not None else None,
                 balance_hook=callback.entry,
             )
@@ -290,7 +322,16 @@ class NativeRuntime:
             hud_plans.append(self.toast)
         planet_plans = []
         if target == 10:
-            planet_plans.append(quodrona_replay.prepare(p, code_start=base, code=code))
+            gated = self._otto_gate is not None
+            if gated and plan is None:
+                logger.warning("[RAC] Lock Otto needs the vendor patch; Otto is not locked.")
+            replay = quodrona_replay.prepare(
+                p, code_start=base, code=code,
+                gate_arena=plan.arena if gated and plan is not None else None, gate_open=bool(self._otto_gate),
+            )
+            if hasattr(replay, "gate_flag"):
+                self.quodrona_gate = replay
+            planet_plans.append(replay)
         if target == 1 and options.pokitaru_ship:
             planet_plans.append(pokitaru_ship.prepare(p, gate=self.gate))
         elif target == 2 and options.sprout_pickup:
@@ -300,13 +341,12 @@ class NativeRuntime:
             planet_plans.append(
                 inside_clank_exit.prepare(p, code_start=base, code=code, arena=plan.arena, gate=self.gate)
             )
-        # Install order: armour pickup, skins, balance, ship menu, vendor, HUD
+        # Install order: armour pickup, balance, ship menu, vendor, HUD
         # (connection warning, balance callback, item toast), then planet-specific.
         self.plans = [
             patch
             for patch in (
                 self.armour,
-                *skin_plans,
                 self.balance,
                 self._prepare_ship_menu(base, code) if options.ship_menu else None,
                 plan,
@@ -327,7 +367,6 @@ class NativeRuntime:
                 patch.restore()
             self.plans = []
             self.pickup = None
-            self.skin = None
             raise
         self.vendor.native_plan = plan
         if self.missions is not None:
@@ -354,6 +393,15 @@ class NativeRuntime:
             self.checked.add(name)
 
     def _poll(self):
+        if (self.ship_menu is not None and self.planet_summary is not None
+                and getattr(self.ship_menu, "progress_header", None) is not None and self.vendor.planet.is_ready
+                and self.vendor.planet.menu.get() == MenuStateValue.PLANET_MENU):
+            try:
+                planet_progress.refresh(self.ship_menu, self.planet_summary)
+            except RuntimeError as exc:
+                # Never let the summary stop check detection below; the next level retries.
+                logger.warning("[RAC] Planet progress disabled for this level: %s", exc)
+                self.ship_menu.progress_header = None
         if self.treehouse_grindrail is not None:
             self.treehouse_grindrail._validate(replacement=True)
             if self.pine.read_int8(self.treehouse_grindrail.journals[0][0]) == 2:
@@ -366,6 +414,9 @@ class NativeRuntime:
         if self.vendor.planet.is_ready and self._presentation_pending is not None:
             self.presentation = self._presentation_pending
             self._presentation_pending = None
+        if self.vendor.planet.is_ready and self._reward_menus_pending is not None:
+            self.reward_menus = self._reward_menus_pending
+            self._reward_menus_pending = None
         if self.presentation is not None and self.vendor.planet.is_ready:
             try:
                 self.presentation.tick(
@@ -379,6 +430,16 @@ class NativeRuntime:
                     logger.warning("[RAC] Vendor display cleanup needs a level reload: %s", cleanup)
                 self.presentation = None
         plan = self.vendor.native_plan
+        if self.reward_menus is not None and self.vendor.planet.is_ready:
+            try:
+                self.reward_menus.tick(self.vendor.planet.menu.get(), self.vendor_scouts)
+            except RuntimeError as exc:
+                logger.warning("[RAC] Reward menu text disabled for this level: %s", exc)
+                try:
+                    self.reward_menus.close()
+                except RuntimeError as cleanup:
+                    logger.warning("[RAC] Reward menu cleanup needs a level reload: %s", cleanup)
+                self.reward_menus = None
         if plan is not None:
             plan._validate(replacement=True)
             for kind, table in plan.tables.items():
@@ -443,7 +504,7 @@ class NativeRuntime:
             if state == 4:
                 return True
             self._released = False
-        if self.gate.armed and p.read_int32(self.gate.SITE) == self.gate.ORIGINAL:
+        if self.gate.armed and p.read_int32(self.gate.SITE) != self.gate.HELD:
             self.gate.armed = False
         self.gate.arm()
         held = self.gate.held_module()
@@ -465,6 +526,12 @@ class NativeRuntime:
                 self._released = True
             return True
         if state != 6:
+            if self.reward_menus is not None:
+                try:
+                    self.reward_menus.close()
+                except RuntimeError:
+                    pass
+                self.reward_menus = None
             if self.presentation is not None:
                 try:
                     self.presentation.close()
@@ -475,13 +542,10 @@ class NativeRuntime:
         target = p.read_int32(address_maps.CURRENT_PLANET_ADDRESS)
         if self._installed_balance_option != self.patch_options.balance_patch:
             self.module = None
-        # Only planets with a skin patch need reloading to add or drop the skin or multiplayer loader.
-        if ((self._installed_skins_option != self.patch_options.skins
-             or self._installed_multiplayer_skins_option != self.patch_options.multiplayer_skins)
-                and target in PLANET_ADDRESSES):
-            self.module = None
         if self.module == target and (
-            self.vendor.native_plan is not None or not self.patch_options.vendor or target in (15, 24)
+            self.vendor.native_plan is not None
+            or not self.patch_options.vendor
+            or target in (15, 24, reward_menus.KALIDON_RACE)
         ):
             try:
                 if self.vendor.native_plan is not None:
@@ -496,7 +560,8 @@ class NativeRuntime:
                 self._poll()
                 return False
         balance_flying_level = target == 15 and (self.patch_options.balance_patch or self.balance is not None)
-        if (target in PLANET_ADDRESSES or target == 24 or balance_flying_level) and self.module != target and not self._attach_reload_requested:
+        if ((target in PLANET_ADDRESSES or target in (24, reward_menus.KALIDON_RACE) or balance_flying_level)
+                and self.module != target and not self._attach_reload_requested):
             if p.read_int32(address_maps.NEW_PLANET_START_LOAD_ADDR) == 0xFFFFFFFF:
                 self._attach_reload_requested = True
                 self.vendor.planet.is_ready = False

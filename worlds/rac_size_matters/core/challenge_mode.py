@@ -29,8 +29,7 @@ class ChallengeModeSlot:
 
 
 class ChallengeModeState:
-    """Pine-backed accessor for the game's own Challenge Mode (New Game
-    Plus) tier byte — mirrors options.py's ChallengeMode option value."""
+    """The game's Challenge Mode (NG+) tier byte."""
 
     tier = ChallengeModeSlot("tier")
 
@@ -38,13 +37,16 @@ class ChallengeModeState:
         self.pine = pine
         self._tier: int = 0
 
-    def set_by_option(self, value: int) -> None:
+    def choose(self, value: int) -> None:
+        """Store the tier without touching memory; setup() writes it once the game is connected."""
         self._tier = value
+
+    def set_by_option(self, value: int) -> None:
+        self.choose(value)
         self.tier = value
 
     def setup(self) -> None:
-        """Re-write the current tier on every planet load, in case this byte
-        gets reset on a planet transition; harmless if it doesn't."""
+        """Rewrite the tier on every planet load in case a transition resets it."""
         self.tier = self._tier
 
     def __repr__(self) -> str:

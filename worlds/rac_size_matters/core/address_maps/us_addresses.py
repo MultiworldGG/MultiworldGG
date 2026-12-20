@@ -19,6 +19,8 @@ CONTROLLER_BUTTONS_ADDRESS      = 0xF7F415
 
 QUICK_SELECT_BASE          = 0x1F4B364
 SKIN_BASE                  = 0x1F4B45A
+HERO_DESCRIPTORS_POINTER   = 0x1F4AA14
+HERO_BUFFER_POINTER        = 0x1F4AA1C
 CHALLENGE_MODE_BASE        = 0x1F4C778
 
 TRANSITION_GATE_ADDRESS    = 0x1EDDAD4
@@ -35,8 +37,7 @@ PLAYER_HEALTH = 0xF80E2C
 
 @dataclass(frozen=True)
 class GhostRatchetPlanetAddresses:
-    """Per-planet addresses for the Ghost Ratchet feature (see core/ghost_ratchet.py).
-    trigger arms the spawn and is a separate address from ghost_base, not an offset within it."""
+    """Per-planet Ghost Ratchet addresses. trigger arms the spawn and is separate from ghost_base."""
     player_position: int
     ghost_base: int
     trigger: int
@@ -151,7 +152,6 @@ class PlanetAddresses:
 
 
 PLANET_ADDRESSES: dict[int, PlanetAddresses] = {
-    # LEVEL_24.REL references and weapon table: docs/research/treehouse_addresses.md.
     0x18: PlanetAddresses(
         "HIG Treehouse", 0xF85CC0, 0xF8652C,
         menu=0x1079480, weapon_array=0xF48E97,

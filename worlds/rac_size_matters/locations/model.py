@@ -12,8 +12,7 @@ _LOCATION_IDS = count(BASE_ID + 1)
 
 @dataclass(frozen=True)
 class Rac5Categories:
-    """String constants for Rac5Locations.categories tags, so location definitions can't
-    typo a category name and silently drop out of its LocationView/region-order grouping."""
+    """Category tags for Rac5Locations.categories."""
 
     TITANIUM_BOLT = "titanium_bolt"
     ARMOUR_PICKUP = "armour_pickup"
@@ -119,8 +118,7 @@ class LocationOptions:
 
 @dataclass(frozen=True)
 class Rac5CompletionSources:
-    """String constants for Completion.source — must name a field on LocationObservation
-    (observation.py), which `getattr(observation, source)` reads."""
+    """Completion.source values; each names a LocationObservation field."""
 
     BOLT_BITS = "bolt_bits"
     SKILL_BITS = "skill_bits"

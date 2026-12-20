@@ -32,7 +32,9 @@ _ARMOUR_SET_ORDER_INDEX: dict[str, int] = {display: i for i, (display, _internal
 
 
 def _unified_armour_count(set_display: str, piece_name: str) -> int:
-    """Copies of PROGRESSIVE_ARMOUR_UNIFIED_NAME needed to have granted `piece_name` of `set_display`: every piece of every earlier set in ARMOUR_SETS order, plus this piece's own 1-indexed position within its set."""
+    """Copies of PROGRESSIVE_ARMOUR_UNIFIED_NAME needed to have granted `piece_name` of `set_display`:
+    every piece of every earlier set in ARMOUR_SETS order, plus this piece's own 1-indexed position
+    within its set."""
     return _ARMOUR_SET_ORDER_INDEX[set_display] * 4 + _ARMOUR_PIECE_INDEX[piece_name]
 
 
@@ -83,7 +85,7 @@ class HasWeaponLevel(Rule[TWorld], game="Ratchet & Clank: Size Matters"):
 
 @dataclass
 class HasChallengeMode(Rule[TWorld], game="Ratchet & Clank: Size Matters"):
-    """Challenge Mode tier gate for content options.py's ChallengeMode option makes exist at all (RYNO, Titan variants, Challenge-Mode-only mods, Hyperborean/Chameleon pickups)."""
+    """Challenge Mode tier gate (RYNO, Titan variants, Challenge Mode mods, Hyperborean/Chameleon pickups)."""
 
     tier: int
 
@@ -142,6 +144,32 @@ class CanReachAllSkillPoints(Rule[TWorld], game="Ratchet & Clank: Size Matters")
         from ..locations.shared import required_skill_points
 
         return And(*(CanReachLocation(name) for name in required_skill_points(world.options))).resolve(world)
+
+
+@dataclass
+class CanReachAllTitaniumBolts(Rule[TWorld], game="Ratchet & Clank: Size Matters"):
+    """Every titanium bolt location in this seed."""
+
+    @override
+    def _instantiate(self, world: TWorld) -> Rule.Resolved:
+        from ..locations.shared import required_titanium_bolts
+
+        return And(*(CanReachLocation(name) for name in required_titanium_bolts(world.options))).resolve(world)
+
+
+@dataclass
+class OttoGate(Rule[TWorld], game="Ratchet & Clank: Size Matters"):
+    """With Lock Otto, the clone training room's exit opens only once every other selected goal is
+    completed; everything after that exit needs all of them."""
+
+    @override
+    def _instantiate(self, world: TWorld) -> Rule.Resolved:
+        from ..goals import lock_condition, otto_gated
+
+        locked = otto_gated(world.options)
+        if locked:
+            return And(*(lock_condition(goal) for goal in locked)).resolve(world)
+        return True_().resolve(world)
 
 
 @dataclass

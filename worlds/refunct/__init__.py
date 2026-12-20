@@ -50,8 +50,8 @@ class RefunctWorld(World):
     
     item_name_groups = item_groups
 
-    ap_world_version = "2.0.0"
-
+    ap_world_version = "2.1.0"
+    
     object_rando_thresholds = [4, 14, 30, 52, 80, 114, 154, 200, 252, 310]
     object_rando_scores = [1, 2, 3, 4, 6, 8, 10, 13, 14, 16, 19, 23, 27, 30, 31, 36, 41, 46, 52, 58, 64, 71, 78, 80, 86, 94, 102, 111, 114, 120, 129, 139, 149, 154, 159, 170, 181, 192, 200, 204, 216, 228, 241, 252, 267, 281, 295, 310, 316, 322]
 
@@ -237,7 +237,13 @@ class RefunctWorld(World):
                 items_to_add.append("Relocate Minigame")
             for _ in range(6 - num_unlocks):
                 items_to_add.append("Flower")
-
+                
+        if "Memory of a Bird Minigame" in self.minigames:
+            for _ in range(num_unlocks):
+                items_to_add.append("Memory of a Bird Minigame")
+            for _ in range(3 - num_unlocks):
+                items_to_add.append("Flower")
+                
         if self.object_rando == "isolated":
             for _ in range(1):
                 items_to_add.append("Object Rando Objects")
@@ -640,6 +646,12 @@ class RefunctWorld(World):
             self.multiworld.regions.append(Region("Relocate Minigame", self.player, self.multiworld))
             for loc_name, loc_data in [(a, b) for a, b in location_table.items() if b.minigame == "Relocate"]:
                 region_object = self.multiworld.get_region("Relocate Minigame", self.player)
+                region_object.locations.append(RefunctLocation(self.player, loc_name, loc_data.id, region_object))
+                
+        if "Memory of a Bird Minigame" in self.minigames:
+            self.multiworld.regions.append(Region("Memory of a Bird Minigame", self.player, self.multiworld))
+            for loc_name, loc_data in [(a, b) for a, b in location_table.items() if b.minigame == "Memory of a Bird"]:
+                region_object = self.multiworld.get_region("Memory of a Bird Minigame", self.player)
                 region_object.locations.append(RefunctLocation(self.player, loc_name, loc_data.id, region_object))
         
         if self.object_rando:
@@ -1269,7 +1281,13 @@ class RefunctWorld(World):
             region_b = self.multiworld.get_region("Relocate Minigame", self.player)
             region_a.connect(region_b, f"Enter Relocate Minigame", 
                 Has("Relocate Minigame"))
-
+            
+        if "Memory of a Bird Minigame" in self.minigames:
+            region_a = self.multiworld.get_region("10010102", self.player)
+            region_b = self.multiworld.get_region("Memory of a Bird Minigame", self.player)
+            region_a.connect(region_b, f"Enter Memory of a Bird Minigame", 
+                Has("Memory of a Bird Minigame"))
+        
         if self.object_rando:
             self.set_object_rando_groups(connections_OR)
 
@@ -1282,8 +1300,8 @@ class RefunctWorld(World):
                 loc = self.get_location(f"Object Rando: {score} point{'' if score == 1 else 's'}")
                 self.set_rule(loc, Has("Object Rando Objects", needed))
                 if score in self.object_rando_thresholds:
-                    needed = min(needed+1, len(self.object_rando_thresholds))
-
+                    needed = min(needed+1, len(self.object_rando_thresholds)+1)
+            
 
     def create_item(self, name: str, force_useful = False) -> Item:
         item_data = item_table[name]
