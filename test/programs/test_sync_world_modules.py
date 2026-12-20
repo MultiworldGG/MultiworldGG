@@ -81,6 +81,14 @@ class TestRewritePython(unittest.TestCase):
         self.assertEqual(bound, branded.replace("@decorated", sync.APNAME_BLOCK + "\n@decorated"))
         self.assertEqual(sync.bind_apname(bound), bound)
 
+    def test_title_calls(self) -> None:
+        self.assertEqual(
+            sync.rewrite_python(
+                'self.root.title(f"Archipelago G {version}")\nwindow.wm_title("G | Archipelago")\n'
+                'label.text("Archipelago")\nx = "Archipelago x".title()\nplot.title("AP score")\n'),
+            'self.root.title(f"{apname} G {version}")\nwindow.wm_title(f"G | {apname}")\n'
+            'label.text("Archipelago")\nx = "Archipelago x".title()\nplot.title("AP score")\n')
+
     def test_apname_is_bound_once(self) -> None:
         for bound in (
             'from Utils import instance_name as apname\ntitle = f"{apname}"\n',
@@ -388,6 +396,27 @@ class TestTree(unittest.TestCase):
                     b"meteorjson>=3.12,<4  # fast\nrequests\norjson-extra\nmeteorjson>=3.12,<4 ; python_version > '3'",
             })
 
+    def test_guide_links_use_the_site_path(self) -> None:
+        with TemporaryDirectory() as tmp:
+            tree = write_tree(Path(tmp), {
+                "archipelago.json": '{"game": "R & C: Size (Beta)"}',
+                "docs/en_R.md": "[a](setup_en.md) [b](./setup_de.md#x) [c](other.md) [d](/tutorial/G/setup_en)\n",
+                "docs/setup_en.md": "[a](setup_de.md)\n",
+            })
+            self.assertEqual(sync.brand_tree(tree, []), {"docs/en_R.md"})
+            path = "/tutorial/R%20&%20C:%20Size%20%28Beta%29"
+            self.assertEqual(
+                (tree / "docs/en_R.md").read_text(encoding="utf-8").splitlines()[0],
+                f"[a]({path}/setup_en) [b]({path}/setup_de#x) [c](other.md) [d](/tutorial/G/setup_en)")
+
+    def test_guides_become_utf8(self) -> None:
+        with TemporaryDirectory() as tmp:
+            tree = write_tree(Path(tmp), {
+                "docs/setup_en.md": "10\u201399%".encode("cp1252"), "docs/a.md": b"\0\xff", "notes.md": b"\x96"})
+            sync.rewrite_tree(tree, sync.Pin("https://github.com/someone/world.git", "1"))
+            self.assertEqual(read_tree(tree), {
+                "docs/setup_en.md": "10\u201399%".encode(), "docs/a.md": b"\0\xff", "notes.md": b"\x96"})
+
     def test_info_page_name(self) -> None:
         for page, game, wanted in (
             ("en_Super Mario Bros.md", "Super Mario Bros.", "en_Super Mario Bros.md"),
@@ -659,6 +688,21 @@ class TestSyncer(unittest.TestCase):
         self.assertNotIn("art/banner.psd", read_tree(self.ours))
         with self.assertRaises(RuntimeError):
             self.run_sync({"2": world | {"data/banner.psd": pointer}}, self.pin("2", "2.0"), self.pin("1", "1.0"))
+
+    def test_version_already_here_is_recorded(self) -> None:
+        trees = {"1": self.world, "2": {**self.world, "data/table.json": "[1]"}}
+        self.run_sync(trees, self.pin("1", "1.0"), None)
+        manifest = self.ours / "archipelago.json"
+        manifest.write_bytes(manifest.read_bytes().replace(b"1.0.0", b"2.0.0"))
+        before = read_tree(self.ours)
+        for old in (self.pin("1", "1.0"), None):
+            with self.subTest(old=old):
+                result = self.run_sync(trees, self.pin("2", "2.0"), old)
+                self.assertEqual((result.action, result.changed), ("adopted", 0))
+                self.assertEqual(read_tree(self.ours), before)
+        # a hotfix that shares the version still merges
+        result = self.run_sync(trees, self.pin("2", "2.0.post2"), self.pin("1", "2.0"))
+        self.assertEqual((result.action, result.changed), ("updated", 1))
 
     def test_world_without_baseline(self) -> None:
         write_tree(self.ours, {"__init__.py": "local\n"})

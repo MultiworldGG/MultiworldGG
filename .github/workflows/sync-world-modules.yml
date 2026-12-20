@@ -94,7 +94,7 @@ jobs:
             echo "Nothing to sync." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          # the branch is rebuilt on every run; stop rather than drop commits someone else put on it
+          # the branch is rebuilt on every run; leave it alone while it holds commits someone else made
           pr=$(gh pr view "$SYNC_BRANCH" --json state,headRefOid --jq '"\(.state) \(.headRefOid)"' 2>/dev/null || true)
           state=${pr% *}
           heads=$(git ls-remote --heads origin "refs/heads/$SYNC_BRANCH")
@@ -102,6 +102,11 @@ jobs:
           if [ -n "$heads" ] && [ "$pr" != "MERGED ${heads%%[[:space:]]*}" ]; then
             foreign=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$SYNC_BRANCH" \
               --jq '[.commits[] | select(.commit.author.name != "github-actions[bot]")] | length')
+            if [ "$foreign" != "0" ] && [ "$state" = "OPEN" ]; then
+              echo "Left the open pull request as it is: it holds $foreign commit(s) this workflow did not make." \
+                "Newer pins follow once it is merged." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
             if [ "$foreign" != "0" ]; then
               echo "::error::$SYNC_BRANCH holds $foreign commit(s) this workflow did not make." \
                 "Merge its pull request or delete the branch, then run this again."

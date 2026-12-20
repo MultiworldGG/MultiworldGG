@@ -355,6 +355,15 @@ def normal_version(value: str) -> str | None:
     return ".".join((match.group(1).split(".") + ["0", "0"])[:3]) if match else None
 
 
+def manifest_value(root: Path, key: str) -> str | None:
+    """A string from the world's manifest; None when it or the manifest is missing."""
+    try:
+        value = json.loads((root / "archipelago.json").read_bytes().decode("utf-8-sig")).get(key)
+    except (OSError, UnicodeDecodeError, ValueError, AttributeError):
+        return None
+    return value if isinstance(value, str) else None
+
+
 def dump_like(manifest: dict, like: bytes) -> bytes:
     """Serialize in the layout ``like`` uses: one line, or its indentation and inline lists."""
     text = like.decode("utf-8-sig").replace("\r\n", "\n")
@@ -477,6 +486,7 @@ BOUND = re.compile(
 BRAND = re.compile(r"(?<![\w./])Archipelago(?![\w/])")
 AP_TOKEN = re.compile(r"\bAP\b")
 TITLE_NAMES = {"base_title", "title"}
+TITLE_CALLS = {"title", "wm_title"}
 # MultiworldGG reads JSON through meteorjson, which has the same API
 ORJSON = re.compile(rb"(?<![\w.-])orjson(?![\w-])")
 ORJSON_PIN = re.compile(rb"^orjson(?![\w-])[^;#\r\n]*?(?=[ \t]*(?:[;#\r\n]|\Z))", re.M)
@@ -509,8 +519,9 @@ def rewrite_python(text: str) -> str:
     """Brand tutorial descriptions and route client window titles through ``apname``.
 
     Only string literals in a ``Tutorial`` description and in assignments to
-    ``base_title`` or ``title`` change; ``bind_apname`` defines the name. Needs
-    the Python 3.12+ tokenizer, which splits f-strings into their literal parts.
+    ``base_title`` or ``title``, or calls such as ``root.title(...)``, change;
+    ``bind_apname`` defines the name. Needs the Python 3.12+ tokenizer, which
+    splits f-strings into their literal parts.
     """
     if not re.search(r"Archipelago|\bAP\b", text) or not re.search(r"Tutorial|title", text):
         return text
@@ -543,6 +554,10 @@ def rewrite_python(text: str) -> str:
     for node in ast.walk(tree):
         if isinstance(node, ast.Call) and _name(node.func) == "Tutorial":
             value, target = _description(node), None
+        elif isinstance(node, ast.Call):
+            if not isinstance(node.func, ast.Attribute) or node.func.attr not in TITLE_CALLS or len(node.args) != 1:
+                continue
+            value, target = node.args[0], "title"
         elif isinstance(node, (ast.Assign, ast.AnnAssign)) or (
                 isinstance(node, ast.AugAssign) and isinstance(node.op, ast.Add)):
             targets = node.targets if isinstance(node, ast.Assign) else [node.target]
@@ -764,6 +779,7 @@ AP_REPO = re.compile(_REPO, re.I)
 LINK = re.compile(r"\[([^\]\[]*)\]\((<?[^)\s]*)\)")
 OWN_TARGET = re.compile(
     rf"<?(?:https?://)?(?:www\.)?(?:{_REPO}|archipelago\.gg(?!/discord|/{_ROOM}))|/|\.\./", re.I)
+GUIDE_LINK = re.compile(r"\]\((?:\./)?(setup_[a-z]{2})\.md(#[^)\s]*)?\)")
 LINK_WORD = re.compile(_WORD + r"(?![\w/\\-]|\.\w)")
 PROSE_WORD = re.compile(
     _WORD + r"(?= (?i:install|installation|folder|directory|website|multiworld|launcher)\b)"
@@ -846,6 +862,12 @@ def rewrite_markdown(text: str, prose: bool = False) -> str:
     return "".join(out)
 
 
+def link_guides(text: str, game: str) -> str:
+    """Link setup guides by their site path; the site does not serve a page's sibling files."""
+    path = urllib.parse.quote(game, safe="&:!',")
+    return GUIDE_LINK.sub(lambda m: f"](/tutorial/{path}/{m[1]}{m[2] or ''})", text)
+
+
 def prose_docs(root: Path) -> set[str]:
     """Guides under ``root`` that link the Archipelago release page."""
     found = set()
@@ -891,6 +913,7 @@ def brand_tree(root: Path, vendored: list[str], bind: bool = False, prose: froze
         docs = []
     pages = [rel for rel in docs if re.fullmatch(r"docs/en_[^/]+", rel) and rel != "docs/en_Setup.md"]
     changed = swap_orjson(root)
+    game = manifest_value(root, "game")
     for rel, path in files.items():
         if any(rel.startswith(f"{folder}/") for folder in vendored):
             continue
@@ -899,6 +922,8 @@ def brand_tree(root: Path, vendored: list[str], bind: bool = False, prose: froze
         elif rel in docs:
             markdown = partial(rewrite_markdown, prose=rel in prose)
             rewrites = [markdown, add_options_section] if [rel] == pages else [markdown]
+            if rel in pages and game:
+                rewrites.append(partial(link_guides, game=game))
         else:
             continue
         data = path.read_bytes()
@@ -928,12 +953,15 @@ def rewrite_tree(root: Path, pin: Pin) -> None:
             # upstream ships none, or one that does not parse
             if pin.version:
                 manifest.write_bytes(rewrite_manifest(seed.encode(), pin.version, game))
-    try:
-        game = game or json.loads(manifest.read_bytes().decode("utf-8-sig")).get("game")
-    except (OSError, UnicodeDecodeError, ValueError, AttributeError):
-        pass
-    if isinstance(game, str):
+    game = game or manifest_value(root, "game")
+    if game:
         rename_info_page(root, game)
+    # the site reads guides as UTF-8; a merge would take any other encoding for a binary file
+    for rel, path in list_files(root).items():
+        if rel.startswith("docs/") and rel.endswith(".md"):
+            data = path.read_bytes()
+            if b"\0" not in data and not is_text(data):
+                path.write_bytes(data.decode("cp1252", errors="replace").encode())
 
 
 # --- three-way merge -------------------------------------------------------
@@ -1155,6 +1183,10 @@ class Syncer:
         ours = self.target / "worlds" / name
         if old == pin:
             return Result(name, "current")
+        here = normal_version(manifest_value(ours, "world_version") or "")
+        if here and here == normal_version(pin.version) and (old is None or here != normal_version(old.version)):
+            return Result(name, "adopted", old.label() if old else "", pin.label(), notes=[
+                f"already at {here} here, recorded without merging"])
         if old is None and ours.is_dir():
             if self.adopt:
                 return Result(name, "adopted", new=pin.label())
