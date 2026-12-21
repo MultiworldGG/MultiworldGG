@@ -373,7 +373,10 @@ def host_room(room: UUID):
         except FileNotFoundError:
             return "", 0
 
-    world_versions = Context.decompress(room.seed.multidata).get("world_versions", {}) if room.seed.slots else {}
+    try:
+        world_versions = Context.decompress(room.seed.multidata).get("world_versions", {}) if room.seed.slots else {}
+    except Exception:  # unreadable multidata must not break the room page; the room's server reports it
+        world_versions = {}
     return render_template("hostRoom.html", room=room, should_refresh=should_refresh, get_log=get_log,
                            world_versions=world_versions)
 
