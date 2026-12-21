@@ -1,3 +1,4 @@
+import os
 import re
 import shutil
 from pathlib import Path
@@ -30,6 +31,8 @@ def copy(src: str, dst: str) -> None:
         raise ValueError(f"Destination {dst_folder} already exists")
     shutil.copytree(src_folder, dst_folder)
     _new_worlds[dst] = str(dst_folder)
+    if os.environ.get("AP_TEST_WORLDS"):  # let processes spawned from here load the copy
+        os.environ["AP_TEST_WORLDS"] += f",{dst_folder_name}"
 
     for potential_world_class_file in ("__init__.py", "world.py"):
         with open(dst_folder / potential_world_class_file, "r", encoding="utf-8-sig") as f:
