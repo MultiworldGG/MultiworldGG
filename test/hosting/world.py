@@ -1,3 +1,4 @@
+import os
 import re
 import shutil
 from pathlib import Path
@@ -11,8 +12,10 @@ _new_worlds: dict[str, str] = {}
 
 def copy(src: str, dst: str) -> None:
     from Utils import get_file_safe_name
+    from worlds import ensure_worlds_loaded
     from worlds.AutoWorld import AutoWorldRegister
 
+    ensure_worlds_loaded()
     assert dst not in _new_worlds, "World already created"
     if '"' in dst or "\\" in dst:  # easier to reject than to escape
         raise ValueError(f"Unsupported symbols in {dst}")
@@ -28,6 +31,8 @@ def copy(src: str, dst: str) -> None:
         raise ValueError(f"Destination {dst_folder} already exists")
     shutil.copytree(src_folder, dst_folder)
     _new_worlds[dst] = str(dst_folder)
+    if os.environ.get("AP_TEST_WORLDS"):  # let processes spawned from here load the copy
+        os.environ["AP_TEST_WORLDS"] += f",{dst_folder_name}"
 
     for potential_world_class_file in ("__init__.py", "world.py"):
         with open(dst_folder / potential_world_class_file, "r", encoding="utf-8-sig") as f:

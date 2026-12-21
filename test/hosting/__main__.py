@@ -2,11 +2,16 @@
 # This spawns processes and may modify your local AP, so this is not run as part of unit testing.
 # Run with `python test/hosting` instead,
 import logging
+import os
 import traceback
+import unittest  # noqa: F401  worlds only honours AP_TEST_WORLDS once a test runner is imported
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import sleep
 from typing import Any
+
+# set before anything imports worlds; spawned processes run this module first
+os.environ.setdefault("AP_TEST_WORLDS", "apquest")
 
 from test.hosting.client import Client
 from test.hosting.generate import generate_local
