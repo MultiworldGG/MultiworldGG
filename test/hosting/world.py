@@ -11,8 +11,10 @@ _new_worlds: dict[str, str] = {}
 
 def copy(src: str, dst: str) -> None:
     from Utils import get_file_safe_name
+    from worlds import ensure_worlds_loaded
     from worlds.AutoWorld import AutoWorldRegister
 
+    ensure_worlds_loaded()
     assert dst not in _new_worlds, "World already created"
     if '"' in dst or "\\" in dst:  # easier to reject than to escape
         raise ValueError(f"Unsupported symbols in {dst}")
