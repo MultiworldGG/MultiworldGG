@@ -813,8 +813,8 @@
 [submodule "worlds/rac_size_matters"]
 	path = worlds/rac_size_matters
 	url = https://github.com/Panguu/Archipelago-RaCSM.git
-	tag = rac_size_matters-v0.7.1
-	version = 0.7.1
+	tag = rac_size_matters-v0.7.2
+	version = 0.7.2
 	asset = rac_size_matters.apworld
 [submodule "worlds/raft"]
 	path = worlds/raft
@@ -1032,8 +1032,8 @@
 [submodule "worlds/taylorswift"]
 	path = worlds/taylorswift
 	url = https://github.com/benny-dreamly/Archipelago.git
-	tag = ts-1.4.0
-	version = 1.4.0
+	tag = ts-1.5.0
+	version = 1.5.0
 [submodule "worlds/tboir"]
 	path = worlds/tboir
 	url = https://github.com/NaveTK/Archipelago.git
