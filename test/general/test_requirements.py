@@ -8,10 +8,14 @@ class TestBase(unittest.TestCase):
     def test_requirements_file_ends_on_newline(self):
         """Test that all requirements files end on a newline"""
         import Utils
+        from worlds import test_worlds_filter
         requirements_files = [Utils.local_path("requirements.txt"),
                               Utils.local_path("WebHostLib", "requirements.txt")]
         worlds_path = Utils.local_path("worlds")
         for entry in os.listdir(worlds_path):
+            # under AP_TEST_WORLDS, skip worlds outside the scope; _* folders are base modules, not worlds
+            if test_worlds_filter is not None and not entry.startswith("_") and entry not in test_worlds_filter:
+                continue
             requirements_path = os.path.join(worlds_path, entry, "requirements.txt")
             if os.path.isfile(requirements_path):
                 requirements_files.append(requirements_path)

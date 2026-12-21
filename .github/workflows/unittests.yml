@@ -66,10 +66,11 @@ jobs:
         python Launcher.py --update_settings  # make sure host.yaml exists for tests
     - name: Unittests
       env:
-        AP_TEST_WORLDS: apquest  # load only the suite's fixture worlds (generic, apquest)
-      # core only: world suites, `world`-marked tests and tests of the synced tracker_addons world are skipped
+        AP_TEST_WORLDS: apquest  # load and collect only apquest and the suite's fixture worlds (generic, debug)
+      # core only: other worlds' suites and the test of the synced tracker_addons world are skipped;
+      # an explicit -m keeps the unmarked tests, which AP_TEST_WORLDS alone would deselect
       run: |
-        pytest -n auto -m "not world" test --ignore=test/programs/test_tracker_addons.py
+        pytest -n auto -m "world or not world" --ignore=test/programs/test_tracker_addons.py
 
   hosting:
     runs-on: ${{ matrix.os }}
