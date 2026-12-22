@@ -39,8 +39,8 @@
 [submodule "worlds/animal_well"]
 	path = worlds/animal_well
 	url = https://github.com/ScipioWright/Archipelago-SW.git
-	tag = v0.5.6
-	version = 0.5.6
+	tag = v0.5.7
+	version = 0.5.7
 [submodule "worlds/apeescape"]
 	path = worlds/apeescape
 	url = https://github.com/Thedragon005/Archipelago-Ape-Escape.git
@@ -463,8 +463,8 @@
 [submodule "worlds/kh3"]
 	path = worlds/kh3
 	url = https://github.com/ashandarei/KH3APWorld.git
-	tag = 2.1.6
-	version = 2.1.6
+	tag = 2.1.7
+	version = 2.1.7
 	asset = kh3.apworld
 [submodule "worlds/kindergarten_2"]
 	path = worlds/kindergarten_2
@@ -555,8 +555,8 @@
 [submodule "worlds/metroidfusion"]
 	path = worlds/metroidfusion
 	url = https://github.com/StalledStorm/ArchipelagoMine.git
-	tag = v1.23.2
-	version = 1.23.2
+	tag = v1.23.3
+	version = 1.23.3
 [submodule "worlds/metroidprime"]
 	path = worlds/metroidprime
 	url = https://github.com/UltiNaruto/MetroidAPrime.git
@@ -745,8 +745,8 @@
 [submodule "worlds/pokemon_crystal"]
 	path = worlds/pokemon_crystal
 	url = https://github.com/gerbiljames/Archipelago-Crystal.git
-	tag = 6.0.9
-	version = 6.0.9
+	tag = 6.0.10
+	version = 6.0.10
 [submodule "worlds/pokemon_emerald"]
 	path = worlds/pokemon_emerald
 	url = https://github.com/ArchipelagoMW/Archipelago.git
@@ -803,8 +803,8 @@
 [submodule "worlds/rac3"]
 	path = worlds/rac3
 	url = https://github.com/Taoshix/Archipelago-RaC3.git
-	tag = v0.8.1
-	version = 0.8.1
+	tag = v0.8.2
+	version = 0.8.2
 [submodule "worlds/rac_odd_couple"]
 	path = worlds/rac_odd_couple
 	url = https://github.com/Panguu/Archipelago-RaCSM.git
@@ -824,7 +824,7 @@
 	path = worlds/refunct
 	url = https://github.com/spineraks-org/ArchipelagoRefunct.git
 	branch = main
-	version = 2.1.0
+	version = 2.2.0
 [submodule "worlds/residentevil2remake"]
 	path = worlds/residentevil2remake
 	url = https://github.com/FuzzyGamesOn/RE2R_AP_World.git
@@ -861,8 +861,8 @@
 [submodule "worlds/rotn"]
 	path = worlds/rotn
 	url = https://github.com/studkid/RiftArchipelago.git
-	tag = v2.2.1
-	version = 2.2.1
+	tag = v2.2.2
+	version = 2.2.1.post2
 	asset = rotn.apworld
 [submodule "worlds/sadx"]
 	path = worlds/sadx
