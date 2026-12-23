@@ -252,8 +252,8 @@
 [submodule "worlds/dsr"]
 	path = worlds/dsr
 	url = https://github.com/tathxo/DSAP.git
-	tag = v0.3.2
-	version = 0.3.2
+	tag = v0.3.3
+	version = 0.3.3
 	world-path = apworld/dsr
 [submodule "worlds/duke3d"]
 	path = worlds/duke3d
@@ -634,8 +634,8 @@
 [submodule "worlds/nine_sols"]
 	path = worlds/nine_sols
 	url = https://github.com/IxrecsRandomizers/NineSolsArchipelagoRandomizer.git
-	tag = 0.7.5
-	version = 0.7.5
+	tag = 1.0.0
+	version = 1.0.0
 	asset = nine_sols.apworld
 [submodule "worlds/noita"]
 	path = worlds/noita
@@ -861,8 +861,8 @@
 [submodule "worlds/rotn"]
 	path = worlds/rotn
 	url = https://github.com/studkid/RiftArchipelago.git
-	tag = v2.2.2
-	version = 2.2.1.post2
+	tag = v2.2.3
+	version = 2.2.3
 	asset = rotn.apworld
 [submodule "worlds/sadx"]
 	path = worlds/sadx
