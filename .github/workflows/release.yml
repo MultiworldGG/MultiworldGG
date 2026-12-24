@@ -24,15 +24,48 @@ permissions:  # permissions required for attestation
 jobs:
   create-release:
     runs-on: ubuntu-latest
+    concurrency:
+      group: create-release-${{ github.ref }}
     steps:
-      - name: Set env
-        run: echo "RELEASE_VERSION=${GITHUB_REF#refs/*/}" >> $GITHUB_ENV  # tag x.y.z will become "vX.Y.Z"
+      - uses: actions/checkout@v6.0.2
+        with:
+          fetch-depth: 0
+          sparse-checkout: |
+            /.github/release_changelog.py
+            /worlds/*/archipelago.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Generate release changelog
+        id: changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | [.tag_name, .draft, .prerelease] | @tsv')
+          previous_ref=
+          while IFS=$'\t' read -r tag draft prerelease; do
+            if [[ "$tag" == "$GITHUB_REF_NAME" ]]; then
+              echo "Release already exists for $GITHUB_REF_NAME"
+              exit 0
+            fi
+            if [[ -z "$previous_ref" && "$draft" == false && "$prerelease" == false ]] &&
+              git merge-base --is-ancestor "refs/tags/$tag" HEAD; then
+              previous_ref="refs/tags/$tag"
+            fi
+          done <<< "$releases"
+
+          notes="$RUNNER_TEMP/release_changelog.md"
+          python3 .github/release_changelog.py --base "$previous_ref" > "$notes"
+          echo "body_path=$notes" >> "$GITHUB_OUTPUT"
       - name: Create Release
+        if: steps.changelog.outputs.body_path != ''
         uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda  # v3.0.0
         with:
           draft: true  # don't publish right away, especially since windows build is added by hand
           prerelease: false
-          name: v${{ env.RELEASE_VERSION }}
+          name: v${{ github.ref_name }}
+          body_path: ${{ steps.changelog.outputs.body_path }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
