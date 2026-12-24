@@ -463,8 +463,8 @@
 [submodule "worlds/kh3"]
 	path = worlds/kh3
 	url = https://github.com/ashandarei/KH3APWorld.git
-	tag = 2.1.7
-	version = 2.1.7
+	tag = 2.2.0
+	version = 2.2.0
 	asset = kh3.apworld
 [submodule "worlds/kindergarten_2"]
 	path = worlds/kindergarten_2
@@ -745,8 +745,8 @@
 [submodule "worlds/pokemon_crystal"]
 	path = worlds/pokemon_crystal
 	url = https://github.com/gerbiljames/Archipelago-Crystal.git
-	tag = 6.0.10
-	version = 6.0.10
+	tag = 6.0.11
+	version = 6.0.11
 [submodule "worlds/pokemon_emerald"]
 	path = worlds/pokemon_emerald
 	url = https://github.com/ArchipelagoMW/Archipelago.git
@@ -803,8 +803,8 @@
 [submodule "worlds/rac3"]
 	path = worlds/rac3
 	url = https://github.com/Taoshix/Archipelago-RaC3.git
-	tag = v0.8.2
-	version = 0.8.2
+	tag = v0.8.3
+	version = 0.8.3
 [submodule "worlds/rac_odd_couple"]
 	path = worlds/rac_odd_couple
 	url = https://github.com/Panguu/Archipelago-RaCSM.git
@@ -1016,8 +1016,8 @@
 [submodule "worlds/stardew_valley"]
 	path = worlds/stardew_valley
 	url = https://github.com/agilbert1412/StardewArchipelago.git
-	tag = 8.1.18
-	version = 8.1.16.post3
+	tag = 8.2.0
+	version = 8.2.0
 	asset = stardew_valley.apworld
 [submodule "worlds/subnautica"]
 	path = worlds/subnautica
@@ -1086,13 +1086,13 @@
 [submodule "worlds/tracker"]
 	path = worlds/tracker
 	url = https://github.com/FarisTheAncient/Archipelago.git
-	tag = Tracker_v0.3.9
-	version = 0.3.9
+	tag = Tracker_v0.3.10
+	version = 0.3.10
 [submodule "worlds/tracker_addons"]
 	path = worlds/tracker_addons
 	url = https://github.com/FarisTheAncient/Archipelago.git
-	tag = Tracker_Addons_v0.1.4
-	version = 0.1.4
+	tag = Tracker_Addons_v0.1.5
+	version = 0.1.5
 [submodule "worlds/trackmania"]
 	path = worlds/trackmania
 	url = https://github.com/SerialBoxes/ArchipelagoTrackmania.git
