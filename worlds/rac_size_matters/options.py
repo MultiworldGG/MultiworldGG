@@ -16,7 +16,7 @@ from Options import (
     Toggle,
 )
 
-from .constants.options import Rac5Options
+from .constants.options import RING_LINK_BASE_DEFAULT, RING_LINK_BASE_MAX, RING_LINK_BASE_MIN, Rac5Options
 from .data.challenges import DEFAULT_CLANK_CHALLENGE_GROUPS
 from .data.traps import TRAP_DURATIONS
 from .data.weapons import WEAPON_DATA
@@ -233,7 +233,7 @@ class AmmoLink(Toggle):
 
 class RingLink(Choice):
     """Share ordinary bolt gains and spending with Ring Link players across games.
-    Incoming gains and losses use 100 bolts per ring times Bolt Multiplier.
+    Incoming gains and losses use Ring Link Base bolts per ring times Bolt Multiplier.
     Starting bolts and AP bolt items are not sent. Share Bolts keeps Gadgetron
     Debt local without sending its bolt loss. Share Bolts and Traps allows Gadgetron Debt and shares its bolt loss
     through Ring Link. This does not enable Trap Link."""
@@ -243,6 +243,16 @@ class RingLink(Choice):
     option_share_bolts = 1
     option_share_bolts_and_traps = 2
     default = 0
+
+
+class RingLinkBase(Range):
+    """How many bolts one ring is worth, before Bolt Multiplier scaling.
+    Can be changed during play with /ringlink_base_multiplier."""
+
+    display_name = "Ring Link Base"
+    range_start = RING_LINK_BASE_MIN
+    range_end = RING_LINK_BASE_MAX
+    default = RING_LINK_BASE_DEFAULT
 
 
 class TrapLink(Toggle):
@@ -638,6 +648,7 @@ class RACSizeMatterOptions(PerGameCommonOptions):
         Rac5Options.DEATH_AMNESTY: DeathAmnesty,
         Rac5Options.AMMO_LINK: AmmoLink,
         Rac5Options.RING_LINK: RingLink,
+        Rac5Options.RING_LINK_BASE: RingLinkBase,
         Rac5Options.TRAP_LINK: TrapLink,
         Rac5Options.GHOST_LINK: GhostLink,
         Rac5Options.GHOST_LINK_UPDATE_INTERVAL: GhostLinkUpdateInterval,
@@ -695,6 +706,7 @@ racsm_option_groups = [
             DeathAmnesty,
             AmmoLink,
             RingLink,
+            RingLinkBase,
             TrapLink,
             GhostLink,
             GhostLinkUpdateInterval,

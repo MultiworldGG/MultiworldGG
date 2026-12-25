@@ -238,6 +238,7 @@ class FillerPool(OptionCounter):
     display_name = "Filler Weight"
     valid_keys = RotNCollections.filler_weights.keys()
     min = 0
+    max = 100
     default = RotNCollections.filler_weights
 
 class TrapPercentage(Range):
@@ -256,6 +257,7 @@ class TrapPool(OptionCounter):
     display_name = "Trap Weight"
     valid_keys = RotNCollections.trap_weights.keys()
     min = 0
+    max = 100
     default = RotNCollections.trap_weights
 
 rotn_option_groups = [

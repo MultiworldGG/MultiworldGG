@@ -48,6 +48,7 @@ class MetroidFusionClient(BizHawkClient):
         self.recently_received_deathlink = False
         self.set_tags = False
         self.current_room_name = "Docking Bay"
+        self.global_sector_value = None
 
     async def validate_rom(self, ctx: "BizHawkClientContext") -> bool:
         try:
@@ -413,6 +414,10 @@ class MetroidFusionClient(BizHawkClient):
     async def update_map(self, ctx: "BizHawkClientContext"):
         current_sector = await self.read_ram_value_guarded(ctx, memory.current_area, self.iwram)
         current_room = await self.read_ram_value_guarded(ctx, memory.current_room, self.iwram)
+        if self.global_sector_value != current_sector:
+            time.sleep(0.5)
+            current_room = await self.read_ram_value_guarded(ctx, memory.current_room, self.iwram)
+            self.global_sector_value = current_sector
         current_room_list = [room for room in room_names if room["area"] == current_sector and room["room"] == current_room]
         if len(current_room_list) > 0:
             self.current_room_name = current_room_list.pop()["name"]

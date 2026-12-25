@@ -35,9 +35,6 @@ class ClientRuntimeMixin:
             allow_hash=True,
         )
 
-    def backup_vanilla_saves_before_ap_install(self) -> None:
-        self._get_save_management_service().backup_vanilla_saves_before_ap_install()
-
     def ensure_goa_mod_installed(self) -> None:
         self._client_api.logger.info("Checking Garden of Assemblage mod before/with KH3 runtime install.")
         self.download_goa_mod()
@@ -137,16 +134,16 @@ class ClientRuntimeMixin:
             send=self.send_msgs,
         )
 
-    def install_kh3_runtime_files(self) -> None:
-        self._apply_client_facade_plan(
+    def install_kh3_runtime_files(self) -> bool:
+        return self._apply_client_facade_plan(
             self._get_client_command_service().plan_facade_command(
                 self._client_api.ClientCommandKind.INSTALL_KH3_RUNTIME,
                 self._client_api.FacadeCommandInput(game_running=self._client_api.is_process_running(self._client_api.KH3_PROCESS_NAME)),
             )
         )
 
-    def _apply_runtime_artifact_plan(self, plan: RuntimeArtifactPlan) -> None:
-        self._create_runtime_artifact_executor().apply_plan(plan)
+    def _apply_runtime_artifact_plan(self, plan: RuntimeArtifactPlan) -> bool:
+        return self._create_runtime_artifact_executor().apply_plan(plan)
 
     def _create_runtime_artifact_executor(self) -> RuntimeArtifactExecutor:
         return self._client_api.RuntimeArtifactExecutor(
@@ -160,14 +157,13 @@ class ClientRuntimeMixin:
                 invalidate_goa=lambda: self._get_client_status_presenter().invalidate_goa_status_cache(),
                 restore_vanilla=self.restore_vanilla_save_files,
                 disconnect_after_restore=self.disconnect_from_ap_server_for_vanilla_restore,
-                backup_vanilla=self.backup_vanilla_saves_before_ap_install,
                 ensure_goa=self.ensure_goa_mod_installed,
                 configure_probe=self.configure_probe_for_current_bridge,
             ),
         )
 
-    def install_kh3_runtime_files_in_subprocess(self) -> None:
-        self.install_kh3_runtime_files()
+    def install_kh3_runtime_files_in_subprocess(self) -> bool:
+        return self.install_kh3_runtime_files()
 
     def export_debug_bundle(self, *, include_crash_dumps: bool = False) -> None:
         self._export_debug_bundle(include_crash_dumps=include_crash_dumps)

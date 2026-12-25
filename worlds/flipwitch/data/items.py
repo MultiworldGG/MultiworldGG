@@ -2,7 +2,8 @@ from dataclasses import dataclass
 from typing import List
 from BaseClasses import ItemClassification
 
-from ..strings.items import QuestItem, Upgrade, Coin, GachaItem, Unlock, Key, Costume, Power, Warp, GoalItem, Accessory, Custom, Trap
+from ..strings.items import QuestItem, Upgrade, Coin, GachaItem, Unlock, Key, Costume, Power, Warp, GoalItem, Accessory, \
+    Custom, Trap, HoneyBlock, Ladder
 
 
 @dataclass(frozen=True)
@@ -80,6 +81,7 @@ base_items = [
     create_item(ITEM_CODE_START + base_start_id + 48, Custom.peach_recharge, ItemClassification.filler),
     create_item(ITEM_CODE_START + base_start_id + 49, Upgrade.barrier, ItemClassification.useful),
     create_item(ITEM_CODE_START + base_start_id + 50, Upgrade.peachy_upgrade, ItemClassification.useful),
+    create_item(ITEM_CODE_START + base_start_id + 51, Costume.bunny, ItemClassification.progression | ItemClassification.useful),
 ]
 
 gacha_item_id = 100
@@ -194,7 +196,6 @@ quest_items = [
     create_item(ITEM_CODE_START + quest_item_id + 24, QuestItem.fungal, ItemClassification.progression | ItemClassification.useful),
     create_item(ITEM_CODE_START + quest_item_id + 25, QuestItem.goblin_apartment, ItemClassification.progression | ItemClassification.useful),
     create_item(ITEM_CODE_START + quest_item_id + 26, Custom.sex_experience, ItemClassification.progression_deprioritized),
-    create_item(ITEM_CODE_START + quest_item_id + 27, Costume.bunny, ItemClassification.progression | ItemClassification.useful),
     create_item(ITEM_CODE_START + quest_item_id + 28, Key.abandoned_apartment, ItemClassification.progression | ItemClassification.useful),
 ]
 
@@ -230,6 +231,29 @@ trap_items = [
     create_item(ITEM_CODE_START + trap_item_id + 2, Trap.sexual_thoughts, ItemClassification.trap)
 ]
 
+honey_item_id = 320
+honey_items = [
+    create_item(ITEM_CODE_START + honey_item_id + 1, HoneyBlock.witchy, ItemClassification.progression),
+    create_item(ITEM_CODE_START + honey_item_id + 2, HoneyBlock.spirit_city, ItemClassification.progression),
+    create_item(ITEM_CODE_START + honey_item_id + 3, HoneyBlock.ghost_castle, ItemClassification.progression),
+    create_item(ITEM_CODE_START + honey_item_id + 4, HoneyBlock.jigoku, ItemClassification.progression),
+    create_item(ITEM_CODE_START + honey_item_id + 5, HoneyBlock.fungal, ItemClassification.progression),
+    create_item(ITEM_CODE_START + honey_item_id + 6, HoneyBlock.tengoku, ItemClassification.progression),
+    create_item(ITEM_CODE_START + honey_item_id + 7, HoneyBlock.umi, ItemClassification.progression),
+    create_item(ITEM_CODE_START + honey_item_id + 8, HoneyBlock.chaos, ItemClassification.progression),
+]
+
+ladder_item_id = 330
+ladders = [
+    create_item(ITEM_CODE_START + ladder_item_id + 1, Ladder.witchy, ItemClassification.progression),
+    create_item(ITEM_CODE_START + ladder_item_id + 2, Ladder.spirit_city, ItemClassification.progression),
+    create_item(ITEM_CODE_START + ladder_item_id + 3, Ladder.ghost_castle, ItemClassification.progression),
+    create_item(ITEM_CODE_START + ladder_item_id + 4, Ladder.jigoku, ItemClassification.progression),
+    create_item(ITEM_CODE_START + ladder_item_id + 5, Ladder.fungal, ItemClassification.progression),
+    create_item(ITEM_CODE_START + ladder_item_id + 6, Ladder.tengoku, ItemClassification.progression),
+    create_item(ITEM_CODE_START + ladder_item_id + 7, Ladder.umi, ItemClassification.progression),
+    create_item(ITEM_CODE_START + ladder_item_id + 8, Ladder.chaos, ItemClassification.progression),
+]
 
 item_name_to_item = {item.name: item for item in all_items}
 

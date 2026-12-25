@@ -237,6 +237,11 @@ def vanilla_save_backup_dir(save_dir: Path) -> Path:
     return save_dir.parent / f"{save_dir.name}-{KH3_VANILLA_SAVE_BACKUP_SUFFIX}"
 
 
+def has_vanilla_backup(save_dir: Path) -> bool:
+    """Only offer restore when the protected folder has restorable KH3 files."""
+    return bool(inspect_save_tree(vanilla_save_backup_dir(save_dir)).files)
+
+
 def delete_confirmed_save_files(save_dir: Path) -> dict[str, Any]:
     """Delete only allowlisted game/randomizer saves in the confirmed directory."""
     root = checked_root(save_dir)
@@ -387,8 +392,12 @@ def plan_backup_vanilla_save_files(save_dir: Path) -> SaveCleanupPlan:
         return SaveCleanupPlan(
             "backup", "not_directory", save_dir, archive_dir=backup_dir, errors=(f"Not a directory: {save_dir}",)
         )
-    if backup_dir.exists() and any(backup_dir.iterdir()):
-        return SaveCleanupPlan("backup", "exists", save_dir, archive_dir=backup_dir)
+    if backup_dir.exists():
+        # Restore can leave empty native subdirectories. Reuse only those,
+        # preserving any prior backup or unrelated contents.
+        existing = inspect_save_tree(backup_dir)
+        if existing.files or existing.kept:
+            return SaveCleanupPlan("backup", "exists", save_dir, archive_dir=backup_dir)
 
     moves: list[PlannedMove] = []
     inventory = inspect_save_tree(save_dir)
@@ -640,4 +649,5 @@ __all__ = [
     "summarize_save_directory",
     "sync_modloader_save_file",
     "vanilla_save_backup_dir",
+    "has_vanilla_backup",
 ]

@@ -33,7 +33,6 @@ class RuntimeArtifactCallbacks:
     invalidate_goa: Callable[[], None]
     restore_vanilla: Callable[[], dict[str, Any]]
     disconnect_after_restore: Callable[[], None]
-    backup_vanilla: Callable[[], None]
     ensure_goa: Callable[[], None]
     configure_probe: Callable[[], None]
 
@@ -43,9 +42,13 @@ class RuntimeArtifactExecutor:
         self._planner = planner
         self._client = callbacks
 
-    def apply_plan(self, plan: RuntimeArtifactPlan) -> None:
+    def apply_plan(self, plan: RuntimeArtifactPlan) -> bool:
+        installed = False
         for action in plan.actions:
-            self.apply(action)
+            result = self.apply(action)
+            if result is not None:
+                installed = result
+        return installed
 
     def configure_probe(self, config_path: Path | None) -> None:
         from .custom_music import sync_runtime
@@ -69,8 +72,10 @@ class RuntimeArtifactExecutor:
             )
         )
 
-    def apply(self, action: RuntimeArtifactAction) -> None:
+    def apply(self, action: RuntimeArtifactAction) -> bool | None:
         kind = action.kind
+        if kind is RuntimeArtifactActionKind.INSTALL_RUNTIME_FILES:
+            return self._install()
         if kind in {RuntimeArtifactActionKind.LOG_INFO, RuntimeArtifactActionKind.LOG_WARNING}:
             log = logger.info if kind is RuntimeArtifactActionKind.LOG_INFO else logger.warning
             log(action.text, *action.log_args)
@@ -81,16 +86,14 @@ class RuntimeArtifactExecutor:
         elif kind is RuntimeArtifactActionKind.RESTORE_VANILLA_SAVES:
             result = self._client.restore_vanilla()
             self.apply_plan(self._planner.plan_restore_report(self._planner.normalize_restore_result(result)))
-        elif kind is RuntimeArtifactActionKind.INSTALL_RUNTIME_FILES:
-            self._install()
         else:
             callback = {
                 RuntimeArtifactActionKind.DISCONNECT_AFTER_RESTORE: self._client.disconnect_after_restore,
-                RuntimeArtifactActionKind.BACKUP_VANILLA_SAVES: self._client.backup_vanilla,
                 RuntimeArtifactActionKind.ENSURE_GOA_MOD: self._client.ensure_goa,
             }.get(kind)
             if callback is not None:
                 callback()
+        return None
 
     def _write_probe(self, action: RuntimeArtifactAction) -> None:
         try:
@@ -114,7 +117,7 @@ class RuntimeArtifactExecutor:
             self._client.invalidate_goa()
         self.apply_plan(self._planner.plan_uninstall_report(self._planner.normalize_uninstall_result(result)))
 
-    def _install(self) -> None:
+    def _install(self) -> bool:
         try:
             result = install_kh3_runtime_files(self._client.root(), self._client.bridge())
             if result.get("status") not in {"missing_kh3", "error"}:
@@ -124,6 +127,7 @@ class RuntimeArtifactExecutor:
             self._client.invalidate_runtime()
         if result.get("status") not in {"missing_kh3", "error"}:
             self._client.configure_probe()
+        return result.get("status") == "ok" and not result.get("errors")
 
     def _install_uobject_config(self) -> None:
         from ..platform_support.uobject_config import install_uobject_config

@@ -1,21 +1,26 @@
 """This module contains functions related to the game client"""
-from asyncio import sleep
-from time import time
+import json
+import re
+from asyncio import sleep, to_thread
+from time import perf_counter, time
 from traceback import format_exc
 from typing import TYPE_CHECKING
+from urllib.request import Request, urlopen
 
-from CommonClient import logger
+from CommonClient import get_ssl_context, logger
 from NetUtils import ClientStatus
+from Utils import Version, async_start, tuplize_version
 from worlds.rac3.client.message import ClientMessage
 from worlds.rac3.client.texthelper import colorize_item_name, get_sent_item_message
-from worlds.rac3.constants.data.location import RAC3_LOCATION_DATA_TABLE
+from worlds.rac3.constants.data.location import LOCATION_FROM_AP_CODE, RAC3_LOCATION_DATA_TABLE
 from worlds.rac3.constants.data.region import RAC3_REGION_DATA_TABLE
 from worlds.rac3.constants.data.vendorslot import (ITEM_TO_ARMOR_VENDOR_LOCATION, ITEM_TO_WEAPON_VENDOR_LOCATION,
                                                    SHIP_VENDOR_INVENTORY)
+from worlds.rac3.constants.game_state import RAC3GAMESTATE
 from worlds.rac3.constants.input import RAC3INPUT
 from worlds.rac3.constants.items import RAC3ITEM
+from worlds.rac3.constants.locations.challenge_description import CHALLENGE_REWARD_CONDITIONS
 from worlds.rac3.constants.locations.general import RAC3LOCATION
-from worlds.rac3.constants.locations.vendors import MEGA_WEAPON_VENDOR_LOCATIONS
 from worlds.rac3.constants.messages.box_theme import RAC3BOXTHEME
 from worlds.rac3.constants.messages.text_strings import RAC3TEXTFORMATSTRING
 from worlds.rac3.constants.moby_flag import HACKER_PUZZLE_TO_REGION
@@ -34,6 +39,43 @@ if TYPE_CHECKING:
     from worlds.rac3.client.client import Rac3Context as Context
 
 
+def _server_connected(ctx: "Context") -> bool:
+    return ctx.server is not None and ctx.server.socket.open and ctx.slot is not None and ctx.slot_data is not None
+
+def _release_version(version: str) -> Version:
+    if not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", version):
+        raise ValueError(f"Invalid release version: {version!r}")
+    return tuplize_version(version)
+
+
+def _new_update_available() -> str | None:
+    """Return the latest release version if it is newer than the installed version."""
+    request = Request(
+        "https://api.github.com/repos/Taoshix/Archipelago-RaC3/releases/latest",
+        headers={"Accept": "application/vnd.github+json", "User-Agent": "Archipelago-RaC3"},
+    )
+    with urlopen(request, timeout=10, context=get_ssl_context()) as response:
+        release = json.load(response)
+    if not isinstance(release, dict) or not isinstance(release.get("tag_name"), str):
+        raise ValueError("GitHub release response has no valid tag_name")
+    latest = release["tag_name"].removeprefix("v")
+    if _release_version(latest) > _release_version(RAC3OPTION.VERSION_NUMBER):
+        return latest
+    return None
+
+
+async def _check_for_updates() -> None:
+    try:
+        latest = await to_thread(_new_update_available)
+    except (OSError, ValueError) as error:
+        logger.warning(f"Could not check for RaC3 AP updates: {error}")
+        return
+    if latest:
+        logger.info(f"\nA new update is available for the RaC3 Archipelago Randomizer: v{latest}!\n"
+                    "Don't update mid-seed! Versions between the client and the seed must match!\n"
+                    "Please visit the GitHub releases page to download the latest version.\n")
+
+
 async def pcsx2_sync_task(ctx: "Context") -> None:
     """Connects to PCSX2 and loops through update functions until the connection is closed.
     :param ctx: RAC3 context class
@@ -44,12 +86,15 @@ async def pcsx2_sync_task(ctx: "Context") -> None:
                        "There may be bugs present and features that have not been tested fully.\n"
                        "These builds are meant for testing and bug reporting purposes "
                        "and should not be used for normal play!\n")
+    else:
+        async_start(_check_for_updates(), name="RaC3 update check")
     connection_retry_attempts: int = 0
     game_initialized = False
-    await sleep(0.25) # Let the client UI load before attempting to connect to the game
+    await sleep(0.25)  # Let the client UI load before attempting to connect to the game
+    next_update = perf_counter()
     while not ctx.exit_event.is_set():
         try:
-            connected_to_server = ctx.server is not None and ctx.slot is not None and ctx.slot_data is not None
+            connected_to_server = _server_connected(ctx)
             connected_to_game = ctx.game_interface.get_connection_state()
             if connected_to_game and not ctx.is_connected_to_game:
                 logger.info(f"Connected to {RAC3OPTION.GAME_TITLE_FULL}")
@@ -60,6 +105,7 @@ async def pcsx2_sync_task(ctx: "Context") -> None:
 
             if not connected_to_game and not ctx.game_interface.is_connecting:
                 if ctx.is_connected_to_game:
+                    ctx.is_connected_to_game = False
                     ctx.game_interface.disconnect_from_game()
                     logger.info("Connection to game lost")
                 elif ctx.last_pine_message is None:
@@ -104,6 +150,7 @@ async def pcsx2_sync_task(ctx: "Context") -> None:
 
         except ConnectionError:
             logger.info("ConnectionError")
+            ctx.is_connected_to_game = False
             ctx.game_interface.disconnect_from_game()
         except Exception as e:
             logger.info("ExceptionError")
@@ -111,9 +158,16 @@ async def pcsx2_sync_task(ctx: "Context") -> None:
                 logger.error(str(e))
             else:
                 logger.error(format_exc())
-            # await sleep(3)
+        finally:
+            # Successful cycles flush their writes. Never carry an unfinished batch into the next cycle.
+            ctx.game_interface.discard_pending_writes()
 
-        await sleep(ctx.fps)
+        # Include the work in the update interval and skip missed updates after long loads or reconnects.
+        next_update += ctx.fps
+        now = perf_counter()
+        if next_update <= now:
+            next_update = now + ctx.fps
+        await sleep(next_update - now)
     logger.info(f"{RAC3OPTION.GAME_TITLE_FULL} Client Shutdown")
 
 
@@ -135,12 +189,19 @@ async def _handle_game_ready(ctx: "Context") -> None:
             await sleep(2)
             return
 
+        # PCSX2 can clear the weapon table before the game switches to the main menu.
+        if not ctx.game_interface.read_weapon_level_table():
+            return
+
         if ctx.main_menu:
             # A level ID can be set while the frontend is still loading the campaign overlay.
             if not ctx.data_received or not ctx.game_interface.is_campaign_level_ready():
                 return
             file_identity = ctx.connected_identity
+            server = ctx.server
             await ctx.send_msgs([ClientMessage.status_update(ClientStatus.CLIENT_PLAYING)])
+            if ctx.server is not server or not _server_connected(ctx):
+                return
             if ctx.connected_identity != file_identity or not ctx.game_interface.is_campaign_level_ready():
                 return
             ctx.last_game_message = None
@@ -161,7 +222,7 @@ async def _handle_game_ready(ctx: "Context") -> None:
                 ctx.game_interface.filler_items(item.item)
             ctx.processed_item_count = items_to_restore
             await ctx.send_msgs([ClientMessage.set_processed(ctx.processed_item_count)])
-            if ctx.connected_identity != file_identity:
+            if ctx.server is not server or not _server_connected(ctx) or ctx.connected_identity != file_identity:
                 return
             logger.info(f"Items Processed: {ctx.processed_item_count}")
             logger.info("Checking locations...")
@@ -170,6 +231,7 @@ async def _handle_game_ready(ctx: "Context") -> None:
                 logger.debug(f"Collecting location: {ctx.location_names.lookup_in_slot(loc, ctx.slot)}")
                 checks.add(ctx.location_names.lookup_in_slot(loc, ctx.slot))
             counter = len(ctx.game_interface.collect_locations(checks))
+            ctx.sync_checked_locations = False
             logger.info(f"Locations collected: {counter}")
             logger.info("Updating save data...")
             ctx.game_interface.load_save(ctx.save_data)
@@ -221,6 +283,7 @@ async def update(ctx: "Context") -> None:
     """Called continuously
     :param ctx: RAC3 context class
     """
+    server = ctx.server
     ctx.game_interface.early_update()
     # Check codecave and set values if needed
     await handle_codecave(ctx)
@@ -242,6 +305,8 @@ async def update(ctx: "Context") -> None:
     await handle_respawn(ctx)
     # Check the vendor
     await handle_vendors(ctx)
+    if ctx.server is not server or not _server_connected(ctx):
+        return
     if ctx.code_cave_setup:
         ctx.game_interface.overwrite_pda_vendor_prompts()
     # Check sequence breaks
@@ -249,6 +314,8 @@ async def update(ctx: "Context") -> None:
     ctx.game_interface.late_update()
     # Save to the server
     await handle_save(ctx)
+    if ctx.server is not server or not _server_connected(ctx):
+        return
     ctx.game_interface.overwrite_planet_location_counts(
         ctx.server_locations, ctx.checked_locations | ctx.locations_checked)
     # logger.info(f"Update is called")
@@ -260,21 +327,18 @@ async def handle_codecave(ctx: "Context") -> None:
     :param ctx: RAC3 context class"""
     if ctx.slot_data is None or ctx.code_cave_setup:
         return
-    # An open Galactic Map may still be reading the previous cave layout.
-    if ctx.game_interface.galactic_map_uses_code_cave():
-        return
     all_vendor_locations: list[str] = [RAC3LOCATION.HIDEOUT_PDA]
     if ctx.slot_data.get(RAC3OPTION.WEAPON_VENDORS, False):
         all_vendor_locations.extend(ITEM_TO_WEAPON_VENDOR_LOCATION.values())
     if ctx.slot_data[RAC3OPTION.NGPLUS_VENDOR]:
-        all_vendor_locations.extend(MEGA_WEAPON_VENDOR_LOCATIONS.values())
+        all_vendor_locations.extend(ctx.game_interface.mega_weapon_vendor_locations.values())
     if ctx.slot_data.get(RAC3OPTION.ARMOR_VENDOR, False):
         all_vendor_locations.extend(ITEM_TO_ARMOR_VENDOR_LOCATION.values())
     if ctx.slot_data.get(RAC3OPTION.SHIP_VENDOR, False):
         all_vendor_locations.extend(SHIP_VENDOR_INVENTORY.keys())
     challenges = {location.NAME: location for location in get_challenge_locations()}
     vendor_strings: dict[str, str] = {}
-    challenge_groups: dict[tuple[str, tuple[int, ...]], list[tuple[str, str]]] = {}
+    challenge_groups: dict[tuple[str, tuple[int, ...]], dict[str, str]] = {}
     for name in (*all_vendor_locations, *challenges):
         location = RAC3_LOCATION_DATA_TABLE[name]
         if location.AP_CODE not in ctx.server_locations:
@@ -294,15 +358,22 @@ async def handle_codecave(ctx: "Context") -> None:
             )
         elif name in challenges:
             group = (location.REGION, location.DESCRIPTION_TEXT_IDS)
-            challenge_groups.setdefault(group, []).append((name, item_name))
+            challenge_groups.setdefault(group, {})[name] = item_name
         else:
             vendor_strings[name] = item_name
 
-    challenge_strings = {
-        name: "Obtain " + ", ".join(item_name for _, item_name in rewards) + " on challenge completion!"
-        for rewards in challenge_groups.values()
-        for name, _ in rewards
-    }
+    challenge_strings = {}
+    for rewards in challenge_groups.values():
+        mission_items = [item for name, item in rewards.items() if name not in CHALLENGE_REWARD_CONDITIONS]
+        parts = []
+        if mission_items:
+            parts.append(f"{', '.join(mission_items)} on challenge completion")
+        for name, condition in CHALLENGE_REWARD_CONDITIONS.items():
+            if name in rewards:
+                parts.append(f"{rewards[name]} {condition}")
+        description = "Obtain " + " and ".join(parts) + "!"
+        for name in rewards:
+            challenge_strings[name] = description
     qwarktastic = RAC3LOCATION.NATION_QWARKTASTIC_BATTLE
     if RAC3_LOCATION_DATA_TABLE[qwarktastic].AP_CODE not in ctx.server_locations:
         challenge_strings[qwarktastic] = (
@@ -354,6 +425,7 @@ async def handle_received_items(ctx: "Context") -> None:
         # logger.info(f"Received item: ({item_id})")
 
     if ctx.processed_item_count != len(ctx.items_received):
+        ctx.game_interface.batch_write()
         logger.debug(f"Update Data Package to {len(ctx.items_received)}")
         ctx.stored_data[RAC3OPTION.PROCESSED_LOCATIONS] = len(ctx.items_received)
         ctx.processed_item_count = len(ctx.items_received)
@@ -361,18 +433,25 @@ async def handle_received_items(ctx: "Context") -> None:
 
 
 async def handle_checked_locations(ctx: "Context") -> None:
-    """Check for new locations collected, send these to the AP server
+    """Restore remote checks and send newly collected locations to the AP server.
     :param ctx: RAC3 context class"""
     if ctx.slot_data is None or ctx.slot is None:
         return
 
-    # logger.info(f"{ctx.server_locations}")
-    new_checks = []
-    for ap_code in ctx.server_locations:
-        if ap_code in ctx.checked_locations | ctx.locations_checked:
-            continue
-        if ctx.game_interface.is_location_checked(ap_code):
-            new_checks.append(ap_code)
+    # /send_location and !collect can check locations without the game ever setting their flags.
+    if (ctx.sync_checked_locations and ctx.save_file_identity == ctx.connected_identity
+            and not ctx.game_interface.between_planets and not ctx.game_interface.is_reloading
+            and ctx.game_interface.game_state_value != RAC3GAMESTATE.PLANET_CHANGE):
+        checks = {LOCATION_FROM_AP_CODE[code] for code in ctx.checked_locations if code in LOCATION_FROM_AP_CODE}
+        checks.difference_update(ctx.game_interface.checked_locations)
+        if checks:
+            ctx.game_interface.collect_locations(checks, flush=True)
+        ctx.sync_checked_locations = False
+
+    checked = ctx.checked_locations | ctx.locations_checked
+    new_checks = ctx.game_interface.get_checked_location_codes(
+        ap_code for ap_code in ctx.server_locations if ap_code not in checked
+    )
 
     if new_checks:
         real_checks = list(await ctx.check_locations(new_checks))
@@ -528,7 +607,9 @@ async def handle_save(ctx: "Context") -> None:
     if ctx.slot_data is None or save_key is None or ctx.save_file_identity != ctx.connected_identity:
         return
     if ctx.data_received:
-        local_save = ctx.game_interface.update_save()
+        local_save = ctx.game_interface.update_save(ctx.save_data)
+        if local_save is None:
+            return
         # logger.debug(f"local_save : {local_save}")
         # logger.debug(f"server_save: {ctx.save_data}")
         current_time = time()

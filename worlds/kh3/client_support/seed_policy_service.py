@@ -232,7 +232,7 @@ class SeedPolicyService:
         return SaveSeedDecision(
             expected_seed,
             status,
-            status.startswith(("Mismatch:", "Unverified:")),
+            status.startswith("Mismatch:"),
             next_restart_seed,
             targets,
         )
@@ -245,6 +245,12 @@ class SeedPolicyService:
         for target in active_targets:
             scope_text = f" in {self.seed_guard.save_seed_scope_label(target)}" if include_scope else ""
             persisted_seed, guard_version = self.seed_guard.save_seed_association_for_dir(target, persistent_kh3)
+            if reconnect_run_id and persisted_seed != expected_seed:
+                # The installed pak was already explicitly activated for this
+                # connection. Repair lost or stale preferences without swapping saves.
+                continue
+            if not persisted_seed or guard_version < KH3_SAVE_SEED_GUARD_VERSION:
+                return f"Unverified: keeping the current saves{scope_text} in place"
             if persisted_seed and persisted_seed != expected_seed:
                 return (
                     f"Mismatch: active KH3 saves{scope_text} were last associated with "
@@ -253,18 +259,7 @@ class SeedPolicyService:
             if reconnect_run_id:
                 owner = self.seed_guard.save_run_association_for_dir(target, persistent_kh3)
                 if owner and owner != reconnect_run_id:
-                    return f"Mismatch: active KH3 saves{scope_text} belong to run {owner}, expected {reconnect_run_id}"
-                continue
-            if not persisted_seed:
-                return (
-                    f"Unverified: active KH3 saves{scope_text} are not associated with a seed yet; "
-                    f"expected {expected_seed}"
-                )
-            if guard_version < KH3_SAVE_SEED_GUARD_VERSION:
-                return (
-                    f"Unverified: active KH3 saves{scope_text} were associated by an older client; "
-                    f"expected {expected_seed}"
-                )
+                    return f"Unverified: keeping the current saves{scope_text} for the same seed"
         return f"OK {expected_seed}"
 
     def refresh_save_seed_guard(
@@ -282,14 +277,12 @@ class SeedPolicyService:
             offline_seed_name=offline_seed_name,
             reconnect_run_id=reconnect_run_id,
         )
-        if (
-            ignore_unverified_warning
-            and decision.mismatch
-            and decision.status.startswith("Unverified:")
-        ):
+        if decision.status.startswith("Unverified:"):
+            # Unknown ownership is not a seed switch. Continue without claiming
+            # the folder, scheduling activation or prompting the player.
             return SaveGuardResult(
                 True,
-                f"Ignored by setting: {decision.status}",
+                f"Ignored by setting: {decision.status}" if ignore_unverified_warning else decision.status,
                 False,
                 "",
                 decision.restart_required_seed,
@@ -301,8 +294,8 @@ class SeedPolicyService:
                 warning = decision.status
                 self.log_warning(
                     "KH3 check reporting is paused until the connected run's saves are activated. "
-                    "%s. The client activates the matching run automatically while KH3 is closed. "
-                    "If KH3 is open, close it and reconnect.",
+                    "%s. If KH3 is open, close it and reconnect. "
+                    "If the client cannot verify the saves, check the selected run in Save Manager.",
                     decision.status,
                 )
             return SaveGuardResult(

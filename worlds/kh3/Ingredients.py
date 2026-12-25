@@ -32,6 +32,7 @@ def _load_ingredient_spots() -> list[dict]:
         drop_label = "Possible drops: " + ", ".join(drops) if drops else "Drop unknown"
         spots.append({
             "id": row["id"], "name": prefix + pickup, "world": world,
+            "drops": tuple(drops),
             "display_name": " / ".join(drops) if drops else "Unknown ingredient",
             "description": f"{prefix}{row['area']} - {pickup} ({drop_label})",
         })

@@ -68,3 +68,17 @@ class SkipEliteFourNonLeagueERTest(PokemonCrystalTestBase):
         gate = bytes([4, *data.map_constants["INDIGO_PLATEAU_POKECENTER_1F"]])
         for label in ("AP_Warp_LancesRoom_1", "AP_Warp_LancesRoom_2"):
             self.assertEqual(tokens[data.rom_addresses[label] + 2], gate)
+
+
+class SkipEliteFourFullTrainersanityTest(PokemonCrystalTestBase):
+    options = {
+        "skip_elite_four": "true",
+        "johto_trainersanity": "full",
+        "kanto_trainersanity": "full",
+    }
+
+    def test_no_extra_trainers_removed(self):
+        expected = {loc.label for loc in data.locations.values()
+                    if "Trainersanity" in loc.tags and "Elite 4" not in loc.tags}
+        actual = {loc.name for loc in self.world.get_locations() if "Trainersanity" in loc.tags}
+        self.assertEqual(expected, actual)

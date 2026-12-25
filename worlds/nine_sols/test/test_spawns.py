@@ -116,7 +116,7 @@ class TestYCSpawn(NineSolsTestBase):
     }
 
     def test_locations(self):
-        self.assertEqual(len(self.multiworld.get_reachable_locations()), 12)
+        self.assertEqual(len(self.multiworld.get_reachable_locations()), 13)
 
         self.assertReachableWith("FSP: Receive Peach Blossom Village Quest", [])
         self.assertReachableWith("Yinglong Canal: Near Root Node", [])

@@ -10,6 +10,8 @@ from tkinter import ttk
 
 import Utils
 
+from ..client_support.save_file_policy import is_gameplay_save
+from ..client_support.save_management import has_vanilla_backup
 from ..platform_support import steam_local_saves
 from .view import View
 from .widgets import ContextMenu, Dropdown, Entry, Modal, Switch, Tooltip
@@ -81,7 +83,12 @@ class ConfigView(View):
         self.patch_tooltip = Tooltip(self.patch_button, "Checking the installed runtime…")
         self.button(row, "Export Debug Bundle", lambda: app.spawn(self.export_debug_bundle()),
                     tooltip="Choose debug bundle export options.")
-        self.button(row, "Restore Vanilla KH3", lambda: app.spawn(self.context_action(self.ctx.uninstall_kh3_ap_files)))
+        self.vanilla_directory = None
+        self.vanilla_button = self.button(
+            row, "Checking Saves…", lambda: app.spawn(self.vanilla_action()),
+            tooltip="Back up vanilla saves or restore an existing backup.")
+        self.vanilla_button.state(["disabled"])
+        frame.bind("<Map>", self.invalidate_vanilla_button, add="+")
         self.capture_dump_button = self.button(
             row, "Capture Crash Dump", lambda: app.spawn(self.capture_crash_dump()),
             tooltip="Leave KH3's fatal-error window open. Capture an unredacted dump for private support.")
@@ -392,21 +399,126 @@ class ConfigView(View):
             # log. Keep those messages visible while the worker runs.
             self.app.tabs.select(self.app.pages["Archipelago"])
             logging.getLogger("Client").info("Patching KH3 in: %s", self.ctx.kh3_dir)
-            await self.work(self.ctx.install_kh3_runtime_files_in_subprocess)
+            installed = await self.work(self.ctx.install_kh3_runtime_files_in_subprocess)
         except Exception as exc:
             logging.getLogger("Client").exception("Could not patch KH3")
             if not self.app.closed:
                 await self.app.form("Could Not Patch KH3", str(exc))
+        else:
+            if installed and not self.app.closed:
+                await self.offer_vanilla_backup()
         finally:
             if started and not self.app.closed:
                 self.patch_button.configure(text="Patch Game")
                 self.patch_button.state(["!disabled"])
             self.next_status = 0
 
-    async def context_action(self, action):
-        if await self.apply("KH3 Dir", offer_patch=False):
-            action()
+    def invalidate_vanilla_button(self, event=None):
+        self.vanilla_directory = None
+
+    async def refresh_vanilla_button(self):
+        directory = self.ctx.vanilla_save_dir
+        if self.vanilla_directory == directory:
+            return
+        try:
+            available = await asyncio.to_thread(has_vanilla_backup, directory)
+        except OSError as exc:
+            logging.getLogger("Client").warning("Could not check the vanilla backup: %s", exc)
+            available = None
+        if self.app.closed or directory != self.ctx.vanilla_save_dir:
+            return
+        self.vanilla_directory = directory
+        self.vanilla_has_backup = available
+        if available is None:
+            self.vanilla_button.configure(text="Backup Unavailable")
+            self.vanilla_button.state(["disabled"])
+        else:
+            self.vanilla_button.configure(text="Restore Vanilla KH3" if available else "Back Up Vanilla Saves")
+            self.vanilla_button.state(["!disabled"])
+
+    async def vanilla_action(self):
+        from ..platform_support.process_status import is_process_running
+        if self.app.action_running or self.ctx.kh3_run_action_running:
+            return
+        directory = self.ctx.vanilla_save_dir
+        game = self.ctx.kh3_dir
+        self.vanilla_button.state(["disabled"])
+        try:
+            if directory != self.vanilla_directory or self.vanilla_has_backup is None:
+                return
+            restoring = self.vanilla_has_backup
+            if await asyncio.to_thread(has_vanilla_backup, directory) != restoring:
+                await self.app.form("Vanilla Backup Changed", "The backup changed. Check the updated button and try again.")
+                return
+            if not restoring:
+                await self.offer_vanilla_backup(manual=True)
+                return
+            title = "Restore Vanilla KH3"
+            message = (
+                "Are you sure you want to restore vanilla KH3? This removes the Archipelago mod and seed files, "
+                "archives your current saves and moves your vanilla backup back into the active save folder."
+                f"\n\nGame folder\n{game}\n\nSave folder\n{directory}"
+            )
+            if await self.app.form(title, message, submit=title) is None or self.app.closed:
+                return
+            if await asyncio.to_thread(is_process_running, "KINGDOM HEARTS III.exe"):
+                raise ValueError("Close KH3 before removing the Archipelago mod.")
+            if not await asyncio.to_thread(has_vanilla_backup, directory):
+                raise ValueError("The vanilla backup is no longer available. No files were changed.")
+            if (self.app.action_running or self.ctx.kh3_run_action_running or
+                    directory != self.ctx.vanilla_save_dir or game != self.ctx.kh3_dir):
+                raise ValueError("The game or save selection changed or is busy. Please try again.")
+            self.ctx.uninstall_kh3_ap_files()
             self.next_status = 0
+        except Exception as exc:
+            logging.getLogger("Client").exception("Could not complete the vanilla KH3 action")
+            if not self.app.closed:
+                await self.app.form("Vanilla KH3", str(exc))
+        finally:
+            self.invalidate_vanilla_button()
+            if not self.app.closed:
+                await self.refresh_vanilla_button()
+
+    async def offer_vanilla_backup(self, *, manual=False):
+        logger = logging.getLogger("Client")
+        try:
+            files = await self.work(self.ctx.vanilla_backup_candidates)
+            if self.app.closed or files is None:
+                return
+            if manual:
+                directory = self.ctx.vanilla_save_dir
+                if not any(is_gameplay_save(path.relative_to(directory)) for path in files):
+                    await self.app.form("Back Up Vanilla Saves", "There are no current saves to back up.")
+                    return
+                question = f"Are you sure you want to back up your current saves as vanilla KH3?\n{directory}"
+            elif files:
+                question = "Are your current save files from a vanilla (unmodded) KH3 game?"
+            else:
+                return
+            answer = await self.app.form(
+                "Back Up Vanilla Saves" if manual else "KH3 Patched Successfully",
+                f"{question}\n\nYes moves your saves to a backup so the randomizer starts fresh. "
+                "You can recover them with Restore Vanilla KH3.\n\n"
+                "No leaves your saves in place. If you're unsure, choose No.",
+                submit="Yes", cancel="No",
+            )
+            if answer is None or self.app.closed:
+                return
+            result = await self.work(lambda: self.ctx.backup_vanilla_save_files(confirmed_files=files))
+            self.invalidate_vanilla_button()
+            if result is None:
+                raise ValueError("Another Save Manager action is in progress. No files were moved.")
+            if result["status"] == "exists":
+                raise ValueError("A vanilla backup already exists. Your current saves and that backup were left in place.")
+            if result["errors"]:
+                raise ValueError("\n".join(result["errors"]))
+            if not result["moved_files"]:
+                raise ValueError("No recognized KH3 saves were found to back up.")
+            logger.info("Moved %s vanilla save files to %s.", result["moved_files"], result["backup_dir"])
+        except Exception as exc:
+            logger.exception("The vanilla save backup did not finish")
+            if not self.app.closed:
+                await self.app.form("Vanilla Backup Incomplete", str(exc))
 
     async def capture_crash_dump(self):
         if not await self.apply("KH3 Dir", offer_patch=False):
@@ -573,6 +685,7 @@ class ConfigView(View):
         self.labels["bridge"].configure(text=str(self.ctx.bridge_dir or "-"))
         if self.busy:
             return
+        await self.refresh_vanilla_button()
         await self.refresh_mod_buttons()
         if time.monotonic() < self.next_status:
             return

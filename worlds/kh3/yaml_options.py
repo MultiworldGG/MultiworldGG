@@ -193,6 +193,8 @@ class PlayerOptions:
             overlap = set(values.get(first, ())) & set(values.get(second, ()))
             if overlap:
                 issues[first] = issues[second] = message + ", ".join(sorted(overlap))
+        if values.get("portal_unlocks") in ("party_members", "mixed"):
+            values["friend_unlocks"] = True
         if not issues and values.get("plando_items"):
             from .yaml_preview import estimate_pool
             try:

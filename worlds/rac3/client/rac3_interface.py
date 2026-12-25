@@ -2,7 +2,9 @@
 import time
 from collections.abc import Iterable
 from dataclasses import dataclass
+from math import isclose
 from random import choice, randint
+from struct import pack
 from typing import Any
 
 from typing_extensions import deprecated
@@ -14,21 +16,24 @@ from worlds.rac3.client.general_interface import GameInterface
 from worlds.rac3.client.notification import RAC3NOTIFICATION
 from worlds.rac3.client.string_table import StringTable
 from worlds.rac3.client.string_table_entry import StringTableEntry
-from worlds.rac3.client.texthelper import (MEGA_VENDOR_NAME_TEXT_IDS, TEXT_BYTE_TO_EXPECTED_WIDTH,
-                                           VENDOR_ITEM_NAME_TEXT_IDS, format_planet_location_counts, remove_accents)
+from worlds.rac3.client.texthelper import (EXTENDED_CHARACTER_SET, format_planet_location_counts,
+                                           MEGA_VENDOR_NAME_TEXT_IDS, normalize_game_text, TEXT_BYTE_TO_EXPECTED_WIDTH,
+                                           VENDOR_ITEM_NAME_TEXT_IDS)
 from worlds.rac3.client.vendor_name_patch import VendorNamePatch
 from worlds.rac3.constants.action_type import ACTION_TYPE_NAMES, RAC3ACTIONTYPE
 from worlds.rac3.constants.check_type import CHECKTYPE
 from worlds.rac3.constants.cutscene_flag import RAC3CUTSCENEFLAG
-from worlds.rac3.constants.data.address import SAVE_DATA
+from worlds.rac3.constants.data.address import SAVE_DATA, WEAPON_LEVEL_IDS_BY_ADDRESS
 from worlds.rac3.constants.data.event import PLANET_COMPLETION_FLAGS
 from worlds.rac3.constants.data.gadget_def import RAC3_GADGETDEF_DATA_TABLE
 from worlds.rac3.constants.data.item import (armor_data, cheat_data, equipable_data, filler_magnitude_data, gadget_data,
                                              infobot_data, ITEM_FROM_AP_CODE, ITEM_NAME_FROM_ID, item_to_status,
                                              non_prog_weapon_data, PROG_TO_NAME_DICT, quick_selectable_data,
                                              RAC3_ITEM_DATA_TABLE, trap_magnitude_data, vidcomic_data)
-from worlds.rac3.constants.data.location import (LOCATION_FROM_AP_CODE, LOCATION_TO_INFOBOT_FLAG,
-                                                 RAC3_LOCATION_DATA_TABLE, RAC3LOCATIONDATA, REGION_TO_INFOBOT_LOCATION)
+from worlds.rac3.constants.data.location import (ARENA_TROPHY_COUNTS, LOCATION_FROM_AP_CODE, LOCATION_TO_INFOBOT_FLAG,
+                                                 RAC3_LOCATION_DATA_TABLE, RAC3LOCATIONDATA, RANGER_TROPHY_COUNTS,
+                                                 REGION_TO_INFOBOT_LOCATION, TITANIUM_BOLT_LOCATIONS,
+                                                 TROPHY_FAILSAFE_ADDRESSES)
 from worlds.rac3.constants.data.position import RAC3POSITIONDATA
 from worlds.rac3.constants.data.region import INFOBOTS_FROM_PLANET, PLANET_FROM_INFOBOT, RAC3_REGION_DATA_TABLE
 from worlds.rac3.constants.data.ship_slot import RAC3_SHIP_DATA_TABLE
@@ -43,6 +48,7 @@ from worlds.rac3.constants.data.vendorslot import (ARMOR_VENDOR_INVENTORY, ARMOR
                                                    WEAPON_VENDOR_LOCATION_TO_UNLOCK_REGION)
 from worlds.rac3.constants.deaths import CLANK_DEATH_FROM_ACTION, DEATH_FROM_ACTION
 from worlds.rac3.constants.gadget_def import RAC3GADGETDEF
+from worlds.rac3.constants.galactic_map_patch import MAP_TEXT_CALLS, MAP_TEXT_PATCH, MAP_VERSION_INDEX, map_text_hook
 from worlds.rac3.constants.galactic_map import (COMMON_GROUPS, DEFAULT_GROUPS, GADGET_PICKUP_LOCATIONS,
                                                 GAUNTLET_LOCATIONS, GROUP_TAGS, MAP_LOCATION_REGION_OVERRIDES,
                                                 RAC3GALACTICMAP, SEPARATE_GROUPS, STORY_LOCATIONS, VENDOR_LOCATIONS)
@@ -54,18 +60,18 @@ from worlds.rac3.constants.instruction import (ORIGINAL_INSTRUCTIONS, PATCH_INST
 from worlds.rac3.constants.item_tags import RAC3ITEMTAG
 from worlds.rac3.constants.items import MEGA_WEAPON_UPGRADES, RAC3ITEM, UPGRADE_DICT
 from worlds.rac3.constants.locations.challenge_description import (
-    CHALLENGE_COMPLETE_LOC_KEY, CHALLENGE_COMPLETE_MSG, FINAL_BOSS_CHALLENGES, GAUNTLET_DESCRIPTION, GAUNTLET_DESCRIPTORS,
-    NATION_CHALLENGE_SIZE, NATION_CHALLENGE_TABLE, VR_TRAINING_DESCRIPTION, VR_TRAINING_NAME, VR_TRAINING_NAME_ADDRESS,
+    CHALLENGE_COMPLETE_LOC_KEY, CHALLENGE_COMPLETE_MSG, FINAL_BOSS_CHALLENGES, GAUNTLET_DESCRIPTION,
+    GAUNTLET_DESCRIPTORS, NATION_CHALLENGE_SIZE, NATION_CHALLENGE_TABLE, VR_TRAINING_DESCRIPTION, VR_TRAINING_NAME,
+    VR_TRAINING_NAME_ADDRESS
 )
-from worlds.rac3.constants.locations.general import MISSION_COUNTS, RAC3LOCATION, RANGER_MISSION_CHAINS
+from worlds.rac3.constants.locations.general import (GRAND_PRIZE_BOUT_LOCATIONS, MISSION_COUNTS, RAC3LOCATION,
+                                                     SHARED_FLAG_LOCATIONS, STARPORT_END_LOCATIONS)
 from worlds.rac3.constants.locations.groups import RAC3LOCATIONGROUP
 from worlds.rac3.constants.locations.tags import RAC3TAG
-from worlds.rac3.constants.locations.trophies import RAC3TROPHY
 from worlds.rac3.constants.locations.vendors import MEGA_WEAPON_VENDOR_LOCATIONS, RAC3VENDORLOCATION
-from worlds.rac3.constants.mega_vendor import (
-    MEGA_PURCHASE_CALL_PATCH, MEGA_PURCHASE_HOOK, MEGA_STOCK_BRANCH, MEGA_STOCK_BRANCH_OFFSET,
-    MEGA_STOCK_BRANCH_PATCH, MEGA_VENDOR_GAME_INDEX, MEGA_VENDOR_PURCHASE_CALLS,
-)
+from worlds.rac3.constants.mega_vendor import (MEGA_PURCHASE_CALL_PATCH, MEGA_PURCHASE_HOOK, MEGA_STOCK_BRANCH,
+                                               MEGA_STOCK_BRANCH_OFFSET, MEGA_STOCK_BRANCH_PATCH,
+                                               MEGA_VENDOR_GAME_INDEX, MEGA_VENDOR_PURCHASE_CALLS)
 from worlds.rac3.constants.messages.box_format import THEME_ID_TO_THEME_COLORS
 from worlds.rac3.constants.messages.box_theme import RAC3BOXTHEME
 from worlds.rac3.constants.messages.messagebox import RAC3MESSAGEBOX
@@ -73,21 +79,21 @@ from worlds.rac3.constants.messages.text_format import CLASSIFICATION_TO_COLOR, 
 from worlds.rac3.constants.messages.text_strings import RAC3TEXTFORMATSTRING
 from worlds.rac3.constants.moby_flag import (BOLT_CRANK_TO_REGION, HACKER_PUZZLE_TO_DOOR_IDS, HACKER_PUZZLE_TO_REGION,
                                              REFRACTOR_PUZZLE_TO_REGION, TYHRRANOID_PUZZLE_TO_REGION)
-from worlds.rac3.constants.nation import NATION_1_CHALLENGE_MASK, NATION_2_CHALLENGE_MASK, NATION_MENU_PATCHES
+from worlds.rac3.constants.nation import (ARENA_CONTROLLER_CLASS, ARENA_CONTROLLER_UID, CYCLING_AMMO_ACTIVE,
+                                          CYCLING_AMMO_BACKUP, CYCLING_AMMO_OFFSETS, NATION_1_CHALLENGE_MASK,
+                                          NATION_2_CHALLENGE_MASK, NATION_MENU_PATCHES)
 from worlds.rac3.constants.options import RAC3OPTION
 from worlds.rac3.constants.player_action import PLAYER_ACTION_NAMES, RAC3PLAYERACTION
 from worlds.rac3.constants.player_type import ONE_HP_CHALLENGE_CHARACTERS, PLAYER_TYPE_TO_NAME, RAC3PLAYERTYPE
 from worlds.rac3.constants.progress_flag import HALO_JUMP_TO_REGION, RAC3PROGRESSFLAG
-from worlds.rac3.constants.ranger_missions import (
-    RANGER_AVAILABILITY_BRANCH, RANGER_AVAILABILITY_BRANCH_OFFSET, RANGER_AVAILABILITY_DELAY_SLOT, RANGER_MISSION_PATCHES,
-    RANGER_REPLAY_CALL_OFFSET, RANGER_REPLAY_DELAY_SLOT, RANGER_REPLAY_HOOK_OFFSET, RANGER_REPLAY_PREREQUISITE_OFFSET,
-)
+from worlds.rac3.constants.ranger_missions import (RANGER_AVAILABILITY_BRANCH, RANGER_AVAILABILITY_BRANCH_OFFSET,
+                                                   RANGER_AVAILABILITY_DELAY_SLOT, RANGER_MISSION_PATCHES,
+                                                   RANGER_REPLAY_CALL_OFFSET, RANGER_REPLAY_DELAY_SLOT,
+                                                   RANGER_REPLAY_HOOK_OFFSET, RANGER_REPLAY_PREREQUISITE_OFFSET)
 from worlds.rac3.constants.region import (INVALID_PLANETS, PLANET_GADGETDEF_OFFSET, PLANET_LOAD_OFFSET,
-                                          PLANET_NAME_FROM_ID,
-                                          PLANET_VENDOR_OFFSET, PLANETS_WITH_BOLT_CRANK_PUZZLES,
-                                          PLANETS_WITH_HACKER_PUZZLES,
-                                          PLANETS_WITH_REFRACTOR_PUZZLES, PLANETS_WITH_TYHRRANOID_PUZZLES, RAC3REGION,
-                                          REGION_TO_HACKER_DOOR_COUNT)
+                                          PLANET_NAME_FROM_ID, PLANET_VENDOR_OFFSET, PLANETS_WITH_BOLT_CRANK_PUZZLES,
+                                          PLANETS_WITH_HACKER_PUZZLES, PLANETS_WITH_REFRACTOR_PUZZLES,
+                                          PLANETS_WITH_TYHRRANOID_PUZZLES, RAC3REGION, REGION_TO_HACKER_DOOR_COUNT)
 from worlds.rac3.constants.ship_slot import RAC3SHIPSLOT, SHIP_SLOTS
 from worlds.rac3.constants.shortcuts import RAC3SHORTCUTS, SHORTCUTS
 from worlds.rac3.constants.speedups import RAC3SPEEDUPS, SPEEDUPS
@@ -189,6 +195,7 @@ class Rac3Interface(GameInterface):
     new_planet: bool = True
     transporter_fixed: bool = False
     sewer_gravity_boots_enabled: bool = True
+    ratchet_one_hp_at_generation: bool = False
     player_type: str = RAC3PLAYERTYPE.RATCHET
     player_pos: RAC3POSITIONDATA
     vehicle: int = 0
@@ -240,6 +247,9 @@ class Rac3Interface(GameInterface):
     message_display: bool = False
     ship_slot_limit: int = 0
     pda_vendor: int = 0
+    klunk_controller: int = 0
+    klunk_fight: bool = False
+    klunk_ship_respawn: bool = False
     last_in_vehicle_time: float = 0.0
     last_in_vendor_time: float = 0.0
     deathlink_grace_period: float = 0.0
@@ -250,15 +260,21 @@ class Rac3Interface(GameInterface):
     collected_tbolt_locations: set[str] = set()
     clank_disabled: bool = False
     clank_disabled_trap: bool = False
+    active_trap_statuses: set[int] = set()
+    pending_trap_statuses: set[int] | None = None
+    invisible_vehicle: int = 0
+    pending_invisible_vehicle: int = 0
     visited_planets: set[str] = set()
     weapon_vendor_items: list[str] = []
     armor_vendor_items: list[str] = []
+    mega_weapon_vendor_locations: dict[str, str] = MEGA_WEAPON_VENDOR_LOCATIONS
     mega_weapon_vendor_items: list[str] = []
     mega_vendor_patched: bool = False
     vendor_type: RAC3VENDORTYPE | None = None
     vendor_string_pointers: dict[str, int] = {}
     challenge_string_pointers: dict[str, int] = {}
-    galactic_map_text_pointer_list: int = 0
+    galactic_map_ready: bool = False
+    in_logic_locations: set[str] | None = None
     vendor_cursor_pos: int = 0
     string_table: StringTable | None = None
     string_entries: dict[int, int] = {}
@@ -268,6 +284,8 @@ class Rac3Interface(GameInterface):
     tyhrra_dropship: bool = False
     tyhrra_intro: int = 0
     metro_dropship: int = 0  # 0 is ready, 1 owns the temporary bit, 2 is done for this pause.
+    metro_dropship_release: float = 0.0
+    pending_metro_dropship: bool | None = None
     holo_teleport: int = 0
     holo_final_door: int = 0
     holo_door: int = 0
@@ -275,10 +293,16 @@ class Rac3Interface(GameInterface):
     opened_the_hacker_doors: bool = False
     opened_the_tyhrranoid_doors: bool = False
     opened_the_refractor_doors: bool = False
+    opened_live_refractor_door: bool = False
+    pending_refractor_door: bool = False
     turned_the_bolt_cranks: bool = False
     weapon_levels: dict[str, int] = {}
     delayed_weapon_levelups: list[str] = []
     delayed_debt_trap_count: int = 0
+    delayed_no_ammo_trap: bool = False
+    pending_no_ammo_trap: bool = False
+    arena_controller: int = 0
+    cycling_ammo_backup: int | None = 0  # Zero for normal ammo, None while the controller is unavailable.
     stored_fillers: dict[str, int] = {}
     initial_fillers: dict[str, int] = {}
     last_hovered_weapon: str = ""
@@ -299,6 +323,51 @@ class Rac3Interface(GameInterface):
     #####################
     # Inherit functions #
     #####################
+
+    def discard_pending_writes(self) -> None:
+        """Forget the discarded batch, keeping the effects last applied to the game."""
+        super().discard_pending_writes()
+        self.pending_trap_statuses = None
+        self.pending_invisible_vehicle = 0
+        self.pending_refractor_door = False
+        self.pending_no_ammo_trap = False
+        self.pending_metro_dropship = None
+
+    def batch_write(self) -> None:
+        """Only mark changes as applied after PINE acknowledges them."""
+        try:
+            super().batch_write()
+        except Exception as error:
+            # A lost reply can mean PCSX2 applied the activation. Check both sets on the next cycle.
+            if isinstance(error, (ConnectionError, TimeoutError)) and self.pending_trap_statuses:
+                self.active_trap_statuses = self.active_trap_statuses | self.pending_trap_statuses
+                if self.pending_invisible_vehicle:
+                    self.invisible_vehicle = self.pending_invisible_vehicle
+            if isinstance(error, (ConnectionError, TimeoutError)) and self.pending_metro_dropship:
+                # The temporary bit may already be set even if the reply was lost.
+                self.metro_dropship = 1
+                self.metro_dropship_release = time.time() + 0.1
+            self.discard_pending_writes()
+            raise
+
+        if self.pending_metro_dropship is not None:
+            if self.pending_metro_dropship:
+                self.metro_dropship = 1
+                self.metro_dropship_release = time.time() + 0.1
+            else:
+                self.metro_dropship = 2
+            self.pending_metro_dropship = None
+        if self.pending_trap_statuses is not None:
+            self.active_trap_statuses = self.pending_trap_statuses
+            self.invisible_vehicle = self.pending_invisible_vehicle
+            self.pending_invisible_vehicle = 0
+            self.pending_trap_statuses = None
+        if self.pending_refractor_door:
+            self.opened_live_refractor_door = True
+            self.pending_refractor_door = False
+        if self.pending_no_ammo_trap:
+            self.delayed_no_ammo_trap = False
+            self.pending_no_ammo_trap = False
 
     def _read8(self, address: int, *, should_convert: bool = True) -> int:
         _address = self.address_convert(address) if should_convert else address
@@ -342,9 +411,11 @@ class Rac3Interface(GameInterface):
         return super()._read_bytes(address, n)
 
     def _read_float(self, address: int, *, should_convert: bool = True) -> float:
-        if should_convert:
-            address = self.address_convert(address)
-        return super()._read_float(address)
+        _address = self.address_convert(address) if should_convert else address
+        pending = self.write_batcher.get((_address, self.DataType.FLOAT))
+        if pending is not None:
+            return pending
+        return super()._read_float(_address)
 
     def _read_string(self, address: int, n: int, *, should_convert: bool = True) -> str:
         if should_convert:
@@ -479,7 +550,13 @@ class Rac3Interface(GameInterface):
         self.options.nanotech_limitation = slot_data[RAC3OPTION.NANOTECH_LIMITATION]
         self.options.weapon_vendors = slot_data[RAC3OPTION.WEAPON_VENDORS]
         self.options.filler_weight = slot_data[RAC3OPTION.FILLER_WEIGHT]
-        self.options.one_hp_challenge = slot_data[RAC3OPTION.ONE_HP_CHALLENGE]
+        # /one_hp only changes gameplay. Omega Arsenal and the Mega vendor use the original slot setting.
+        self.options.one_hp_challenge = slot_data[RAC3OPTION.ONE_HP_CHALLENGE].copy()
+        self.ratchet_one_hp_at_generation = bool(self.options.one_hp_challenge.get(RAC3PLAYERTYPE.RATCHET, False))
+        self.mega_weapon_vendor_items = []
+        self.mega_weapon_vendor_locations = MEGA_WEAPON_VENDOR_LOCATIONS.copy()
+        if self.ratchet_one_hp_at_generation:
+            del self.mega_weapon_vendor_locations[RAC3ITEM.SHIELD_CHARGER]
         self.options.clank_options = slot_data[RAC3OPTION.CLANK_OPTIONS]
         self.options.ship_vendor = slot_data[RAC3OPTION.SHIP_VENDOR]
         self.options.armor_vendor = slot_data[RAC3OPTION.ARMOR_VENDOR]
@@ -583,6 +660,9 @@ class Rac3Interface(GameInterface):
         self.end_game = False
         self.weapon_levels = dict.fromkeys(non_prog_weapon_data, 1)
         self.last_hovered_weapon = ""
+        self.delayed_no_ammo_trap = False
+        self.arena_controller = 0
+        self.cycling_ammo_backup = 0
         self.checked_locations.clear()
         self.collected_tbolt_locations.clear()
         self.visited_planets.clear()
@@ -590,6 +670,7 @@ class Rac3Interface(GameInterface):
     def reset_file(self, server_locations: Iterable[int]):
         """Remove all items and progress on the current file, ready to be set based on current slot progress"""
         self.reset_tracked_progress()
+        self.check_cycling_weapons(loading_save=True)
         self.remove_all_items()
         self.undo_collections(server_locations)
 
@@ -668,52 +749,62 @@ class Rac3Interface(GameInterface):
         if notification_message:
             self.enqueue_notification(notification_message.removesuffix("\n"), duration=5.0)
 
-    def collect_locations(self, locations: set[str]) -> set[str]:
+    def collect_locations(self, locations: set[str], *, flush: bool = False) -> set[str]:
         """Record collected locations and restore the flags that can safely be set in game."""
         checks: dict[int, set[int]] = {}
 
-        # Prevent softlocks by only collecting ranger mission flags in order
-        # Stop at the first gap
-        ranger_flags: set[tuple[int, int]] = set()
-        for missions in RANGER_MISSION_CHAINS:
-            restore_mission = True
-            for mission in missions:
-                restore_mission = restore_mission and mission in locations
-                for check in RAC3_LOCATION_DATA_TABLE[mission].CHECK_ADDRESS:
-                    if check.TYPE & CHECKTYPE.SIZE == CHECKTYPE.BIT:
-                        ranger_flags.add((check.ADDRESS, check.VALUE))
-                        if restore_mission:
-                            checks.setdefault(check.ADDRESS, set()).add(check.VALUE)
+        # A partial !collect or /send_location must leave the other rewards obtainable in game.
+        collected = self.checked_locations | locations
+        to_restore = locations.copy()
+        for group in SHARED_FLAG_LOCATIONS:
+            if not group.issubset(collected):
+                to_restore.difference_update(group)
 
-        output: set[str] = set()
-        for location in locations:
-            self.checked_locations.add(location)
-            output.add(location)
+        for location in to_restore:
+            # Restoring these rewards after !collect would also check off their prerequisites.
+            if location in (RAC3LOCATION.BLACKWATER_CITY_COMPLETE, RAC3LOCATION.SKIDD_CAPTURED,
+                            RAC3LOCATION.PHOENIX_GRAND_PRIZE):
+                continue
             loc_data: RAC3LOCATIONDATA = RAC3_LOCATION_DATA_TABLE[location]
             if RAC3TAG.NANOTECH in loc_data.TAGS or RAC3TAG.SEWER in loc_data.TAGS:
                 continue
             if location == RAC3LOCATION.AQUATOS_BASE:
                 self._write_bits(RAC3PROGRESSFLAG.AQUATOS_SEWER_SHORTCUT_BUTTON)
             for check in loc_data.CHECK_ADDRESS:
-                if (check.TYPE & CHECKTYPE.SIZE == CHECKTYPE.BIT
-                        and (check.ADDRESS, check.VALUE) not in ranger_flags):
+                if check.TYPE & CHECKTYPE.SIZE == CHECKTYPE.BIT:
                     checks.setdefault(check.ADDRESS, set()).add(check.VALUE)
         for bits in checks.items():
             self._write_bits(bits)
-        return output
+        # A failed live restore must leave the locations eligible for retry next cycle.
+        if flush and self.write_batcher:
+            self.batch_write()
+        self.checked_locations.update(locations)
+        return locations
 
-    def load_save(self, save: dict[int, tuple[int, int]]):
+    def load_save(self, load: dict[int, tuple[int, int]] | None):
         """Set the player's current values based on the server's save-data"""
-        logger.debug(f"Save data: {save}")
+        logger.debug(f"Save data: {load}")
+        if not load:
+            return
+        self.check_cycling_weapons(loading_save=True)
         defaults: dict[int, tuple[int, int]] = {data.ADDRESS: (data.TYPE, data.VALUE) for data in SAVE_DATA}
         logger.debug(f"Default values: {defaults}")
-        for address, data in save.items():
-            # Skip writing default values or lingering dev testing values saved on the server
+        for address, data in load.items():
             default = defaults.get(address)
-            if default is None or data == default:
-                continue
-
             size, value = data
+            if default is None or size != default[0]:
+                continue
+            # A saved full magazine still needs to replace the arena's backed up ammo on reconnect.
+            if address in CYCLING_AMMO_OFFSETS and self.cycling_ammo_backup != 0:
+                self.write_weapon_ammo(address, value)
+                continue
+            # A save recovered after death can have 10 HP while the player still has 0 HP in game.
+            if data == default and address != RAC3STATUS.HEALTH:
+                continue
+            if address in [RAC3STATUS.HEALTH, RAC3STATUS.MAX_HEALTH] and not 0 < value <= 0xFF:
+                continue
+            if address in WEAPON_LEVEL_IDS_BY_ADDRESS and value not in WEAPON_LEVEL_IDS_BY_ADDRESS[address]:
+                continue
             match size:
                 case CHECKTYPE.BYTE:
                     self._write8(address, value)
@@ -751,7 +842,7 @@ class Rac3Interface(GameInterface):
         """Pack vendor and challenge strings, then reserve the map's text buffers."""
         self.vendor_string_pointers = {}
         self.challenge_string_pointers = {}
-        self.galactic_map_text_pointer_list = 0
+        self.galactic_map_ready = False
         challenge_strings = {**challenge_strings, CHALLENGE_COMPLETE_LOC_KEY: CHALLENGE_COMPLETE_MSG}
         start = RAC3INSTRUCTION.CODECAVE_STRINGS
         data = bytearray()
@@ -777,16 +868,13 @@ class Rac3Interface(GameInterface):
                 packed_challenges[encoded] = pointer
             else:
                 self.vendor_string_pointers[key] = address
-        pointer_list = (start + len(data) + 7) & ~7
-        end = pointer_list + RAC3GALACTICMAP.TEXT_BUFFER_OFFSET + 2 * RAC3GALACTICMAP.TEXT_BUFFER_SIZE
-        if end > RAC3INSTRUCTION.CODECAVE_END:
+        if start + len(data) > RAC3INSTRUCTION.GALACTIC_MAP_HOOK:
             logger.error("Vendor, challenge, and Galactic Map text exceeds the reserved code cave space.")
             self.vendor_string_pointers = {}
             self.challenge_string_pointers = {}
             return
-        data.extend(bytes(end - start - len(data)))
         self._write_bytes(start, bytes(data))
-        self.galactic_map_text_pointer_list = self.address_convert(pointer_list)
+        self.galactic_map_ready = True
 
     def setup_ranger_mission_hooks(self) -> None:
         """Stage the hooks so a newly loaded Ranger overlay can be patched on the first update."""
@@ -888,6 +976,8 @@ class Rac3Interface(GameInterface):
         else:
             self.holo_door = 0
         self.pause_check()
+        self.check_klunk_fight()
+        self.check_cycling_weapons()
         if (self.new_planet or self.between_planets or self.is_reloading
             or self.game_state_value == RAC3GAMESTATE.PLANET_CHANGE):
             self.invalidate_string_table_cache()
@@ -898,6 +988,78 @@ class Rac3Interface(GameInterface):
         self.determine_armor_vendor_items()
         self.vehicle_check()
         self.check_latches()
+
+    def check_cycling_weapons(self, loading_save: bool = False) -> None:
+        """Find the player's real ammo while the arena lends out temporary ammo."""
+        # Game READY replays inventory and loads the server save before the first early_update.
+        planet = PLANET_NAME_FROM_ID.get(self._read8(RAC3STATUS.PLANET)) if loading_save else self.planet
+        if planet != RAC3REGION.ANNIHILATION_NATION:
+            self.arena_controller = 0
+            self.cycling_ammo_backup = 0
+            return
+
+        self.cycling_ammo_backup = None
+        if loading_save:
+            self.ratchet_moby = self._read32(RAC3STATUS.RATCHET_MOBY_POINTER)
+            self.arena_controller = 0
+        elif self.between_planets or self.is_reloading or self.game_state_value == RAC3GAMESTATE.PLANET_CHANGE:
+            self.arena_controller = 0
+            return
+
+        if not self.arena_controller:
+            self.arena_controller = self.find_moby_by_id_iteration(ARENA_CONTROLLER_UID)
+        if not self.arena_controller:
+            return
+
+        addr = self.arena_controller
+        pvars, moby_class, uid = self._read32_batch([addr + 0x68, addr + 0xA8, addr + 0xB0])
+        # Class and UID occupy the upper halves of these words at +0xAA and +0xB2.
+        # Maybe change this to a read16 rather than shifting the read32? Batching really does this to people
+        moby_class >>= 16
+        uid >>= 16
+        if (moby_class != ARENA_CONTROLLER_CLASS or uid != ARENA_CONTROLLER_UID
+                or not 0 < pvars < 0x02000000 - CYCLING_AMMO_ACTIVE):
+            self.arena_controller = 0
+            return
+        active = self._read8(pvars + CYCLING_AMMO_ACTIVE, should_convert=False)
+        if active == 1:
+            self.cycling_ammo_backup = CYCLING_AMMO_BACKUP.get(self.current_game)
+        elif active == 0:
+            self.cycling_ammo_backup = 0
+
+    def write_weapon_ammo(self, address: int, value: int) -> None:
+        """Keep weapon grants and save restores out of the arena's temporary ammo."""
+        if address not in CYCLING_AMMO_OFFSETS or self.cycling_ammo_backup == 0:
+            self._write32(address, value)
+        elif self.cycling_ammo_backup:
+            self._write32(self.cycling_ammo_backup + CYCLING_AMMO_OFFSETS[address], value, should_convert=False)
+
+    def check_klunk_fight(self) -> None:
+        """Check the live controller because the taxi shortcut also sets the Klunk fight start flag."""
+        self.klunk_fight = False
+        if self.new_planet or self.planet != RAC3REGION.METROPOLIS:
+            self.klunk_ship_respawn = False
+        if (self.planet != RAC3REGION.METROPOLIS or self.between_planets or self.is_reloading
+            or self.game_state_value == RAC3GAMESTATE.PLANET_CHANGE):
+            self.klunk_controller = 0
+            return
+
+        if self.new_planet or not self.klunk_controller:
+            self.klunk_controller = self.find_moby_by_id_iteration(0x21)
+        if not self.klunk_controller:
+            return
+
+        addr = self.klunk_controller
+        state, flags, moby_class, uid = self._read16_batch([addr + 0x20, addr + 0x34, addr + 0xAA, addr + 0xB2])
+        if uid != 0x21 or moby_class != 0x1D33:
+            self.klunk_controller = 0
+            return
+        # Only the low byte holds the state. State 3 removes Clank until the controller enters state 4.
+        state &= 0xFF
+        self.klunk_fight = state == 3
+        # The controller sets bit 1 after the victory teleport, several frames after FORCE_RELOAD clears.
+        if state in [1, 2, 3] or (state == 4 and flags & 2):
+            self.klunk_ship_respawn = False
 
     def find_pda_vendor(self) -> int:
         """Traverse the moby linked list on Qwarks Hideout to find the PDA vendor moby and return its address"""
@@ -1290,13 +1452,11 @@ class Rac3Interface(GameInterface):
                 if self.player_type == RAC3PLAYERTYPE.GIANT:
                     self._write32(RAC3STATUS.GIANT_CLANK_HEALTH, 1)
                 if self.vehicle:
-                    health_addr = self._read32(self._read32(self.vehicle + 0x68))
-                    self._write_float(health_addr, 1)
+                    self.limit_vehicle_health()
             case RAC3ITEM.NO_AMMO_TRAP:
-                for weapon_name in non_prog_weapon_data.keys():
-                    if self.UnlockItem[weapon_name]:
-                        self._write32(non_prog_weapon_data[weapon_name].AMMO_ADDRESS, 0)
-                self._write8(RAC3STATUS.QWARK_AMMO, 0)
+                self.delayed_no_ammo_trap = True
+                if self.cycling_ammo_backup == 0:
+                    self.remove_all_ammo()
             case (RAC3ITEM.LOCK_TRAP | RAC3ITEM.MIRROR_TRAP | RAC3ITEM.BLACK_SCREEN_TRAP |
                   RAC3ITEM.INVISIBLE_TRAP | RAC3ITEM.DISARM_TRAP | RAC3ITEM.WRENCH_ONLY_TRAP):
                 if self.timers.get(name, False):
@@ -1328,32 +1488,53 @@ class Rac3Interface(GameInterface):
                 self._write8(RAC3STATUS.WRENCH_REPLACEMENT_CHEAT, 1)
         if name in non_prog_weapon_data.keys():
             if non_prog_weapon_data[name].AMMO:
-                self._write32(non_prog_weapon_data[name].AMMO_ADDRESS, non_prog_weapon_data[name].AMMO)
+                self.write_weapon_ammo(non_prog_weapon_data[name].AMMO_ADDRESS, non_prog_weapon_data[name].AMMO)
         if name in quick_selectable_data and self.UnlockItem[name] == 1:
             self.update_equip(name)
             if add_to_quick_select:
                 self.fill_quick_select((item_code,))
 
+    def read_weapon_level_table(self) -> dict[int, int]:
+        """Read live IDs without pending writes. An empty result indicates an uninitialized table."""
+        addresses = list(WEAPON_LEVEL_IDS_BY_ADDRESS)
+        levels = dict(zip(addresses, self._read8_batch(addresses), strict=True))
+        if not any(levels[address] in variants for address, variants in WEAPON_LEVEL_IDS_BY_ADDRESS.items()):
+            return {}
+        return levels
+
+    def read_weapon_level(self, weapon_name: str, level_cap: int) -> int:
+        """Recover an invalid level ID using the last tracked level allowed for this weapon."""
+        address = non_prog_weapon_data[weapon_name].LEVEL_ADDRESS
+        current_id = self._read8(address)
+        variants = UPGRADE_DICT[weapon_name]
+        if current_id in variants:
+            return variants.index(current_id) + 1
+
+        level = min(self.weapon_levels.get(weapon_name, 1), level_cap)
+        logger.warning(f"Invalid weapon level ID {hex(current_id)} detected for {weapon_name}. "
+                       f"Restoring to level {level}.")
+        self._write8(address, variants[level - 1])
+        return level
+
     def get_valid_weapon_level_ups(self) -> list[str]:
         """Returns a list of valid weapons that can be leveled up from an xp reward, used for notifications"""
         valid_weapons = []
         progressive = bool(self.options.progressive_weapons)
-        for weapon_name, weapon_data in non_prog_weapon_data.items():
-            if self.UnlockItem[weapon_name]:
-                level = max(
-                    RAC3_ITEM_DATA_TABLE[ITEM_NAME_FROM_ID[self._read8(weapon_data.LEVEL_ADDRESS)]].LEVEL,
-                    self.weapon_levels.get(weapon_name, 1))
-                if level != 5 and level < self.get_weapon_level_cap(weapon_name, progressive):
+        for weapon_name in non_prog_weapon_data:
+            level_cap = self.get_weapon_level_cap(weapon_name, progressive)
+            if level_cap:
+                level = max(self.read_weapon_level(weapon_name, level_cap), self.weapon_levels.get(weapon_name, 1))
+                if level != 5 and level < level_cap:
                     valid_weapons.append(weapon_name)
         return valid_weapons
 
-    def weapon_level_up(self, weapon_name: str):
+    def weapon_level_up(self, weapon_name: str) -> None:
         """Level up a weapon from xp reward"""
         weapon_data = non_prog_weapon_data[weapon_name]
-        current_id = self._read8(weapon_data.LEVEL_ADDRESS)
-        current_name = ITEM_NAME_FROM_ID[current_id]
-        current_level = max(RAC3_ITEM_DATA_TABLE[current_name].LEVEL, self.weapon_levels.get(weapon_name, 1))
         level_cap = self.get_weapon_level_cap(weapon_name, bool(self.options.progressive_weapons))
+        if not level_cap:
+            return
+        current_level = max(self.read_weapon_level(weapon_name, level_cap), self.weapon_levels.get(weapon_name, 1))
         if current_level != 5 and current_level < level_cap:
             target_level = current_level + 1
             target_id = UPGRADE_DICT[weapon_name][target_level - 1]
@@ -1363,7 +1544,7 @@ class Rac3Interface(GameInterface):
             self._write32(weapon_data.XP_ADDRESS, target_xp)
             self._write8(weapon_data.LEVEL_ADDRESS, target_id)
             if target_ammo:
-                self._write32(weapon_data.AMMO_ADDRESS, target_ammo)
+                self.write_weapon_ammo(weapon_data.AMMO_ADDRESS, target_ammo)
 
     @deprecated("Unused")
     def weapon_level_from_xp(self, weapon_name: str) -> int:
@@ -1437,8 +1618,56 @@ class Rac3Interface(GameInterface):
     ###################
 
     def is_location_checked(self, ap_code: int) -> bool:
-        """Reads location data to find what memory check should be done, returns the collection state of the location"""
+        """Return the collection state of a single location."""
         location = LOCATION_FROM_AP_CODE[ap_code]
+        return self.record_location_check(location, self.location_check_override(location))
+
+    def get_checked_location_codes(self, ap_codes: Iterable[int]) -> list[int]:
+        """Check candidate locations with one batch of their byte and bit flags."""
+        checks = {}
+        for ap_code in ap_codes:
+            location = LOCATION_FROM_AP_CODE[ap_code]
+            checks[ap_code] = (location, self.location_check_override(location))
+        locations = [RAC3_LOCATION_DATA_TABLE[location] for location, checked in checks.values() if checked is None]
+        check_trophies = (self.game_state_value == RAC3GAMESTATE.UNPAUSED
+                          and not self.between_planets and not self.is_reloading)
+        if check_trophies:
+            locations.extend(TITANIUM_BOLT_LOCATIONS)
+
+        byte_values = self.read_location_bytes(locations, TROPHY_FAILSAFE_ADDRESSES if check_trophies else ())
+        if check_trophies:
+            self.check_trophy_failsafes(byte_values)
+
+        return [
+            ap_code for ap_code, (location, checked) in checks.items()
+            if self.record_location_check(location, checked, byte_values)
+        ]
+
+    def check_trophy_failsafes(self, byte_values: dict[int, int]) -> None:
+        """Restoring flags and buying Infernox can bypass the game's trophy checks."""
+        if self.skillpoints == 30 and not byte_values[RAC3STATUS.SKILL_MASTER_TROPHY]:
+            self._write8(RAC3STATUS.SKILL_MASTER_TROPHY, 1)
+
+        # Restoring 200 Nanotech from a server save skips the game's level-up check.
+        if self.max_health == 200 and not byte_values[RAC3STATUS.NANO_FINDER_TROPHY]:
+            self._write8(RAC3STATUS.NANO_FINDER_TROPHY, 1)
+
+        # Titanium Collector always uses the 40 vanilla pickups, even with randomized Titanium Bolt items.
+        if not byte_values[RAC3STATUS.TITANIUM_COLLECTOR_TROPHY]:
+            if all(self.location_flags_set(location, byte_values) for location in TITANIUM_BOLT_LOCATIONS):
+                self._write8(RAC3STATUS.TITANIUM_COLLECTOR_TROPHY, 1)
+
+        # Replays increment win counts. Some Ranger location flags are separate from these counters.
+        if not byte_values[RAC3STATUS.FRIEND_OF_THE_RANGERS_TROPHY]:
+            if all(byte_values[address] for address in RANGER_TROPHY_COUNTS):
+                self._write8(RAC3STATUS.FRIEND_OF_THE_RANGERS_TROPHY, 1)
+
+        if not byte_values[RAC3STATUS.ANNIHILATION_NATION_CHAMPION_TROPHY]:
+            if all(byte_values[address] for address in ARENA_TROPHY_COUNTS):
+                self._write8(RAC3STATUS.ANNIHILATION_NATION_CHAMPION_TROPHY, 1)
+
+    def location_check_override(self, location: str) -> bool | None:
+        """Return a known or special-case result, or None when the location needs its memory flags."""
         if location in self.checked_locations:
             return True
         loc_data: RAC3LOCATIONDATA = RAC3_LOCATION_DATA_TABLE[location]
@@ -1458,49 +1687,67 @@ class Rac3Interface(GameInterface):
                 return False
         # TODO: Implement a distance based checktype
         current_pos = self.player_pos
-        pos_loc: bool = False
-        pos_check: bool = False
         if location == RAC3LOCATION.OBANI_GEMINI_SKIDD and self.planet == RAC3REGION.OBANI_GEMINI:
-            pos_loc = True
             skidd_pos = RAC3POSITIONDATA(201.2, 364.0, 296.8)
-            pos_check = (
+            return (
                 abs(current_pos.X - skidd_pos.X) < 8.0
                 and abs(current_pos.Y - skidd_pos.Y) < 8.0
                 and abs(current_pos.Z - skidd_pos.Z) < 5.0
             )
         if location == RAC3LOCATION.PHOENIX_MEET_SASHA and self.planet == RAC3REGION.STARSHIP_PHOENIX:
-            pos_loc = True
             sasha_pos = RAC3POSITIONDATA(157.0, 362.0, 118.0)
-            pos_check = (
+            return (
                 abs(current_pos.X - sasha_pos.X) < 8.0
                 and abs(current_pos.Y - sasha_pos.Y) < 8.0
                 and abs(current_pos.Z - sasha_pos.Z) < 5.0
             )
-        if pos_loc:
-            if pos_check:
-                logger.debug(f"{location} checked, {len(self.checked_locations) / self.pre_end}% completion")
-                self.checked_locations.add(location)
-                return True
-            return False
-        check_all = self.location_flags_set(loc_data)
-        if check_all:
+        return None
+
+    def record_location_check(self, location: str, checked: bool | None,
+                              byte_values: dict[int, int] | None = None) -> bool:
+        """Update and then return the collection state of a single location check by name."""
+        if checked is None:
+            checked = self.location_flags_set(RAC3_LOCATION_DATA_TABLE[location], byte_values)
+        if checked and location not in self.checked_locations:
             logger.debug(f"{location} checked, {len(self.checked_locations) / self.pre_end}% completion")
             self.checked_locations.add(location)
-        return check_all
+        return checked
 
-    def location_flags_set(self, loc_data: RAC3LOCATIONDATA) -> bool:
+    def read_location_bytes(self, locations: Iterable[RAC3LOCATIONDATA],
+                            extra_addresses: Iterable[int] = ()) -> dict[int, int]:
+        """Read each distinct location byte, with queued writes taking precedence."""
+        addresses = {
+            check.ADDRESS for location in locations for check in location.CHECK_ADDRESS
+            if (check.TYPE & CHECKTYPE.SIZE) in (CHECKTYPE.BIT, CHECKTYPE.BYTE)
+        }
+        addresses.update(extra_addresses)
+        translated = {address: self.address_convert(address) for address in addresses}
+        values = {}
+        to_read = []
+        for address in set(translated.values()):
+            pending = self.write_batcher.get((address, self.DataType.INT8))
+            if pending is None:
+                to_read.append(address)
+            else:
+                values[address] = pending
+        if to_read:
+            values.update(zip(to_read, self._read8_batch(to_read, should_convert=False)))
+        return {address: values[actual_address] for address, actual_address in translated.items()}
+
+    def location_flags_set(self, loc_data: RAC3LOCATIONDATA, byte_values: dict[int, int] | None = None) -> bool:
         """Returns whether the game memory shows this location as collected"""
         check_all: bool = True
         for check in loc_data.CHECK_ADDRESS:
             value_to_check = 0
-            match check.TYPE & CHECKTYPE.SIZE:
+            size = check.TYPE & CHECKTYPE.SIZE
+            match size:
                 case CHECKTYPE.SKIP:
                     continue
-                case CHECKTYPE.BIT:
-                    check_all &= check.VALUE in self._read_bits(check.ADDRESS)
-                    continue
-                case CHECKTYPE.BYTE:
-                    value_to_check = self._read8(check.ADDRESS)
+                case CHECKTYPE.BIT | CHECKTYPE.BYTE:
+                    value_to_check = self._read8(check.ADDRESS) if byte_values is None else byte_values[check.ADDRESS]
+                    if size == CHECKTYPE.BIT:
+                        check_all &= 0 <= check.VALUE < 8 and bool(value_to_check & (1 << check.VALUE))
+                        continue
                 case CHECKTYPE.SHORT:
                     value_to_check = self._read16(check.ADDRESS)
                 case CHECKTYPE.INT:
@@ -1512,10 +1759,13 @@ class Rac3Interface(GameInterface):
         """Titanium Bolts towards the goal: received items, or collected pickups if they aren't randomized"""
         if self.options.titanium_bolts:
             return self.UnlockItem[RAC3ITEM.TITANIUM_BOLT]
-        for name, loc_data in RAC3_LOCATION_DATA_TABLE.items():
-            if (RAC3TAG.T_BOLT in loc_data.TAGS and name != RAC3TROPHY.PHOENIX_TITANIUM_COLLECTOR
-                and name not in self.collected_tbolt_locations and self.location_flags_set(loc_data)):
-                self.collected_tbolt_locations.add(name)
+        locations = [
+            location for location in TITANIUM_BOLT_LOCATIONS if location.NAME not in self.collected_tbolt_locations
+        ]
+        byte_values = self.read_location_bytes(locations)
+        for location in locations:
+            if self.location_flags_set(location, byte_values):
+                self.collected_tbolt_locations.add(location.NAME)
         return len(self.collected_tbolt_locations)
 
     #############
@@ -1527,7 +1777,7 @@ class Rac3Interface(GameInterface):
         if self.is_reloading and not self.reloading_handled and not self.self_respawning:
             self.last_death_state = self.action
             self.died_in_vehicle = time.time() - self.last_in_vehicle_time < 1.5
-            self.died_from_softlock = self._read16(RAC3STATUS.SOFTLOCK_TIMER) >= 0xE0
+            self.died_from_softlock = self._read16(RAC3STATUS.SOFTLOCK_TIMER) >= 0xBB
             self.reloading_handled = True
             logger.debug(f"{self.player_type} is Respawning, death state: {self.last_death_state},"
                          f" death count: {self.last_death_count}, in vehicle? {self.died_in_vehicle}")
@@ -1579,7 +1829,7 @@ class Rac3Interface(GameInterface):
             or (self.action_type == RAC3ACTIONTYPE.PLAYER_MOVEMENT_LOCKED and not self.vehicle)
             or self.action_type == RAC3ACTIONTYPE.IN_CUTSCENE):
             self.deathlink_grace_period = current_time
-        if current_time - self.deathlink_grace_period < 1:
+        if current_time - self.deathlink_grace_period < 1.33:
             return False
         return True
 
@@ -1588,27 +1838,28 @@ class Rac3Interface(GameInterface):
         if not self.can_be_killed():
             logger.debug("player unable to be killed")
             return False
+        if self.vehicle:
+            # Leave DeathLink queued until the vehicle's health data is ready.
+            pvars = self._read32(self.vehicle + 0x68)
+            if not pvars:
+                return False
+            health_addr = self._read32(pvars)
+            if not health_addr:
+                return False
+            self._write_float(health_addr, 0.0)
+            if self._read16(self.vehicle + 0xAA) == 0x1AD5:  # Turret
+                # Turret checks for zero health only when hit. Enter its destruction state.
+                self._write32(pvars + 0x90, 1)
+                self._write32(pvars + 0x98, 1)  # One tick until player death
+                self._write8(self.vehicle + 0x20, 5)
+            else:
+                self._write8(self.vehicle + 0xBC, 0x09)  # Blow up the vehicle
         new_health = (self._read8(RAC3STATUS.NANOPAK_HEALTH)
                       if self.options.deathlink_behavior == 1 and self.player_type == RAC3PLAYERTYPE.RATCHET
                       else 0)
         self._write8(RAC3STATUS.HEALTH, new_health)
         self._write8(RAC3STATUS.NANOPAK_HEALTH, 0)
-        # death = choice(list(DEATH_FROM_ACTION.keys()))
-        if self.vehicle:
-            health_addr = self._read32(self._read32(self.vehicle + 0x68))
-            self._write32(health_addr, 0)  # health is a float, but we can write 0 as int32
-            if self.planet == RAC3REGION.MARCADIA:
-                # special case for the marcadia turret mission that cant blow up
-                # this will force mission failure and increase death count by 1
-                vehicle_reload_addr = self.vehicle + 0xCB
-                self._write8(vehicle_reload_addr, 0xD0)  # 0xD0: force reload from vehicle death
-            else:
-                vehicle_blow_up_addr = self.vehicle + 0xBC
-                self._write8(vehicle_blow_up_addr, 0x9)  # 0x9: blow up vehicle immediately 0xA: force respawn
-            # self._write8(RAC3STATUS.ACTION, death)
-            logger.debug("player in vehicle, killing vehicle too")
-            # logger.debug(f'player died of {DEATH_FROM_ACTION[death]}')
-        else:
+        if not self.vehicle:
             match self.player_type:
                 case RAC3PLAYERTYPE.RATCHET:
                     if self.action not in DEATH_FROM_ACTION.keys() and self.vehicle == 0:
@@ -1661,8 +1912,8 @@ class Rac3Interface(GameInterface):
         progress = dict(zip(read_addresses, self._read8_batch(read_addresses), strict=True))
         # The Daxx check can be restored via the Infobot byte and Skidd's check can be sent by proximity.
         for location, (address, bit) in (
-            (RAC3LOCATION.DAXX_FACILITY, RAC3PROGRESSFLAG.DAXX_INFILTRATE_THE_FACILITY),
-            (RAC3LOCATION.OBANI_GEMINI_SKIDD, RAC3CUTSCENEFLAG.OBANI_BLACKWATER_ATTACK),
+                (RAC3LOCATION.DAXX_FACILITY, RAC3PROGRESSFLAG.DAXX_INFILTRATE_THE_FACILITY),
+                (RAC3LOCATION.OBANI_GEMINI_SKIDD, RAC3CUTSCENEFLAG.OBANI_BLACKWATER_ATTACK),
         ):
             if location in self.checked_locations:
                 progress[address] |= 1 << bit
@@ -1863,6 +2114,7 @@ class Rac3Interface(GameInterface):
         """Handle respawning the player, to their ship if available, otherwise to the most recent checkpoint"""
         if self.should_overwrite_respawn():
             logger.debug(f"Player respawned on: {self.planet}")
+            self.klunk_ship_respawn = self.planet == RAC3REGION.METROPOLIS and bool(self.boss_klunk)
             self.force_respawn(True)
         else:
             logger.debug(f"Player respawned at last checkpoint on: {self.planet}")
@@ -1882,6 +2134,8 @@ class Rac3Interface(GameInterface):
                 return False
             case RAC3REGION.MARCADIA:
                 return self._read32(RAC3STATUS.MARCADIA_SECTION) < 2  # 1: Main, 2: Rangers, 3: LDF
+            case RAC3REGION.METROPOLIS:
+                return not self.klunk_fight
             case _:
                 return True
 
@@ -1904,6 +2158,7 @@ class Rac3Interface(GameInterface):
     ###################
 
     def is_slimcognito_vendor(self) -> bool:
+        """Return if the current vendor is the slim cognito vendor"""
         return self.planet == RAC3REGION.AQUATOS and bool(self._read8(RAC3WEAPONVENDOR.get_vendor_property_address(
             self.planet, RAC3WEAPONVENDOR.VENDOR_WEAPON_TYPE_OFFSET, self.current_game)))
 
@@ -1955,7 +2210,7 @@ class Rac3Interface(GameInterface):
                         if slot_data.mega.value:
                             continue
                         if self.options.weapon_vendors:
-                            weapon = ITEM_NAME_FROM_ID.get(slot_data.item_id.value)
+                            weapon = ITEM_NAME_FROM_ID.get(slot_data.item_id.value, RAC3ITEM.EMPTY_GADGET)
                             if weapon in non_prog_weapon_data and not self.UnlockItem[weapon]:
                                 continue
                         new_inventory.append(slot_data)
@@ -1966,10 +2221,10 @@ class Rac3Interface(GameInterface):
 
                     if self.options.ngplus_vendors and self.mega_vendor_patched:
                         self.mega_weapon_vendor_items = [
-                            weapon for weapon, location in MEGA_WEAPON_VENDOR_LOCATIONS.items()
+                            weapon for weapon, location in self.mega_weapon_vendor_locations.items()
                             if location not in self.checked_locations
-                            and self.UnlockItem[weapon]
-                            and self.weapon_levels.get(weapon, 1) >= 5
+                               and self.UnlockItem[weapon]
+                               and self.weapon_levels.get(weapon, 1) >= 5
                         ]
 
                 new_inventory.extend(RAC3WEAPONVENDORSLOTDATA(RAC3_ITEM_DATA_TABLE[item].ID)
@@ -1980,7 +2235,7 @@ class Rac3Interface(GameInterface):
                     new_inventory.append(RAC3WEAPONVENDORSLOTDATA(memcard=1))
                 self.overwrite_vendor_item_names(randomized_items, ITEM_TO_WEAPON_VENDOR_LOCATION)
                 self.overwrite_vendor_item_names(
-                    self.mega_weapon_vendor_items, MEGA_WEAPON_VENDOR_LOCATIONS, MEGA_VENDOR_NAME_TEXT_IDS)
+                    self.mega_weapon_vendor_items, self.mega_weapon_vendor_locations, MEGA_VENDOR_NAME_TEXT_IDS)
             case RAC3VENDORTYPE.ARMOR:
                 if not self.options.armor_vendor:
                     return
@@ -2121,6 +2376,7 @@ class Rac3Interface(GameInterface):
         self.string_table = None
 
     def get_string_table(self) -> StringTable | None:
+        """Construct and return a new valid string table"""
         if (self.planet not in PLANET_LOAD_OFFSET or self.between_planets or self.is_reloading
             or self.game_state_value == RAC3GAMESTATE.PLANET_CHANGE):
             return None
@@ -2168,10 +2424,11 @@ class Rac3Interface(GameInterface):
             self.string_table = table
         return {text_id: self.string_entries[text_id] for text_id in text_ids if text_id in self.string_entries}
 
-    def get_galactic_map_objective(self, rows_base: int) -> tuple[int, int] | None:
-        """Return the live text box state and the row it currently displays."""
+    def get_galactic_map_objective(self, rows_base: int) -> tuple[int, int, int] | None:
+        """Return the live text box state, selected row and widget."""
 
         def valid_pointer(address: int, size: int) -> bool:
+            """Check if the pointer is a valid address"""
             return 0 < address <= 0x02000000 - size and address % 4 == 0
 
         manager = self._read32(RAC3GALACTICMAP.get_ui_manager_state_address(self.planet))
@@ -2198,86 +2455,118 @@ class Rac3Interface(GameInterface):
             if key != widget_id or not valid_pointer(widget, RAC3GALACTICMAP.TEXT_BOX_STATE_OFFSET + 4):
                 continue
             state = self._read32(widget + RAC3GALACTICMAP.TEXT_BOX_STATE_OFFSET, should_convert=False)
-            if not valid_pointer(state, RAC3GALACTICMAP.TEXT_SCALE_OFFSET + 4):
+            if not valid_pointer(state, RAC3GALACTICMAP.SCROLL_PHASE_OFFSET + 1):
                 continue
             primary = self._read32(state + RAC3GALACTICMAP.PRIMARY_TEXT_OFFSET, should_convert=False)
+            # Recover the source row while the widget points at our scrollable text.
+            for buffer in (RAC3INSTRUCTION.GALACTIC_MAP_FIRST, RAC3INSTRUCTION.GALACTIC_MAP_SECOND):
+                if primary == buffer + RAC3GALACTICMAP.TEXT_BUFFER_OFFSET:
+                    primary = self._read32(buffer, should_convert=False)
+                    break
             # Also rejects removed registry entries and the initial scratch text before the map binds a row.
             row_offset = primary - RAC3GALACTICMAP.OBJECTIVE_OFFSET - rows_base
-            if 0 <= row_offset < RAC3GALACTICMAP.MAX_ROWS * RAC3GALACTICMAP.ROW_SIZE and row_offset % RAC3GALACTICMAP.ROW_SIZE == 0:
-                return state, rows_base + row_offset
+            if (0 <= row_offset < RAC3GALACTICMAP.MAX_ROWS * RAC3GALACTICMAP.ROW_SIZE and row_offset %
+                RAC3GALACTICMAP.ROW_SIZE == 0):
+                return state, rows_base + row_offset, widget
         return None
 
-    def galactic_map_uses_code_cave(self) -> bool:
-        """Check whether repacking would invalidate the map's live text pointer list."""
-        if self.game_state_value != RAC3GAMESTATE.PAUSED:
-            return False
-        base = RAC3GALACTICMAP.get_rows_address(self.planet)
-        if base is None:
-            return False
-        objective = self.get_galactic_map_objective(self.address_convert(base))
-        if objective is None:
-            return False
-        state, _ = objective
-        alternate, count_and_highlight = self._read32_batch(
-            [state + RAC3GALACTICMAP.ALTERNATE_TEXT_OFFSET, state + RAC3GALACTICMAP.ALTERNATE_COUNT_OFFSET],
-            should_convert=False)
-        return (bool(count_and_highlight & 0xFFFF)
-                and RAC3INSTRUCTION.CODECAVE_START <= alternate < RAC3INSTRUCTION.CODECAVE_END)
-
-    def overwrite_planet_location_counts(self, server_locations: set[int], checked_locations: set[int]):
-        """Show enabled location progress in the Galactic Map's alternate text source."""
+    def overwrite_planet_location_counts(self, server_locations: set[int], checked_locations: set[int]) -> None:
+        """Show location counts using the primary text path, which supports scrolling."""
         if self.between_planets or self.is_reloading or self.game_state_value != RAC3GAMESTATE.PAUSED:
             return
-        pointer_list = self.galactic_map_text_pointer_list
-        if not pointer_list:
-            return
         base = RAC3GALACTICMAP.get_rows_address(self.planet)
-        if base is None:
+        version = MAP_VERSION_INDEX.get(self.current_game)
+        if not self.galactic_map_ready or base is None or version is None or self.planet not in MAP_TEXT_CALLS:
             return
         objective = self.get_galactic_map_objective(self.address_convert(base))
         if objective is None:
             return
-        state, row_address = objective
-        scale_address = state + RAC3GALACTICMAP.TEXT_SCALE_OFFSET
-        alternate, count_and_highlight = self._read32_batch(
-            [state + RAC3GALACTICMAP.ALTERNATE_TEXT_OFFSET, state + RAC3GALACTICMAP.ALTERNATE_COUNT_OFFSET],
-            should_convert=False)
-        count = count_and_highlight & 0xFFFF
-        if count and (alternate != pointer_list or count != 1):
+        state, row_address, widget = objective
+        call, setter = MAP_TEXT_CALLS[self.planet][version]
+        instruction, delay_slot, alternate = self._read32_batch(
+            [call, call + 4, state + RAC3GALACTICMAP.ALTERNATE_COUNT_OFFSET], should_convert=False)
+        if instruction not in (0x0C000000 | (setter >> 2), MAP_TEXT_PATCH):
+            return
+        # The hook depends on addu a1, v1, a1 in the delay slot to pass the selected objective.
+        if delay_slot != 0x00652821 or alternate & 0xFFFF:
             return
 
         row = self._read_bytes(row_address, 5, should_convert=False)
-        region = PLANET_NAME_FROM_ID.get(int.from_bytes(row[:4], "little"))
+        region: str = PLANET_NAME_FROM_ID.get(int.from_bytes(row[:4], "little"), RAC3REGION.MENU)
         text = b"\x00"
         text_scale = RAC3GALACTICMAP.DEFAULT_TEXT_SCALE
-        if region in INFOBOTS_FROM_PLANET and row[4] == 1:
+        if region in INFOBOTS_FROM_PLANET.keys() and row[4] == 1:
             display, scale = self.format_galactic_map_counts(region, server_locations, checked_locations)
             encoded = display.encode("ascii") + b"\x00"
             if len(encoded) <= RAC3GALACTICMAP.TEXT_BUFFER_SIZE:
                 text = encoded
                 text_scale = scale
 
-        if self._read32(state + RAC3GALACTICMAP.PRIMARY_TEXT_OFFSET, should_convert=False) != row_address + RAC3GALACTICMAP.OBJECTIVE_OFFSET:
+        first = RAC3INSTRUCTION.GALACTIC_MAP_FIRST
+        second = RAC3INSTRUCTION.GALACTIC_MAP_SECOND
+        primary, active, flags = self._read32_batch(
+            [state + RAC3GALACTICMAP.PRIMARY_TEXT_OFFSET, RAC3INSTRUCTION.GALACTIC_MAP_ACTIVE,
+             state + RAC3GALACTICMAP.TEXT_FLAGS_OFFSET], should_convert=False)
+        original = row_address + RAC3GALACTICMAP.OBJECTIVE_OFFSET
+        if primary != original and (active not in (first, second)
+                                    or primary != active + RAC3GALACTICMAP.TEXT_BUFFER_OFFSET):
             return
-        self._write_float(scale_address, text_scale, should_convert=False)
-        first = pointer_list + RAC3GALACTICMAP.TEXT_BUFFER_OFFSET
-        second = first + RAC3GALACTICMAP.TEXT_BUFFER_SIZE
-        active_buffer = self._read32(pointer_list, should_convert=False) if count else 0
-        if (active_buffer not in (first, second)
-            or self._read_bytes(active_buffer, len(text), should_convert=False) != text):
-            target = second if active_buffer == first else first
-            # Publish the pointer only once the buffer is ready, in the existing ordered write batch.
-            self._write_bytes(target, text, should_convert=False)
-            self._write32(pointer_list, target, should_convert=False)
-        if not count:
-            self._write32(state + RAC3GALACTICMAP.ALTERNATE_TEXT_OFFSET, pointer_list, should_convert=False)
-            self._write16(state + RAC3GALACTICMAP.ALTERNATE_HIGHLIGHT_OFFSET, 0xFFFF, should_convert=False)
-            self._write16(state + RAC3GALACTICMAP.ALTERNATE_COUNT_OFFSET, 1, should_convert=False)
+        if instruction != MAP_TEXT_PATCH:
+            self._write_bytes(RAC3INSTRUCTION.GALACTIC_MAP_HOOK, map_text_hook(setter), should_convert=False)
+        # The game measures two lines slightly taller than the panel even when both fit.
+        text_flags = RAC3GALACTICMAP.TEXT_FLAGS
+        extra_lines = text.count(b"\x01") + 1 - RAC3GALACTICMAP.VISIBLE_LINES
+        if extra_lines > 0:
+            text_flags = RAC3GALACTICMAP.SCROLL_FLAGS
+        if (flags & 0xFFFF) != text_flags or primary == original:
+            self._write_float(widget + RAC3GALACTICMAP.WIDGET_Y_OFFSET, RAC3GALACTICMAP.WIDGET_Y, should_convert=False)
+            self._write_float(widget + RAC3GALACTICMAP.WIDGET_HEIGHT_OFFSET,
+                              RAC3GALACTICMAP.WIDGET_HEIGHT, should_convert=False)
+            self._write_float(state + RAC3GALACTICMAP.TEXT_SCALE_OFFSET, text_scale, should_convert=False)
+            self._write16(state + RAC3GALACTICMAP.SCROLL_DELAY_OFFSET,
+                          RAC3GALACTICMAP.SCROLL_DELAY, should_convert=False)
+            self._write16(state + RAC3GALACTICMAP.TEXT_FLAGS_OFFSET, text_flags, should_convert=False)
+        payload = pack("<I", original) + row[:4] + text
+        if (active not in (first, second)
+            or self._read_bytes(active, len(payload), should_convert=False) != payload):
+            target = second if active == first else first
+            # Publish only after the row, planet and complete string are in the inactive buffer.
+            self._write_bytes(target, payload, should_convert=False)
+            self._write32(RAC3INSTRUCTION.GALACTIC_MAP_ACTIVE, target, should_convert=False)
+        elif extra_lines > 0 and primary == active + RAC3GALACTICMAP.TEXT_BUFFER_OFFSET:
+            self.hold_galactic_map_scroll(state, extra_lines)
+        if instruction != MAP_TEXT_PATCH:
+            self._write32(call, MAP_TEXT_PATCH, should_convert=False)
+
+    def hold_galactic_map_scroll(self, state: int, extra_lines: int) -> None:
+        """Enter the map widget's end delay as soon as the last two lines fit."""
+        phase = state + RAC3GALACTICMAP.SCROLL_PHASE_OFFSET
+        if self._read8(phase, should_convert=False) != RAC3GALACTICMAP.SCROLL_MOVING:
+            return
+
+        line_height = RAC3GALACTICMAP.LINE_HEIGHT_NTSC
+        if self.current_game == RAC3VERSION.EU_ID:
+            line_height = RAC3GALACTICMAP.LINE_HEIGHT_PAL
+        end = -extra_lines * line_height
+        offset = state + RAC3GALACTICMAP.SCROLL_Y_OFFSET
+        if self._read_float(offset, should_convert=False) <= end:
+            # Clamp any movement since the last client update. The game counts down and restarts the scroll.
+            self._write_float(offset, end, should_convert=False)
+            self._write16(state + RAC3GALACTICMAP.SCROLL_COUNTER_OFFSET,
+                          RAC3GALACTICMAP.SCROLL_HOLD_FRAMES, should_convert=False)
+            self._write8(phase, RAC3GALACTICMAP.SCROLL_HOLD, should_convert=False)
+
+    def update_in_logic_locations(self, locations: list[str]) -> bool:
+        """Cache Universal Tracker's latest reachable locations for the Galactic Map."""
+        self.in_logic_locations = set(locations)
+        return True
 
     def format_galactic_map_counts(self, region: str, server_locations: set[int],
                                    checked_locations: set[int]) -> tuple[str, float]:
         """Build the destination's progress text and its font scale."""
         counts: dict[str, tuple[int, int]] = {}
+        reachable = self.in_logic_locations
+        in_logic = 0
         for ap_code in server_locations:
             name = LOCATION_FROM_AP_CODE.get(ap_code)
             if name is None:
@@ -2307,6 +2596,8 @@ class Rac3Interface(GameInterface):
                     group = RAC3LOCATIONGROUP.COLLECTIBLES
             checked, total = counts.get(group, (0, 0))
             collected = ap_code in checked_locations or name in self.checked_locations
+            if not collected and reachable is not None and name in reachable:
+                in_logic += 1
             counts[group] = (checked + int(collected), total + 1)
 
         checked, total = 0, 0
@@ -2318,7 +2609,7 @@ class Rac3Interface(GameInterface):
             total += group_total
             if group_total:
                 secondary_counts.append((group, group_checked, group_total))
-        return format_planet_location_counts(checked, total, secondary_counts)
+        return format_planet_location_counts(checked, total, secondary_counts, in_logic if reachable is not None else None)
 
     def overwrite_challenge_descriptions(self) -> bool:
         """Queue challenge reward texts and report whether any pointers need updating."""
@@ -2334,7 +2625,8 @@ class Rac3Interface(GameInterface):
         }
         complete_pointer = self.challenge_string_pointers.get(CHALLENGE_COMPLETE_LOC_KEY)
         if complete_pointer is not None:
-            replacements.update(dict.fromkeys(self.get_completed_challenge_description_ids(locations), complete_pointer))
+            replacements.update(
+                dict.fromkeys(self.get_completed_challenge_description_ids(locations), complete_pointer))
         # These IDs can only be reused after redirecting the corresponding challenge descriptor.
         if self.planet == RAC3REGION.STARSHIP_PHOENIX and self.current_game not in VR_TRAINING_NAME_ADDRESS:
             replacements.pop(VR_TRAINING_DESCRIPTION, None)
@@ -2349,7 +2641,7 @@ class Rac3Interface(GameInterface):
         if not rows or table is None:
             return False
 
-        descriptors = {text_id: self.challenge_description_descriptor(text_id) for text_id in rows}
+        descriptors = {text_id: self.challenge_description_descriptor(text_id) for text_id in rows.keys()}
         addresses = list(rows.values())
         for descriptor in descriptors.values():
             if descriptor is not None:
@@ -2359,7 +2651,8 @@ class Rac3Interface(GameInterface):
         live = dict(zip(addresses, self._read32_batch(addresses, should_convert=False)))
         writes = {}
         for text_id, row in rows.items():
-            descriptor = descriptors[text_id]
+            descriptor = descriptors.get(text_id, None)
+            description_address = None
             if descriptor is not None:
                 name_address, title_id, original_id = descriptor
                 description_address = name_address + 4
@@ -2429,11 +2722,11 @@ class Rac3Interface(GameInterface):
                 self._write32(row, pointer, should_convert=False)
 
     def overwrite_vendor_item_names(self, items: list[str], locations: dict[str, str],
-                                    text_ids: dict[str, int] = VENDOR_ITEM_NAME_TEXT_IDS) -> None:
+                                    text_ids: dict[str, int] | None = None) -> None:
         """Overwrite string pointers of item names to the code cave strings."""
         replacements = {}
         for item in items:
-            text_id = text_ids.get(item)
+            text_id = text_ids.get(item) if text_ids else VENDOR_ITEM_NAME_TEXT_IDS.get(item)
             replacement = self.vendor_string_pointers.get(locations.get(item, ""), 0)
             if text_id is not None and text_id not in self.vendor_name_patches and replacement:
                 replacements[text_id] = self.address_convert(replacement)
@@ -2475,7 +2768,8 @@ class Rac3Interface(GameInterface):
 
                 vendor_locations = [ITEM_TO_WEAPON_VENDOR_LOCATION[item] for item in filtered_items if
                                     item in ITEM_TO_WEAPON_VENDOR_LOCATION]
-                vendor_locations.extend(MEGA_WEAPON_VENDOR_LOCATIONS[item] for item in self.mega_weapon_vendor_items)
+                vendor_locations.extend(self.mega_weapon_vendor_locations[item]
+                                        for item in self.mega_weapon_vendor_items)
                 vendor_location_apcodes = [RAC3_LOCATION_DATA_TABLE[loc].AP_CODE for loc in vendor_locations]
             case RAC3VENDORTYPE.ARMOR:
                 if not self.options.armor_vendor or not self.options.scout_vendors.get(RAC3VENDORNAME.ARMOR, False):
@@ -2513,8 +2807,8 @@ class Rac3Interface(GameInterface):
                 self._write8(0x001426E8, 1)  # Todo: Take Qwark to Cage Mission
 
                 # Failsafe for return to phoenix after grand prize bout
-                if RAC3LOCATION.NATION_GRAND_PRIZE_BOUT in self.checked_locations:
-                    self._write8(0x0014276F, 1)
+                if GRAND_PRIZE_BOUT_LOCATIONS.issubset(self.checked_locations):
+                    self._write8(MISSION_COUNTS[RAC3LOCATION.NATION_GRAND_PRIZE_BOUT], 1)
 
             if self.planet != RAC3REGION.ZELDRIN_STARPORT and not self._read8(RAC3STATUS.ZELDRIN_END_LEVIATHAN):
                 self._write8(RAC3STATUS.ZELDRIN_START_LEVIATHAN, 0)
@@ -2645,7 +2939,7 @@ class Rac3Interface(GameInterface):
             self._write8(gadget_data[RAC3ITEM.NANO_PAK].UNLOCK_ADDRESS, 0)
 
         if ((self.UnlockItem[RAC3ITEM.BOLT_GRABBER] or self.UnlockItem[RAC3ITEM.BOX_BREAKER])
-            and RAC3LOCATION.ZELDRIN_STARPORT_BOLT_GRABBER not in self.checked_locations
+            and not STARPORT_END_LOCATIONS.issubset(self.checked_locations)
             and self.planet == RAC3REGION.ZELDRIN_STARPORT):
             self._write8(gadget_data[RAC3ITEM.BOLT_GRABBER].UNLOCK_ADDRESS, 0)
             self._write8(gadget_data[RAC3ITEM.BOX_BREAKER].UNLOCK_ADDRESS, 0)
@@ -2730,7 +3024,7 @@ class Rac3Interface(GameInterface):
             else:
                 # Prevent the player from using locked weapons and levelling them to accidentally break vendors
                 self._write8(unlock_addr, 0)
-                self._write32(ammo_addr, 0)
+                self.write_weapon_ammo(ammo_addr, 0)
 
         if self.equipped_item > 1 and self.UnlockItem[ITEM_NAME_FROM_ID[self.equipped_item]] == 0:
             if self.last_used_1 == 0:
@@ -2802,8 +3096,11 @@ class Rac3Interface(GameInterface):
                 self._write32(wrench_equip, RAC3WRENCH.PATCHED_EQUIP_VALUE)
             if swing_instruction == RAC3WRENCH.ORIGINAL_SWING_VALUE:
                 self._write32(wrench_swing, RAC3WRENCH.PATCHED_SWING_VALUE)
-            if self._read8(RAC3STATUS.HELD_ITEM) == RAC3_ITEM_DATA_TABLE[RAC3ITEM.WRENCH].ID:
-                self._write8(RAC3STATUS.PENDING_ITEM, 1)
+            wrench_id = RAC3_ITEM_DATA_TABLE[RAC3ITEM.WRENCH].ID
+            if self._read8(RAC3STATUS.HELD_ITEM) == wrench_id:
+                # 0xCC leaves the weapon request pending. Keep the fallback unless another item is queued.
+                if self._read8(RAC3STATUS.PENDING_ITEM) in (0, wrench_id):
+                    self._write8(RAC3STATUS.PENDING_ITEM, 1)
         else:
             if equip_instruction == RAC3WRENCH.PATCHED_EQUIP_VALUE:
                 self._write32(wrench_equip, RAC3WRENCH.ORIGINAL_EQUIP_VALUE)
@@ -2869,71 +3166,67 @@ class Rac3Interface(GameInterface):
             self._write8(addr.UNLOCK_ADDRESS, armor)
             self._write8(RAC3STATUS.HELMET, armor)
 
-    def timer_cycler(self):
-        """Cycle through the timer dictionary, check their duration, and handle their effects"""
-        timers = list(self.timers.items())
-        for name, _time in timers:
+    def timer_cycler(self) -> None:
+        """Expire each timer once and reconcile the trap flags with the last successful batch."""
+        previous = self.active_trap_statuses
+        previous_vehicle = self.invisible_vehicle
+        if self.pending_trap_statuses is not None:
+            previous = self.pending_trap_statuses
+            previous_vehicle = self.pending_invisible_vehicle
+        statuses = set()
+        now = time.time()
+        for name, expiry in list(self.timers.items()):
             is_jackpot = name.startswith(RAC3ITEM.JACKPOT)
-            _name = RAC3ITEM.JACKPOT if is_jackpot else name
-            if time.time() < _time:
-                if not is_jackpot:
-                    status = item_to_status[name]
-                    if status == RAC3STATUS.BLACK_SCREEN and self._read8(RAC3STATUS.PROGRESSIVE_SCAN):
-                        status = RAC3STATUS.BLACK_SCREEN_PROG_SCAN
-                    match status:
-                        case RAC3STATUS.NO_CLANK:
-                            self.clank_disabled_trap = True
-                            continue
-                        case RAC3STATUS.DISARM:
-                            if self.vehicle != 0:
-                                continue
-                        case _:
-                            pass
-                    self._write8(status, status_on_off.get(status, [1])[0])
-
-                    # Make vehicles invisible as well
-                    if self.vehicle and status == RAC3STATUS.INVISIBLE:
-                        flags = self._read32(self.vehicle + 0x34)
-                        self._write32(self.vehicle + 0x34, flags | 0x01)
-            else:
+            if now >= expiry:
                 self.timers.pop(name)
                 if is_jackpot:
                     self.enqueue_notification(
                         f"{RAC3TEXTFORMATSTRING.WHITE}Jackpot x{2 ** self.bolt_and_xp_multiplier_value} "
                         f"{RAC3TEXTFORMATSTRING.NORMAL}effect has worn off.")
+                    self.bolt_and_xp_multiplier_value -= 1
+                    if self.bolt_and_xp_multiplier_value == 0:
+                        self._write8(RAC3STATUS.JACKPOT, 0)
                 else:
                     self.enqueue_notification(
                         f"{name}{RAC3TEXTFORMATSTRING.WHITE} effect has worn off.",
                         RAC3BOXTHEME.WARNING)
-                match _name:
-                    # Todo: Check for arena mission on LOCK_TRAP
-                    case RAC3ITEM.NO_CLANK_TRAP:
-                        self.clank_disabled_trap = False
-                        continue
-                    case RAC3ITEM.JACKPOT:
-                        self.bolt_and_xp_multiplier_value -= 1
-                        # Clean up the jackpot status if the multiplier is now 0
-                        # Allows x1 mult YAML option to also have jackpot working
-                        if self.bolt_and_xp_multiplier_value == 0:
-                            self._write8(RAC3STATUS.JACKPOT, 0)
-                        continue
-                    case _:
-                        pass
-                status = item_to_status[name]
-                if status == RAC3STATUS.BLACK_SCREEN and self._read8(RAC3STATUS.PROGRESSIVE_SCAN):
-                    status = RAC3STATUS.BLACK_SCREEN_PROG_SCAN
-                self._write8(status, status_on_off.get(status, [0])[1])
+                continue
+            if is_jackpot or name == RAC3ITEM.NO_CLANK_TRAP:
+                continue
 
-                # Make vehicles visible again
-                if self.vehicle and status == RAC3STATUS.INVISIBLE:
-                    flags = self._read32(self.vehicle + 0x34)
-                    self._write32(self.vehicle + 0x34, flags & ~0x01)
+            status = item_to_status[name]
+            if status == RAC3STATUS.BLACK_SCREEN and self._read8(RAC3STATUS.PROGRESSIVE_SCAN):
+                status = RAC3STATUS.BLACK_SCREEN_PROG_SCAN
+            if (status == RAC3STATUS.WRENCH_ONLY and self.options.progressive_wrench
+                    and not self.UnlockItem[RAC3ITEM.PROGRESSIVE_WRENCH]):
+                status = RAC3STATUS.DISARM
+            if status == RAC3STATUS.DISARM and self.vehicle:
+                continue
+            # Only take ownership of an inactive flag. Leave game restrictions such as water alone.
+            on, off = status_on_off[status]
+            current = self._read8(status)
+            if current != off and (status not in previous or current != on):
+                continue
+            statuses.add(status)
 
-        # Remove trap effects for traps not in the timer dictionary to prevent any stuck effects
-        # Prevent not having lock trap from unlocking weapon during arena weapon specific challenges every cycle
-        # for trap_name, status_address in trap_to_status.items():
-        #     if trap_name not in self.trap_timers and trap_name != RAC3ITEM.LOCK_TRAP:
-        #         self._write8(status_address, 0)
+        self.clank_disabled_trap = RAC3ITEM.NO_CLANK_TRAP in self.timers
+        # A retry may find a game-owned value here, e.g. 1 for water instead of 2 for Wrench Only.
+        for status in previous - statuses:
+            if self._read8(status) == status_on_off[status][0]:
+                self._write8(status, status_on_off[status][1])
+        for status in statuses:
+            self._write8(status, status_on_off[status][0])
+
+        self.pending_invisible_vehicle = 0
+        if self.vehicle and (RAC3STATUS.INVISIBLE in statuses or self.vehicle == previous_vehicle):
+            flags = self._read32(self.vehicle + 0x34)
+            if RAC3STATUS.INVISIBLE in statuses:
+                if self.vehicle == previous_vehicle or not flags & 0x01:
+                    self._write32(self.vehicle + 0x34, flags | 0x01)
+                    self.pending_invisible_vehicle = self.vehicle
+            else:
+                self._write32(self.vehicle + 0x34, flags & ~0x01)
+        self.pending_trap_statuses = statuses
 
     def get_weapon_level_cap(self, weapon_name: str, progressive: bool) -> int:
         """Get the highest level allowed by the received weapon and Mega upgrade items."""
@@ -2967,7 +3260,7 @@ class Rac3Interface(GameInterface):
             self._write8(data.LEVEL_ADDRESS, v6)
             ammo = RAC3_ITEM_DATA_TABLE[ITEM_NAME_FROM_ID[v6]].AMMO
             if ammo:
-                self._write32(data.AMMO_ADDRESS, ammo)
+                self.write_weapon_ammo(data.AMMO_ADDRESS, ammo)
             self.weapon_levels[weapon] = 6
             upgraded.add(weapon)
         return upgraded
@@ -3024,14 +3317,7 @@ class Rac3Interface(GameInterface):
                 if not target_level:
                     continue
                 prev_saved = min(self.weapon_levels.get(weapon_name, 1), target_level)
-                current_id = self._read8(weapon_data.LEVEL_ADDRESS)
-                if current_id not in ITEM_NAME_FROM_ID:
-                    # Recover the last tracked level without granting unearned upgrades.
-                    current_id = UPGRADE_DICT[weapon_name][prev_saved - 1]
-                    self._write8(weapon_data.LEVEL_ADDRESS, current_id)
-                    logger.warning(f"Invalid weapon level ID {hex(current_id)} detected for {weapon_name}. "
-                                   f"Restoring to last tracked level {prev_saved}.")
-                current_level = RAC3_ITEM_DATA_TABLE[ITEM_NAME_FROM_ID[current_id]].LEVEL
+                current_level = self.read_weapon_level(weapon_name, target_level)
                 self.weapon_levels[weapon_name] = prev_saved
                 if prev_saved < current_level <= target_level:
                     self.weapon_levels[weapon_name] = current_level
@@ -3059,6 +3345,7 @@ class Rac3Interface(GameInterface):
 
         # Automatic weapon levelling for progressive weapons
         elif progressive_weapon_mode == 2:
+            hovered_weapon = ""
             for weapon_name in non_prog_weapon_data.keys():
                 target_level = self.get_weapon_level_cap(weapon_name, True)
                 if not target_level or weapon_name in mega_upgrades:
@@ -3071,6 +3358,11 @@ class Rac3Interface(GameInterface):
                     if (self.read_weapon_vendor_slot_data(self.vendor_cursor_pos).item_id.value ==
                         RAC3_ITEM_DATA_TABLE[weapon_name].ID and not self.hovering_over_ammo()
                         and not self.hovering_over_mega()):
+                        hovered_weapon = weapon_name
+                        if self.last_hovered_weapon != weapon_name:
+                            tracked_level = self.weapon_levels.get(weapon_name, 1)
+                            current_level = self.read_weapon_level(weapon_name, target_level)
+                            self.weapon_levels[weapon_name] = min(max(tracked_level, current_level), target_level)
                         self._write8(non_prog_weapon_data[weapon_name].LEVEL_ADDRESS, UPGRADE_DICT[weapon_name][0])
                         continue  # Keep the tracked level for Mega eligibility while this slot uses the base name.
                 if weapon_name == RAC3ITEM.RY3N0 and self.weapon_levels.get(weapon_name, 1) > self.ryno:
@@ -3083,6 +3375,7 @@ class Rac3Interface(GameInterface):
                 self._write32(non_prog_weapon_data[weapon_name].XP_ADDRESS, target_xp)
                 self._write8(non_prog_weapon_data[weapon_name].LEVEL_ADDRESS, target_id)
                 self.weapon_levels[weapon_name] = target_level
+            self.last_hovered_weapon = hovered_weapon
         else:
             if self.delayed_weapon_levelups and self.game_state_value != RAC3GAMESTATE.WEAPON_UPGRADE:
                 for weapon_name in self.delayed_weapon_levelups:
@@ -3092,13 +3385,12 @@ class Rac3Interface(GameInterface):
                         self.weapon_level_up(weapon_name)
                 self.delayed_weapon_levelups = []
             for weapon_name, weapon_data in non_prog_weapon_data.items():
-                if not self.UnlockItem[weapon_name]:
+                cap = self.get_weapon_level_cap(weapon_name, False)
+                if not cap:
                     continue
-                current_id = self._read8(weapon_data.LEVEL_ADDRESS)
-                current_level = RAC3_ITEM_DATA_TABLE[ITEM_NAME_FROM_ID[current_id]].LEVEL
+                current_level = self.read_weapon_level(weapon_name, cap)
                 prev_saved = self.weapon_levels.get(weapon_name, 1)
                 if weapon_name in MEGA_WEAPON_UPGRADES:
-                    cap = self.get_weapon_level_cap(weapon_name, False)
                     prev_saved = min(prev_saved, cap)
                     if current_level > cap:
                         current_level = cap
@@ -3181,6 +3473,7 @@ class Rac3Interface(GameInterface):
         # Special cases where Clank is already removed
         if ((self.planet == RAC3REGION.HOLOSTAR_STUDIOS and not self._read8(RAC3STATUS.HOLOSTAR_CLANK_FIX))
             or self.planet == RAC3REGION.AQUATOS_BASE
+            or self.klunk_fight
             or not self.UnlockItem[RAC3ITEM.CLANK]
             or self.clank_disabled_trap):
             self._write8(RAC3STATUS.NO_CLANK, 1)
@@ -3239,9 +3532,11 @@ class Rac3Interface(GameInterface):
             if self.options.ngplus_start < 2:
                 self._write8(RAC3STATUS.MULTIPLIER, 0)
 
-        # award omega arsenal trophy if all 8 weapon levels are unlocked with ng+ items on and level 5 for ry3no
+        # Award Omega Arsenal once all required weapons reach their maximum level.
         if self.options.ngplus_items and self.weapon_levels:
             for weapon_name, level in self.weapon_levels.items():
+                if weapon_name == RAC3ITEM.SHIELD_CHARGER and self.ratchet_one_hp_at_generation:
+                    continue
                 if weapon_name == RAC3ITEM.RY3N0:
                     if level < self.ryno or (self.options.progressive_weapons
                                              and self.UnlockItem[weapon_name] < 5):
@@ -3332,20 +3627,32 @@ class Rac3Interface(GameInterface):
         if not planet_patches:
             return
 
-        if self.planet in (RAC3REGION.FLORANA, RAC3REGION.ANNIHILATION_NATION):
+        if self.planet in [RAC3REGION.FLORANA, RAC3REGION.ANNIHILATION_NATION]:
             # Apply the no-damage skill point and arena health patches during the Ratchet 1 HP challenge.
             character = self.player_type
             if character == RAC3PLAYERTYPE.TYHRRANOID:
                 character = RAC3PLAYERTYPE.RATCHET
 
-            # Apply patches if one HP challenge is enabled for Ratchet.
-            if self.options.one_hp_challenge.get(character, False) and character == RAC3PLAYERTYPE.RATCHET:
-                for instruction in planet_patches:
+            one_hp = self.options.one_hp_challenge.get(character, False)
+            for instruction in planet_patches:
+                if instruction in [
+                    RAC3INSTRUCTION.NATION_TYHRRA_GUISE_NTSC, RAC3INSTRUCTION.NATION_TYHRRA_GUISE_PAL,
+                    RAC3INSTRUCTION.NATION_TYHRRA_GUISE_JP, RAC3INSTRUCTION.NATION_CHALLENGE_SCROLL_NTSC,
+                    RAC3INSTRUCTION.NATION_CHALLENGE_SCROLL_PAL, RAC3INSTRUCTION.NATION_CHALLENGE_SCROLL_JP,
+                ]:
                     self.safe_patch_instruction(instruction)
-            # Restore original instructions if one HP challenge is not enabled for Ratchet.
-            elif not self.options.one_hp_challenge.get(character, False):
-                for instruction in planet_patches:
+                elif one_hp and character == RAC3PLAYERTYPE.RATCHET:
+                    self.safe_patch_instruction(instruction)
+                elif not one_hp:
                     self.safe_patch_instruction(instruction, restore=True)
+            return
+
+        if self.planet == RAC3REGION.METROPOLIS:
+            # Reloading after Klunk replays the victory teleport and moves Ratchet away from the ship.
+            if self.between_planets or self.game_state_value == RAC3GAMESTATE.PLANET_CHANGE:
+                return
+            for instruction in planet_patches:
+                self.safe_patch_instruction(instruction, restore=not self.klunk_ship_respawn)
             return
 
         # Apply all non-conditional patches for the current planet.
@@ -3357,6 +3664,13 @@ class Rac3Interface(GameInterface):
         return [instruction for instruction, planet in PATCH_INSTRUCTION_TO_PLANET.items() if
                 planet == self.planet and self.current_game in PATCH_INSTRUCTION_TO_GAME_IDS[instruction]]
 
+    def read_patch_instructions(self, address: int) -> int | bytes:
+        """Read the entire block so a partial match cannot trigger a patch."""
+        original = ORIGINAL_INSTRUCTIONS[address]
+        if isinstance(original, bytes):
+            return self._read_bytes(address, len(original))
+        return self._read32(address)
+
     def safe_patch_instruction(self, instruction_address: int, restore: bool = False):
         """Safely apply or restore an instruction patch if current opcode matches the expected source opcode."""
         original = ORIGINAL_INSTRUCTIONS.get(instruction_address)
@@ -3367,10 +3681,18 @@ class Rac3Interface(GameInterface):
         # Determine source and target opcodes based on whether we are restoring or patching
         source = patched if restore else original
         target = original if restore else patched
-        current = self._read32(instruction_address)
+        current = self.read_patch_instructions(instruction_address)
         if current == source:
+            # Reward calls jump into the King crystal patch. Verify the whole group before installing any part.
+            if self.planet in [RAC3REGION.AQUATOS, RAC3REGION.AQUATOS_SEWERS] and self.get_failed_patches():
+                return
             logger.debug(f"Wrote new patch to {PATCH_INSTRUCTION_TO_NAME[instruction_address]}")
-            self._write32(instruction_address, target)
+            if isinstance(target, bytes):
+                # Multi-instruction patch
+                self._write_bytes(instruction_address, target)
+            else:
+                # Single instruction patch
+                self._write32(instruction_address, target)
 
     def overflow_fix(self):
         """Detect any integer overflows and reset the value"""
@@ -3379,8 +3701,21 @@ class Rac3Interface(GameInterface):
             self.enqueue_notification("Negative Nanotech EXP detected! Resetting EXP to 0", RAC3BOXTHEME.WARNING)
         # If other stuff needs overflow fixing, add here
 
+    def remove_all_ammo(self) -> None:
+        """Apply the No Ammo Trap once the player is using their own ammo."""
+        for name, weapon in non_prog_weapon_data.items():
+            if self.UnlockItem[name]:
+                self._write32(weapon.AMMO_ADDRESS, 0)
+        self._write8(RAC3STATUS.QWARK_AMMO, 0)
+        self.pending_no_ammo_trap = True
+
     def process_delayed_things_cycler(self):
         """Process delayed things such as debt traps"""
+        if (self.delayed_no_ammo_trap and not self.pending_no_ammo_trap
+                and self.cycling_ammo_backup == 0 and not self.between_planets
+                and not self.is_reloading and self.game_state_value != RAC3GAMESTATE.PLANET_CHANGE):
+            self.remove_all_ammo()
+
         if not self.near_pda_vendor():
             for _ in range(self.delayed_debt_trap_count):
                 bolts = self._read32(RAC3STATUS.BOLTS)
@@ -3392,6 +3727,24 @@ class Rac3Interface(GameInterface):
                 self._write32(RAC3STATUS.BOLTS, int(new_bolts))
             self.delayed_debt_trap_count = 0
         # Add any other things we need to delay and process here
+
+    def limit_vehicle_health(self) -> None:
+        """Cap vehicle health at a displayed 1/100 without healing damaged or destroyed vehicles."""
+        pvars = self._read32(self.vehicle + 0x68, should_convert=False)
+        if not pvars:
+            return
+        health_addr = self._read32(pvars, should_convert=False)
+        if not health_addr:
+            return
+        max_health = self._read16(health_addr + 0x04, should_convert=False)
+        if not 0 < max_health <= 0x7FFF:
+            return
+
+        # The HUD truncates the percentage. Leave a small margin above 1% for float32 rounding.
+        target_health = max_health * 0.01001
+        health = self._read_float(health_addr, should_convert=False)
+        if health > target_health and not isclose(health, target_health, rel_tol=1e-7):
+            self._write_float(health_addr, target_health, should_convert=False)
 
     def health_cycler(self):
         """
@@ -3417,11 +3770,7 @@ class Rac3Interface(GameInterface):
 
         # Vehicle one HP challenge is independent of player_type
         if self.vehicle and self.options.one_hp_challenge.get(RAC3PLAYERTYPE.VEHICLE, False):
-            health_addr = self._read32(self._read32(self.vehicle + 0x68))
-            max_health = self._read32(self._read32(self.vehicle + 0x68) + 0x34)
-            target_health = max_health * 0.01
-            if self._read_float(health_addr) > target_health:
-                self._write_float(health_addr, target_health)
+            self.limit_vehicle_health()
 
         # If loading from the main menu we delay fixing the current health until the load is complete
         if self.main_menu:
@@ -3434,12 +3783,12 @@ class Rac3Interface(GameInterface):
         # if ((self.planet != RAC3REGION.TYHRRANOSIS or self.short_pause)
         #     and RAC3LOCATION.TYHRRANOSIS_BOSS not in self.checked_locations):
         #     self.tyhrra_dropship = 0
-        # Release the shortcut's temporary bit even if the pause ended between updates.
-        if self.metro_dropship == 1:
+        # Give the dropship at least 100 ms to see the flag, even at higher client update rates.
+        if self.metro_dropship == 1 and time.time() >= self.metro_dropship_release:
             if not (self._read8(RAC3STATUS.METROPOLIS_KLUNK_COMPLETE) & 1):
                 self._unwrite_bits(RAC3PROGRESSFLAG.METROPOLIS_DEFEATED_KLUNK)
-            self.metro_dropship = 2
-        if ((self.planet != RAC3REGION.METROPOLIS or not self.short_pause)
+            self.pending_metro_dropship = False
+        if (self.metro_dropship == 2 and (self.planet != RAC3REGION.METROPOLIS or not self.short_pause)
             and RAC3LOCATION.METROPOLIS_DEFEAT_KLUNK not in self.checked_locations):
             self.metro_dropship = 0
         if ((self.planet != RAC3REGION.HOLOSTAR_STUDIOS or not self.short_pause)
@@ -3475,7 +3824,7 @@ class Rac3Interface(GameInterface):
                                 self.metro_dropship = 2
                             else:
                                 self._write_bits(flag)
-                                self.metro_dropship = 1
+                                self.pending_metro_dropship = True
                         continue
                     if name == RAC3SHORTCUTS.HOLOSTAR_TELEPORTER and data.FLAG_ADDRESSES is not None:
                         if self.holo_teleport == 0 and self.short_pause:
@@ -3505,23 +3854,21 @@ class Rac3Interface(GameInterface):
         self.hacker_cycler()
         self.puzzle_cycler(RAC3ITEM.TYHRRA_GUISE, RAC3SPEEDUPS.TYHRRAGUISE, "opened_the_tyhrranoid_doors",
                            PLANETS_WITH_TYHRRANOID_PUZZLES, TYHRRANOID_PUZZLE_TO_REGION)
-        self.puzzle_cycler(RAC3ITEM.REFRACTOR, RAC3SPEEDUPS.REFRACTOR, "opened_the_refractor_doors",
-                           PLANETS_WITH_REFRACTOR_PUZZLES, REFRACTOR_PUZZLE_TO_REGION)
+        self.refractor_cycler()
         wrench = RAC3ITEM.PROGRESSIVE_WRENCH if self.options.progressive_wrench else None
         self.puzzle_cycler(wrench, RAC3SPEEDUPS.BOLT_CRANK, "turned_the_bolt_cranks",
                            PLANETS_WITH_BOLT_CRANK_PUZZLES, BOLT_CRANK_TO_REGION)
 
-        if self.new_planet and self.planet != RAC3REGION.TYHRRANOSIS and self.tyhrra_intro > 0:
-            if RAC3PROGRESSFLAG.TYHRRANOSIS_COMPLETE_PROLOGUE[1] not in self._read_bits(
-                RAC3PROGRESSFLAG.TYHRRANOSIS_COMPLETE_PROLOGUE[0]):
-                self.tyhrra_intro = 0
+        if self.new_planet and self.planet != RAC3REGION.TYHRRANOSIS:
+            self.tyhrra_intro = 0
         if self.options.speedups.get(RAC3SPEEDUPS.HALO_JUMPS, False):
             for check, region in HALO_JUMP_TO_REGION.items():
                 if self.planet in region:
                     if (region == RAC3REGION.TYHRRANOSIS and self.tyhrra_intro == 0
                         and not self.between_planets):
                         self.tyhrra_intro = 1
-                        self.force_respawn()
+                        if not self._read_flag(RAC3PROGRESSFLAG.TYHRRANOSIS_COMPLETE_PROLOGUE):
+                            self.force_respawn()
 
                     self._write_bits(check)
 
@@ -3566,7 +3913,36 @@ class Rac3Interface(GameInterface):
                 self._write16(door_addr + 0xBE, 5)
             self.opened_the_hacker_doors = True
 
-    # TODO: Add moby scanning for Phoenix Rescue and Command Center Refractor doors since they dont have a progress flag
+    def refractor_cycler(self) -> None:
+        """Complete Refractor puzzles, including doors controlled by live laser receivers."""
+        self.puzzle_cycler(RAC3ITEM.REFRACTOR, RAC3SPEEDUPS.REFRACTOR, "opened_the_refractor_doors",
+                           PLANETS_WITH_REFRACTOR_PUZZLES, REFRACTOR_PUZZLE_TO_REGION)
+
+        if (self.new_planet or self.between_planets or self.is_reloading
+            or self.game_state_value == RAC3GAMESTATE.PLANET_CHANGE):
+            self.opened_live_refractor_door = False
+            return
+        if (self.opened_live_refractor_door or not self.options.speedups.get(RAC3SPEEDUPS.REFRACTOR, False)
+            or not self.UnlockItem[RAC3ITEM.REFRACTOR]):
+            return
+
+        if self.planet == RAC3REGION.MARCADIA and self.UnlockItem[RAC3ITEM.GRAV_BOOTS]:
+            receiver_uids = [0x95]
+        elif self.planet == RAC3REGION.PHOENIX_ASSAULT:
+            receiver_uids = [0x20]
+        elif self.planet == RAC3REGION.COMMAND_CENTER:
+            receiver_uids = [0x38, 0x3B]
+        else:
+            return
+
+        receiver_addresses = [self.find_moby_by_id_iteration(uid) for uid in receiver_uids]
+        if not all(receiver_addresses):
+            return
+        # The door checks the activation bit on every linked laser receiver.
+        for receiver_addr in receiver_addresses:
+            self._write_bits((receiver_addr + 0xBE, 2), should_convert=False)
+        self.pending_refractor_door = True
+
     def puzzle_cycler(self, item: str | None, option: str, check: str, planets: list[str], table: dict[tuple[int, int],
     str], already: bool | None = False):
         """
@@ -3695,23 +4071,28 @@ class Rac3Interface(GameInterface):
         self._write8(self.pda_vendor + 0x94, 0)  # Set bought flag to 0
         self._write8(self.pda_vendor + 0x20, 1)  # Reset interaction state
 
+    def notification_fits(self, message: str) -> bool:
+        """Each newline becomes a null terminator, and the final line needs one too."""
+        if message.count("\n") + 1 > RAC3MESSAGEBOX.MAX_LINES:
+            return False
+        encoded, _ = self.format_color_string(message)
+        return len(encoded) + 1 <= RAC3INSTRUCTION.NOTIFICATION_BUFFER_SIZE
+
     def enqueue_notification(self,
                              message_or_notification: str | RAC3NOTIFICATION,
                              theme: int = RAC3BOXTHEME.DEFAULT,
-                             duration: float = 3.0) -> None:
-        """Append a notification to the queue from a message or pre-built RAC3NOTIFICATION."""
+                             duration: float = 3.0) -> bool:
+        """Queue a notification and report whether it will fit without truncation."""
         if isinstance(message_or_notification, RAC3NOTIFICATION):
             notification = message_or_notification
-            message = notification.message
         else:
-            message = message_or_notification
-            notification = RAC3NOTIFICATION(message, theme, duration)
-
-        # Warn and truncate if message exceeds 250 characters
-        if len(message) > 250:
-            logger.warning(f"Notification message exceeds 250 chars ({len(message)}), truncating: {message[:50]}...")
-            notification.message = message[:250]
+            notification = RAC3NOTIFICATION(message_or_notification, theme, duration)
         self.notification_queue.append(notification)
+        if not self.notification_fits(notification.message):
+            logger.warning(f"Notification exceeds {RAC3INSTRUCTION.NOTIFICATION_BUFFER_SIZE} bytes or "
+                           f"{RAC3MESSAGEBOX.MAX_LINES} lines, truncating: {notification.message[:50]}...")
+            return False
+        return True
 
     def dequeue_notifications(self, count: int = 1) -> None:
         """Pop up to `count` notifications from the front of the queue."""
@@ -3750,52 +4131,42 @@ class Rac3Interface(GameInterface):
                     next_duration = self.notification_queue[0].duration
                 self.notification_time = current_time + next_duration
             if self.notification_queue:
-                # Merge up to 3 notifications of the same theme, but do not exceed 250 chars
+                # Leave the next notification queued if it would be cut off.
                 merged_notification = self.notification_queue[0]
                 merged_message = merged_notification.message
                 theme = merged_notification.theme
                 merge_count = 1
-                total_length = len(merged_message)
-                for i in range(1, min(3, len(self.notification_queue))):
-                    next_notification = self.notification_queue[i]
-                    next_message = next_notification.message
-                    next_theme = next_notification.theme
-                    # +1 for the '\n' separator
-                    add_length = 1 + len(next_message)
-                    if next_theme == theme and (total_length + add_length) <= 250:
-                        merged_message += "\n" + next_message
-                        total_length += add_length
-                        merge_count += 1
-                    else:
+                for next_notification in self.notification_queue[1:3]:
+                    combined = merged_message + "\n" + next_notification.message
+                    if next_notification.theme != theme or not self.notification_fits(combined):
                         break
+                    merged_message = combined
+                    merge_count += 1
                 self.notification_merge_count = merge_count
                 msg_list, longest_line_length = self.format_textbox_string(merged_message)
+                # The game updates the notification widget twice per gameplay tick.
+                ticks_per_second = 100 if self.current_game == RAC3VERSION.EU_ID else 120
                 if not self.message_display:
                     if self.notification_time < current_time:
                         self.notification_time = current_time + merged_notification.duration
-                    display_time = int((self.notification_time - current_time) * 120)
+                    display_time = int((self.notification_time - current_time) * ticks_per_second)
                     self.messagebox(msg_list, longest_line_length, theme, display_time)
                 else:
-                    write_message = b""
-                    for line in msg_list:
-                        write_message += line
-                    read_message = self._read_bytes(RAC3MESSAGEBOX.MESSAGE, len(write_message))
-                    if read_message != write_message:
+                    write_message = b"".join(msg_list)
+                    address = self.messagebox_address(len(write_message))
+                    if (self._read32(RAC3MESSAGEBOX.TEXT_POINTER) != address
+                        or self._read_bytes(address, len(write_message)) != write_message):
                         # Give the player a bit more time to read the new appended line in case it was about to
                         # expire
                         if self.notification_time - current_time < 1.5:
                             self.notification_time = current_time + 1.5
-                        display_time = int((self.notification_time - current_time) * 120)
+                        display_time = int((self.notification_time - current_time) * ticks_per_second)
                         # A lot of messages can cause this value to go negative and if so, set a minimum display
                         # time
                         if display_time < 0:
                             self.notification_time = current_time + 1
-                            display_time = int((self.notification_time - current_time) * 120)
+                            display_time = int((self.notification_time - current_time) * ticks_per_second)
                         self.messagebox(msg_list, longest_line_length, theme, display_time)
-                        # logger.debug("Warning: Incorrect Display message detected")
-                        # logger.debug(f"Message: {merged_message}")
-                        # logger.debug(f"{read_message}")
-                        # logger.debug(f"{write_message}")
                     self.notification_paused_remaining = max(0.0, self.notification_time - current_time)
         else:
             self.notification_time = 0
@@ -3811,55 +4182,47 @@ class Rac3Interface(GameInterface):
 
     def format_textbox_string(self, msg: str) -> tuple[list[bytes], int]:
         """Process a full message into game insertable bytes, for use with in game pop-ups"""
-        # Split message on \n to handle newlines
-        lines = msg.split("\n")
-        # Write each line to memory, update string pointers
+        remaining = RAC3INSTRUCTION.NOTIFICATION_BUFFER_SIZE
         longest_line_length = 0
-        message_list: list[bytes] = []
-        for _idx, line in enumerate(lines):
-            # Convert to bytes, add null terminator
-            line_bytes, line_expected_length = self.format_color_string(line)
-            line_bytes += b"\x00"
-            message_list.append(line_bytes)
-            if line_expected_length > longest_line_length:
-                longest_line_length = line_expected_length
+        message_list = []
+        for line in msg.split("\n"):
+            if not remaining or len(message_list) == RAC3MESSAGEBOX.MAX_LINES:
+                break
+            line_bytes, width = self.format_color_string(line, remaining - 1)
+            message_list.append(line_bytes + b"\x00")
+            remaining -= len(line_bytes) + 1
+            longest_line_length = max(longest_line_length, width)
         return message_list, longest_line_length
 
-    @staticmethod
-    def format_color_string(msg: str) -> tuple[bytes, int]:
-        """Converts a message string with color formatting to game insertable bytes with color formatting"""
-        # Normalize and strip accents so characters are ASCII-safe for the game
-        # noinspection PyBroadException
-        try:
-            msg = remove_accents(msg)
-        except Exception:
-            # Fallback: if remove_accents fails, continue with original msg
-            pass
+    def format_color_string(self, msg: str, max_bytes: int | None = None) -> tuple[bytes, int]:
+        """Encode formatted text and measure each displayed glyph once."""
+        extended = self.current_game in (RAC3VERSION.US_ID, RAC3VERSION.US_GH_ID, RAC3VERSION.EU_ID)
+        msg = normalize_game_text(msg, extended)
+        for code, byte in FORMAT_NAME_TO_BYTE.items():
+            msg = msg.replace(code, chr(byte))
+
         result = bytearray()
-        i = 0
         expected_length = 0
-        while i < len(msg):
-            matched = False
-            for code, byte in FORMAT_NAME_TO_BYTE.items():
-                if msg.startswith(code, i):
-                    # Insert the color code byte (as a single byte)
-                    if isinstance(byte, str):
-                        byte = ord(byte)
-                    expected_length += TEXT_BYTE_TO_EXPECTED_WIDTH.get(byte, 7)
-                    result.append(byte)
-                    i += len(code)
-                    matched = True
-                    break
-            if not matched:
-                # Insert the ASCII value of the character
-                msg_ordinal = ord(msg[i])
-                if msg_ordinal < 0 or msg_ordinal > 0x7F:
-                    # Replace unsupported characters with a question mark
-                    msg_ordinal = ord("?")
-                result.append(msg_ordinal)
-                expected_length += TEXT_BYTE_TO_EXPECTED_WIDTH.get(msg_ordinal, 7)
-                i += 1
+        for char in msg:
+            if max_bytes is not None and len(result) + (1 if char.isascii() else 2) > max_bytes:
+                break
+            if char.isascii():
+                result.append(ord(char))
+                expected_length += TEXT_BYTE_TO_EXPECTED_WIDTH[ord(char)]
+            else:
+                index, width = EXTENDED_CHARACTER_SET[char]
+                result.extend((0x80, index))
+                expected_length += width
         return bytes(result), expected_length
+
+    @staticmethod
+    def messagebox_address(size: int) -> int:
+        """Keep short messages at regular addresses and use the reserved code cave buffer for longer ones."""
+        if size <= RAC3MESSAGEBOX.MESSAGE_SIZE:
+            return RAC3MESSAGEBOX.MESSAGE
+        if size > RAC3INSTRUCTION.NOTIFICATION_BUFFER_SIZE:
+            raise ValueError("Notification exceeds the reserved code cave buffer")
+        return RAC3INSTRUCTION.NOTIFICATION_BUFFER
 
     def messagebox(self,
                    msg_list: list[bytes],
@@ -3869,36 +4232,78 @@ class Rac3Interface(GameInterface):
         """Update the contents of the current pop-up message"""
         if _time < 0:
             _time = 0
-        curr_addr = RAC3MESSAGEBOX.MESSAGE
-        msg_bytes = b""
+        msg_bytes = b"".join(msg_list)
+        address = self.messagebox_address(len(msg_bytes))
+        curr_addr = address
         for idx, line in enumerate(msg_list):
-            msg_bytes += line
-            # self._write_bytes(curr_addr, line)
-            # Write pointer to this line at pointer_addr + 4*idx
             self._write32(RAC3MESSAGEBOX.TEXT_POINTER + 4 * idx, curr_addr)
-            # Move to next address after this string
             curr_addr += len(line)
         self._write32(RAC3MESSAGEBOX.NUM_LINES, len(msg_list))
-        width = longest_line_length
         self.write_messagebox_theme(box_theme)
 
         self._write32(RAC3MESSAGEBOX.TIMER, _time)
-        self._write32(RAC3MESSAGEBOX.TEXT_POINTER, RAC3MESSAGEBOX.MESSAGE)
-        self._write32(RAC3MESSAGEBOX.BOX_WIDTH, width)
-        self._write_bytes(RAC3MESSAGEBOX.MESSAGE, msg_bytes)
+        self._write32(RAC3MESSAGEBOX.BOX_WIDTH, longest_line_length)
+        self._write_bytes(address, msg_bytes)
         self._write_float(self._read32(RAC3MESSAGEBOX.VISIBLE_POINTER), 1.0)
 
-    def update_save(self) -> dict[int, tuple[int, int]]:
-        """Check if the game save is different to the server"""
+    def update_save(self, previous_save: dict[int, tuple[int, int]] | None = None) -> dict[int, tuple[int, int]] | None:
+        """Build a server side save, keeping valid values across deaths and transient invalid reads."""
+        if self.cycling_ammo_backup is None:
+            return None
         save: dict[int, tuple[int, int]] = {}
         for data in SAVE_DATA:
             match data.TYPE:
                 case CHECKTYPE.BYTE:
-                    save[data.ADDRESS] = (data.TYPE, self._read8(data.ADDRESS))
+                    if data.ADDRESS not in WEAPON_LEVEL_IDS_BY_ADDRESS:
+                        save[data.ADDRESS] = (data.TYPE, self._read8(data.ADDRESS))
                 case CHECKTYPE.SHORT:
                     save[data.ADDRESS] = (data.TYPE, self._read16(data.ADDRESS))
                 case CHECKTYPE.INT:
-                    save[data.ADDRESS] = (data.TYPE, self._read32(data.ADDRESS))
+                    if self.cycling_ammo_backup and data.ADDRESS in CYCLING_AMMO_OFFSETS:
+                        address = self.cycling_ammo_backup + CYCLING_AMMO_OFFSETS[data.ADDRESS]
+                        save[data.ADDRESS] = (data.TYPE, self._read32(address, should_convert=False))
+                    else:
+                        save[data.ADDRESS] = (data.TYPE, self._read32(data.ADDRESS))
+
+        # A round can start or end while the client is reading the inventory.
+        if self.planet == RAC3REGION.ANNIHILATION_NATION:
+            backup = self.cycling_ammo_backup
+            self.check_cycling_weapons()
+            if self.cycling_ammo_backup != backup:
+                return None
+
+        # A reset during the update must not be hidden by queued weapon repairs or upgrades.
+        max_health = save[RAC3STATUS.MAX_HEALTH][1]
+        live_levels = self.read_weapon_level_table()
+        if not live_levels:
+            # Flushing a queued repair would make the cleared table look valid on the next update.
+            self.discard_pending_writes()
+            return None
+        if not max_health:
+            return None
+
+        if previous_save is None:
+            previous_save = {}
+
+        if not save[RAC3STATUS.HEALTH][1]:
+            size, health = previous_save.get(RAC3STATUS.HEALTH, (CHECKTYPE.BYTE, max_health))
+            if size != CHECKTYPE.BYTE or not 0 < health <= max_health:
+                health = max_health
+            save[RAC3STATUS.HEALTH] = (CHECKTYPE.BYTE, health)
+
+        # The weapon vendor temporarily writes V1 to display the base weapon.
+        hovered = self.last_hovered_weapon
+        preview_address = non_prog_weapon_data[hovered].LEVEL_ADDRESS if hovered else None
+        for address, variants in WEAPON_LEVEL_IDS_BY_ADDRESS.items():
+            key = (self.address_convert(address), self.DataType.INT8)
+            level_id = self.write_batcher.get(key, live_levels[address])
+            if address == preview_address and level_id == variants[0]:
+                level_id = variants[self.weapon_levels[hovered] - 1]
+            if level_id not in variants:
+                size, level_id = previous_save.get(address, (CHECKTYPE.BYTE, variants[0]))
+                if size != CHECKTYPE.BYTE or level_id not in variants:
+                    level_id = variants[0]
+            save[address] = (CHECKTYPE.BYTE, level_id)
 
         save.update({address: (CHECKTYPE.INT, item_id)
                      for address, item_id in zip(QUICK_SELECT_ADDRESSES, self.read_quick_select())})
@@ -4018,13 +4423,13 @@ class Rac3Interface(GameInterface):
         """Return a list of active patch addresses based on the current planet."""
         return [
             instruction for instruction in self.get_planet_patch_instructions()
-            if self._read32(instruction) == PATCHED_INSTRUCTIONS[instruction]]
+            if self.read_patch_instructions(instruction) == PATCHED_INSTRUCTIONS[instruction]]
 
     def get_failed_patches(self) -> list[int]:
         """Return patch addresses whose opcode is neither the original nor patched value."""
         return [
             instruction for instruction in self.get_planet_patch_instructions()
-            if self._read32(instruction) not in {
+            if self.read_patch_instructions(instruction) not in {
                 ORIGINAL_INSTRUCTIONS[instruction],
                 PATCHED_INSTRUCTIONS[instruction],
             }]

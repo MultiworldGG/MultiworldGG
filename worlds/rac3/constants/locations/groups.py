@@ -1,7 +1,6 @@
 """Display labels and abbreviations for Galactic Map location counts."""
 
 
-
 class RAC3LOCATIONGROUP:
     """Location groups, whose values are shown on the Galactic Map."""
 

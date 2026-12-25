@@ -24,6 +24,7 @@ from .evolution import get_pokemon_evolutions
 from .fly import get_fly_regions, fly_flag_index
 from .item_data import POKEDEX_COUNT_OFFSET, POKEDEX_OFFSET, GRASS_OFFSET, CANONICAL_ITEM_ID_MASK
 from .items import item_const_name_to_id
+from .logic_rules import BADGE_ITEMS
 from .maps import FLASH_MAP_GROUPS
 from .misc import AFRICAN_COUNTRIES
 from .options import UndergroundsRequirePower, RequireItemfinder, Goal, VanillaEventChains, Route2Access, Route42Access, \
@@ -1534,8 +1535,8 @@ def generate_output(world: "PokemonCrystalWorld", output_directory: str, patch: 
 
     # Each HM badge entry is `dw mask` + `db regional`: the mask's low byte holds wJohtoBadges
     # bits, the high byte wKantoBadges bits; the regional flag gates the HM by region. Badge bit
-    # positions follow badge_items order (first 8 Johto, next 8 Kanto), matching the ROM consts.
-    badge_bits = {badge: bit for bit, badge in enumerate(world.logic.badge_items)}
+    # positions follow BADGE_ITEMS order (first 8 Johto, next 8 Kanto), matching the ROM consts.
+    badge_bits = {badge: bit for bit, badge in enumerate(BADGE_ITEMS)}
     for hm in [hm for hm in world.options.remove_badge_requirement.valid_keys if not hm.startswith("_")]:
         hm_address = data.rom_addresses[f"AP_Setting_HMBadges_{hm}"]
         johto = world.logic.hm_badge_requirements_johto.get(hm.upper(), ())

@@ -74,69 +74,79 @@ EVOLUTION_ITEMS = ("WATER_STONE", "FIRE_STONE", "THUNDERSTONE", "LEAF_STONE", "S
 ALWAYS_REQUIRED_EVOLUTION_ITEMS = ("WATER_STONE",)
 
 
-def get_random_filler_item(world: "PokemonCrystalWorld") -> str:
-    option = world.options.item_pool_fill
-    if not hasattr(option, "groups"):
-        if option == ItemPoolFill.option_balanced:
-            option.groups = [["RARE_CANDY", "ETHER", "ELIXER", "MAX_ETHER", "MAX_ELIXER", "MYSTERYBERRY",
-                                     "ESCAPE_ROPE", "NUGGET", "STAR_PIECE", "STARDUST", "PEARL",
-                                     "BIG_PEARL", "POKE_BALL", "GREAT_BALL", "ULTRA_BALL", "POTION", "SUPER_POTION",
-                                     "ENERGY_ROOT", "ENERGYPOWDER", "HYPER_POTION", "FULL_RESTORE", "REPEL",
-                                     "SUPER_REPEL", "MAX_REPEL", "REVIVE", "REVIVAL_HERB", "MAX_REVIVE", "HP_UP",
-                                     "PP_UP", "PROTEIN", "CARBOS", "CALCIUM", "IRON", "GUARD_SPEC", "DIRE_HIT",
-                                     "X_ATTACK", "X_DEFEND", "X_SPEED", "X_SPECIAL", "HEAL_POWDER", "BURN_HEAL",
-                                     "PARLYZ_HEAL", "ICE_HEAL", "ANTIDOTE", "AWAKENING", "FULL_HEAL"]]
-            option.weights = [1]
-        elif option == ItemPoolFill.option_youngster:
-            option.groups = [["RARE_CANDY", "ESCAPE_ROPE"],
-                                    ["ETHER", "ELIXER", "MAX_ETHER", "MAX_ELIXER", "MYSTERYBERRY"],
-                                    ["GREAT_BALL"], ["POTION", "POKE_BALL", "REPEL"],
-                                    ["SUPER_POTION", "ENERGY_ROOT", "ENERGYPOWDER", "SUPER_REPEL"],
-                                    ["HYPER_POTION", "FULL_RESTORE"], ["MAX_REPEL"],
-                                    ["REVIVE", "REVIVAL_HERB"], ["MAX_REVIVE"],
-                                    ["HP_UP", "PP_UP", "PROTEIN", "CARBOS", "CALCIUM", "IRON"],
-                                    ["HEAL_POWDER", "BURN_HEAL", "PARLYZ_HEAL", "ICE_HEAL", "ANTIDOTE", "AWAKENING",
-                                     "FULL_HEAL"]]
-            option.weights = [11, 9, 1, 12, 2, 1, 1, 5, 1, 1, 2]
-        elif option == ItemPoolFill.option_cooltrainer:
-            option.groups = [["RARE_CANDY", "ESCAPE_ROPE"],
-                                    ["MAX_ETHER", "MAX_ELIXER", "MYSTERYBERRY"],
-                                    ["SUPER_POTION", "ENERGY_ROOT", "ENERGYPOWDER", "SUPER_REPEL", "FULL_HEAL"],
-                                    ["NUGGET", "STAR_PIECE", "STARDUST", "PEARL", "BIG_PEARL"],
-                                    ["GUARD_SPEC", "DIRE_HIT", "X_ATTACK", "X_DEFEND", "X_SPEED", "X_SPECIAL"],
-                                    ["HYPER_POTION", "FULL_RESTORE", "MAX_REPEL"],
-                                    ["REVIVE", "REVIVAL_HERB"], ["MAX_REVIVE"],
-                                    ["HP_UP", "PP_UP", "PROTEIN", "CARBOS", "CALCIUM", "IRON"],
-                                    ["TWISTEDSPOON", "MYSTIC_WATER", "LEFTOVERS", "CHARCOAL", "BRIGHTPOWDER", "MAGNET",
-                                     "SCOPE_LENS", "DRAGON_FANG", "NEVERMELTICE", "SMOKE_BALL"]]
-            option.weights = [11, 9, 1, 5, 10, 10, 5, 10, 10, 2]
-        elif option == ItemPoolFill.option_vanilla:
-            # weights are roughly based on vanilla occurrence
-            option.groups = [["RARE_CANDY"],
-                                    ["ETHER", "ELIXER", "MAX_ETHER", "MAX_ELIXER", "MYSTERYBERRY"],
-                                    ["ESCAPE_ROPE"],
-                                    ["NUGGET", "STAR_PIECE", "STARDUST", "PEARL", "BIG_PEARL"],
-                                    ["POKE_BALL", "GREAT_BALL", "ULTRA_BALL"],
-                                    ["POTION", "SUPER_POTION", "ENERGY_ROOT", "ENERGYPOWDER"],
-                                    ["HYPER_POTION", "FULL_RESTORE"], ["REPEL", "SUPER_REPEL", "MAX_REPEL"],
-                                    ["REVIVE", "REVIVAL_HERB"], ["MAX_REVIVE"],
-                                    ["HP_UP", "PP_UP", "PROTEIN", "CARBOS", "CALCIUM", "IRON"],
-                                    ["GUARD_SPEC", "DIRE_HIT", "X_ATTACK", "X_DEFEND", "X_SPEED", "X_SPECIAL"],
-                                    ["HEAL_POWDER", "BURN_HEAL", "PARLYZ_HEAL", "ICE_HEAL", "ANTIDOTE", "AWAKENING",
-                                     "FULL_HEAL"]]
-            option.weights = [3, 5, 3, 2, 5, 12, 2, 3, 4, 2, 5, 2, 5]
-        elif option == ItemPoolFill.option_shuckle:
-            option.groups = [
-                ["ESCAPE_ROPE"], ["NUGGET", "STAR_PIECE", "STARDUST", "PEARL", "BIG_PEARL"],
-                ["PSNCUREBERRY", "PRZCUREBERRY", "BURNT_BERRY", "ICE_BERRY", "BITTER_BERRY", "MINT_BERRY"],
-                ["MIRACLEBERRY", "BERRY_JUICE", "MYSTERYBERRY", "BERRY"], ["POKE_BALL"]]
-            option.weights = [3, 2, 5, 5, 2]
-        else:
-            # oops :)
-            option.groups = [["NUGGET"]]
-            option.weights = [1]
-    group = world.random.choices(option.groups, weights=option.weights)[0]
-    return world.random.choice(group)
+FILLER_GROUPS: dict[int, tuple[list[list[str]], list[int]]] = {
+    ItemPoolFill.option_balanced: (
+        [["RARE_CANDY", "ETHER", "ELIXER", "MAX_ETHER", "MAX_ELIXER", "MYSTERYBERRY", "ESCAPE_ROPE", "NUGGET",
+          "STAR_PIECE", "STARDUST", "PEARL", "BIG_PEARL", "POKE_BALL", "GREAT_BALL", "ULTRA_BALL", "POTION",
+          "SUPER_POTION", "ENERGY_ROOT", "ENERGYPOWDER", "HYPER_POTION", "FULL_RESTORE", "REPEL",
+          "SUPER_REPEL", "MAX_REPEL", "REVIVE", "REVIVAL_HERB", "MAX_REVIVE", "HP_UP", "PP_UP", "PROTEIN",
+          "CARBOS", "CALCIUM", "IRON", "GUARD_SPEC", "DIRE_HIT", "X_ATTACK", "X_DEFEND", "X_SPEED",
+          "X_SPECIAL", "HEAL_POWDER", "BURN_HEAL", "PARLYZ_HEAL", "ICE_HEAL", "ANTIDOTE", "AWAKENING",
+          "FULL_HEAL"]],
+        [1]),
+    ItemPoolFill.option_youngster: (
+        [["RARE_CANDY", "ESCAPE_ROPE"],
+         ["ETHER", "ELIXER", "MAX_ETHER", "MAX_ELIXER", "MYSTERYBERRY"],
+         ["GREAT_BALL"], ["POTION", "POKE_BALL", "REPEL"],
+         ["SUPER_POTION", "ENERGY_ROOT", "ENERGYPOWDER", "SUPER_REPEL"],
+         ["HYPER_POTION", "FULL_RESTORE"], ["MAX_REPEL"],
+         ["REVIVE", "REVIVAL_HERB"], ["MAX_REVIVE"],
+         ["HP_UP", "PP_UP", "PROTEIN", "CARBOS", "CALCIUM", "IRON"],
+         ["HEAL_POWDER", "BURN_HEAL", "PARLYZ_HEAL", "ICE_HEAL", "ANTIDOTE", "AWAKENING", "FULL_HEAL"]],
+        [11, 9, 1, 12, 2, 1, 1, 5, 1, 1, 2]),
+    ItemPoolFill.option_cooltrainer: (
+        [["RARE_CANDY", "ESCAPE_ROPE"],
+         ["MAX_ETHER", "MAX_ELIXER", "MYSTERYBERRY"],
+         ["SUPER_POTION", "ENERGY_ROOT", "ENERGYPOWDER", "SUPER_REPEL", "FULL_HEAL"],
+         ["NUGGET", "STAR_PIECE", "STARDUST", "PEARL", "BIG_PEARL"],
+         ["GUARD_SPEC", "DIRE_HIT", "X_ATTACK", "X_DEFEND", "X_SPEED", "X_SPECIAL"],
+         ["HYPER_POTION", "FULL_RESTORE", "MAX_REPEL"],
+         ["REVIVE", "REVIVAL_HERB"], ["MAX_REVIVE"],
+         ["HP_UP", "PP_UP", "PROTEIN", "CARBOS", "CALCIUM", "IRON"],
+         ["TWISTEDSPOON", "MYSTIC_WATER", "LEFTOVERS", "CHARCOAL", "BRIGHTPOWDER", "MAGNET", "SCOPE_LENS",
+          "DRAGON_FANG", "NEVERMELTICE", "SMOKE_BALL"]],
+        [11, 9, 1, 5, 10, 10, 5, 10, 10, 2]),
+    # weights are roughly based on vanilla occurrence
+    ItemPoolFill.option_vanilla: (
+        [["RARE_CANDY"],
+         ["ETHER", "ELIXER", "MAX_ETHER", "MAX_ELIXER", "MYSTERYBERRY"],
+         ["ESCAPE_ROPE"],
+         ["NUGGET", "STAR_PIECE", "STARDUST", "PEARL", "BIG_PEARL"],
+         ["POKE_BALL", "GREAT_BALL", "ULTRA_BALL"],
+         ["POTION", "SUPER_POTION", "ENERGY_ROOT", "ENERGYPOWDER"],
+         ["HYPER_POTION", "FULL_RESTORE"], ["REPEL", "SUPER_REPEL", "MAX_REPEL"],
+         ["REVIVE", "REVIVAL_HERB"], ["MAX_REVIVE"],
+         ["HP_UP", "PP_UP", "PROTEIN", "CARBOS", "CALCIUM", "IRON"],
+         ["GUARD_SPEC", "DIRE_HIT", "X_ATTACK", "X_DEFEND", "X_SPEED", "X_SPECIAL"],
+         ["HEAL_POWDER", "BURN_HEAL", "PARLYZ_HEAL", "ICE_HEAL", "ANTIDOTE", "AWAKENING", "FULL_HEAL"]],
+        [3, 5, 3, 2, 5, 12, 2, 3, 4, 2, 5, 2, 5]),
+    ItemPoolFill.option_shuckle: (
+        [["ESCAPE_ROPE"], ["NUGGET", "STAR_PIECE", "STARDUST", "PEARL", "BIG_PEARL"],
+         ["PSNCUREBERRY", "PRZCUREBERRY", "BURNT_BERRY", "ICE_BERRY", "BITTER_BERRY", "MINT_BERRY"],
+         ["MIRACLEBERRY", "BERRY_JUICE", "MYSTERYBERRY", "BERRY"], ["POKE_BALL"]],
+        [3, 2, 5, 5, 2]),
+}
+
+
+class FillerItemRoller:
+    """
+    Picks the random items that stand in for filler. A group is rolled according to the item pool fill's weights,
+    then an item is picked from that group.
+    """
+    _random: Random
+    _groups: list[list[str]]
+    _weights: list[int]
+
+    def __init__(self, random: Random, item_pool_fill: int) -> None:
+        self._random = random
+        self._groups, self._weights = FILLER_GROUPS.get(item_pool_fill, ([["NUGGET"]], [1]))
+
+    def roll(self) -> str:
+        """
+        Returns the item constant name of a random filler item
+        """
+        group = self._random.choices(self._groups, weights=self._weights)[0]
+        return self._random.choice(group)
 
 
 def get_random_ball(random: Random):

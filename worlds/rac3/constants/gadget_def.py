@@ -1,6 +1,6 @@
 """Addresses and field offsets for the game's GadgetDef table."""
 
-from worlds.rac3.constants.region import PLANET_GADGETDEF_OFFSET, RAC3REGION
+from worlds.rac3.constants.region import PLANET_GADGETDEF_OFFSET
 from worlds.rac3.constants.status import RAC3STATUS
 
 

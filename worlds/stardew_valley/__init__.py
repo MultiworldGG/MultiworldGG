@@ -195,16 +195,12 @@ class StardewValleyWorld(World):
         if passthrough_data is None:
             self.seed = self.random.getrandbits(64)
         else:
-            self.seed = passthrough_data["seed"]
-            self.randomized_entrances = passthrough_data["randomized_entrances"]
+            passthrough_slot_data = passthrough_data["slot_data"]
+            self.seed = passthrough_slot_data[UNIVERSAL_TRACKER_SEED_PROPERTY]
 
         self.random = Random(self.seed)
 
-    def interpret_slot_data(self, slot_data: Dict[str, Any]) -> dict[str, Any] | None:
-        # If the seed is not specified in the slot data, this mean the world was generated before Universal Tracker support.
-        seed = slot_data.get(UNIVERSAL_TRACKER_SEED_PROPERTY)
-        if seed is None:
-            logger.warning(f"World was generated before Universal Tracker support. Tracker might not be accurate.")
+    def override_options_from_gen_passthrough(self, slot_data: Dict[str, Any]):
         for option_name in slot_data:
             if option_name in self.options_dataclass.type_hints:
                 logger.debug(f"{option_name} in type_hints")
@@ -223,11 +219,22 @@ class StardewValleyWorld(World):
                                f"Yaml Value: {self.options.__getattribute__(option_name)}")
             elif option_name == "randomized_entrances":
                 self.randomized_entrances = slot_data[option_name]
-        return {"seed": seed, "randomized_entrances": self.randomized_entrances}
+
+    def interpret_slot_data(self, slot_data: Dict[str, Any]) -> dict[str, Any] | None:
+        return {"slot_data": slot_data}
 
     def generate_early(self):
-        force_change_options_if_banned(self.options, self.settings, self.player, self.player_name)
-        force_change_options_if_incompatible(self.options, self.player, self.player_name)
+
+        passthrough_data = getattr(self.multiworld, "re_gen_passthrough", {}).get(STARDEW_VALLEY)
+
+        # In a UT generation, we should be allowed to use any options
+        if passthrough_data is None:
+            force_change_options_if_banned(self.options, self.settings, self.player, self.player_name)
+            force_change_options_if_incompatible(self.options, self.player, self.player_name)
+        else:
+            passthrough_slot_data = passthrough_data["slot_data"]
+            self.override_options_from_gen_passthrough(passthrough_slot_data)
+
         self.content = create_content(self.options, self.random)
 
     def create_regions(self):
@@ -726,8 +733,8 @@ class StardewValleyWorld(World):
 
     def explain_rule(self, target_name: str, state: CollectionState) -> list[JSONMessagePart]:
         from .client import cmd_explain
-
-        return cmd_explain(self, target_name, state)
+        explanation = cmd_explain(self, target_name, state)
+        return explanation
 
     def explain_more(self, target_name: str, state: CollectionState) -> list[JSONMessagePart]:
         from .client import cmd_more

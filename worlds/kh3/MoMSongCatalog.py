@@ -16,6 +16,9 @@ MOM_SONG_KEYS = {
 _groups = json.loads(
     files(__package__).joinpath("data/mom_song_groups.json").read_text(encoding="utf-8")
 )
+_groups["themes"]["Copyright"] = sorted(
+    set(_groups["themes"]["Openings & Story Themes"]) | set(_groups["themes"]["Disney Film Songs"])
+)
 MOM_SONG_GROUPS = [
     {"key": f"{prefix}: {name}", "label": name, "kind": kind, "song_ids": ids}
     for section, prefix, kind in (("themes", "Theme", "theme"), ("worlds", "World", "world"))

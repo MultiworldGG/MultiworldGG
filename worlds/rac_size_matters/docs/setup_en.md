@@ -81,6 +81,7 @@ The weapon/gadget array's memory location is resolved directly from the loaded p
 | `/deathlink [on\|off\|toggle]` | Set Death Link, toggle it, or show its status with no argument. |
 | `/ammolink [on\|off\|toggle]` | Set Ammo Link, toggle it, or show its status with no argument. |
 | `/ringlink [on\|off\|toggle]` | Set Ring Link, toggle it, or show its status with no argument. |
+| `/ringlink_base_multiplier [100-10000]` | Set the bolts per ring for this session, or show it with no argument. |
 | `/traplink [on\|off\|toggle]` | Set Trap Link, toggle it, or show its status with no argument. |
 | `/ghostlink [on\|off\|toggle]` | Set Ghost Link, toggle it, or show its status with no argument. |
 

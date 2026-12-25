@@ -2,6 +2,7 @@ from typing import TYPE_CHECKING
 
 from CommonClient import logger
 
+from ..constants.options import RING_LINK_BASE_MAX, RING_LINK_BASE_MIN
 from ..core.skins import Skin
 
 try:
@@ -96,6 +97,23 @@ class RACCommandProcessor(ClientCommandProcessor):
     def _cmd_ringlink(self, state: str = "") -> bool:
         """/ringlink [on|off|toggle]. No argument shows current status."""
         return self._link_command("ringlink", state)
+
+    def _cmd_ringlink_base_multiplier(self, value: str = "") -> bool:
+        """Set how many bolts one ring is worth. /ringlink_base_multiplier [100-10000].
+        No argument shows the current value."""
+        value = value.strip()
+        if not value:
+            self.ctx.call_worker("cmd_ringlink_base_multiplier", None)
+            return True
+        try:
+            base = int(value)
+        except ValueError:
+            base = None
+        if base is None or not RING_LINK_BASE_MIN <= base <= RING_LINK_BASE_MAX:
+            logger.info(f"[RAC] Use /ringlink_base_multiplier <{RING_LINK_BASE_MIN}-{RING_LINK_BASE_MAX}>.")
+            return False
+        self.ctx.call_worker("cmd_ringlink_base_multiplier", base)
+        return True
 
     def _cmd_traplink(self, state: str = "") -> bool:
         """/traplink [on|off|toggle]. No argument shows current status."""

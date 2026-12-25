@@ -1,53 +1,107 @@
-# Ratchet and Clank 3 Up your Arsenal (PS2)
+# Ratchet & Clank 3: Up Your Arsenal (PS2)
 
-A MultiworldGG implementation for Ratchet and Clank 3
+In Archipelago, you might find the Gravity Boots on Florana, buy another player's item at a Gadgetron vendor, or get the
+Infobot for Aquatos from a friend playing a completely different game.
 
-## Setup Guide
+## How do I get started?
 
-To get started,
-see [the Setup Guide](/tutorial/Ratchet%20and%20Clank%203/setup_en).
+The RaC3 client connects to PCSX2 through PINE. You can play the US, EU/Australian or Japanese PS2 release of the game.
+Make sure you use an ISO that has not been patched by other mods. The DNAS-Patch for online multiplayer is fine.
 
-## Where is the options page?
+- [English setup guide](https://github.com/Taoshix/Archipelago-RaC3/blob/staging/worlds/rac3/docs/setup_en.md)
+- [日本語セットアップガイド](https://github.com/Taoshix/Archipelago-RaC3/blob/staging/worlds/rac3/docs/setup_ja.md)
+- [Frequently asked questions](https://github.com/Taoshix/Archipelago-RaC3/blob/staging/worlds/rac3/docs/frequently_asked_questions_Rac3_en.md)
 
-The [player options page for this game](../player-options) contains all the options you need to configure and export a
-config file.
+Use the [player options page](../player-options) to configure your game and export your YAML. You can also use Options
+Creator in the Archipelago Launcher, but it is recommended to use the Generate Template Options and manually editing
+your YAML with a text editor such as notepad. This makes it easier to change in the future.
 
-## What does randomization do to this game?
+## How do I win?
 
-Weapons, Planets, Gadgets, Titanium bolts, Trophies, Weapon upgrades, Sewer Crystals are all randomized
+By default, you win by defeating the Biobliterator. You can change that goal or combine it with others. **You need to
+complete every enabled goal.** Type `/goal_status` in the RaC3 client to see which goals remain.
 
-## What items and locations get shuffled?
+- Defeat specific bosses, win Qwarktastic Battle, or unlock the Insomniac Museum teleporter and visit the Museum.
+- Reach a Nanotech level or collect a set number of Sewer Crystals, Titanium Bolts or Skill Points.
+- Complete a set number of planets or check a percentage of eligible locations. Reaching the end of a planet and
+  collecting its story check counts as completing it. Planets with multiple paths require all story paths to be
+  completed. For example, completing Daxx requires infiltrating the weapons facility and defeating the Warship.
 
-20 different weapons, 4 progressive upgrades per weapon are available, 10 different gadgets, 17 infobots that unlock
-other planets, up to 8 progressive armors, 35 titanium bolts, 15 trophies, and Bolts/Weapon EXP along with Inferno Mode
-and Jackpot get shuffled in as filler. If enabled, a good variety of traps will also be included. Additional locations
-may be included through .yaml options: Annihilation Nation missions, The Ranger missions, Phoenix VR missions, Sewer
-Crystals and Nanotech Levels.
+If Dr. Nefarious or the Biobliterator is a goal, you can enable `lock_command_center`. You will earn the Command Center
+Infobot by meeting all other goal requirements obtainable prior to Command Center. If the Museum is also a goal, you can
+finish it after Command Center opens.
 
-## Which items can be in another player's world?
+## What gets shuffled?
 
-Any of the items which can be shuffled may also be placed into another player's world. It is possible to choose to limit
-certain items to your own world.
+The item pool can include Weapons, Gadgets, Clank packs, Armor upgrades, Infobots and Vid-Comics. Your YAML can also add
+Progressive OmniWrenches, Weapon Mods and extra Vid-Comic health upgrades.
 
-## When the player receives an item, what happens?
+A **check** is a location that sends an item when you complete it. Story events and gadget pickups are checks. Your YAML
+lets you add checks for the following activities and collectibles.
 
-You will be able to visit the planets with whatever post-planet you receive, receiving Post Marcadia will unlock Aquatos
-for travel within Ratchet's Ship. Upon receiving a weapon it unlocks in ratchet's inventory, which will let you equip it
-and use to fire on enemy troops. Progressive upgrades will upgrade your weapons from V1 up to V5 increasing their
-firepower. Receiving Jackpot Mode filler item acts like you just broke the corresponding crate. When you receive a trap,
-you will get its effect for 10 seconds and then it expires. For 1-Hit KO Trap and No Ammo Trap, the effects are instant
-and will not revert after 10 seconds. Receiving the Inferno Mode trap will not change your armor, but you will still
-receive the full effect for a random amount of time rather than 10 seconds.
+- Collecting each of the 40 Titanium Bolts, 15 trophies, 30 Skill Points and 101 Sewer Crystals
+- Completing Ranger missions, Phoenix VR challenges, Annihilation Nation challenges and the 5 Vid-Comics
+- Purchasing items from the Weapon, Mega Weapon, Armor and Ship vendors
+- Level up your Weapons, Nanotech milestones and Vid-Comic health
 
-## What does the randomizer change from the vanilla game?
+Titanium Bolt checks and items are separate. With `titanium_bolts` enabled and `goal_tbolts` set to 0, picking up a
+Titanium Bolt still sends an item, but the pool contains no Titanium Bolt items. If you disable those checks and keep a
+Titanium Bolt goal, the game counts the bolts you pick up yourself.
 
-- **Ship teleport/respawn feature:** Teleports Ratchet back to the ship. If used in an unusual place, forces a respawn
-  instead. You can pause the game and hold Square on the pause menu to run this command from in-game or use the
-  `/respawn` command in the Ratchet & Clank 3 client.
-- **Homewarp feature:** Loads Ratchet back on the Phoenix. Does nothing if used during the intro before reaching the
-  Phoenix. It can be activated with the following button combo: `L2 + R2 + L1 + R1 + SELECT` or using the `/homewarp`
-  command in the Ratchet & Clank 3 client.
-- **RY3N0 level limit:** Toggles the maximum upgrade level for the RY3N0 between lv5 and lv4. Use the `/ryno` command in
-  the Ratchet & Clank 3 client to change between the two modes.
-- **1-HP Challenge:** When enabled for a specific character, they will only have 1 health at most. It is also possible
-  to enable this for all vehicles. The `/one_hp` command allows toggling 1-HP Challenge for a given character.
+## How do I find my next check?
+
+By default, you skip Veldin and start on the Starship Phoenix. Open the **Galactic Map** in your ship to see how many
+checks you have completed on each planet. The map also shows counts by category. A green count means you have finished
+that category.
+
+Receiving `Infobot: Aquatos`, for example, adds Aquatos to your ship. Annihilation Nation has two Infobots. Either one
+adds the planet to your ship and makes Agents of Doom available at the vendor. Each opens its own set of challenges, so
+you can start with Annihilation Nation 2 if you find it first.
+
+The `vendor_access` option lets you choose whether new vendor stock generally appears when you visit a planet or as soon
+as you receive its Infobot. Check the vendor before spending your bolts to see what you are buying.
+
+You can play unlocked Arena and Gauntlet challenges, Phoenix VR combat challenges, and Ranger missions in any order.
+Their challenge descriptions show what you will get and who it is for. Once you have collected all the rewards, the
+description changes to **Challenge Complete. All Rewards Collected.**
+
+## What happens when I receive an item?
+
+Items can be in your world or another player's world. You can use `local_items` YAML option to keep specific items in
+your own world. In-game notifications show what you send and receive.
+
+Eligible weapons and gadgets fill empty Quick Select slots in the order you receive them. The client saves your Quick
+Select on the server and restores your layout when you reconnect.
+
+### Weapon upgrades
+
+By default, weapons level up by earning XP. With `progressive_weapons`, the first copy unlocks the weapon. What the next
+copies do depends on your settings.
+
+- **Manual leveling** raises the level cap. You must still earn the XP yourself to level them up.
+- **Automatic leveling** upgrades the weapon immediately. Enabling weapon level checks forces manual leveling.
+
+With `ngplus_items`, the RY3N0 joins the item pool. Regular weapons get individual Mega Upgrade items that take them
+from V5 to V6. For progressive weapons, obtaining at least 6 copies of the item will upgrade the V5 version to V6.
+
+With `ngplus_vendors`, upgrading a weapon to at least V5 unlocks a randomized item to be purchased at the vendor. You
+still need the corresponding upgrade to reach V6. Enabling weapon vendors as well adds the RY3N0 purchase as a check.
+
+### Filler and traps
+
+Filler can give you bolts, Nanotech XP, weapon XP or a temporary stackable Jackpot multiplier. If you enable traps, you
+can adjust their weights and effects in your YAML. For example, Wrench Only Trap temporarily restricts you to only using
+your wrench, while Gadgetron Debt Trap takes a percentage of your bolts.
+
+The impact of filler and traps can be controlled with the `filler_magitude` and `trap_magnitude` yaml options.
+
+## Useful client commands
+
+- `/respawn` teleports you to your ship or forces a respawn where ship teleport is not available. You can also hold
+  Square on the pause menu.
+- `/homewarp` returns you to the Starship Phoenix after the intro. You can also press **L1 + L2 + R1 + R2 + Select**.
+- `/ryno 4` caps the RY3N0 at V4. Use `/ryno 5` to allow the RYNOCIRATOR again. The command accepts levels 1–5.
+- `/sewer_gravity` toggles the use of Gravity Boots in the Aquatos Sewers once you own them.
+- `/one_hp Ratchet` toggles the 1 HP Challenge for Ratchet. You can also use `Clank`, `Giant Clank`, `Qwark` or
+  `Vehicle`.
+- `/deathlink` toggles DeathLink. `/track_deaths` toggles showing your death count after each death.

@@ -15,6 +15,7 @@ from worlds.rac3.options.rangers_options import Rangers
 
 class TestPlanetGoalClient(TestCase):
     def setUp(self):
+        """Set up the client for testing"""
         self.memory = {}
         self.interface = Rac3Interface()
         self.interface.current_game = RAC3VERSION.US_ID

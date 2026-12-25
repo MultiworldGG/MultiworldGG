@@ -200,11 +200,6 @@ CHEST_LOGIC_RULES = (
         "Wall Run OR Air Slide OR Super Jump + Wall Kick + Air Slide OR Super Jump + Aero",
     ),
     logic_rule(
-        "Toy Box Wall Run or Double Flight chest",
-        treasures("TreasureTS", ("TS_SBOX_007",)),
-        "Wall Run OR Double Flight",
-    ),
-    logic_rule(
         "Kingdom of Corona basic vertical chest",
         treasures("TreasureRA", ("RA_SBOX_002",)),
         "High Jump OR Double Flight",

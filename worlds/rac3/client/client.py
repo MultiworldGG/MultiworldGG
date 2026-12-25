@@ -5,6 +5,7 @@ from time import time
 
 import Utils
 from CommonClient import get_base_parser, gui_enabled, logger, server_loop
+from MultiServer import mark_raw
 from NetUtils import NetworkItem
 from Utils import Any, async_start, init_logging
 from worlds.rac3.client.callbacks import handle_respawn, pcsx2_sync_task, update
@@ -188,7 +189,8 @@ class CommandProcessor(ClientCommandProcessor):
         if not self.verify():
             return
         if isinstance(self.ctx, Rac3Context):
-            self.ctx.game_interface.sewer_gravity_boots_enabled = not self.ctx.game_interface.sewer_gravity_boots_enabled
+            self.ctx.game_interface.sewer_gravity_boots_enabled = not (
+                self.ctx.game_interface.sewer_gravity_boots_enabled)
             status = "enabled" if self.ctx.game_interface.sewer_gravity_boots_enabled else "disabled"
             self.ctx.game_interface.enqueue_notification(f"Aquatos Sewers Gravity Boots toggle {status}.", duration=5)
             self.output(f"Aquatos Sewers Gravity Boots toggle {status}.")
@@ -227,17 +229,20 @@ class CommandProcessor(ClientCommandProcessor):
             if self.verify():
                 self.ctx.game_interface.enqueue_notification(f"RY3NO max upgrade set to Lv{args[0]}")
 
-    def _cmd_messagebox(self, *args: str) -> None:
-        """Displays a message box in-game with the specified message.
-        :param args: Message to be displayed in game"""
+    @mark_raw
+    def _cmd_messagebox(self, message: str = "") -> None:
+        r"""Display a message in-game. Use \n for new lines and \GREEN or \NORMAL to change colors."""
         if not self.verify():
             return
         if isinstance(self.ctx, Rac3Context):
-            message = " ".join(args).replace("\\n", "\n")
-            self.ctx.game_interface.enqueue_notification(message[:250:], duration=5.0)
-            if len(message) > 250:
-                self.output("Message longer than 250 characters, truncated to fit in message box.")
-            self.output(f"Message box displayed with message: {message[:250:]}")
+            if not message:
+                self.output("Please type a message after the command.")
+                return
+            message = message.replace("\\n", "\n")
+            if self.ctx.game_interface.enqueue_notification(message, duration=5.0):
+                self.output(f"Queued message: {message}")
+            else:
+                self.output("Message queued but will be truncated to fit the message box.")
 
     def _cmd_one_hp(self, *args: str) -> None:
         """Toggles One HP Challenge for the specified character.
@@ -418,12 +423,13 @@ class Rac3Context(CommonContext):
     code_cave_setup: bool = False
     data_package: int = 0
     data_received: bool = False
-    save_data: dict[int, tuple[int, int]]
+    save_data: dict[int, tuple[int, int]] | None = None
     connected_identity: tuple[str, int, int] | None = None  # Archipelago 0.6.8+ sets this on the instance.
     save_file_identity: tuple[str, int, int] | None = None
     last_saved: float = 0.0
     skip_save_cooldown: bool = False
-    fps: float = 0.1
+    sync_checked_locations: bool = False
+    fps: float = 1 / 20
 
     def __init__(self, server_address: str, password: str):
         """
@@ -433,6 +439,8 @@ class Rac3Context(CommonContext):
         """
         super().__init__(server_address, password)
         self.game_interface = Rac3Interface()
+        if tracker_loaded and hasattr(self, "set_callback"):
+            self.set_callback(self.game_interface.update_in_logic_locations)
         self.uuid = Utils.get_unique_identifier()
         self.save_data = {}
 
@@ -474,10 +482,14 @@ class Rac3Context(CommonContext):
         await self.send_connect()
 
     def reset_server_state(self) -> None:
+        self.game_interface.discard_pending_writes()
+        self.game_interface.in_logic_locations = None
         super().reset_server_state()
         self.slot_data = None
+        self.sync_checked_locations = False
 
     def reset_session_state(self) -> None:
+        self.game_interface.discard_pending_writes()
         super().reset_session_state()
         self.game_interface.reset_tracked_progress()
         self.save_data = {}
@@ -490,6 +502,9 @@ class Rac3Context(CommonContext):
         :param cmd: Package Command
         :param args: Package Contents
         """
+        if cmd == "Connected":
+            # Universal Tracker can publish the new slot's locations during on_package.
+            self.game_interface.in_logic_locations = None
         super().on_package(cmd, args)
         save_key = self.save_key
         if cmd == "Connected":
@@ -530,9 +545,12 @@ class Rac3Context(CommonContext):
             # async_start(self.send_msgs([ClientMessage.location_scouts(
             #     [Locations.location_table[location].ap_code for location in Locations.location_groups["Purchase"]])]))
 
-        # Stop any other commands if we dont have slot data yet
+        # Stop any other commands if we don't have slot data yet
         if self.slot_data is None:
             return
+
+        if cmd == "Connected" or (cmd == "RoomUpdate" and args.get("checked_locations")):
+            self.sync_checked_locations = True
 
         if cmd == "DataPackage":
             logger.debug(f"Data Package received with args {args}")
@@ -548,8 +566,7 @@ class Rac3Context(CommonContext):
             server_save = args["keys"][save_key] or {}
             self.save_data = {int(address): (CHECKTYPE(data[0]), data[1]) for address, data in server_save.items()}
             self.data_received = True
-            if (self.is_connected_to_game and not self.main_menu
-                    and self.save_file_identity == self.connected_identity):
+            if self.is_connected_to_game and not self.main_menu and self.save_file_identity == self.connected_identity:
                 if self.save_data:
                     self.game_interface.load_save(self.save_data)
                 self.game_interface.process_offline_fillers(self.data_received)

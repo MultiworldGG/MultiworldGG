@@ -22,7 +22,9 @@ class TestPlanetGoal(RAC3TestBase):
 
         # A partial Arena setting does not let Nation substitute for an eligible planet.
         self.assertTrue(state.has(RAC3EVENT.AN_COMPLETE[1], self.player))
-        state.remove(self.world.get_location(RAC3EVENT.KOROS_COMPLETE[0]).item)
+        loc = self.world.get_location(RAC3EVENT.KOROS_COMPLETE[0])
+        if loc.item:
+            state.remove(loc.item)
         self.assertFalse(planet_goal.can_reach(state))
 
     def test_low_goal_is_preserved(self):

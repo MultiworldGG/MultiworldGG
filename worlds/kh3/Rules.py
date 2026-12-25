@@ -28,7 +28,6 @@ from .Data import (
     CLASSIC_KINGDOM_ALL_GAMES_SOURCE_ID,
     CLASSIC_KINGDOM_UNLOCK_ITEM_NAMES_BY_GAME_ID,
     CONTROLLER_UNLOCK_ITEM_NAMES_BY_OPTION,
-    DEFAULT_BASE_ABILITY_ITEM_NAMES,
     EVENT_LOGIC_REQUIREMENTS,
     HIGHER_TIER_TIER_ONE_KEYBLADE_COUNT,
     INGREDIENT_LOGIC_REQUIREMENTS,
@@ -101,9 +100,7 @@ def set_rules(world) -> None:
     )
     if world.options.wall_run_mode == "starting":
         starting_controller_unlocks |= {WALL_RUN}
-    starting_logic_item_names = starting_controller_unlocks
-    if bool(world.options.default_base_abilities.value):
-        starting_logic_item_names = starting_logic_item_names | DEFAULT_BASE_ABILITY_ITEM_NAMES
+    starting_logic_item_names = starting_controller_unlocks | world._starting_default_base_ability_item_names()
 
     final_door_required_item_counts = goal_required_item_counts(int(world.options.heart_piece_count.value))
     for starting_item_name in starting_controller_unlocks:

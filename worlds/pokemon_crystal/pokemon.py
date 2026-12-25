@@ -10,7 +10,6 @@ from worlds.generic.Rules import add_rule
 from .data import data as crystal_data, LogicalAccess, EncounterType, MiscOption, EncounterMon, GrowthRate, \
     EvolutionType
 from .evolution import get_random_pokemon_evolution
-from .items import get_random_filler_item
 from .logic_rules import ResolvedRule
 from .moves import get_tmhm_compatibility, randomize_learnset, moves_convert_friendly_to_ids
 from .options import RandomizeTypes, ModifyPalettes, RandomizeBaseStats, BaseStatsEvolutionMode, RandomizeStarters, \
@@ -163,9 +162,9 @@ def randomize_starters(world: "PokemonCrystalWorld"):
     if MiscOption.UnLuckyEgg.value in world.generated_misc.selected:
         new_helditems = ("LUCKY_EGG", "LUCKY_EGG", "LUCKY_EGG")
     else:
-        new_helditems = (get_random_filler_item(world),
-                         get_random_filler_item(world),
-                         get_random_filler_item(world))
+        new_helditems = (world.filler_item_roller.roll(),
+                         world.filler_item_roller.roll(),
+                         world.filler_item_roller.roll())
 
     world.generated_starter_helditems = new_helditems
 
@@ -182,7 +181,7 @@ def randomize_trade_received_pokemon(world: "PokemonCrystalWorld"):
         world.generated_trades[trade_id] = replace(
             trade,
             received_pokemon=get_random_pokemon(world, blocklist=blocklist or None),
-            held_item=get_random_filler_item(world) if received_pokemon != "ABRA" else "TM_9"
+            held_item=world.filler_item_roller.roll() if received_pokemon != "ABRA" else "TM_9"
         )
 
 

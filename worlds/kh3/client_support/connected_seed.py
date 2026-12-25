@@ -10,7 +10,7 @@ from typing import Any
 from .platform_seed_download import KH3PlatformSeedDownloadError, KH3PlatformSeedDownloadService
 from .run_actions import ActiveRunSaves
 from .run_manager import KH3RunManagerError
-from .seed_import_service import KH3SeedImportError, KH3SeedImportService, KH3SeedPreparationResult
+from .seed_import_service import KH3SaveConflictError, KH3SeedImportError, KH3SeedImportService, KH3SeedPreparationResult
 
 logger = logging.getLogger("Client")
 
@@ -40,22 +40,18 @@ class ConnectedSeedService:
         progress: Callable[[str], None],
         resolve_inline_rewards: Callable[[], dict[str, Any]] | None = None,
     ) -> KH3SeedPreparationResult:
-        save_options: dict[str, Any] = {}
         try:
             saves = resolve_saves()
-            save_options = {
-                "save_dir_override": saves.directory,
-                "active_save_seed_id": saves.seed_id,
-                "active_save_run_id": saves.run_id,
-            }
-        except Exception:
-            logger.debug("Could not resolve the active KH3 save profile during connected seed preparation.")
+        except (OSError, ValueError, KH3RunManagerError) as exc:
+            raise KH3SaveConflictError(f"Could not verify the active KH3 save folder. No saves were moved. {exc}") from exc
         options = {
             "server_address": request.server_address,
             "expected_slot": request.slot,
             "expected_slot_name": request.slot_name,
             "expected_seed_name": request.seed_name,
-            **save_options,
+            "save_dir_override": saves.directory,
+            "active_save_seed_id": saves.seed_id,
+            "active_save_run_id": saves.run_id,
             "progress": progress,
         }
         downloader = self._downloader()
@@ -75,6 +71,8 @@ class ConnectedSeedService:
                 )
                 if downloaded is not None:
                     return self._importer().prepare_player_artifact(downloaded.source_path, **options)
+            except KH3SaveConflictError:
+                raise
             except (KH3PlatformSeedDownloadError, KH3SeedImportError, KH3RunManagerError) as exc:
                 hosted_error = exc
         else:

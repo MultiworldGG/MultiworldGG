@@ -384,8 +384,14 @@ class NativeRuntime:
             return set()
         return {WEAPON_VENDOR_IDS[name] for name in TITAN_TO_LOCATION if self.vendor._is_titan_pending(name)}
 
-    def notify(self, text):
-        self.notifications.append(text)
+    def notify(self, text, planet_id=None):
+        """A planet_id scopes the message to that planet; it is dropped if shown elsewhere."""
+        self.notifications.append((text, planet_id))
+
+    def _drop_stale_notifications(self):
+        current = self.vendor.planet.planet_id
+        if current is not None:
+            self.notifications = deque(entry for entry in self.notifications if entry[1] in (None, current))
 
     def _report(self, name):
         if name not in self.checked and (self.allowed_locations is None or name in self.allowed_locations):
@@ -469,6 +475,7 @@ class NativeRuntime:
                     self._report(name)
                 elif name in self.checked:
                     self.pine.write_int8(self.armour.table + slot, 2)
+        self._drop_stale_notifications()
         if (
             self.toast is not None
             and self.notifications
@@ -476,7 +483,7 @@ class NativeRuntime:
             and self.vendor.planet.menu.get() == MenuStateValue.CLOSED
             and self.pine.read_int32(self.toast.timer) == 0
         ):
-            item_toast.show(self.toast, self.notifications[0])
+            item_toast.show(self.toast, self.notifications[0][0])
             self.notifications.popleft()
 
     def tick(self):

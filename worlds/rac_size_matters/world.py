@@ -465,6 +465,7 @@ class RACSizeMatterWorld(World):
             Rac5Options.DEATH_LINK: bool(self.options.death_link.value),
             Rac5Options.AMMO_LINK: bool(self.options.ammo_link.value),
             Rac5Options.RING_LINK: self.options.ring_link.value,
+            Rac5Options.RING_LINK_BASE: self.options.ring_link_base.value,
             Rac5Options.TRAP_LINK: bool(self.options.trap_link.value),
             # ItemDict drops zero entries; retain explicit disabled traps for Trap Link.
             Rac5Options.TRAP_WEIGHT: {
