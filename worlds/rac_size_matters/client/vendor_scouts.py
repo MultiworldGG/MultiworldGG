@@ -20,12 +20,8 @@ class VendorReward:
         return bool(self.flags & 1)
 
     @property
-    def trap(self):
-        return bool(self.flags & 4)
-
-    @property
     def title(self):
-        return item_text(self.item_name, self.trap)
+        return item_text(self.item_name, self.flags)
 
     @property
     def mod_description(self):

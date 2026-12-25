@@ -6,6 +6,7 @@ from typing import ClassVar
 
 @dataclass
 class StringTable:
+    """Data class for the string table."""
     MAX_ENTRIES: ClassVar[int] = 0x4000
 
     game_id: str

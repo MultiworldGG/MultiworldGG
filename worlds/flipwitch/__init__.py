@@ -104,6 +104,9 @@ class FlipwitchWorld(World):
 
     def generate_early(self) -> None:
         tracker.setup_options_from_slot_data(self)
+        """if self.options.starting_area == self.options.starting_area.option_umi_umi and self.options.starting_gender == self.options.starting_gender.option_female and "Honey Blocks" in self.options.object_rando.value:
+            logger.info("The given settings for Starting Female in Umi Umi with Honey Blocks rando is too restrictive, you are Male now, sorry.")
+            self.options.starting_gender.value = self.options.starting_gender.option_male"""
 
     def create_item(self, name: str, override_classification: ItemClassification = None) -> "FlipwitchItem":
         item_id: int = self.item_name_to_id[name]
@@ -174,9 +177,10 @@ class FlipwitchWorld(World):
             for location in event_quest_locations[region]:
                 region_lookup[region].add_event(location.name, location.forced_off_item)
 
-    # def connect_entrances(self) -> None:
+    """def connect_entrances(self) -> None:
         # self.visualize_regions()
-
+        visualize_regions(self.multiworld.get_region("Menu", self.player), f"{self.player_name}_world.puml", regions_to_highlight=self.multiworld.get_all_state(False).reachable_regions[self.player])
+"""
     def visualize_regions(self):
         multiworld = self.multiworld
         player = self.player
@@ -270,7 +274,7 @@ class FlipwitchWorld(World):
         slot_data = {
             "ut_seed": self.seed,
             "seed": self.random.randrange(1000000000),  # Seed should be max 9 digits
-            "client_version": "1.1.8",
+            "client_version": "2.0.0",
             "animal_order": self.animal_order,
             "bunny_order": self.bunny_order,
             "monster_order": self.monster_order,
@@ -279,7 +283,7 @@ class FlipwitchWorld(World):
             "path": self.necessary_to_do_order,
             **self.options.as_dict("starting_gender", "gachapon_shuffle", "shopsanity", "shop_prices", "stat_shuffle", "pottery_lottery",
                                    "shuffle_chaos_pieces", "gachapon_shuffle", "quest_for_sex", "crystal_teleports", "death_link", "starting_area",
-                                   "shuffle_double_jump", "shuffle_dodge", "i_am_a_gooner"),
+                                   "shuffle_double_jump", "shuffle_dodge", "i_am_a_gooner", "object_rando"),
         }
         return slot_data
 

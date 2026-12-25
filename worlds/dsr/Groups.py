@@ -197,11 +197,11 @@ gh_prog_items = [
 #Post Ornstein And Smough
 post_os_prog_items = [
     "Lordvessel",
-    "Boss Fog Wall Key - Seath First Encounter",
     "Archive Tower Cell Key",
     "Archive Prison Extra Key",
     "Archive Tower Giant Cell Key",
     "Archive Tower Giant Door Key",
+    "Boss Fog Wall Key - Seath First Encounter",
     "Boss Fog Wall Key - Demon Firesage",
     "Boss Fog Wall Key - Centipede Demon",
     "Boss Fog Wall Key - Bed of Chaos",
@@ -212,6 +212,7 @@ post_os_prog_items = [
     "Boss Fog Wall Key - Nito",
     "Key to the Seal",
     "Fog Wall Key - New Londo (Lower)",
+    "Fog Wall Key - Duke's Archives Courtyard Entrance",
     "Covenant of Artorias",
     "Boss Fog Wall Key - Four Kings",
     "Lord Soul (Nito)",

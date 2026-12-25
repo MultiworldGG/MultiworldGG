@@ -284,7 +284,7 @@ class InventoryMixin:
         for net_item in new_items:
             item_name = self.item_names[self.game].get(net_item.item, "???")
             player_name = self.player_names.get(net_item.player, f"Player {net_item.player}")
-            self._write_notification_text(receipt_text(item_name, player_name, bool(net_item.flags & 4)))
+            self._write_notification_text(receipt_text(item_name, player_name, net_item.flags))
 
     def _grant_new_bolt_items(self) -> None:
         starting_bolts = int(self.slot_data.get("starting_bolts", 0))

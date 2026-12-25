@@ -171,7 +171,7 @@ class VendorPresentation:
         room = capacity - 14
         player = player_text(reward.recipient_name, min(30, max(4, room // 2)))
         recipient = b"For " + player + b"\0"
-        title = item_text(reward.item_name, reward.trap, min(96, max(4, room - (len(player) - 4)))) + b"\0"
+        title = item_text(reward.item_name, reward.flags, min(96, max(4, room - (len(player) - 4)))) + b"\0"
         payload = (title + recipient).ljust(capacity, b"\0")
         if row[6] == 2:
             branch = self.render + TITAN_TITLE_BRANCH_OFFSET

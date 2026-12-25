@@ -685,11 +685,11 @@ class KH3Context(
             game_running=lambda: is_process_running(KH3_PROCESS_NAME),
         )
 
-    def _install_kh3_runtime_files(self) -> None:
+    def _install_kh3_runtime_files(self) -> bool:
         if not self._ensure_modloader_pak_priority():
-            return
+            return False
         self.disable_steam_cloud_during_patch_game()
-        self._apply_runtime_artifact_plan(self._get_runtime_artifact_service().plan_runtime_install())
+        return self._apply_runtime_artifact_plan(self._get_runtime_artifact_service().plan_runtime_install())
 
     def run_gui(self) -> None:
         from .ClientGui import run_kh3_gui
@@ -1012,6 +1012,8 @@ async def main(
 def launch(*args: str) -> None:
     import colorama
 
+    # The Archipelago launcher calls this directly, bypassing KH3Client.py.
+    Utils.init_logging("KH3Client", exception_logger="Client")
     colorama.just_fix_windows_console()
     parsed = parse_launch_arguments(args)
     asyncio.run(

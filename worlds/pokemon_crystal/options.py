@@ -766,7 +766,7 @@ class KindaEarlySurf(Toggle):
     Adds Surf as a logical requirement for: the Magnet Train, going east of Mahogany,
     fighting Jasmine, the Rocket takeover of the Radio Tower, entering Tin Tower,
     waking Snorlax, and entering the Kanto Gyms. Forced off if Randomize Starting Town,
-    Johto Only, or Entrance Randomization is enabled.
+    Johto Only, or Entrance Randomization is enabled, or if Randomize Badges is not Completely Random.
     """
     display_name = "Kinda Early Surf"
     visibility = Visibility.none
@@ -948,7 +948,7 @@ class BreedingMethodsRequired(Choice):
     """
     Specifies which breeding methods may be logically required.
     """
-    display_name = "Breeding Method Required"
+    display_name = "Breeding Methods Required"
     default = 1
     option_none = 0
     option_with_ditto = 1

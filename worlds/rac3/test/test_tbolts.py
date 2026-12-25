@@ -181,13 +181,26 @@ class TestTBoltLocs(RAC3TestBase):
                 # Phoenix is precollected in this setup, so Nerves of Titanium is immediately in logic.
                 self.assertEqual(self.can_reach_location(loc), loc == RAC3TBOLT.PHOENIX_VR_NERVES)
 
-    def test_tbolt_trophy(self):
-        with self.subTest("Test there are 40 Titanium Bolts in the pool"):
-            count = len(self.get_items_by_name(RAC3ITEM.TITANIUM_BOLT))
-            self.assertEqual(count, 40, f"Counted {count} Titanium Bolts in the pool when there should be 40")
-        with self.subTest("Test Titanium Collector Trophy Dependency"):
-            self.assertAccessDependency([RAC3TROPHY.PHOENIX_TITANIUM_COLLECTOR], [[RAC3ITEM.TITANIUM_BOLT]],
-                                        only_check_listed=True)
+    def test_zero_goal_keeps_locations_without_bolt_items(self):
+        self.assertFalse(self.get_items_by_name(RAC3ITEM.TITANIUM_BOLT))
+        self.assertIsNotNone(self.world.get_location(RAC3TBOLT.COMMAND_CENTER).address)
+        state = self.multiworld.get_all_state()
+        collector = self.world.get_location(RAC3TROPHY.PHOENIX_TITANIUM_COLLECTOR)
+        self.assertTrue(collector.can_reach(state))
+        state.remove(self.world.create_item(RAC3ITEM.PROGRESSIVE_VIDCOMIC))
+        self.assertFalse(collector.can_reach(state))
+
+    def test_bolt_items_do_not_unlock_collector(self):
+        self.options = {**type(self).options, "goal_tbolts": 20, "vidcomics": VidComics.option_false}
+        self.world_setup(seed=42)
+        self.assertEqual(len(self.get_items_by_name(RAC3ITEM.TITANIUM_BOLT)), 40)
+        self.assertIsNone(self.world.get_location(RAC3TBOLT.PHOENIX_VID_COMIC_5).address)
+        state = self.multiworld.get_all_state()
+        collector = self.world.get_location(RAC3TROPHY.PHOENIX_TITANIUM_COLLECTOR)
+        self.assertTrue(collector.can_reach(state))
+        state.remove(self.world.create_item(RAC3ITEM.PROGRESSIVE_VIDCOMIC))
+        self.assertTrue(self.world.get_location(RAC3EVENT.T_BOLT[0]).can_reach(state))
+        self.assertFalse(collector.can_reach(state))
 
     def test_locations_all(self):
         state: CollectionState = self.multiworld.state

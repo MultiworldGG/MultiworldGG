@@ -368,7 +368,7 @@ def create_itempool(world: "RaC3World") -> list[Item]:
                 continue
 
         # Titanium Bolts option
-        if RAC3ITEMTAG.TITANIUM_BOLT in item_tags and not options.titanium_bolts.value:
+        if RAC3ITEMTAG.TITANIUM_BOLT in item_tags and not (options.titanium_bolts.value and options.goal_tbolts.value):
             continue
 
         # Catch accidental duplicates

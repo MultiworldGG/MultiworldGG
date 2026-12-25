@@ -324,23 +324,23 @@ class Core:
             return False
         return self.ghost_ratchet.spawn(planet_id)
 
-    def notify(self, text: bytes | str) -> None:
+    def notify(self, text: bytes | str, planet_id: int | None = None) -> None:
         """Draw a timed item message without activating a Triangle prompt."""
-        self.native.notify(text)
+        self.native.notify(text, planet_id)
 
     def _warn_missing_planet_requirements(self) -> None:
         """Check once per arrival, after the AP inventory has been restored."""
         if not self._completion_warning_pending or not self._ap_inventory_ready:
             return
         self._completion_warning_pending = False
+        planet_id = self.planet.planet_id
         requirements = {
             0x06: (Rac5Gadgets.SHRINK_RAY,),  # Medical Outpost Omega 1
             0x09: (Rac5Gadgets.HYPERSHOT, Rac5Gadgets.POLARIZER, Rac5Gadgets.SHRINK_RAY),
-        }.get(self.planet.planet_id, ())
+        }.get(planet_id, ())
         if any(not self._ap_owned_gadgets.get(name, False) for name in requirements):
-            # Separate HUD pages keep the full warning within the native text limit.
-            self.notify("you currently dont have the completion requirements for this planet,")
-            self.notify("press R1 + R2 + L1 + L2 and Select to open planet select menu")
+            # The native prompt draws one line and ignores newlines, so keep it within 42 characters.
+            self.notify("Press L1+L2+R1+R2+Select for planet menu", planet_id)
 
     def tick(self) -> None:
         """One poll cycle. Errors propagate so the caller sees connection problems."""

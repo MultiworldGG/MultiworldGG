@@ -92,7 +92,7 @@ class NumberOfMinigames(Range):
     display_name = "Number of Minigames"
     default = 8
     range_start = -1
-    range_end = 19
+    range_end = 20
     
 class NerfMinigameChecks(Toggle):
     """
@@ -220,6 +220,10 @@ class MinigamesLikeliness(OptionCounter):
     Memory of a Bird Minigame:
     You start in the sky with 3 buttons activated. Remember them carefully, because once on the ground,
     you have to hit exactly those 3 buttons for 3 checks.
+    
+    Trollfunct Minigame:
+    Just a normal minigame where you have to hit 10 buttons, nothing special here.
+    I've made sure it is possible to be completed. I mean why wouldn't it be haha
     """
    
     display_name = "Likeliness of minigames"
@@ -244,6 +248,7 @@ class MinigamesLikeliness(OptionCounter):
         Optional("Defunct Rando Minigame"): int,
         Optional("Relocate Minigame"): int,
         Optional("Memory of a Bird Minigame"): int,
+        Optional("Trollfunct Minigame"): int,
     })
     min = 0
     default = {
@@ -266,6 +271,7 @@ class MinigamesLikeliness(OptionCounter):
         "Defunct Rando Minigame": 4,
         "Relocate Minigame": 4,
         "Memory of a Bird Minigame": 1,
+        "Trollfunct Minigame": 1,
     }
     
 

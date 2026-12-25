@@ -223,8 +223,7 @@ class PokemonPool:
             if logical_access is LogicalAccess.InLogic:
                 breeding_pokemon.add(data.produces_egg)
             if data.produces_egg == "NIDORAN_F":
-                world.logic.breeding["NIDORAN_M"].append(
-                    (pokemon_id, logical_access, breeding_requires_ditto(world, "NIDORAN_M")))
+                world.logic.breeding["NIDORAN_M"].append((pokemon_id, logical_access, requires_ditto))
                 if logical_access is LogicalAccess.InLogic:
                     breeding_pokemon.add("NIDORAN_M")
         return breeding_pokemon

@@ -5,6 +5,9 @@ BATTLE_TOWER_TRAINERS_PER_TIER = 7
 BATTLE_TOWER_NUM_TRAINERS = BATTLE_TOWER_NUM_TIERS * BATTLE_TOWER_TRAINERS_PER_TIER
 # First tier that logically requires the Ubers Pass.
 BATTLE_TOWER_UBERS_TIER = 7
+# Species at or above this BST need the Ubers Pass.
+BATTLE_TOWER_UBERS_BST = 600
+BATTLE_TOWER_PARTY_SIZE = 3
 
 BATTLE_TOWER_TRAINERS = [
     ("Fisher", "Hanson"),

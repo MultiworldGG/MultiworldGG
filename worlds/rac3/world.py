@@ -108,13 +108,17 @@ class RaC3World(World):
             self.options.goal_tbolts.value -= 1  # CC Tbolt
             rac3_logger.info(f"Player: {self.player_name} had their required titanium bolts reduced to "
                              f"{self.options.goal_tbolts.value} because of locked Command Center")
+        if self.options.goal_museum.value:
+            if not self.options.ngplus_items.value:
+                self.options.ngplus_items.value = self.options.ngplus_items.option_true
+                rac3_logger.info(f"Player: {self.player_name} had New Game+ Items enabled for the Museum goal")
+            if not self.options.ngplus_start.value:
+                self.options.ngplus_start.value = self.options.ngplus_start.option_enabled
+                rac3_logger.info(f"Player: {self.player_name} had New Game+ Start enabled for the Museum goal")
         if self.options.goal_nano.value > 100 and not self.options.ngplus_start.value:
             self.options.goal_nano.value = 100
             rac3_logger.info(f"Player: {self.player_name} had their required nanotech reduced to 100 "
-                            f"because New Game+ start is disabled")
-        if self.options.goal_museum.value and not self.options.ngplus_items.value:
-            self.options.ngplus_items.value = self.options.ngplus_items.option_true
-            rac3_logger.info(f"Player: {self.player_name} had New Game+ Items enabled for the Museum goal")
+                             f"because New Game+ start is disabled")
         return
 
     def create_item(self, name: str) -> Item:
@@ -262,7 +266,7 @@ class RaC3World(World):
                         "Additional Sewer, Crystal Trade locations, Additional Nanotech level locations or Additional "
                         "Weapon Level locations.")
         if count <= 10 and sum(self.options.start_inventory_from_pool.value.values()) <= 10:
-            message += "\nConsider adding some items to your starting_items_from_pool or "
+            message += "\nConsider adding some items to your start_inventory_from_pool or "
         else:
             message += "\nConsider "
         message += f"adjusting some of the following options: {option_list}"
@@ -385,9 +389,10 @@ class RaC3World(World):
             inventory[item.name] = inventory.get(item.name, 0) + 1
             return
 
-        raise OptionError(f"{self.player_name} has no reachable check that can hold an item to unlock Qwark on Florana. "
-                          "Make a pre-Qwark check available, add a Heli-Pack or Charge Boots to starting inventory, "
-                          "or set generation_behavior to start_inventory.")
+        raise OptionError(
+            f"{self.player_name} has no reachable check that can hold an item to unlock Qwark on Florana. "
+            "Make a pre-Qwark check available, add a Heli-Pack or Charge Boots to starting inventory, "
+            "or set generation_behavior to start_inventory.")
 
     # Begin Fill stage
     # Distribute early items

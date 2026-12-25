@@ -50,13 +50,9 @@ def create_locations(world: "PokemonCrystalWorld", regions: dict[str, Region]) -
     exclude = set()
     if not world.options.randomize_hidden_items:
         exclude.add("Hidden")
-    if not world.options.randomize_pokegear and not world.options.remote_items:
-        exclude.add("Pokegear")
-    if not world.options.randomize_badges:
-        exclude.add("Badge")
-    remote_apricorn_trees_only = (world.options.remote_items and not world.options.randomize_berry_trees
-                                  and Shopsanity.APRICORNS in world.options.shopsanity.value)
-    if not world.options.randomize_berry_trees and not remote_apricorn_trees_only:
+    apricorn_trees_only = (not world.options.randomize_berry_trees
+                           and Shopsanity.APRICORNS in world.options.shopsanity.value)
+    if not world.options.randomize_berry_trees and not apricorn_trees_only:
         exclude.add("BerryTree")
     if not world.options.saffron_gatehouse_tea:
         exclude.add("RequiresSaffronGatehouses")
@@ -73,8 +69,6 @@ def create_locations(world: "PokemonCrystalWorld", regions: dict[str, Region]) -
         exclude.add("Phone Calls")
     if not world.options.momsanity:
         exclude.add("Momsanity")
-    if not world.options.randomize_pokedex:
-        exclude.add("Pokedex")
     if not world.options.randomize_lucky_number_show:
         exclude.add("Lucky Number Show")
 
@@ -89,8 +83,20 @@ def create_locations(world: "PokemonCrystalWorld", regions: dict[str, Region]) -
     elif world.options.randomize_bug_catching_contest == RandomizeBugCatchingContest.option_participate:
         always_include.add("ContestParticipate")
 
+    # Unrandomized locations that logic needs hold their vanilla item as an event
+    vanilla_event_tags = set()
+    if not world.options.randomize_badges:
+        vanilla_event_tags.add("Badge")
+    if not world.options.randomize_pokedex:
+        vanilla_event_tags.add("Pokedex")
+    if not world.options.remote_items:
+        if not world.options.randomize_pokegear:
+            vanilla_event_tags.add("Pokegear")
+        if apricorn_trees_only:
+            vanilla_event_tags.add("BerryTree")
+
     def is_vanilla_berry_tree(loc: str) -> bool:
-        return (remote_apricorn_trees_only and "BerryTree" in data.locations[loc].tags
+        return (apricorn_trees_only and "BerryTree" in data.locations[loc].tags
                 and "Apricorn" not in data.items[data.locations[loc].default_item].tags)
 
     for region_name, region_data in data.regions.items():
@@ -106,16 +112,20 @@ def create_locations(world: "PokemonCrystalWorld", regions: dict[str, Region]) -
                     if (world.options.goal.value == {Goal.ELITE_FOUR}
                         and "PostE4" in location_data.tags
                         and world.options.exclude_post_goal_locations) else LocationProgressType.DEFAULT
+                is_vanilla_event = bool(vanilla_event_tags.intersection(location_data.tags))
                 location = PokemonCrystalLocation(
                     world.player,
                     location_data.label,
                     region,
-                    location_data.flag,
+                    None if is_vanilla_event else location_data.flag,
                     location_data.rom_addresses,
                     location_data.default_item,
                     location_data.tags,
                     progress_type,
                 )
+                if is_vanilla_event:
+                    location.place_locked_item(world.create_event(data.items[location_data.default_item].label))
+                    location.show_in_spoiler = False
                 region.locations.append(location)
 
             if world.options.trades_required or world.is_universal_tracker:
@@ -448,12 +458,12 @@ def create_locations(world: "PokemonCrystalWorld", regions: dict[str, Region]) -
     if (world.options.johto_trainersanity or world.options.kanto_trainersanity) and not world.is_universal_tracker:
         trainer_locations = [loc for loc in world.get_locations() if
                              "Trainersanity" in loc.tags and "Johto" in loc.tags]
-        locs_to_remove = len(trainer_locations) - world.options.johto_trainersanity.value
+        locs_to_remove = max(0, len(trainer_locations) - world.options.johto_trainersanity.value)
         remove_excess_trainersanity(trainer_locations, locs_to_remove)
 
         trainer_locations = [loc for loc in world.get_locations() if
                              "Trainersanity" in loc.tags and "Johto" not in loc.tags]
-        locs_to_remove = len(trainer_locations) - world.options.kanto_trainersanity.value
+        locs_to_remove = max(0, len(trainer_locations) - world.options.kanto_trainersanity.value)
         remove_excess_trainersanity(trainer_locations, locs_to_remove)
 
     if WildEncounterMethodsRequired.BUG_CATCHING_CONTEST in world.options.wild_encounter_methods_required or world.is_universal_tracker:

@@ -23,7 +23,7 @@ class RAC3WRENCH:
     SWING_WRENCH_ADDRESS_OFFSET: int = 0xD8  # 24020009, if 24020000 or NOP'd, you cannot swing the wrench.
 
     # EQUIP_WRENCH_BASE_NTSC = 0x004BDB58
-    EQUIP_WRENCH_ADDRESS_OFFSET: int = 0x174  # 908228CA, if 90820000 or NOP'd, you cannot equip the wrench.
+    EQUIP_WRENCH_ADDRESS_OFFSET: int = 0x174  # lbu v0,0x28CA(a0): skip automatic wrench selection if nonzero.
     HELD_WRENCH_ADDRESS_OFFSET: int = 0x1B0  # 24040009, if 24040000 or NOP'd, the player will hold nothing when
     # pressing square.
 
@@ -34,7 +34,7 @@ class RAC3WRENCH:
     ORIGINAL_HOLD_VALUE = 0x24040009
 
     PATCHED_SWING_VALUE = 0x24020000
-    PATCHED_EQUIP_VALUE = 0x90820000
+    PATCHED_EQUIP_VALUE = 0x24020001  # addiu v0,zero,1: always skip automatic wrench selection.
     PATCHED_HOLD_VALUE = 0x24040000
 
     # todo: Research and write the offsets in their determined file

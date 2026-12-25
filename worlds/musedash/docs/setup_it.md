@@ -32,12 +32,12 @@ Se hai installato tutto correttamente, dovrebbe apparire un bottone in basso a d
 ## Generare una Sessione MultiWorld
 1. Visita la pagina [Player Options](/games/Muse%20Dash/player-options) e configura a tuo piacimento le opzioni specifiche per il gioco.
 2. Esporta il tuo file yaml e usalo per generare una nuova sessione randomizzata
-  - (Per istruizioni su come generare una nuova sessione di Archipelago, fai riferimento alla [Archipelago Web Guide](/tutorial/Archipelago/setup/en))
+  - (Per istruizioni su come generare una nuova sessione di Archipelago, fai riferimento alla [MultiworldGG Web Guide](/tutorial/Archipelago/setup/en))
 
 ## Entrare in una Sessione MultiWorld
 
 1. Esegui Muse Dash e supera la schermata iniziale. Premi il bottone in basso a destra.
-2. Inserisci i dettagli della sessione di Archipelago, come l'indirizzo del server con la sua porta (per esempio, archipelago.gg:38381), nome utente e password.
+2. Inserisci i dettagli della sessione di Archipelago, come l'indirizzo del server con la sua porta (per esempio, multiworld.gg:38381), nome utente e password.
 3. Se tutto è stato inserito correttamente, la finestra dovrebbe scomparire e dovrebbe apparire il menù principale. 
    Una volta entrato nella schermata di selezione canzoni dovrebbe esserne disponibile un numero ridotto.
 

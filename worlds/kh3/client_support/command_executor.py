@@ -26,7 +26,7 @@ class CommandExecutionCallbacks:
     saves: Callable[[], Path]
     probe_directory: Callable[[], Path]
     delete_sidecar: Callable[[str], None]
-    install_runtime: Callable[[], None]
+    install_runtime: Callable[[], bool]
     invalidate_goa: Callable[[], None]
     export_debug: Callable[[], None]
     send: Callable[[list[Any]], Awaitable[None]]
@@ -37,12 +37,18 @@ class ClientCommandExecutor:
     def __init__(self, callbacks: CommandExecutionCallbacks) -> None:
         self._client = callbacks
 
-    def apply_plan(self, plan: ClientCommandPlan) -> None:
+    def apply_plan(self, plan: ClientCommandPlan) -> bool:
+        installed = False
         for action in plan.actions:
-            self.apply(action)
+            result = self.apply(action)
+            if result is not None:
+                installed = result
+        return installed
 
-    def apply(self, action: ClientCommandAction) -> None:
+    def apply(self, action: ClientCommandAction) -> bool | None:
         kind = action.kind
+        if kind is Kind.INSTALL_KH3_RUNTIME:
+            return self._client.install_runtime()
         if kind in {Kind.LOG_INFO, Kind.LOG_WARNING}:
             log = logger.info if kind is Kind.LOG_INFO else logger.warning
             log(action.text, *action.log_args)
@@ -60,6 +66,7 @@ class ClientCommandExecutor:
                 self._client.invalidate_goa()
         else:
             self._apply_path_or_callback(kind)
+        return None
 
     def _apply_path_or_callback(self, kind: Kind) -> None:
         directories = {
@@ -73,7 +80,6 @@ class ClientCommandExecutor:
             open_path(path(), description=description, create_directory=True)
             return
         callback = {
-            Kind.INSTALL_KH3_RUNTIME: self._client.install_runtime,
             Kind.EXPORT_DEBUG_BUNDLE: self._client.export_debug,
         }.get(kind)
         if callback is not None:

@@ -49,8 +49,8 @@ class ClientSeedPolicyMixin:
                 self.ignore_unverified_save_seed_warnings,
             )
         self._client_api.logger.info(
-            "KH3 unverified save-folder warnings are %s.",
-            "ignored" if self.ignore_unverified_save_seed_warnings else "enforced",
+            "Unverified KH3 save folders are %s in the status display.",
+            "marked as ignored" if self.ignore_unverified_save_seed_warnings else "shown",
         )
 
     def _offline_bridge_initialization_input(self) -> OfflineBridgeInitializationInput:
@@ -303,7 +303,6 @@ class ClientSeedPolicyMixin:
         self.kh3_restart_required_seed_id = decision.restart_required_seed
         if (
             getattr(self, "ignore_unverified_save_seed_warnings", False)
-            and decision.mismatch
             and decision.status.startswith("Unverified:")
         ):
             return f"Ignored by setting: {decision.status}"

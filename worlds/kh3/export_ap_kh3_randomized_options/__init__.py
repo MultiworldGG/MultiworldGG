@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from ..Data import (
+    AERIAL_DODGE,
     TRAP_RUNTIME_TOKEN_BY_ITEM_NAME,
     CHARACTER_UNLOCK_RUNTIME_TOKEN_BY_ITEM_NAME,
     CLASSIC_KINGDOM_NATIVE_ITEM_RUNTIME_TOKEN_BY_NAME,
@@ -445,14 +446,14 @@ def suppress_always_on_event_rewards(default_options: dict[str, Any]) -> list[di
     return suppressed
 
 
-def read_default_base_abilities_from_randomizer_config(randomizer_config: Any) -> bool | None:
+def _ability_exception(randomizer_config: Any, name: str) -> bool | None:
     if not isinstance(randomizer_config, dict):
         return None
     exceptions = randomizer_config.get("exceptions")
-    if not isinstance(exceptions, dict) or "Default Base Abilities" not in exceptions:
+    if not isinstance(exceptions, dict) or name not in exceptions:
         return None
 
-    raw_value = exceptions["Default Base Abilities"]
+    raw_value = exceptions[name]
     if isinstance(raw_value, str):
         return raw_value.strip().casefold() in {"1", "true", "yes", "on"}
     return bool(raw_value)
@@ -462,8 +463,9 @@ def suppress_default_base_chrinit_abilities(
     default_options: dict[str, Any],
     randomizer_config: Any,
 ) -> list[dict[str, Any]]:
-    default_base_abilities = read_default_base_abilities_from_randomizer_config(randomizer_config)
-    if default_base_abilities is not False:
+    default_base_abilities = _ability_exception(randomizer_config, "Default Base Abilities")
+    banish = _ability_exception(randomizer_config, "Banish Aerial Dodge")
+    if default_base_abilities is not False and not banish:
         return []
 
     try:
@@ -475,6 +477,8 @@ def suppress_default_base_chrinit_abilities(
 
     suppressed: list[dict[str, Any]] = []
     for field_name, runtime_token, item_name in DEFAULT_BASE_ABILITY_CHRINIT_FIELDS:
+        if default_base_abilities is not False and item_name != AERIAL_DODGE:
+            continue
         previous_token = player_sora.get(field_name)
         player_sora[field_name] = add_null_terminator(LEVEL_UP_NONE_TOKEN)
         suppressed.append({

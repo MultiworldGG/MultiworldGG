@@ -1,3 +1,8 @@
+RING_LINK_BASE_MIN = 100
+RING_LINK_BASE_MAX = 10000
+RING_LINK_BASE_DEFAULT = 1000
+
+
 class Rac5Options:
     """Shared option keys for world definitions, requirements, and slot data."""
 
@@ -16,6 +21,7 @@ class Rac5Options:
     DEATH_AMNESTY = "death_amnesty"
     AMMO_LINK = "ammo_link"
     RING_LINK = "ring_link"
+    RING_LINK_BASE = "ring_link_base"
     TRAP_LINK = "trap_link"
     GHOST_LINK = "ghost_link"
     GHOST_LINK_UPDATE_INTERVAL = "ghost_link_update_interval"

@@ -33,12 +33,6 @@ Try updating [Universal Tracker](https://github.com/FarisTheAncient/Archipelago/
 Sometimes it just refuses to load the client if you have an outdated version installed. Updating Universal Tracker
 appears to solve this problem for those reporting this issue.
 
-## Some doors won't open automatically with refractor skip, why is that?
-
-The refractor door on Phoenix Rescue and the one on Command Center don't have a direct progress flag we can use. In the
-future, we will probably add some moby scanning to force them open ourselves, but right now you just have to do the
-puzzle yourself.
-
 ## My cosmetics are missing, what can I do?
 
 The client tells you to reload the save file as soon you start the game on Veldin or Phoenix if intro skip is enabled.
