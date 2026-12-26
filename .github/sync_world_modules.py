@@ -809,6 +809,102 @@ ARTICLE_EN = re.compile(r"\b([Aa])n(?= \[?\0)")
 ARTICLE_FR = re.compile(r"\b([DdLl])['\u2019](?=\[?\0)")
 
 
+DISCORD_URL = "https://discord.multiworld.gg"
+_DISCORD_LINK = "[MultiworldGG Discord](\0)"
+_INVITE = (r"(?:(?:discord\.gg/|discord(?:app)?\.com/invite/)(?:8Z65BR2|archipelago)"
+           r"|archipelago\.gg/discord)")
+# A third ID is a permalink to a particular message, not a channel invitation.
+_CHANNEL_URL = r"discord(?:app)?\.com/channels/731205301247803413/\d+"
+_DISCORD_URL = (rf"(?<![\w./=-])(?:https?://)?(?:www\.)?(?:{_INVITE}|{_CHANNEL_URL})"
+                r"/?(?![\w/-])(?:[?#][\w=&%-]+)?")
+DISCORD_TARGET = re.compile(
+    rf"\[([^\[\]\n]*)\]\(<?({_DISCORD_URL})>?\)|{_DISCORD_URL}", re.I)
+DISCORD_REFERENCE = re.compile(
+    rf"^\[(?P<name>(?:Archipelago|AP) [^\[\]\n]*Discord(?: server)?)\]:[ \t]+<?{_DISCORD_URL}", re.I | re.M)
+
+# During cleanup NUL marks an invite URL and SOH a link to a specific AP channel.
+_SERVER = r"(?:\[[^\[\]\n]*\]\(\x00\)|<?\x00>?)"
+_KIND = r"(?:forum\s+)?(?:channels?|threads?)\b"
+# Multi-word names need quotes or title case so we don't eat the preceding prose.
+_NAME = r"(?:`[^`\n]+`|(?-i:[A-Z]\w*(?: (?:of |& )?[A-Z0-9]\w*){1,4})|[\w-]+)"
+_CHANNEL = (rf"(?:(?:\x01|<#\d+>|[`*]*#[\w-]+[`*]*)(?:\s+{_KIND})?"
+            rf"|{_NAME}\s+{_KIND})")
+_DIRECTIONS = (rf"{_CHANNEL}(?:\s+(?:under|in)\s+the\s+{_CHANNEL})?"
+               rf"(?:\s+(?:to [^.!?;\n\[\]]{{1,100}}, )?(?:or|and) (?:(?:visit|check) )?(?:the )?{_CHANNEL})?")
+CHANNEL_BEFORE = re.compile(
+    rf"(?<!\S)(?:the\s+)?{_DIRECTIONS}\s+(?:in|on|of|found)\s+(?=(?:the\s+)?(?:{_SERVER}|\x01))", re.I)
+CHANNEL_AFTER = re.compile(
+    rf"({_SERVER})(?:"
+    rf",?\s+(?:(?:and\s+)?(?:visit|check|ask in|post in|head to|go to)|by going to|"
+    rf"in(?: its post in)?|on|under|especially|specifically)\s+(?:the\s+)?{_DIRECTIONS}"
+    rf"|\s+\((?:in\s+(?:the\s+)?(?:corresponding discussion of )?)?{_DIRECTIONS}\s*\)"
+    rf"|(?:['\u2019]s)?\s+{_CHANNEL})", re.I)
+CHANNEL_LISTING = re.compile(
+    rf"\bIn the (?:offici?al )?({_SERVER}),?\s+there is (?:a|the) \x01", re.I)
+SERVER_NAME = re.compile(
+    r"\[[^\[\]\n]*\]|(\bthe\s+)(?:AP|Archipelago) (?:Official )?Discord(?: server)?\b"
+    r"(?:[ \t]+(?:\(\x00\)|<?\x00>?))?", re.I)
+
+# Only drop complete directions. A redirect cannot move a bot, a post or a pinned FAQ.
+_BOT_COMMAND = r"&[a-zA-Z][\w-]*\b(?![;=])"
+BOT_COMMAND = re.compile(rf"(?<![\w=]){_BOT_COMMAND}")
+_SENTENCE_START = r"(?:^|(?<=[.!?] ))[ \t]*"
+BOT_DIRECTION = re.compile(
+    rf"{_SENTENCE_START}(?:See|Use|Type|Run|Send)\s+`?{_BOT_COMMAND}`?\s+(?:in|on)\s+(?:the\s+)?"
+    rf"(?:{_SERVER}|\[[^\[\]\n]*\]\({re.escape(DISCORD_URL)}\))"
+    rf"(?:\s+for\s+(?:(?:full|more)\s+)?(?:information|details|help))?\.(?=\s|$)[ \t]*", re.I | re.M)
+POST_DIRECTION = re.compile(
+    rf"{_SENTENCE_START}You can find it on the {_SERVER}, in its post in the {_CHANNEL}\.(?=\s|$)[ \t]*", re.I | re.M)
+
+
+def rewrite_discord(text: str, references: list[str]) -> str:
+    """Redirect server invitations and drop directions to channels that don't carry over."""
+    if "discord" not in text.lower():
+        return text
+    # A comparison of the two servers' rules would become misleading.
+    if DISCORD_URL in text and "server rules" in text.lower():
+        return text
+    original = text
+    for name in references:
+        text = text.replace(f"[{name}]", "[MultiworldGG Discord]")
+
+    def target(match: re.Match[str]) -> str:
+        label, url = match.groups()
+        if label is None:
+            return "\0"
+        if DISCORD_TARGET.fullmatch(label):
+            return "[\0](\0)"
+        if "#" in label or re.search(r"\b(channel|thread)\b", label, re.I):
+            return "\x01"
+        if "/channels/" in url.lower():
+            # Named resources such as [Universal Tracker] still live at their original URL.
+            if re.search(r"\bdiscord\b|^here$|^`", label, re.I):
+                return "\x01"
+            return match[0]
+        label = re.sub(r"\b(?:Archipelago|AP)\b", "\0", label, flags=re.I)
+        label = ARTICLE_FR.sub(r"\1e ", label).replace("\0", "MultiworldGG")
+        return f"[{label}](\0)"
+
+    text = DISCORD_TARGET.sub(target, text)
+    if not re.search(r"discord(?:app)?\.com/channels/|\bthanks\b", text, re.I):
+        text = SERVER_NAME.sub(lambda m: m[1] + _DISCORD_LINK if m[1] else m[0], text)
+    text = CHANNEL_BEFORE.sub("", text)
+    text = BOT_DIRECTION.sub("", text)
+    if "\0" not in text and "\x01" not in text:
+        return text
+    if BOT_COMMAND.search(text):
+        # Leave unfamiliar instructions at their original destination for review.
+        return original
+    text = POST_DIRECTION.sub("", text)
+    text = re.sub(r"Check the pinned FAQ and/or ask(?= for help in the \x01)", "Ask", text)
+    text = re.sub(rf"Discord['\u2019]s\]\(\x00\)(?=\s+{_CHANNEL})", "Discord](\0)", text, flags=re.I)
+    text = CHANNEL_AFTER.sub(r"\1", text)
+    text = CHANNEL_LISTING.sub(r"Visit the \1", text)
+    text = re.sub(r"(\x00\)) and pinging\b", r"\1 and ping", text)
+    text = re.sub(r"(\x00\) pour demander de l'aide) dans le forum \*[\w-]+\*", r"\1", text)
+    return text.replace("\x01", _DISCORD_LINK).replace("\0", DISCORD_URL)
+
+
 def _rewrite_line(line: str, prose: bool) -> str:
     def link_text(match: re.Match[str]) -> str:
         text, target = match.groups()
@@ -836,7 +932,7 @@ def _rewrite_line(line: str, prose: bool) -> str:
 
 
 def rewrite_markdown(text: str, prose: bool = False) -> str:
-    """Point a world's docs at MultiworldGG's site, repo, programs and folders.
+    """Point a world's docs at MultiworldGG's site, Discord, repo, programs and folders.
 
     Prose mentions are renamed only in guides that link the Archipelago
     release page, the ones written for the stock install, or when ``prose``
@@ -845,7 +941,10 @@ def rewrite_markdown(text: str, prose: bool = False) -> str:
     if "\0" in text or "\x01" in text:
         return text
     prose = prose or bool(AP_REPO.search(text))
+    references = DISCORD_REFERENCE.findall(text)
     out, fence, depth = [], "", 0
+    # Channel directions can wrap across lines, but never across a blank line or code fence.
+    paragraph = []
     for line in text.splitlines(keepends=True):
         mark = FENCE.match(line)
         if fence and re.match(r"[ \t>]*", line)[0].count(">") < depth:
@@ -856,9 +955,15 @@ def rewrite_markdown(text: str, prose: bool = False) -> str:
                 fence = ""
         elif mark and not (mark[1][0] == "`" and "`" in mark[2]):
             fence, depth = mark[1], line[:mark.start(1)].count(">")
-        elif len(line) <= MAX_LINE:
-            line = _rewrite_line(line, prose)
+        elif line.strip() and len(line) <= MAX_LINE:
+            paragraph.append(_rewrite_line(line, prose))
+            continue
+        if paragraph:
+            out.append(rewrite_discord("".join(paragraph), references))
+            paragraph.clear()
         out.append(line)
+    if paragraph:
+        out.append(rewrite_discord("".join(paragraph), references))
     return "".join(out)
 
 
@@ -899,7 +1004,8 @@ def swap_orjson(root: Path) -> set[str]:
     return changed
 
 
-def brand_tree(root: Path, vendored: list[str], bind: bool = False, prose: frozenset[str] = frozenset()) -> set[str]:
+def brand_tree(root: Path, vendored: list[str], bind: bool = False, prose: frozenset[str] = frozenset(),
+               notes: list[str] | None = None) -> set[str]:
     """Apply the text conventions under ``root``; returns the files changed.
 
     ``bind`` also defines ``apname`` where it is used. Exported trees go
@@ -935,6 +1041,8 @@ def brand_tree(root: Path, vendored: list[str], bind: bool = False, prose: froze
         text = text[len(bom):]
         for rewrite in rewrites:
             text = rewrite(text)
+        if notes is not None and rel in docs and "discord" in text.lower() and BOT_COMMAND.search(text):
+            notes.append(f"{code(rel)}: review possible Discord bot instructions before merging")
         if (bom + text).encode("utf-8") != data:
             path.write_bytes((bom + text).encode("utf-8"))
             changed.add(rel)
@@ -1210,7 +1318,7 @@ class Syncer:
             notes.append("`archipelago.json` left out: the game name could not be read from the world")
         if fresh:
             shutil.copytree(theirs, staged)
-            brand_tree(staged, vendored, bind=True)
+            brand_tree(staged, vendored, bind=True, notes=notes)
             if not list_files(staged):
                 raise RuntimeError("the pinned world folder holds no files")
             return Result(name, "added", new=pin.label(), changed=len(list_files(staged)), notes=notes)
@@ -1223,7 +1331,7 @@ class Syncer:
         shutil.copytree(ours, staged, symlinks=True)
         early = brand_tree(staged, vendored, prose=late) if late else set()
         changed, merged = merge_trees(base, theirs, staged, work, vendored)
-        changed |= early | brand_tree(staged, vendored, bind=True)
+        changed |= early | brand_tree(staged, vendored, bind=True, notes=notes)
         return Result(name, "updated", old.label(), pin.label(), len(changed), notes + merged)
 
 

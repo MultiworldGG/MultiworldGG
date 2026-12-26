@@ -178,13 +178,101 @@ class TestRewriteMarkdown(unittest.TestCase):
             1. Install [MultiworldGG](https://github.com/MultiworldGG/MultiworldGG/releases/latest) and an [Archipelago mod](https://github.com/x/y).
             2. Open the MultiworldGG Launcher, then read the [MultiworldGG Setup Guide](/tutorial/Archipelago/setup/en#x).
             3. Run `MultiworldGGLauncher.exe` in `C:\\Program Files\\MultiworldGG` and copy to `MultiworldGG/Players`.
-            4. Join the [Archipelago Discord](https://archipelago.gg/discord) or connect to multiworld.gg:38281.
+            4. Join the [MultiworldGG Discord](https://discord.multiworld.gg) or connect to multiworld.gg:38281.
             5. Put the apworld in your Archipelago install's custom_worlds.
             ```
             Archipelago Launcher
             ```
             6. Connect to a MultiworldGG multiworld, see "Archipelago Launcher" and **Archipelago Launcher**.
         '''))
+
+    def test_discord_invites(self) -> None:
+        url = "https://discord.multiworld.gg"
+        for invite in ("https://discord.gg/8Z65BR2", "https://discord.gg/archipelago",
+                       "https://discord.com/invite/8Z65BR2/", "https://archipelago.gg/discord"):
+            with self.subTest(invite=invite):
+                source = f"Join [Archipelago Discord Server]({invite}) or use <{invite}>.\r\n[{invite}]({invite})"
+                expected = f"Join [MultiworldGG Discord Server]({url}) or use <{url}>.\r\n[{url}]({url})"
+                self.assertEqual(sync.rewrite_markdown(source), expected)
+                self.assertEqual(sync.rewrite_markdown(expected), expected)
+
+    def test_discord_channel_directions(self) -> None:
+        server = "[Archipelago Discord](https://discord.gg/archipelago)"
+        channel = "https://discord.com/channels/731205301247803413/123456789"
+        link = "[MultiworldGG Discord](https://discord.multiworld.gg)"
+        for source, expected in (
+            (f"Submit a bug report in the tech-support channel on the {server}.",
+             f"Submit a bug report in the {link}."),
+            (f"Ask in [#help]({channel}) on the {server} or open an issue.",
+             f"Ask in the {link} or open an issue."),
+            (f"Visit the {server}, in the Skyward Sword thread under the `future-game-design` channel.",
+             f"Visit the {link}."),
+            (f"Join the {server} and visit the `[PS2] Game` thread in the `future-game-design` forum channel.",
+             f"Join the {link}."),
+            (f"Ask in the {server} (`#help`) for help.", f"Ask in the {link} for help."),
+            (f"Join the {server} and check\r\nthe #help channel for details.", f"Join the {link} for details."),
+            (f"Visit the {server} and check\nthe #news channel to see if there's an outage, "
+             "or visit the #game channel for\ntech support.", f"Visit the {link} for\ntech support."),
+            ("Visit our [Discord's](https://discord.com/invite/8Z65BR2) tech-support channel for help.",
+             "Visit our [Discord](https://discord.multiworld.gg) for help."),
+            (f"In the official {server} under the `games` channel, there is a [Game thread]({channel}).",
+             f"Visit the {link}."),
+            (f"Report bugs in the {server}, by going to [the Game thread]({channel}) and pinging Jo.",
+             f"Report bugs in the {link} and ping Jo."),
+            (f"Ask in the [#help channel]({channel}).", f"Ask in the {link}."),
+            ("Ask in the #game channel on the Archipelago Discord server.", f"Ask in the {link}."),
+            ("Visit the Archipelago Discord (https://discord.gg/8Z65BR2) and go to <#123>.",
+             f"Visit the {link}."),
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(sync.rewrite_markdown(source), expected)
+                self.assertEqual(sync.rewrite_markdown(expected), expected)
+
+    def test_discord_commands_do_not_move_with_the_invite(self) -> None:
+        for server in ("AP discord server", "[Archipelago Discord](https://discord.gg/archipelago)",
+                       "[MultiworldGG Discord](https://discord.multiworld.gg)"):
+            with self.subTest(server=server):
+                source = f"Generate Template Options. See `&template` in the {server} for full information.  <!-- notes -->"
+                self.assertEqual(sync.rewrite_markdown(source), "Generate Template Options. <!-- notes -->")
+        self.assertEqual(sync.rewrite_markdown("Use `&help` on the\nArchipelago Discord for details."), "")
+        for kept in ("See `&help` on [another Discord](https://discord.gg/other).",
+                     "```\nSee `&template` in the AP Discord.\n```\n",
+                     "Try `&custom` with your settings in the AP Discord before continuing."):
+            self.assertEqual(sync.rewrite_markdown(kept), kept)
+
+    def test_discord_resources_do_not_move_with_the_invite(self) -> None:
+        source = ("Use [Tracker](https://example.org/tracker). You can find it on the Archipelago Discord, "
+                  "in its post in the future-game-design channel. It ships with the client.")
+        self.assertEqual(sync.rewrite_markdown(source),
+                         "Use [Tracker](https://example.org/tracker). It ships with the client.")
+        source = ("Check the pinned FAQ and/or ask for help in the "
+                  "[Discord channel](https://discord.com/channels/731205301247803413/123).")
+        self.assertEqual(sync.rewrite_markdown(source), "Ask for help in the [MultiworldGG Discord](https://discord.multiworld.gg).")
+
+    def test_discord_reference(self) -> None:
+        source = ("Ask on [Archipelago DS3 Discord] for help.\n\n"
+                  "[Archipelago DS3 Discord]: https://discord.com/channels/731205301247803413/123\n")
+        self.assertEqual(sync.rewrite_markdown(source), (
+            "Ask on [MultiworldGG Discord] for help.\n\n[MultiworldGG Discord]: https://discord.multiworld.gg\n"
+        ))
+
+    def test_discord_server_comparison(self) -> None:
+        source = ("[Our Discord](https://discord.multiworld.gg) and "
+                  "[Archipelago Discord](https://discord.gg/8Z65BR2) have different server rules.")
+        self.assertEqual(sync.rewrite_markdown(source), source)
+
+    def test_discord_unrelated_links_and_code(self) -> None:
+        source = dedent('''\
+            Join the #race channel on [another Discord](https://discord.gg/archipelago-races).
+            [#game](https://discord.com/channels/123/456) and [docs](#setup).
+            [Archipelago Discord](https://discord.com/channels/731205301247803413/123/456)
+            [Universal Tracker](https://discord.com/channels/731205301247803413/123)
+            Thanks to everyone in the Game thread in the Archipelago Discord server.
+            ```
+            [Archipelago Discord](https://discord.gg/8Z65BR2)
+            ```
+        ''')
+        self.assertEqual(sync.rewrite_markdown(source), source)
 
     def test_prose_needs_release_link(self) -> None:
         source = "Open the Archipelago Launcher from your Archipelago install.\n"
@@ -655,6 +743,28 @@ class TestSyncer(unittest.TestCase):
         result = self.run_sync(trees, self.pin("2", "2.0"), self.pin("1", "1.0"))
         self.assertEqual((result.changed, result.notes), (2, []))
         self.assertEqual(guide.read_text().splitlines()[2], "On AP, open the Archipelago Launcher.")
+
+    def test_unrecognized_bot_direction_is_flagged_for_review(self) -> None:
+        guide = "docs/setup_en.md"
+        source = "Try `&custom` with your settings in the AP Discord before continuing.\n"
+        result = self.run_sync({"1": self.world | {guide: source}}, self.pin("1", "1.0"), None)
+        self.assertEqual((self.ours / guide).read_text(), source)
+        self.assertEqual(result.notes, ["`docs/setup_en.md`: review possible Discord bot instructions before merging"])
+
+    def test_update_rewrites_existing_discord_directions(self) -> None:
+        guide = "docs/setup_en.md"
+        source = "Ask in #help on the [Archipelago Discord](https://discord.gg/8Z65BR2).\n"
+        world = self.world | {guide: source}
+        trees = {"1": world, "2": world | {"data/table.json": "[]"}}
+        self.run_sync(trees, self.pin("1", "1.0"), None)
+        expected = "Ask in the [MultiworldGG Discord](https://discord.multiworld.gg).\n"
+        self.assertEqual((self.ours / guide).read_text(), expected)
+
+        # A world synced before Discord rewrites may still have the original invite.
+        (self.ours / guide).write_text(source + "Keep this local edit.\n", newline="\n")
+        result = self.run_sync(trees, self.pin("2", "2.0"), self.pin("1", "1.0"))
+        self.assertEqual(result.notes, [])
+        self.assertEqual((self.ours / guide).read_text(), expected + "Keep this local edit.\n")
 
     def test_new_orjson_line_reads_the_bound_name(self) -> None:
         with TemporaryDirectory() as tmp:
