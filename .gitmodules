@@ -1016,8 +1016,8 @@
 [submodule "worlds/stardew_valley"]
 	path = worlds/stardew_valley
 	url = https://github.com/agilbert1412/StardewArchipelago.git
-	tag = 8.2.0
-	version = 8.2.0
+	tag = 8.2.1
+	version = 8.2.0.post2
 	asset = stardew_valley.apworld
 [submodule "worlds/subnautica"]
 	path = worlds/subnautica
