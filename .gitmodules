@@ -1066,8 +1066,8 @@
 [submodule "worlds/tloz_oos"]
 	path = worlds/tloz_oos
 	url = https://github.com/Ishigh1/Oracle-of-Seasons-apworld.git
-	tag = oos-26.2.3
-	version = 26.2.3
+	tag = oos-26.2.5
+	version = 26.2.5
 [submodule "worlds/tloz_ph"]
 	path = worlds/tloz_ph
 	url = https://github.com/carrotinator/Archipelago.git
