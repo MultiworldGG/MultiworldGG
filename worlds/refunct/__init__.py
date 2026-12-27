@@ -50,7 +50,7 @@ class RefunctWorld(World):
     
     item_name_groups = item_groups
 
-    ap_world_version = "2.1.0"
+    ap_world_version = "2.2.0"
     
     object_rando_thresholds = [4, 14, 30, 52, 80, 114, 154, 200, 252, 310]
     object_rando_scores = [1, 2, 3, 4, 6, 8, 10, 13, 14, 16, 19, 23, 27, 30, 31, 36, 41, 46, 52, 58, 64, 71, 78, 80, 86, 94, 102, 111, 114, 120, 129, 139, 149, 154, 159, 170, 181, 192, 200, 204, 216, 228, 241, 252, 267, 281, 295, 310, 316, 322]
@@ -242,6 +242,12 @@ class RefunctWorld(World):
             for _ in range(num_unlocks):
                 items_to_add.append("Memory of a Bird Minigame")
             for _ in range(3 - num_unlocks):
+                items_to_add.append("Flower")
+                
+        if "Trollfunct Minigame" in self.minigames:
+            for _ in range(num_unlocks):
+                items_to_add.append("Trollfunct Minigame")
+            for _ in range(10 - num_unlocks):
                 items_to_add.append("Flower")
                 
         if self.object_rando == "isolated":
@@ -471,7 +477,11 @@ class RefunctWorld(World):
                 self.minigames = regen["minigames"]
             if "seeker_platforms" in regen:
                 self.seeker_platforms = regen["seeker_platforms"]
-            self.object_rando = regen.get("object_rando", "")
+            if "object_rando" in regen:
+                self.object_rando = regen["object_rando"]
+            if "trollfunct_buttons" in regen:
+                self.trollfunct_buttons = regen["trollfunct_buttons"]
+                self.trollfunct_platforms = regen["trollfunct_platforms"]
         else:
             # Seeker Minigame info
             all_platforms = platforms_without_button_ids.copy() + platforms_with_button_ids.copy()
@@ -482,7 +492,8 @@ class RefunctWorld(World):
                 self.object_rando = "isolated"
             if self.options.object_rando == ObjectRando.option_shuffled:
                 self.object_rando = "shuffled"
-
+            self.trollfunct_data()
+                
             num_minigames = self.options.number_of_minigames.value
             if num_minigames == -1:  # all minigames
                 self.minigames = sorted([key._schema for key in MinigamesLikeliness.schema._schema.keys()])
@@ -653,7 +664,16 @@ class RefunctWorld(World):
             for loc_name, loc_data in [(a, b) for a, b in location_table.items() if b.minigame == "Memory of a Bird"]:
                 region_object = self.multiworld.get_region("Memory of a Bird Minigame", self.player)
                 region_object.locations.append(RefunctLocation(self.player, loc_name, loc_data.id, region_object))
-        
+                
+        if "Trollfunct Minigame" in self.minigames:
+            self.multiworld.regions.append(Region("Trollfunct Minigame", self.player, self.multiworld))
+            search_for = []
+            for id in self.trollfunct_buttons:
+                search_for.append(((id % 10000) // 100, id % 100))
+            for loc_name, loc_data in [(a, b) for a, b in location_table.items() if b.minigame == "Trollfunct" and (b.main_nr, b.sub_nr) in search_for]:
+                region_object = self.multiworld.get_region("Trollfunct Minigame", self.player)
+                region_object.locations.append(RefunctLocation(self.player, loc_name, loc_data.id, region_object))
+                
         if self.object_rando:
             self.multiworld.regions.append(Region("Object Rando Scores", self.player, self.multiworld))
             region_object = self.multiworld.get_region("Object Rando Scores", self.player)
@@ -1047,13 +1067,79 @@ class RefunctWorld(World):
         groups.append(current_group)
 
         self.object_rando_groups = groups
+        
+    def trollfunct_data(self):
+        connections = meteorjson.loads(pkgutil.get_data(__name__, "data/" + "connections_OR.json").decode("utf-8-sig"))
+                    
+        # connections is a list of tuples (a,b) which means there is a connection from object a to b
+        randomsample = self.random.sample(sorted(platforms_with_button_on_them), 10)
+        need_to_reach = [11010000 + a * 100 + b for (a,b) in randomsample]
+        starting_platform = 11010102
+        # the need_to_reach is a list of objects that need to be reached with a path from the starting_platforms
+        # design a random relatively sparse set of objects such that there is a path to each of the need_to_reach objects
+        
+        # Build adjacency list
+        adjacency = {}
+        for a, b in connections:
+            adjacency.setdefault(a, []).append(b)
 
-    def set_rules(self):
+        # Randomize the order in which connections are considered
+        for a in adjacency:
+            self.random.shuffle(adjacency[a])
+
+        # Find paths from the starting platform to all targets
+        result = []
+        included = set()
+        reachable = {starting_platform}
+
+        for target in need_to_reach:
+            if target in reachable:
+                continue
+
+            # BFS
+            queue = [starting_platform]
+            previous = {starting_platform: None}
+
+            while queue and target not in previous:
+                current = queue.pop(0)
+
+                for neighbor in adjacency.get(current, []):
+                    if neighbor not in previous:
+                        previous[neighbor] = current
+                        queue.append(neighbor)
+
+            # Reconstruct path
+            if target not in previous:
+                continue
+
+            path = []
+            current = target
+            while current != starting_platform:
+                parent = previous[current]
+                path.append((parent, current))
+                current = parent
+
+            path.reverse()
+
+            # Add only connections we haven't already included
+            for connection in path:
+                if connection not in included:
+                    result.append(connection)
+                    included.add(connection)
+
+            # Remember all reachable objects
+            reachable.update(x for connection in path for x in connection)
+        need_platforms = list(set(x for connection in result for x in connection))
+        self.trollfunct_buttons = [11000000 + a * 100 + b for (a,b) in [platforms_with_button_on_them[i] for i in randomsample]]
+        self.trollfunct_platforms = need_platforms + self.trollfunct_buttons
+        
+    def set_rules(self):    
         
         def load_json_data_list_of_lists(data_name: str) -> List[List[Any]]:
             return meteorjson.loads(pkgutil.get_data(__name__, "data/" + data_name).decode("utf-8-sig"))    
         all_connections = load_json_data_list_of_lists("connections.json")
         connections_OR = load_json_data_list_of_lists("connections_OR.json")
+        connections_TF = load_json_data_list_of_lists("connections_OR.json")
         
         cube_reqs = {}
         if self.options.cubes == Cubes.option_always:
@@ -1287,6 +1373,12 @@ class RefunctWorld(World):
             region_b = self.multiworld.get_region("Memory of a Bird Minigame", self.player)
             region_a.connect(region_b, f"Enter Memory of a Bird Minigame", 
                 Has("Memory of a Bird Minigame"))
+            
+        if "Trollfunct Minigame" in self.minigames:
+            region_a = self.multiworld.get_region("10010102", self.player)
+            region_b = self.multiworld.get_region("Trollfunct Minigame", self.player)
+            region_a.connect(region_b, f"Enter Trollfunct Minigame", 
+                Has("Trollfunct Minigame"))
         
         if self.object_rando:
             self.set_object_rando_groups(connections_OR)
@@ -1338,6 +1430,10 @@ class RefunctWorld(World):
             slot_data["object_rando_thresholds"] = self.object_rando_thresholds
             slot_data["object_rando_scores"] = self.object_rando_scores
             slot_data["object_rando_max"] = self.object_rando_max
+
+        slot_data["trollfunct_platforms"] = self.trollfunct_platforms
+        slot_data["trollfunct_buttons"] = self.trollfunct_buttons
+        
         slot_data["minigames"] = self.minigames
         slot_data["has_clique"] = "Clique" in self.minigames
         slot_data["relocate_minigame_seed"] = self.relocate_seed

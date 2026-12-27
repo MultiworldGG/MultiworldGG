@@ -2,7 +2,6 @@ from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from .data import data as crystal_data, TrainerPokemon
-from .items import get_random_filler_item
 from .moves import get_random_move_from_learnset
 from .options import RandomizeLearnsets, BoostTrainerPokemonLevels, LevelCurve, LevelScaling, ForceFullyEvolved
 from .utils import bound
@@ -107,7 +106,7 @@ def randomize_trainers(world: "PokemonCrystalWorld"):
                     )
             if pkmn_data.item is not None:
                 # If this trainer has items, add an item
-                new_item = get_random_filler_item(world)
+                new_item = world.filler_item_roller.roll()
             if pkmn_data.moves:
                 new_moves = randomize_trainer_pokemon_moves(world, pkmn_data, new_pokemon)
             new_party.append(replace(pkmn_data, pokemon=new_pokemon, item=new_item, moves=new_moves))

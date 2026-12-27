@@ -241,4 +241,123 @@ ROM_PATCHES: list[RomPatch] = [
         # Route25_MapScripts: scene_script Route25Noop2Scene -> $7d11
         RomPatchEntry(0x67, 0x74b6, [0x11, 0x7d], expected=[0xdd, 0x74]),
     ]),
+    # shoved NPCs respawned at their pre-slide position after going offscreen, unblocking the entrance
+    RomPatch("Shoved NPCs keep their final position", [
+        # free space in each map's script bank: writeobjectxy the NPC, then the displaced commands
+        RomPatchEntry(0x17, 0x729a, [
+            0x73, 0x08,        # writeobjectxy RADIOTOWER2F_BLACK_BELT1
+            0x14, 0x00,        # setscene SCENE_RADIOTOWER2F_NOOP
+            0x91,              # end
+        ], expected=[0x00] * 5),
+        RomPatchEntry(0x64, 0x6e20, [
+            0x73, 0x04,        # writeobjectxy MAHOGANYTOWN_FISHER
+            0x19, 0x5e, 0xda,  # readmem wShoveBlockerSceneID
+            0x03, 0x86, 0x40,  # sjump back
+        ], expected=[0x00] * 8),
+        RomPatchEntry(0x66, 0x7dfb, [
+            0x73, 0x0c,        # writeobjectxy AZALEATOWN_AZALEA_ROCKET3
+            0x19, 0x5e, 0xda,  # readmem wShoveBlockerSceneID
+            0x03, 0x70, 0x40,  # sjump back
+        ], expected=[0x00] * 8),
+        RomPatchEntry(0x69, 0x7859, [
+            0x73, 0x02,        # writeobjectxy BLACKTHORNCITY_SUPER_NERD1
+            0x14, 0x00,        # setscene SCENE_BLACKTHORNCITY_NOOP
+            0x91,              # end
+            0x73, 0x04,        # writeobjectxy BLACKTHORNCITY_GRAMPS1
+            0x14, 0x00,        # setscene SCENE_BLACKTHORNCITY_NOOP
+            0x91,              # end
+        ], expected=[0x00] * 10),
+        RomPatchEntry(0x6b, 0x6be9, [
+            0x73, 0x02,        # writeobjectxy ROUTE5_POKEFAN_M / ROUTE6_POKEFAN_M1
+            0x14, 0x00,        # setscene SCENE_ROUTE5_NOOP / SCENE_ROUTE6_NOOP
+            0x91,              # end
+        ], expected=[0x00] * 5),
+        # <Map>Shove<NPC>Script: command after the slide back applymovement -> sjump to the above
+        RomPatchEntry(0x17, 0x5825, [0x69, 0x08, 0x2e, 0x58, 0x03, 0x9a, 0x72],  # Radio Tower 2F
+                      expected=[0x69, 0x08, 0x2e, 0x58, 0x14, 0x00, 0x91]),
+        RomPatchEntry(0x64, 0x407f, [0x69, 0x04, 0x90, 0x40, 0x03, 0x20, 0x6e],  # Mahogany Town
+                      expected=[0x69, 0x04, 0x90, 0x40, 0x19, 0x5e, 0xda]),
+        RomPatchEntry(0x66, 0x4069, [0x69, 0x0c, 0x7a, 0x40, 0x03, 0xfb, 0x7d],  # Azalea Town
+                      expected=[0x69, 0x0c, 0x7a, 0x40, 0x19, 0x5e, 0xda]),
+        RomPatchEntry(0x69, 0x47df, [0x69, 0x02, 0xf3, 0x47, 0x03, 0x59, 0x78],  # Blackthorn City (gym)
+                      expected=[0x69, 0x02, 0xf3, 0x47, 0x14, 0x00, 0x91]),
+        RomPatchEntry(0x69, 0x47ea, [0x69, 0x04, 0xf8, 0x47, 0x03, 0x5e, 0x78],  # Blackthorn City (Dragon's Den)
+                      expected=[0x69, 0x04, 0xf8, 0x47, 0x14, 0x00, 0x91]),
+        RomPatchEntry(0x6b, 0x5c35, [0x69, 0x02, 0x3e, 0x5c, 0x03, 0xe9, 0x6b],  # Route 6
+                      expected=[0x69, 0x02, 0x3e, 0x5c, 0x14, 0x00, 0x91]),
+        RomPatchEntry(0x6b, 0x5e98, [0x69, 0x02, 0xa2, 0x5e, 0x03, 0xe9, 0x6b],  # Route 5
+                      expected=[0x69, 0x02, 0xa2, 0x5e, 0x14, 0x00, 0x91]),
+    ]),
+    # elevators identified the current floor by map only, mixing up floors whose doors lead to the same map
+    RomPatch("Elevator floor lookup matches the door", [
+        # bank $77 free space: b = floor with the closest door at or before wBackupWarpNumber (double doors store one warp)
+        RomPatchEntry(0x77, 0x7300, [
+            0xcd, 0x61, 0x63,  # call FindCurrentElevatorFloor.SetupFloorPointer ; c = floor count, hl = first floor
+            0xf0, 0x95,        # ldh a, [hMapEntryMethod]
+            0xa7,              # and a
+            0x28, 0x15,        # jr z, .panel
+            0xf0, 0x70,        # ldh a, [rSVBK]
+            0x47,              # ld b, a
+            0x3e, 0x04,        # ld a, BANK(wStagedLastWarpID)
+            0xe0, 0x70,        # ldh [rSVBK], a
+            0xfa, 0x9f, 0xd5,  # ld a, [wStagedLastWarpID + 1]
+            0x57,              # ld d, a
+            0x78,              # ld a, b
+            0xe0, 0x70,        # ldh [rSVBK], a
+            0xcb, 0x72,        # bit 6, d ; DIG_WARP_ID_BASE, set when ejected from a map
+            0x20, 0x03,        # jr nz, .panel
+            0x23,              # inc hl ; entering the elevator: match entry doors
+            0x23,              # inc hl
+            0x23,              # inc hl
+            0x23,              # .panel: inc hl ; using the panel or ejected: match exit doors
+            0x06, 0x00,        # ld b, 0 ; floor
+            0x11, 0xff, 0x00,  # ld de, $00ff ; d = best warp, e = best floor
+            0xe5,              # .loop: push hl
+            0x23,              # inc hl
+            0xcd, 0x60, 0x73,  # call .get
+            0xe5,              # push hl
+            0x21, 0xb6, 0xdc,  # ld hl, wBackupMapGroup
+            0xbe,              # cp [hl]
+            0xe1,              # pop hl
+            0x20, 0x08,        # jr nz, .no_match
+            0x23,              # inc hl
+            0xcd, 0x60, 0x73,  # call .get
+            0x21, 0xb7, 0xdc,  # ld hl, wBackupMapNumber
+            0xbe,              # cp [hl]
+            0xe1,              # .no_match: pop hl
+            0x20, 0x12,        # jr nz, .next
+            0xcd, 0x60, 0x73,  # call .get
+            0xe5,              # push hl
+            0x21, 0xb5, 0xdc,  # ld hl, wBackupWarpNumber
+            0xbe,              # cp [hl]
+            0xe1,              # pop hl
+            0x28, 0x02,        # jr z, .candidate
+            0x30, 0x05,        # jr nc, .next
+            0xba,              # .candidate: cp d
+            0x38, 0x02,        # jr c, .next
+            0x57,              # ld d, a
+            0x58,              # ld e, b
+            0x04,              # .next: inc b
+            0xc5,              # push bc
+            0x01, 0x07, 0x00,  # ld bc, ELEVFLOOR_ENTRY_SIZE
+            0x09,              # add hl, bc
+            0xc1,              # pop bc
+            0x0d,              # dec c
+            0x20, 0xcc,        # jr nz, .loop
+            0x43,              # ld b, e
+            0x1c,              # inc e
+            0xc0,              # ret nz
+            0xfa, 0xb6, 0xdc,  # ld a, [wBackupMapGroup]
+            0xc3, 0xf7, 0x62,  # jp FindCurrentElevatorFloor + 3 ; no door matched, match by map only
+            0xfa, 0x3e, 0xd0,  # .get: ld a, [wElevatorPointerBank]
+            0xc3, 0x66, 0x30,  # jp GetFarByte
+        ], expected=[0x00] * 102),
+        # FindCurrentElevatorFloor: ld a, [wBackupMapGroup] -> jp $7300
+        RomPatchEntry(0x77, 0x62f4, [0xc3, 0x00, 0x73], expected=[0xfa, 0xb6, 0xdc]),
+    ]),
+    # the lift was the only Celadon Dept. Store map that blocked Dig and Escape Rope
+    RomPatch("Celadon Dept. Store elevator is escapable", [
+        # map header: environment INDOOR -> INDOOR_ESCAPABLE (followed by the attributes pointer)
+        RomPatchEntry(0x25, 0x4b01, [0x05], expected=[0x03, 0xad, 0x63]),
+    ]),
 ]

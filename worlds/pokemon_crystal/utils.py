@@ -121,11 +121,12 @@ def __adjust_options_kinda_early_surf(world: "PokemonCrystalWorld"):
     if world.options.kinda_early_surf and (
             world.options.randomize_starting_town
             or world.options.johto_only
-            or world.options.randomize_entrances.value):
+            or world.options.randomize_entrances.value
+            or world.options.randomize_badges.value != RandomizeBadges.option_completely_random):
         world.options.kinda_early_surf.value = 0
         logging.warning(
             "Pokemon Crystal: Kinda Early Surf is incompatible with Randomize Starting Town, "
-            "Johto Only, and Entrance Randomization. Disabling for player %s.",
+            "Johto Only, Entrance Randomization, and badges that aren't completely random. Disabling for player %s.",
             world.player_name)
 
 

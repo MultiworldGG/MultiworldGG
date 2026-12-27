@@ -248,6 +248,9 @@ location_table = {
     
     **{f"Memory of a Bird Minigame: Button {i}": LocData(10190000 + i, i, None, "Minigame", "Memory of a Bird")
        for i in range(1, 4)},
+    
+    **{f"Trollfunct Minigame: Button {i}-{j}": LocData(10200000 + i * 100 + j, i, j, "Minigame", "Trollfunct")
+       for i in range(1, 32) for j in range(1, number_buttons_per_cluster[i] + 1)},
 }
 location_table["Funny Bridge Game Minigame: Cube"] = LocData(10130000, None, None, "Minigame", "Funny Bridge Game")
 location_table["Clique: The Button"] = LocData(10130001, None, None, "Minigame", "Clique")

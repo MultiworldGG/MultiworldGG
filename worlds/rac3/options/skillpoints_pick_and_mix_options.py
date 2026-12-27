@@ -73,6 +73,6 @@ class SkillPointsPickAndMix(OptionSet):
         "Deja Q All over Again - set a new record for Qwark",
         "Arriba Amoeba! - set a new record for Qwark",
         "Shadow of the robot - set a new record for Qwark",
-        "The Shaming of the Q - set a new record for Qwark"
+        "The Shaming of the Q - set a new record for Qwark",
     })
     default = frozenset()

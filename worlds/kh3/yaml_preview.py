@@ -30,6 +30,8 @@ def inactive_settings(values):
         if not active:
             reasons.update(dict.fromkeys(keys, reason))
 
+    require(possible("portal_unlocks", lambda mode: mode == "keyblades"),
+            "Always on for Party Members and Mixed portals", "friend_unlocks")
     require(possible("include_space"), "Requires Include Space",
             "include_grindy_space_missions", "include_space_superbosses")
     require(possible("kh02_enabled"), "Requires 0.2 Enabled", "kh02_challenges")

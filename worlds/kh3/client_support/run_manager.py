@@ -1586,31 +1586,41 @@ class KH3RunManagerService:
         )
         if current_identity is not None and current_run is None:
             current_run = self.import_pak(current_identity.path)
+        # Only a different seed warrants swapping live saves. Reinstalling a
+        # pak, changing server profiles or losing preferences must not do it.
+        previous_seed = associated_seed_id
+        if previous_seed is None and associated_run_id:
+            owner = next((run for run in self.list_runs() if run.run_id == associated_run_id), None)
+            previous_seed = owner.seed_id if owner is not None else None
+        elif previous_seed is None and current_identity is not None:
+            previous_seed = current_identity.seed_id
+        previous_active_run_id = self._read_active_run_id()
+        already_active = previous_active_run_id == target.run_id or (
+            current_run is not None and previous_active_run_id == current_run.run_id
+            and current_run.seed_id == target.seed_id
+        )
+        keep_live = bool(active_save_files) and (already_active or previous_seed in {None, target.seed_id})
         if (
             current_identity is not None
-            and current_run is not None
-            and current_run.run_id == target.run_id
-            and (
-                (not active_save_files and not target.has_save)
-                or (
-                    active_save_files
-                    and associated_run_id in {None, target.run_id}
-                    and (associated_seed_id is None or associated_seed_id == target.seed_id)
-                )
-            )
+            and self._pak_key_for_identity(current_identity) == self._pak_key_for_run(target)
+            and (keep_live or (not active_save_files and not target.has_save))
         ):
             self._write_active_run_id(target.run_id)
             refreshed_target = self.get_run(target.run_id)
-            return KH3RunActivationResult(refreshed_target, target.run_id, False, 0, 0, save_dir)
-        save_run, ownership_warning = self._resolve_active_save_run(
-            current_run, active_save_files, associated_seed_id, associated_run_id, preferred_run=target,
-        )
-        warnings = [ownership_warning] if ownership_warning else []
-        recover_missing_owner = bool(active_save_files and save_run is None)
+            return KH3RunActivationResult(refreshed_target, current_run.run_id, False, 0, 0, save_dir)
+        warnings: list[str] = []
+        recover_missing_owner = False
         saved_current_files = 0
-        if save_run is not None:
-            saved_current_files, snapshot_warnings = self._snapshot_current_save(save_run, save_dir)
-            warnings.extend(snapshot_warnings)
+        if not keep_live:
+            save_run, ownership_warning = self._resolve_active_save_run(
+                current_run, active_save_files, associated_seed_id, associated_run_id, preferred_run=target,
+            )
+            if ownership_warning:
+                warnings.append(ownership_warning)
+            recover_missing_owner = bool(active_save_files and save_run is None)
+            if save_run is not None:
+                saved_current_files, snapshot_warnings = self._snapshot_current_save(save_run, save_dir)
+                warnings.extend(snapshot_warnings)
 
         mods_dir = self.mods_dir
         mods_dir.mkdir(parents=True, exist_ok=True)
@@ -1631,14 +1641,14 @@ class KH3RunManagerService:
         current_pak_rollback = mods_dir / f".{current_identity.pak_name}.{token}.rollback" if current_identity else None
         target_installed_path = mods_dir / target.pak_name
         restored_target_files = 0
+        moved_current_files = 0
         active_saves_archived = False
         current_pak_archived = False
         target_pak_installed = False
-        previous_active_run_id = self._read_active_run_id()
         active_marker_changed = False
 
         try:
-            if target.save_snapshot_dir is not None:
+            if not keep_live and target.save_snapshot_dir is not None:
                 self._copy_gameplay_save_files(target.save_snapshot_dir, target_save_stage)
             self._atomic_copy_file(target.managed_pak_path, target_pak_stage)
             if self.process_running():
@@ -1648,14 +1658,16 @@ class KH3RunManagerService:
 
             if not active_save_files and self._has_gameplay_save_files(save_dir):
                 raise KH3RunManagerError("Gameplay saves appeared while preparing the run switch. Retry activation.")
-            moved_current_files = self._move_gameplay_save_files(save_dir, save_rollback)
-            active_saves_archived = True
+            if not keep_live:
+                moved_current_files = self._move_gameplay_save_files(save_dir, save_rollback)
+                active_saves_archived = True
             if current_identity is not None and current_pak_rollback is not None:
                 os.replace(current_identity.path, current_pak_rollback)
                 current_pak_archived = True
             os.replace(target_pak_stage, target_installed_path)
             target_pak_installed = True
-            restored_target_files = self._move_gameplay_save_files(target_save_stage, save_dir)
+            if not keep_live:
+                restored_target_files = self._move_gameplay_save_files(target_save_stage, save_dir)
             self._write_active_run_id(target.run_id)
             active_marker_changed = True
         except Exception as exc:

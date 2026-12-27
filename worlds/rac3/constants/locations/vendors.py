@@ -1,6 +1,5 @@
 """This module provides a class with all the string constants used for Weapon Vendor names."""
 
-
 from worlds.rac3.constants.items import RAC3ITEM
 
 

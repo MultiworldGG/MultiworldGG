@@ -125,8 +125,6 @@ class LinksAwakeningSettings(settings.Group):
     gfx_mod_file: GfxModFile = GfxModFile()
 
 class LinksAwakeningWebWorld(WebWorld):
-    display_name = "The Legend of Zelda: Link's Awakening DX (Beta)"
-    custom_wiki_link_key = "Link's_Awakening_DX"
     tutorials = [
         Tutorial(
             "Multiworld Setup Guide",
@@ -285,6 +283,7 @@ class LinksAwakeningWorld(World):
 
 
     def generate_early(self) -> None:
+        self.ladx_in_game_hints = {}
         self.filler_choices = list(self.options.filler_pool.keys())
         self.filler_weights = list(self.options.filler_pool.values())
 
@@ -647,10 +646,8 @@ class LinksAwakeningWorld(World):
 
         fill_restrictive(self.multiworld, partial_all_state, all_dungeon_locs_to_fill, all_dungeon_items_to_fill, lock=True, single_player_placement=True, allow_partial=False)
 
-    def post_fill(self):
-        self.ladx_in_game_hints = generate_hint_texts(self)
-
     def generate_output(self, output_directory: str):
+        self.ladx_in_game_hints = generate_hint_texts(self)
         self.rom_item_placements = []
         # copy items back to locations
         for r in self.multiworld.get_regions(self.player):

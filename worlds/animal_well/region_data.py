@@ -1160,9 +1160,6 @@ traversal_requirements: Dict[Union[lname, rname], Dict[Union[lname, rname], AWDa
         # this is just for the couple of treasures you can't yoyo-lock yourself out of
             AWData(AWType.region, [[iname.yoyo, iname.bubble], [iname.yoyo, iname.wheel_hop],
                                    [iname.yoyo, iname.wheel_climb], [iname.yoyo, iname.disc]]),
-            lname.egg_obsidian:  # bounce disc between the moving walls, or do some cursed bubble jumps
-            AWData(AWType.location, [[iname.disc], [iname.bubble_short, iname.precise_tricks],
-                                     [iname.water_bounce, iname.yoyo], [iname.water_bounce, iname.ball]]),
         rname.frog_elevator_and_ostrich_wheel:
             AWData(AWType.region, [[iname.yoyo, iname.bubble]]),
         # logically requires bubble only -- you need vertical to get past the ledge. If that vertical isn't bubble,
@@ -1182,6 +1179,9 @@ traversal_requirements: Dict[Union[lname, rname], Dict[Union[lname, rname], AWDa
         lname.fruit_107:
             AWData(AWType.location, [[iname.top, iname.wheel_hop], [iname.top, iname.disc],
                                      [iname.top, iname.bubble]], loc_type=LocType.fruit),
+        lname.egg_obsidian:  # bounce disc between the moving walls, or do some cursed bubble jumps
+            AWData(AWType.location, [[iname.disc], [iname.bubble_short, iname.precise_tricks],
+                                     [iname.water_bounce, iname.yoyo], [iname.water_bounce, iname.ball]]),
     },
     rname.frog_ruby_egg_ledge: {
         lname.egg_ruby:  # this whole region just for one egg

@@ -28,7 +28,7 @@ Then connect like you would with a text client and from there you can use the tr
 if you get "Generation Failure" it means that something broke when the tracker setup the internal World, and usually points to the yamls not being correct  
 if you don't, but there's nothing in the Tracker tab, or worse it's not making sense what it thinks is in logic (saying you can get to places that you *for sure* don't have access to) then it points to a game with non-deterministic logic, and might not be a supported game
 
-in either case, if you ping Faris with the yaml in the Universal Tracker channel in the AP discord (and a link to the apworld if it's not in core) and i'll take a look at exactly what's going wrong
+in either case, if you ping Faris with the yaml in the [MultiworldGG Discord](https://discord.multiworld.gg) (and a link to the apworld if it's not in core) and i'll take a look at exactly what's going wrong
 
 # Host.yaml options
 

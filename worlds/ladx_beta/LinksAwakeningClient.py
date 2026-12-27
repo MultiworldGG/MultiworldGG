@@ -33,9 +33,6 @@ from .Tracker import LocationTracker, MagpieBridge, Check
 from .LADXR.locations.constants import CHEST_ITEMS
 from .LADXR.locations.items import *
 
-
-apname = getattr(Utils, "instance_name", None) or "Archipelago"
-
 links_awakening_item_code_to_ladxr_name = {v:k for k,v in CHEST_ITEMS.items()}
 links_awakening_location_id_to_meta = {v:k for k,v in links_awakening_location_meta_to_id.items()}
 
@@ -690,7 +687,7 @@ class LinksAwakeningContext(CommonContext):
                 ("Client", "Archipelago"),
                 ("Tracker", "Tracker"),
             ]
-            base_title = f"Links Awakening DX Beta Client {LinksAwakeningWorld.world_version.as_simple_string()} | {apname}"
+            base_title = f"Links Awakening DX Beta Client {LinksAwakeningWorld.world_version.as_simple_string()} | Archipelago"
 
             def build(self):
                 b = super().build()
@@ -876,6 +873,7 @@ class LinksAwakeningContext(CommonContext):
                     await self.sync()
 
                 await self.client.wait_and_init_tracker(self.magpie)
+                self.client.tracker.updateForBossMapping(self.slot_data['boss_mapping'])
 
                 min_tick_duration = 0.1
                 last_tick = time.time()

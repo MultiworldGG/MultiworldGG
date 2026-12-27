@@ -194,23 +194,26 @@ MainLoop:
     jr   z, .finish ; if so, abort
     ld   [hl], a
 
+; cut trade mask stuff out for now
+; its not really necessary and might be broken atm
+
     ; TODO when ready for next major version switch to sending index
     ; rather than mask to save room in command block
 
     ; clear trade item by applying mask in mpF
     ; get trade mask loaded first
-    ld   a, [wMWMultipurposeF]
-    ld   b, a
+;    ld   a, [wMWMultipurposeF]
+;    ld   b, a
     ; target wTradeSequenceItem if bit 3 set, otherwise Item2
-    ld   hl, wTradeSequenceItem
-    ld   a, [wMWCommand]
-    bit  3, a
-    jr   z, .applyTradeMask
-    ld   hl, wTradeSequenceItem2
-.applyTradeMask:
-    ld   a, [hl]
-    and  b
-    ld   [hl], a
+;    ld   hl, wTradeSequenceItem
+;    ld   a, [wMWCommand]
+;    bit  3, a
+;    jr   z, .applyTradeMask
+;    ld   hl, wTradeSequenceItem2
+;.applyTradeMask:
+;    ld   a, [hl]
+;    and  b
+;    ld   [hl], a
 
 .giveItem:
     ; bit0=send_item, bit1=consider_recv_index

@@ -7,11 +7,9 @@ from worlds.rac3.constants.instruction import RAC3INSTRUCTION
 from worlds.rac3.constants.region import RAC3REGION
 from worlds.rac3.constants.version import RAC3VERSION
 
-
 RANGER_AVAILABILITY_BRANCH_OFFSET = 0x0C
 RANGER_AVAILABILITY_BRANCH = 0x5443000F  # bnel v0,v1,availability + 0x4C
 RANGER_AVAILABILITY_DELAY_SLOT = 0x90A30053  # lbu v1,0x53(a1)
-
 
 RANGER_REPLAY_CALL_OFFSET = 0x44C
 RANGER_REPLAY_PREREQUISITE_OFFSET = 0xE8
@@ -21,52 +19,55 @@ RANGER_REPLAY_HOOK_OFFSET = 0x40
 
 @dataclass(frozen=True)
 class RangerMissionPatch:
+    """Data class for the Ranger Mission patch"""
     code_address: int
     first_descriptor: int
     descriptor_mask: int
     availability_addresses: dict[str, int]
 
     def availability_address(self, game_id: str) -> int | None:
+        """Return the availability address"""
         version = RAC3VERSION.US_ID if game_id == RAC3VERSION.US_GH_ID else game_id
         return self.availability_addresses.get(version)
 
     def code_cave(self, availability_address: int) -> bytes:
+        """Return the codecave data for the Ranger Mission patch"""
         # The hook's delay slot loads the selected descriptor from the mission Moby's pVars.
         return pack(
             "<16I",
-            0x240600FF,                                         # li a2,0xFF
-            0x1066000C,                                         # beq v1,a2,vanilla_without_descriptor
-            0x24640000 | ((-self.first_descriptor) & 0xFFFF),    # addiu a0,v1,-first_descriptor
-            0x2C860000 | self.descriptor_mask.bit_length(),      # sltiu a2,a0,descriptor_count
-            0x10C00007,                                         # beq a2,zero,vanilla_with_descriptor
-            0x24060000 | self.descriptor_mask,                   # li a2,descriptor_mask
-            0x00863006,                                         # srlv a2,a2,a0
-            0x30C60001,                                         # andi a2,a2,1
-            0x10C00003,                                         # beq a2,zero,vanilla_with_descriptor
-            0x00000000,                                         # nop
-            0x03E00008,                                         # jr ra
-            0x24020001,                                         # li v0,1
-            0x08000000 | ((availability_address + 0x4C) >> 2),   # vanilla_with_descriptor
-            0x00000000,                                         # nop
-            0x08000000 | ((availability_address + 0x14) >> 2),   # vanilla_without_descriptor
-            0x00000000,                                         # nop
+            0x240600FF,  # li a2,0xFF
+            0x1066000C,  # beq v1,a2,vanilla_without_descriptor
+            0x24640000 | ((-self.first_descriptor) & 0xFFFF),  # addiu a0,v1,-first_descriptor
+            0x2C860000 | self.descriptor_mask.bit_length(),  # sltiu a2,a0,descriptor_count
+            0x10C00007,  # beq a2,zero,vanilla_with_descriptor
+            0x24060000 | self.descriptor_mask,  # li a2,descriptor_mask
+            0x00863006,  # srlv a2,a2,a0
+            0x30C60001,  # andi a2,a2,1
+            0x10C00003,  # beq a2,zero,vanilla_with_descriptor
+            0x00000000,  # nop
+            0x03E00008,  # jr ra
+            0x24020001,  # li v0,1
+            0x08000000 | ((availability_address + 0x4C) >> 2),  # vanilla_with_descriptor
+            0x00000000,  # nop
+            0x08000000 | ((availability_address + 0x14) >> 2),  # vanilla_without_descriptor
+            0x00000000,  # nop
         ) + pack(
             # Return zero from the first replay prerequisite to take the menu's selectable path.
             # For other descriptors, tail-call the original prerequisite with a0 and ra intact.
             "<13I",
-            0x92280053,                                         # lbu t0,0x53(s1) (descriptor)
-            0x25080000 | ((-self.first_descriptor) & 0xFFFF),    # addiu t0,t0,-first_descriptor
-            0x2D090000 | self.descriptor_mask.bit_length(),      # sltiu t1,t0,descriptor_count
-            0x11200005,                                         # beq t1,zero,vanilla
-            0x24090000 | self.descriptor_mask,                   # li t1,descriptor_mask
-            0x01094806,                                         # srlv t1,t1,t0
-            0x31290001,                                         # andi t1,t1,1
-            0x15200003,                                         # bne t1,zero,return_selectable
-            0x00000000,                                         # nop
+            0x92280053,  # lbu t0,0x53(s1) (descriptor)
+            0x25080000 | ((-self.first_descriptor) & 0xFFFF),  # addiu t0,t0,-first_descriptor
+            0x2D090000 | self.descriptor_mask.bit_length(),  # sltiu t1,t0,descriptor_count
+            0x11200005,  # beq t1,zero,vanilla
+            0x24090000 | self.descriptor_mask,  # li t1,descriptor_mask
+            0x01094806,  # srlv t1,t1,t0
+            0x31290001,  # andi t1,t1,1
+            0x15200003,  # bne t1,zero,return_selectable
+            0x00000000,  # nop
             0x08000000 | ((availability_address + RANGER_REPLAY_PREREQUISITE_OFFSET) >> 2),
-            0x00000000,                                         # nop
-            0x03E00008,                                         # jr ra
-            0x0000102D,                                         # move v0,zero
+            0x00000000,  # nop
+            0x03E00008,  # jr ra
+            0x0000102D,  # move v0,zero
         )
 
 

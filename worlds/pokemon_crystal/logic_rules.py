@@ -16,6 +16,29 @@ if TYPE_CHECKING:
 
 GAME = crystal_data.manifest.game
 
+CrystalRule = Rule["PokemonCrystalWorld"]
+
+# Order matches the ROM's badge bits: Johto first, then Kanto
+BADGE_ITEMS = {
+    "zephyr": "Zephyr Badge",
+    "hive": "Hive Badge",
+    "plain": "Plain Badge",
+    "fog": "Fog Badge",
+    "mineral": "Mineral Badge",
+    "storm": "Storm Badge",
+    "glacier": "Glacier Badge",
+    "rising": "Rising Badge",
+
+    "boulder": "Boulder Badge",
+    "cascade": "Cascade Badge",
+    "thunder": "Thunder Badge",
+    "rainbow": "Rainbow Badge",
+    "soul": "Soul Badge",
+    "marsh": "Marsh Badge",
+    "volcano": "Volcano Badge",
+    "earth": "Earth Badge"
+}
+
 
 class _DescribedResolved(Rule.Resolved):
     """Base for the world's custom rules that renders `/explain` output as a `Has`/`Missing`
@@ -236,21 +259,6 @@ class ResolvedRule(Rule["PokemonCrystalWorld"], game=GAME):
 
 
 @dataclasses.dataclass()
-class HasBadges(Rule["PokemonCrystalWorld"], game=GAME):
-    """Player has `count` distinct badges, or only Johto's eight when `johto_only`."""
-
-    count: int
-    johto_only: bool = False
-
-    @override
-    def _instantiate(self, world: "PokemonCrystalWorld") -> Rule.Resolved:
-        badges = list(world.logic.badge_items.values())
-        if self.johto_only:
-            badges = badges[:8]
-        return HasFromListUnique(*badges, count=self.count).resolve(world)
-
-
-@dataclasses.dataclass()
 class HasGyms(Rule["PokemonCrystalWorld"], game=GAME):
     """Player has beaten `count` distinct gym leaders."""
 
@@ -274,7 +282,7 @@ class HasHMBadge(Rule["PokemonCrystalWorld"], game=GAME):
         requirements = logic.hm_badge_requirements_kanto if self.kanto else logic.hm_badge_requirements_johto
         if self.hm not in requirements:
             return True_().resolve(world)
-        return HasAny(*(logic.badge_items[badge] for badge in requirements[self.hm])).resolve(world)
+        return HasAny(*(BADGE_ITEMS[badge] for badge in requirements[self.hm])).resolve(world)
 
 
 @dataclasses.dataclass()

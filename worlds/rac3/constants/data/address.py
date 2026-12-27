@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 from worlds.rac3.constants.check_type import CHECKTYPE
 from worlds.rac3.constants.data.item import non_prog_weapon_data
+from worlds.rac3.constants.items import UPGRADE_DICT
 from worlds.rac3.constants.status import RAC3STATUS
 
 
@@ -40,6 +41,10 @@ class RAC3ADDRESSDATA:
                 return value <= self.VALUE
         raise Exception(f'Incorrect CheckType for this operation, {self.TYPE} cannot be compared')
 
+
+WEAPON_LEVEL_IDS_BY_ADDRESS = {
+    weapon.LEVEL_ADDRESS: UPGRADE_DICT[name] for name, weapon in non_prog_weapon_data.items()
+}
 
 SAVE_DATA: list[RAC3ADDRESSDATA] = [
     # Player Stats

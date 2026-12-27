@@ -10,8 +10,9 @@ The following are required in order to play Ratchet and Clank 3 in MultiworldGG
 - Archipelago users only: the [Ratchet and Clank 3 APWorld](https://github.com/Taoshix/Archipelago-RaC3/releases).
 - [PCSX2 Emulator](https://pcsx2.net/downloads/). Must be v1.7 or higher for the required PINE support (the latest
   stable version is recommended).
-- A Ratchet and Clank 3 US ISO (`SCUS-97353`) or EU/AUS ISO (`SCES-52456`) \
-  **Note:** To check the other game version's compatibility check the FAQ linked below.
+- A Ratchet and Clank 3 ISO from the US (`SCUS-97353`), EU/AUS (`SCES-52456`), or JP (`SCPS-15084`). **Make sure the ISO
+  hasn't been patched by other mods.** DNAS-Patch for online multiplayer is fine. \
+  See the FAQ linked below for compatibility with other versions.
 
 ## AP World Installation
 

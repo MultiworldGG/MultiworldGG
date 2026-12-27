@@ -270,6 +270,39 @@ class Trap:
     nothing = "Nothing"
     sexual_thoughts = "Sexual Thoughts"
 
+class ObjectArea:
+    witchy = "Witchy Woods"
+    spirit_city = "Spirit City"
+    ghost_castle = "Ghost Castle"
+    jigoku = "Jigoku"
+    fungal = "Fungal Forest"
+    tengoku = "Tengoku"
+    umi = "Umi Umi"
+    chaos = "Chaos Castle"
+
+class HoneyBlock:
+    witchy = "Witchy Woods Honey Blocks"
+    spirit_city = "Spirit City Honey Blocks"
+    ghost_castle = "Ghost Castle Honey Blocks"
+    jigoku = "Jigoku Honey Blocks"
+    fungal = "Fungal Forest Honey Blocks"
+    tengoku = "Tengoku Honey Blocks"
+    umi = "Umi Umi Honey Blocks"
+    chaos = "Chaos Castle Honey Blocks"
+    all = [witchy, spirit_city, ghost_castle, jigoku, fungal, tengoku, umi, chaos]
+
+
+class Ladder:
+    witchy = "Witchy Woods Ladders"
+    spirit_city = "Spirit City Ladders"
+    ghost_castle = "Ghost Castle Ladders"
+    jigoku = "Jigoku Ladders"
+    fungal = "Fungal Forest Ladders"
+    tengoku = "Tengoku Ladders"
+    umi = "Umi Umi Ladders"
+    chaos = "Chaos Castle Ladders"
+    all = [witchy, spirit_city, ghost_castle, jigoku, fungal, tengoku, umi, chaos]
+
 
 hint_base_items = [Power.ghost_form, Power.slime_form, Upgrade.demon_wings, Upgrade.angel_feathers, Upgrade.mermaid_scale, Key.ghostly_castle, Key.secret_garden,
                    Unlock.goblin_crystal_block, Unlock.crystal_block]

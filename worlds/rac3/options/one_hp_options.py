@@ -10,7 +10,9 @@ class OneHpChallenge(OptionCounter):
     Game is too easy? Try this challenge mode where the player has only 1 HP!
     Each option toggles 1 HP for a specific character or vehicle.
     --------------------------------------------------------------------------------------
-    Ratchet:     Ratchet has only 1 HP.
+    Ratchet:     Ratchet has only 1 HP and cannot use the Shield Charger.
+                 Enabling this in the YAML removes the Mega Tesla Barrier vendor location and the
+                 Shield Charger requirement for Omega Arsenal. Toggling /one_hp Ratchet in game changes neither.
     Clank:       Clank has only 1 HP.
     Vehicle:     Vehicles have only 1 HP.
     Qwark:       Qwark has only 1 HP.

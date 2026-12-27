@@ -6,6 +6,7 @@ import json
 import logging
 import websockets
 import asyncio
+from .LADXR.patches.enemies import BOSS_ROOMS
 
 logger = logging.getLogger("Tracker")
 
@@ -82,7 +83,7 @@ class LocationTracker:
             '0x1F5': 0xDB7D,
             '0x301-0': 0xDDE1,
             '0x301-1': 0xDDE1,
-            #'0x223': 0xDA2E, d7 heart container, override conditionally
+            #'0x223': 0xD800 + 0x22E,
             '0x169': 0xD97C,
             '0x2A7': 0xD800 + 0x2A1
         }
@@ -180,9 +181,14 @@ class LocationTracker:
         return True
 
     def updateForBossMapping(self, boss_mapping):
-        # if d7 boss is vanilla, do address override
-        if boss_mapping[6] == 6:
-            self.meta_to_check['0x223'].address = 0xD800 + 0x22E
+        for dungeon_index, boss_index in enumerate(boss_mapping):
+            id = "0x{0:X}".format(BOSS_ROOMS[dungeon_index])
+            if boss_index == 3: # angler fish
+                self.meta_to_check[id].address = 0xD800 + 0x1FF
+            elif boss_index == 6: # evil eagle
+                self.meta_to_check[id].address = 0xD800 + 0x2E8
+            elif dungeon_index < 8: # not color dungeon
+                self.meta_to_check[id].address = 0xD800 + BOSS_ROOMS[dungeon_index]
 
 
 class MagpieBridge:

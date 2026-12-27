@@ -4,6 +4,8 @@
 class RAC3MESSAGEBOX:
     """Constant pointers for use when triggering pop-up messages in game"""
     MESSAGE = 0x01FDC340
+    MESSAGE_SIZE = 0x100
+    MAX_LINES = 30
     TIMER = 0x01FDC450
     BOX_WIDTH = 0x01FDC46C
     NUM_LINES = 0x01FDC448

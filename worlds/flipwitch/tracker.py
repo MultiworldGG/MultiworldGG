@@ -23,6 +23,7 @@ def setup_options_from_slot_data(world: "FlipwitchWorld"):
             world.bunny_order = world.passthrough["bunny_order"]
             world.monster_order = world.passthrough["monster_order"]
             world.angel_order = world.passthrough["angel_order"]
+            world.options.object_rando.value = world.passthrough["object_rando"]
             world.seed = world.passthrough["ut_seed"]
         else:
             world.using_ut = False

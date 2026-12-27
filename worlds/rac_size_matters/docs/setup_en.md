@@ -81,6 +81,7 @@ The weapon/gadget array's memory location is resolved directly from the loaded p
 | `/deathlink [on\|off\|toggle]` | Set Death Link, toggle it, or show its status with no argument. |
 | `/ammolink [on\|off\|toggle]` | Set Ammo Link, toggle it, or show its status with no argument. |
 | `/ringlink [on\|off\|toggle]` | Set Ring Link, toggle it, or show its status with no argument. |
+| `/ringlink_base_multiplier [100-10000]` | Set the bolts per ring for this session, or show it with no argument. |
 | `/traplink [on\|off\|toggle]` | Set Trap Link, toggle it, or show its status with no argument. |
 | `/ghostlink [on\|off\|toggle]` | Set Ghost Link, toggle it, or show its status with no argument. |
 
@@ -111,4 +112,4 @@ Make sure you are standing at a vendor on a planet that has vendor locations. Pu
 **Ratchet's model is invisible after a planet load (Starting Skin set to anything other than Default)**
 Open the in-game Skins menu and close it again to reload the skin.
 
-**If you need further help**, join the [Archipelago Discord](https://discord.gg/archipelago) and visit the `[PSP/PS2] Ratchet & Clank Size Matters` thread in the `future-game-design` forum channel.
+**If you need further help**, join the [MultiworldGG Discord](https://discord.multiworld.gg).

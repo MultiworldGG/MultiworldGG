@@ -1,6 +1,6 @@
 from .items import SongData, ExtraSongData
 from .datagen import extractModDataToJson
-from typing import Dict, List, Set
+from typing import Dict, List, Set, Tuple
 from copy import deepcopy
 from collections import ChainMap
 from BaseClasses import logging
@@ -388,27 +388,38 @@ class RotNCollections:
             self.song_locations[f"{name} (Hard)-1"] = location_id_index + 5
             location_id_index += 6
 
-    lowest_diff = 60
-    highest_diff = 1
-    int_dict: Dict[int, List[str]]= {}
+    def getSongsWithSettings(self, options, diff_lower: int, diff_higher:int, mod_data, int_dict: Dict[int, List[str]]) -> Tuple[List[str], int, int]:
+        highest_diff = 0
+        lowest_diff = 60
 
-    def getSongsWithSettings(self, options, diff_lower: int, diff_higher:int, mod_data: Dict) -> List[str]:
         dlc_songs = options.dlc_songs
         filtered_list = []
 
         for key, data in self.song_items.items():
             if data.DLC == "Minigame":
                 if options.include_minigames == 1 and data.diff_easy == 1:
+                    if 1 not in int_dict.keys():
+                        int_dict[1] = []
                     filtered_list.append(key)
+                    int_dict[1].append(key)
                 elif options.include_minigames == 2 and data.diff_easy == 0:
+                    if 1 not in int_dict.keys():
+                        int_dict[1] = []
                     filtered_list.append(key)
+                    int_dict[1].append(key)
                 continue
 
             if data.DLC == "Boss":
                 if options.include_boss_battle == 1 and data.diff_easy == 1:
+                    if 1 not in int_dict.keys():
+                        int_dict[1] = []
                     filtered_list.append(key)
+                    int_dict[1].append(key)
                 elif options.include_boss_battle == 2 and data.diff_easy == 0:
+                    if 1 not in int_dict.keys():
+                        int_dict[1] = []
                     filtered_list.append(key)
+                    int_dict[1].append(key)
                 continue
             
             if data.type == "Remix" and not options.include_remix:
@@ -422,47 +433,46 @@ class RotNCollections:
                 continue
 
             if data.diff_easy != None and "Easy" in options.difficulty_option and diff_lower <= data.diff_easy <= diff_higher:
-                if data.diff_easy not in self.int_dict.keys():
-                    self.int_dict[data.diff_easy] = []
-
-                self.int_dict[data.diff_easy].append(key)
-                self.lowest_diff = min(self.lowest_diff, data.diff_easy)
-                self.highest_diff = max(self.highest_diff, data.diff_easy)
+                if data.diff_easy not in int_dict.keys():
+                    int_dict[data.diff_easy] = []
+    
+                int_dict[data.diff_easy].append(key)
+                lowest_diff = min(lowest_diff, data.diff_easy)
+                highest_diff = max(highest_diff, data.diff_easy)
                 filtered_list.append(key)
                 continue
 
             if data.diff_medium != None and "Medium" in options.difficulty_option and diff_lower <= data.diff_medium <= diff_higher:
-                if data.diff_medium not in self.int_dict.keys():
-                    self.int_dict[data.diff_medium] = []
-
-                self.int_dict[data.diff_medium].append(key)
-                self.lowest_diff = min(self.lowest_diff, data.diff_medium)
-                self.highest_diff = max(self.highest_diff, data.diff_medium)
+                if data.diff_medium not in int_dict.keys():
+                    int_dict[data.diff_medium] = []
+    
+                int_dict[data.diff_medium].append(key)
+                lowest_diff = min(lowest_diff, data.diff_medium)
+                highest_diff = max(highest_diff, data.diff_medium)
                 filtered_list.append(key)
                 continue
 
             if data.diff_hard != None and "Hard" in options.difficulty_option and diff_lower <= data.diff_hard <= diff_higher:
-                if data.diff_hard not in self.int_dict.keys():
-                    self.int_dict[data.diff_hard] = []
-
-                self.int_dict[data.diff_hard].append(key)
-                self.lowest_diff = min(self.lowest_diff, data.diff_hard)
-                self.highest_diff = max(self.highest_diff, data.diff_hard)
+                if data.diff_hard not in int_dict.keys():
+                    int_dict[data.diff_hard] = []
+    
+                int_dict[data.diff_hard].append(key)
+                lowest_diff = min(lowest_diff, data.diff_hard)
+                highest_diff = max(highest_diff, data.diff_hard)
                 filtered_list.append(key)
                 continue
 
             if data.diff_impossible != None and "Impossible" in options.difficulty_option and diff_lower <= data.diff_impossible <= diff_higher:
-                if data.diff_impossible not in self.int_dict.keys():
-                    self.int_dict[data.diff_impossible] = []
-
-                self.int_dict[data.diff_impossible].append(key)
-                self.lowest_diff = min(self.lowest_diff, data.diff_impossible)
-                self.highest_diff = max(self.highest_diff, data.diff_impossible)
+                if data.diff_impossible not in int_dict.keys():
+                    int_dict[data.diff_impossible] = []
+    
+                int_dict[data.diff_impossible].append(key)
+                lowest_diff = min(lowest_diff, data.diff_impossible)
+                highest_diff = max(highest_diff, data.diff_impossible)
                 filtered_list.append(key)
                 continue
 
-        self.int_dict = {key: value for key, value in sorted(self.int_dict.items(), key=lambda item: item[0])}
-        return filtered_list
+        return filtered_list, highest_diff, lowest_diff
     
     def songMatchesDlcFilter(self, song: SongData, dlc_songs: Set[str]) -> bool:
         if "All" in dlc_songs:
@@ -497,40 +507,50 @@ class RotNCollections:
         if data.diff_impossible != None and "Impossible" in diffs and min_diff <= data.diff_impossible <= max_diff:
             return data.diff_impossible
 
-    def getSphereOneSongs(self, options, song_list: List[str]) -> List[str]:
-        if options.starting_health.value >= 10 or not options.require_health.value: return song_list
+        self.logger.warning(f"getSongIntensity: Could not get intensity for {song} within range ({min_diff} {max_diff})\nIf you see this, something went very wrong.")
+        return 1
+
+    def getSphereOneSongs(self, world, song_list: List[str]) -> List[str]:
+        options = world.options
+        lowest_diff = world.lowest_diff
+        int_dict = world.int_dict
+        if options.starting_health.value >= 10 or not options.require_health.value: return song_list, lowest_diff
 
         sphere_one_songs = []
 
-        for intensity, songs in self.int_dict.items():
+        for intensity, songs in int_dict.items():
             for song in songs:
                 sphere_one_songs.append(song)
-            self.lowest_diff = intensity + 1
+            lowest_diff = intensity + 1
 
             if len(sphere_one_songs) > options.starting_song_count + 5:
                 break
 
-        return sphere_one_songs
+        return sphere_one_songs, lowest_diff
 
-    def getHealthRule(self, options, song) -> int:
+    def getHealthRule(self, world, song) -> int:
+        options = world.options
+        highest_diff = world.highest_diff
+        lowest_diff = world.lowest_diff
+
         if options.starting_health.value >= 10 or options.starting_health.value == options.max_health.value or not options.require_health.value: return 0
 
         starting_health = options.starting_health.value
         max_health = options.max_health.value
         health_items = max_health - starting_health
-        diff_range = self.highest_diff - self.lowest_diff
+        diff_range = highest_diff - lowest_diff
         intensity = self.getSongIntensity(options, song)
 
-        if intensity < self.lowest_diff:
+        if intensity < lowest_diff:
             return 0
 
-        if intensity < self.lowest_diff + ceil(diff_range * .25):
+        if intensity < lowest_diff + ceil(diff_range * .25):
             return ceil(health_items * .25)
 
-        if intensity < self.lowest_diff + ceil(diff_range * .50):
+        if intensity < lowest_diff + ceil(diff_range * .50):
                     return ceil(health_items * .50)
 
-        if intensity < self.lowest_diff + ceil(diff_range * .75):
+        if intensity < lowest_diff + ceil(diff_range * .75):
                     return ceil(health_items * .75)
 
         return health_items

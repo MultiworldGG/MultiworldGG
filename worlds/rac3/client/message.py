@@ -68,7 +68,7 @@ class ClientMessage:
         return ClientMessage(cmd, keys=[key], want_reply=True).output()
 
     @staticmethod
-    def update_save(key: str, data: dict[int, tuple[int, int]]) -> dict:
+    def update_save(key: str, data: dict[int, tuple[int, int]] | None) -> dict:
         """Constructs a message for updating save data on the server"""
         cmd = "Set"
         default = {data.ADDRESS: (data.TYPE, data.VALUE) for data in SAVE_DATA}

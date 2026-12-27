@@ -121,7 +121,7 @@ class MetroidFusionWorld(World):
     item_name_groups = {
         "MajorUpgrades": major_upgrades
     }
-    version = "1.23.2"
+    version = "1.23.3"
     debug = False
 
 

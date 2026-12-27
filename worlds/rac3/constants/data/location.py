@@ -8,7 +8,7 @@ from worlds.rac3.constants.data.region import RAC3_REGION_DATA_TABLE
 from worlds.rac3.constants.galactic_map import MAP_LOCATION_REGION_OVERRIDES
 from worlds.rac3.constants.instruction import RAC3INSTRUCTION
 from worlds.rac3.constants.locations.challenge_description import LOCATION_DESCRIPTION_TEXT_IDS
-from worlds.rac3.constants.locations.general import RAC3LOCATION
+from worlds.rac3.constants.locations.general import MISSION_COUNTS, RAC3LOCATION
 from worlds.rac3.constants.locations.nanotech import RAC3NANOTECH
 from worlds.rac3.constants.locations.sewers import RAC3SEWER
 from worlds.rac3.constants.locations.skillpoints import RAC3SKILLPOINT
@@ -3730,6 +3730,24 @@ class RAC3LOCATIONDATA:
 RAC3_LOCATION_DATA_TABLE: dict[str, RAC3LOCATIONDATA] = {name: RAC3LOCATIONDATA.construct(name) for name in
                                                          _LOCATION_NAME_TO_REGION.keys()}
 LOCATION_FROM_AP_CODE: dict[int, str] = {kv[1].AP_CODE: kv[0] for kv in RAC3_LOCATION_DATA_TABLE.items()}
+
+TITANIUM_BOLT_LOCATIONS = tuple(
+    location for name, location in RAC3_LOCATION_DATA_TABLE.items()
+    if RAC3TAG.T_BOLT in location.TAGS and name != RAC3TROPHY.PHOENIX_TITANIUM_COLLECTOR
+)
+
+# The game includes Veldin in its scan of Ranger mission win counts.
+RANGER_TROPHY_COUNTS = (RAC3STATUS.VELDIN_COMPLETE,) + tuple(
+    address for name, address in MISSION_COUNTS.items() if RAC3TAG.RANGERS in _LOCATION_NAME_TO_TAG[name]
+)
+ARENA_TROPHY_COUNTS = tuple(
+    address for name, address in MISSION_COUNTS.items() if RAC3TAG.ARENA in _LOCATION_NAME_TO_TAG[name]
+)
+TROPHY_FAILSAFE_ADDRESSES = (
+    RAC3STATUS.TITANIUM_COLLECTOR_TROPHY, RAC3STATUS.SKILL_MASTER_TROPHY, RAC3STATUS.NANO_FINDER_TROPHY,
+    RAC3STATUS.ANNIHILATION_NATION_CHAMPION_TROPHY, RAC3STATUS.FRIEND_OF_THE_RANGERS_TROPHY,
+    *RANGER_TROPHY_COUNTS, *ARENA_TROPHY_COUNTS,
+)
 
 LOCATION_TO_INFOBOT_FLAG: dict[str, int] = {
     RAC3LOCATION.VELDIN_SAVE_VELDIN: RAC3_REGION_DATA_TABLE[RAC3REGION.FLORANA].ACCESS_ADDRESS,

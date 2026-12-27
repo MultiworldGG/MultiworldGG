@@ -226,7 +226,7 @@ class RACContext(CommonContext):
             receiver_game = self.slot_info[receiving].game if receiving in self.slot_info else self.game
             item_name = self.item_names[receiver_game].get(args["item"].item, "???")
             player_name = self.player_names.get(receiving, f"Player {receiving}")
-            self._to_worker((protocol.ITEM_SENT, item_name, player_name, bool(args["item"].flags & 4)))
+            self._to_worker((protocol.ITEM_SENT, item_name, player_name, args["item"].flags))
 
     async def shutdown(self) -> None:
         await asyncio.to_thread(self._worker.stop)

@@ -358,18 +358,18 @@ def modernise_moves(world: "PokemonCrystalWorld"):
     apply_buffs = world.options.modernise_moves_type != ModerniseMovesType.option_nerfs_only
     apply_nerfs = world.options.modernise_moves_type != ModerniseMovesType.option_buffs_only
 
-    move_changes = sorted((change for change in MODERN_MOVE_CHANGES if change.generation <= generation
-                           and ((apply_buffs and change.is_buff) or (apply_nerfs and change.is_nerf))),
-                          key=lambda change: change.generation)
+    for change in MODERN_MOVE_CHANGES:
+        if change.generation > generation: continue
 
-    for change in move_changes:
         move = world.generated_moves[change.move_name]
-
-        world.generated_moves[change.move_name] = (
-            replace(move,
-                    power=change.power if change.power is not None else move.power,
-                    accuracy=change.accuracy if change.accuracy is not None else move.accuracy,
-                    pp=change.pp if change.pp is not None else move.pp))
+        # Buff or nerf is judged against the move as it is now, so a skipped change isn't undone by a later one
+        updates = {
+            field: new_value
+            for field, new_value in (("power", change.power), ("accuracy", change.accuracy), ("pp", change.pp))
+            if new_value is not None and ((apply_buffs and new_value > getattr(move, field))
+                                          or (apply_nerfs and new_value < getattr(move, field)))
+        }
+        world.generated_moves[change.move_name] = replace(move, **updates)
 
 
 def moves_convert_friendly_to_ids(world: "PokemonCrystalWorld", moves: Iterable[str]) -> set[str]:

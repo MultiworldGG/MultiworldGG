@@ -14,6 +14,7 @@ from worlds.rac3.constants.locations.skillpoints import RAC3SKILLPOINT
 from worlds.rac3.constants.locations.tags import RAC3TAG
 from worlds.rac3.constants.locations.tbolts import RAC3TBOLT
 from worlds.rac3.constants.locations.trophies import RAC3TROPHY
+from worlds.rac3.constants.locations.vendors import RAC3VENDORLOCATION
 from worlds.rac3.constants.options import RAC3OPTION
 from worlds.rac3.constants.player_type import RAC3PLAYERTYPE
 from worlds.rac3.constants.region import RAC3REGION, REGIONS_WITH_LOCATIONS
@@ -25,11 +26,9 @@ from worlds.rac3.rac3options import RaC3Options
 if TYPE_CHECKING:
     from worlds.rac3.world import RaC3World
 
-
 EVENT_DATA_BY_REGION: dict[str, list[RAC3EVENTDATA]] = {}
 for event in RAC3_EVENT_DATA_TABLE.values():
     EVENT_DATA_BY_REGION.setdefault(event.REGION, []).append(event)
-
 
 EVERY_SEWER_CRYSTALS: list[str] = [
     RAC3SEWER.TRADE_1,
@@ -509,8 +508,12 @@ def should_skip_location(data: RAC3LOCATIONDATA, options: type[RaC3Options]) -> 
             return True
         return False
 
-    if RAC3TAG.MEGA_WEAPON_VENDOR in data.TAGS and not options.ngplus_vendors.value:
-        return SkipLocation.SKIP
+    if RAC3TAG.MEGA_WEAPON_VENDOR in data.TAGS:
+        if not options.ngplus_vendors.value:
+            return SkipLocation.SKIP
+        if (data.NAME == RAC3VENDORLOCATION.NGPLUS_MEGA_TESLA_BARRIER
+                and options.one_hp_challenge.value.get(RAC3PLAYERTYPE.RATCHET, False)):
+            return SkipLocation.SKIP
 
     for tag in sorted(data.TAGS):
         match tag:
@@ -528,8 +531,8 @@ def should_skip_location(data: RAC3LOCATIONDATA, options: type[RaC3Options]) -> 
                     return SkipLocation.EVENT  # Skip Shield Charger level locations in One HP Challenge
             case RAC3TAG.VIDCOMIC:
                 if options.vidcomics.value == 0:
-                    if RAC3TAG.SKILLPOINT in data.TAGS:
-                        return SkipLocation.EVENT  # Vanilla Skill Points still count toward the goal.
+                    if RAC3TAG.SKILLPOINT in data.TAGS or RAC3TAG.T_BOLT in data.TAGS:
+                        return SkipLocation.EVENT  # Vanilla pickups still count toward goals and trophies.
                     return SkipLocation.SKIP
             case RAC3TAG.VIDCOMIC_HEALTH_UPGRADE:
                 if options.vidcomic_health_upgrades.value == 0:

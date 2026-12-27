@@ -185,8 +185,11 @@ class ClientPathsMixin:
             self.save_management_service = service
         return service
 
-    def backup_vanilla_save_files(self) -> dict[str, Any]:
-        return self._get_save_management_service().backup_vanilla_save_files()
+    def vanilla_backup_candidates(self) -> tuple[Path, ...]:
+        return self._get_save_management_service().vanilla_backup_candidates()
+
+    def backup_vanilla_save_files(self, *, confirmed_files: tuple[Path, ...]) -> dict[str, Any]:
+        return self._get_save_management_service().backup_vanilla_save_files(confirmed_files=confirmed_files)
 
     def restore_vanilla_save_files(self) -> dict[str, Any]:
         return self._get_save_management_service().restore_vanilla_save_files()

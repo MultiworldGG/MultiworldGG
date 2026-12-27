@@ -1,9 +1,7 @@
 """This module contains UnitTesting for the Goal condition"""
 
 from BaseClasses import CollectionState
-from Options import Accessibility, AllowCollectingFrom, DeathLink, PlandoItem, ProgressionBalancing
-from worlds.rac3.options.prog_wrench_options import ProgressiveWrench
-from worlds.rac3.options.skillpoints_pick_and_mix_options import SkillPointsPickAndMix
+from Options import Accessibility, DeathLink, PlandoItem, ProgressionBalancing
 from worlds.rac3.constants.event import RAC3EVENT
 from worlds.rac3.constants.items import RAC3ITEM
 from worlds.rac3.constants.locations.general import RAC3LOCATION
@@ -45,6 +43,7 @@ from worlds.rac3.options.ngplus_start_options import NGPlusStart
 from worlds.rac3.options.ngplus_vendor_options import NGPlusVendor
 from worlds.rac3.options.one_hp_options import OneHpChallenge
 from worlds.rac3.options.prog_weapons_options import ProgressiveWeapons
+from worlds.rac3.options.prog_wrench_options import ProgressiveWrench
 from worlds.rac3.options.rangers_options import Rangers
 from worlds.rac3.options.ratchet_skins_options import RatchetSkin
 from worlds.rac3.options.remove_bolt_diminishing_returns_options import RemoveBoltDiminishingReturns
@@ -58,6 +57,7 @@ from worlds.rac3.options.ship_vendor_options import ShipVendors
 from worlds.rac3.options.ship_wings_options import ShipWings
 from worlds.rac3.options.shortcuts_options import Shortcuts
 from worlds.rac3.options.skillpoints_options import SkillPoints
+from worlds.rac3.options.skillpoints_pick_and_mix_options import SkillPointsPickAndMix
 from worlds.rac3.options.speedups_options import Speedups
 from worlds.rac3.options.starting_weapons_options import StartingWeapons
 from worlds.rac3.options.titanium_bolts_options import TitaniumBolts
@@ -73,6 +73,7 @@ from worlds.rac3.options.weapon_balance_options import WeaponBalance
 from worlds.rac3.options.weapon_mods_options import WeaponMods
 from worlds.rac3.options.weapon_vendors_options import WeaponVendors
 from worlds.rac3.test.base import RAC3TestBase
+from Options import AllowCollectingFrom
 
 
 class TestDefaults(RAC3TestBase):
