@@ -31,10 +31,10 @@ class GameInterface:
     cycle_batch_writes_count: int = 0
     cycle_times: list[float] = []
     pypine: Pine = Pine()
-    write_batcher: dict[tuple[int, DataType], Any] = {}
+    write_batcher: dict[tuple[int, DataType], Any]
 
     def __init__(self) -> None:
-        pass
+        self.write_batcher = {}
 
     @staticmethod
     def bits_to_value(bits: set[int]) -> int:
@@ -112,10 +112,16 @@ class GameInterface:
         self.cycle_writes_count += 1
         return self.pypine.write_int32(address, value)
 
-    def batch_write(self):
-        """Send all the stashed writes to pypine"""
+    def discard_pending_writes(self) -> None:
+        """Drop unsent writes so subsequent reads use emulator memory again."""
+        self.write_batcher.clear()
+
+    def batch_write(self) -> None:
+        """Send the current batch once, even if packing or sending it fails."""
+        pending = self.write_batcher
+        self.write_batcher = {}
         batch: list[tuple[Pine.DataSize, int, bytes]] = []
-        for (address, operation), value in self.write_batcher.items():
+        for (address, operation), value in pending.items():
             match operation:
                 case self.DataType.INT8:
                     batch.append((self.pypine.DataSize.INT8, address, value.to_bytes(1, "little")))
@@ -137,7 +143,6 @@ class GameInterface:
                                    f"with address+value: {address}, {value}")
         self.cycle_batch_writes_count += len(batch)
         self.pypine.batch_write(batch)
-        self.write_batcher.clear()
 
     def connect_to_game(self):
         """Initializes the connection to PCSX2 and verifies it is connected to the right game"""
@@ -174,6 +179,7 @@ class GameInterface:
 
     def disconnect_from_game(self):
         """Remove connection to PCSX Emulator"""
+        self.discard_pending_writes()
         self.pypine.disconnect()
         self.current_game = "None"
         logger.info("Disconnected from PCSX2 Emulator")

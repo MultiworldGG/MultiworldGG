@@ -56,9 +56,6 @@ class ClientRunLibraryMixin:
             mods_dir=lambda: self.kh3_mods_dir,
             generated_root=self.kh3_generated_pak_root,
             process_running=lambda: self._client_api.is_process_running(self._client_api.KH3_PROCESS_NAME),
-            unidentified_save_preparer=(
-                self._get_save_management_service().preserve_unidentified_saves_before_ap_install
-            ),
         )
 
     def _get_seed_import_service(self) -> KH3SeedImportService:

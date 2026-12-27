@@ -89,7 +89,6 @@ JP_VENDOR_OFFSET_CORRECTION: dict[str, int] = {
     RAC3REGION.OBANI_DRACO: -0x40,
 }
 
-
 PAL_GADGETDEF_OFFSET = 0x40
 JP_GADGETDEF_BASE_SHIFT = 0x9380
 JP_GADGETDEF_OFFSET_CORRECTION: dict[str, int] = {
@@ -187,5 +186,3 @@ def jp_convert_address(address: int, planet: str) -> int:
             addr += offset
             break
     return addr
-
-

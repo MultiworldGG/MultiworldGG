@@ -17,7 +17,6 @@ class RuntimeArtifactActionKind(Enum):
     UNINSTALL_RUNTIME_ARTIFACTS = "uninstall_runtime_artifacts"
     RESTORE_VANILLA_SAVES = "restore_vanilla_saves"
     DISCONNECT_AFTER_RESTORE = "disconnect_after_restore"
-    BACKUP_VANILLA_SAVES = "backup_vanilla_saves"
     ENSURE_GOA_MOD = "ensure_goa_mod"
     INSTALL_RUNTIME_FILES = "install_runtime_files"
 
@@ -139,7 +138,6 @@ class RuntimeArtifactService:
             tuple(
                 RuntimeArtifactAction(kind)
                 for kind in (
-                    RuntimeArtifactActionKind.BACKUP_VANILLA_SAVES,
                     RuntimeArtifactActionKind.ENSURE_GOA_MOD,
                     RuntimeArtifactActionKind.INSTALL_RUNTIME_FILES,
                 )

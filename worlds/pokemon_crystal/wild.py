@@ -3,6 +3,7 @@ from collections import defaultdict
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
+from .battle_tower_data import BATTLE_TOWER_PARTY_SIZE, BATTLE_TOWER_UBERS_BST
 from .data import EncounterMon, LogicalAccess, EncounterKey, EncounterType, GrassTimeOfDay, FishTimeOfDay, data as crystal_data
 from .options import RandomizeWilds, EncounterGrouping, RandomizePokemonRequests, \
     RandomizeTrades, EncounterSlotDistribution, Goal, WildEncounterMethodsRequired, WildMatchMode, \
@@ -81,6 +82,26 @@ def _get_wild_match_params(world: "PokemonCrystalWorld", vanilla_pokemon: str):
     return match_types, match_bst
 
 
+def _get_battle_tower_species(world: "PokemonCrystalWorld", must_place: list[str], rng: random.Random) -> list[str]:
+    """Species to add to must_place so a full Battle Tower party is always in logic."""
+    eligible = {name for name, pkmn in world.generated_pokemon.items()
+                if pkmn.bst < BATTLE_TOWER_UBERS_BST and name != "UNOWN"} - set(must_place)
+    needed = BATTLE_TOWER_PARTY_SIZE - sum(
+        world.generated_pokemon[name].bst < BATTLE_TOWER_UBERS_BST for name in set(must_place))
+    if needed <= 0:
+        return []
+
+    available = eligible & get_logically_available_wilds(world)
+    species = sorted(available)[:needed]
+    if len(species) < needed:
+        blocklist = world.options.wild_encounter_blocklist.get_ids(world) | world.unique_static_wild_block
+        candidates = sorted(eligible - available)
+        rng.shuffle(candidates)
+        candidates.sort(key=lambda name: name in blocklist)
+        species.extend(candidates[:needed - len(species)])
+    return species
+
+
 def randomize_wild_pokemon(world: "PokemonCrystalWorld"):
     shared = world.options.shared_wild_encounters and world.options.wild_match_mode == WildMatchMode.option_none
     rng = random.Random(world.shared_wild_seed) if shared else world.random
@@ -150,7 +171,7 @@ def randomize_wild_pokemon(world: "PokemonCrystalWorld"):
 
     # Two-stage ensure_placed:
     # 1. "Should place" (best-effort) — guarantee modes like base_forms/evo_lines/catch_em_all, dexsanity priority
-    # 2. "Must place" (required) — MAGIKARP, DITTO, trade requests — these are logic requirements
+    # 2. "Must place" (required) — MAGIKARP, DITTO, trade requests, Battle Tower party — these are logic requirements
     # Should-place runs first so must-place can freely overwrite them if needed.
 
     should_place = list[str]()
@@ -189,6 +210,9 @@ def randomize_wild_pokemon(world: "PokemonCrystalWorld"):
                 and world.options.randomize_trades.value in (RandomizeTrades.option_received,
                                                              RandomizeTrades.option_vanilla):
             must_place.extend(trade.requested_pokemon for trade in world.generated_trades.values())
+
+        if world.options.battle_tower_sanity or Goal.BATTLE_TOWER in world.options.goal:
+            must_place.extend(_get_battle_tower_species(world, must_place, rng))
 
         # Unique Static Pokemon overrides best-effort wild guarantees (catch_em_all, base_forms,
         # evolution_lines, dexsanity priority): never force a blocked species back into wilds.

@@ -38,5 +38,5 @@ class ClientPresentationMixin:
             )
         )
 
-    def _apply_client_facade_plan(self, plan: ClientCommandPlan) -> None:
-        self._create_client_command_executor().apply_plan(plan)
+    def _apply_client_facade_plan(self, plan: ClientCommandPlan) -> bool:
+        return self._create_client_command_executor().apply_plan(plan)

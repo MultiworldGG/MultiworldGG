@@ -224,7 +224,7 @@ class KH3Manager:
         self.messagebox = MessageBox(self.root, title, text)
         return self.messagebox
 
-    async def form(self, title, message, fields=(), *, submit="OK"):
+    async def form(self, title, message, fields=(), *, submit="OK", cancel="Cancel"):
         if self.closed:
             return None
         from .widgets import Modal
@@ -247,7 +247,7 @@ class KH3Manager:
                 future.set_result({key: value.get().strip() for key, value in values.items()} if accepted else None)
         buttons = ttk.Frame(body, style="Card.TFrame")
         buttons.pack(fill="x", pady=(12, 0))
-        ttk.Button(buttons, text="Cancel", style="Card.TButton", command=lambda: resolve(False)).pack(side="right")
+        ttk.Button(buttons, text=cancel, style="Card.TButton", command=lambda: resolve(False)).pack(side="right")
         ttk.Button(buttons, text=submit, style="Card.Primary.TButton", command=lambda: resolve(True)).pack(side="right", padx=8)
         dialog.show(resolve)
         try:

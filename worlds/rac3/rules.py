@@ -6,12 +6,12 @@ from typing import TYPE_CHECKING
 from BaseClasses import CollectionState
 from rule_builder.field_resolvers import FromOption
 from rule_builder.options import OptionFilter
-from rule_builder.rules import And, CanReachLocation, CanReachRegion, Filtered, Has, HasAll, HasAllCounts, HasAny
-from rule_builder.rules import HasFromList, HasFromListUnique, Or, Rule, True_
-from worlds.rac3.constants.data.item import infobot_data
+from rule_builder.rules import (And, CanReachLocation, CanReachRegion, Filtered, Has, HasAll, HasAllCounts, HasAny,
+                                HasFromList, HasFromListUnique, Or, Rule, True_)
+from worlds.rac3.constants.data.item import infobot_data, NAME_TO_PROG_DICT
 from worlds.rac3.constants.data.region import INFOBOTS_FROM_PLANET
 from worlds.rac3.constants.event import RAC3EVENT
-from worlds.rac3.constants.items import RAC3ITEM
+from worlds.rac3.constants.items import MEGA_WEAPON_UPGRADES, RAC3ITEM
 from worlds.rac3.constants.locations.general import RAC3LOCATION, RANGER_MISSION_CHAINS
 from worlds.rac3.constants.locations.nanotech import RAC3NANOTECH
 from worlds.rac3.constants.locations.sewers import RAC3SEWER
@@ -22,6 +22,7 @@ from worlds.rac3.constants.locations.trophies import RAC3TROPHY
 from worlds.rac3.constants.locations.vendors import RAC3VENDORLOCATION
 from worlds.rac3.constants.locations.weapon_levels import RAC3WEAPONLEVEL
 from worlds.rac3.constants.options import RAC3OPTION
+from worlds.rac3.constants.player_type import RAC3PLAYERTYPE
 from worlds.rac3.constants.region import RAC3REGION
 from worlds.rac3.constants.shortcuts import RAC3SHORTCUTS
 from worlds.rac3.locations import get_completion_location_names, get_goal_planet_events, location_groups
@@ -47,7 +48,6 @@ from worlds.rac3.options.titanium_bolts_options import TitaniumBolts
 
 if TYPE_CHECKING:
     from worlds.rac3.world import RaC3World
-
 
 PROGRESSIVE_WEAPONS = (OptionFilter(ProgressiveWeapons, ProgressiveWeapons.option_disable, operator="ne"),)
 NON_PROGRESSIVE_WEAPONS = (OptionFilter(ProgressiveWeapons, ProgressiveWeapons.option_disable),)
@@ -125,7 +125,10 @@ def has_infobots(count: int) -> Rule["RaC3World"]:
 
 
 def mega_weapon_level(base: str, progressive: str, mega: str, level: int) -> Rule["RaC3World"]:
-    """Return a rule that requires the player to have a certain level of a weapon, either through progressive or mega upgrades."""
+    """
+    Return a rule that requires the player to have a certain level of a weapon, either through progressive or mega
+    upgrades.
+    """
     return (
         Has(progressive, level, options=PROGRESSIVE_WEAPONS)
         | Filtered(Has(mega) & (Has(base) | Has(progressive, 5)), options=NON_PROGRESSIVE_WEAPONS)
@@ -176,7 +179,10 @@ def set_rules(world: "RaC3World") -> None:
     intro_skip_offset = 1 if intro_skip_enabled and multiplier_value >= 4 else 0
 
     def calc_nanotech_requirement(default_infobot_count: int, ngplus_levels: bool = False) -> int:
-        """Calculate the number of infobots required to unlock the Nanotech trophy, based on the multiplier and NG+ settings."""
+        """
+        Calculate the number of infobots required to unlock the Nanotech trophy, based on the multiplier and NG+
+        settings.
+        """
         if ngplus_enabled and not ngplus_levels:
             return 1
         if ngplus_levels:
@@ -246,11 +252,25 @@ def set_rules(world: "RaC3World") -> None:
     progressive_requirement = mega_level if ngplus_enabled else 1
     planets = get_goal_planet_events(world.options.arena.value, world.options.rangers.value)
 
+    def challenge_weapon(base: str) -> Rule["RaC3World"]:
+        progressive = NAME_TO_PROG_DICT[base]
+        if ngplus_enabled and world.options.ngplus_items.value:
+            return mega_weapon_level(base, progressive, MEGA_WEAPON_UPGRADES[base], mega_level)
+        return Or(Has(base), Has(progressive, progressive_requirement))
+
     wrench = Has(RAC3ITEM.PROGRESSIVE_WRENCH, options=PROGRESSIVE_WRENCH, filtered_resolution=True)
     mega_wrench = Has(
         RAC3ITEM.PROGRESSIVE_WRENCH, mega_level, options=PROGRESSIVE_WRENCH, filtered_resolution=True,
     )
     vr_wrench = mega_wrench if ngplus_enabled else wrench
+
+    # Ratchet's 1 HP Challenge removes Shield Charger ammo.
+    omega_shield_charger = True_()
+    if not world.options.one_hp_challenge.value.get(RAC3PLAYERTYPE.RATCHET, False):
+        omega_shield_charger = Or(
+            Has(RAC3ITEM.PROGRESSIVE_SHIELD_CHARGER, 8, options=PROGRESSIVE_WEAPONS),
+            HasAll(RAC3ITEM.SHIELD_CHARGER, RAC3ITEM.MEGA_TESLA_BARRIER_UPGRADE, options=NON_PROGRESSIVE_WEAPONS),
+        )
 
     region_rules_dict: dict[str, Rule["RaC3World"]] = {
 
@@ -384,7 +404,7 @@ def set_rules(world: "RaC3World") -> None:
         # RAC3LOCATION.PHOENIX_VR_HOT_STEPPER
         # RAC3LOCATION.PHOENIX_VR_90_SECOND
         RAC3LOCATION.PHOENIX_VR_SHOCKER:
-            Or(Has(RAC3ITEM.SHOCK_BLASTER), Has(RAC3ITEM.PROGRESSIVE_SHOCK_BLASTER, progressive_requirement)),
+            challenge_weapon(RAC3ITEM.SHOCK_BLASTER),
         RAC3LOCATION.PHOENIX_VR_WRENCH: vr_wrench,
         RAC3TBOLT.PHOENIX_VR_NERVES: CanReachLocation(RAC3LOCATION.PHOENIX_VR_NERVES),
         # RAC3LOCATION.PHOENIX_VR_NERVES
@@ -419,9 +439,7 @@ def set_rules(world: "RaC3World") -> None:
         RAC3LOCATION.PHOENIX_VID_COMIC_5_HEALTH_UPGRADE: Has(RAC3ITEM.PROGRESSIVE_VIDCOMIC, 5),
         RAC3SKILLPOINT.PHOENIX_COMIC_5: Has(RAC3ITEM.PROGRESSIVE_VIDCOMIC, 5),
         RAC3SKILLPOINT.PHOENIX_ARCADE: Has(RAC3ITEM.PROGRESSIVE_VIDCOMIC, 5),
-        RAC3TROPHY.PHOENIX_TITANIUM_COLLECTOR:
-            Has(RAC3ITEM.TITANIUM_BOLT, 40)
-            | ReachableLocations(titanium_bolt_locations, 40, options=VANILLA_TITANIUM_BOLTS),
+        RAC3TROPHY.PHOENIX_TITANIUM_COLLECTOR: ReachableLocations(titanium_bolt_locations, 40),
         RAC3TROPHY.PHOENIX_FRIEND_OF_THE_RANGERS:
             ReachableLocations(RANGER_TROPHY_MISSIONS, len(RANGER_TROPHY_MISSIONS)),
         RAC3TROPHY.PHOENIX_ANNIHILATION_NATION_CHAMPION:
@@ -448,7 +466,6 @@ def set_rules(world: "RaC3World") -> None:
                         RAC3ITEM.PROGRESSIVE_QWACK_O_RAY: 8,
                         RAC3ITEM.PROGRESSIVE_MINI_TURRET: 8,
                         RAC3ITEM.PROGRESSIVE_LAVA_GUN: 8,
-                        RAC3ITEM.PROGRESSIVE_SHIELD_CHARGER: 8,
                         RAC3ITEM.PROGRESSIVE_BOUNCER: 8,
                         RAC3ITEM.PROGRESSIVE_PLASMA_COIL: 8,
                         RAC3ITEM.PROGRESSIVE_RY3N0: 5,
@@ -468,13 +485,13 @@ def set_rules(world: "RaC3World") -> None:
                         RAC3ITEM.MEGA_MULTI_DISC_GUN_UPGRADE, RAC3ITEM.RIFT_INDUCER, RAC3ITEM.MEGA_RIFT_RIPPER_UPGRADE,
                         RAC3ITEM.QWACK_O_RAY, RAC3ITEM.MEGA_QWACK_O_BLITZER_UPGRADE, RAC3ITEM.MINI_TURRET,
                         RAC3ITEM.MEGA_MEGATURRET_GLOVE_UPGRADE, RAC3ITEM.LAVA_GUN,
-                        RAC3ITEM.MEGA_LIQUID_NITROGEN_GUN_UPGRADE, RAC3ITEM.SHIELD_CHARGER,
-                        RAC3ITEM.MEGA_TESLA_BARRIER_UPGRADE, RAC3ITEM.BOUNCER, RAC3ITEM.MEGA_HEAVY_BOUNCER_UPGRADE,
-                        RAC3ITEM.PLASMA_COIL, RAC3ITEM.MEGA_PLASMA_STORM_UPGRADE, RAC3ITEM.RY3N0,
+                        RAC3ITEM.MEGA_LIQUID_NITROGEN_GUN_UPGRADE, RAC3ITEM.BOUNCER,
+                        RAC3ITEM.MEGA_HEAVY_BOUNCER_UPGRADE, RAC3ITEM.PLASMA_COIL,
+                        RAC3ITEM.MEGA_PLASMA_STORM_UPGRADE, RAC3ITEM.RY3N0,
                     ),
                     options=NON_PROGRESSIVE_WEAPONS,
                 ),
-            ),
+            ) & omega_shield_charger,
 
         # RAC3VENDOR.MARCADIA_HYDRA
         # RAC3TBOLT.MARCADIA_POOL
@@ -506,12 +523,12 @@ def set_rules(world: "RaC3World") -> None:
         RAC3LOCATION.NATION_CHAMPIONSHIP_BOUT: Has(RAC3ITEM.ANNIHILATION_NATION_1),
         RAC3LOCATION.NATION_WHIP_IT_GOOD:
             And(
-                Or(Has(RAC3ITEM.PLASMA_WHIP), Has(RAC3ITEM.PROGRESSIVE_PLASMA_WHIP, progressive_requirement)),
+                challenge_weapon(RAC3ITEM.PLASMA_WHIP),
                 Has(RAC3ITEM.ANNIHILATION_NATION_1),
             ),
         RAC3LOCATION.NATION_HYDRA_N_SEEK:
             And(
-                Or(Has(RAC3ITEM.SPITTING_HYDRA), Has(RAC3ITEM.PROGRESSIVE_SPITTING_HYDRA, progressive_requirement)),
+                challenge_weapon(RAC3ITEM.SPITTING_HYDRA),
                 Has(RAC3ITEM.ANNIHILATION_NATION_1),
             ),
 
@@ -525,7 +542,7 @@ def set_rules(world: "RaC3World") -> None:
         RAC3LOCATION.NATION_TIME_TO_SUCK:
             And(
                 Has(RAC3ITEM.ANNIHILATION_NATION_2),
-                Or(Has(RAC3ITEM.SUCK_CANNON), Has(RAC3ITEM.PROGRESSIVE_SUCK_CANNON, progressive_requirement)),
+                challenge_weapon(RAC3ITEM.SUCK_CANNON),
             ),
         RAC3LOCATION.NATION_NAPTIME: Has(RAC3ITEM.ANNIHILATION_NATION_2),
         RAC3LOCATION.NATION_MORE_CYCLING_WEAPONS: Has(RAC3ITEM.ANNIHILATION_NATION_2),
@@ -533,17 +550,17 @@ def set_rules(world: "RaC3World") -> None:
         RAC3LOCATION.NATION_CHOP_CHOP:
             And(
                 Has(RAC3ITEM.ANNIHILATION_NATION_2),
-                Or(Has(RAC3ITEM.DISC_BLADE), Has(RAC3ITEM.PROGRESSIVE_DISC_BLADE, progressive_requirement)),
+                challenge_weapon(RAC3ITEM.DISC_BLADE),
             ),
         RAC3LOCATION.NATION_SLEEP_INDUCER:
             And(
                 Has(RAC3ITEM.ANNIHILATION_NATION_2),
-                Or(Has(RAC3ITEM.RIFT_INDUCER), Has(RAC3ITEM.PROGRESSIVE_RIFT_INDUCER, progressive_requirement)),
+                challenge_weapon(RAC3ITEM.RIFT_INDUCER),
             ),
         RAC3LOCATION.NATION_THE_OTHER_WHITE_MEAT:
             And(
                 Has(RAC3ITEM.ANNIHILATION_NATION_2),
-                Or(Has(RAC3ITEM.QWACK_O_RAY), Has(RAC3ITEM.PROGRESSIVE_QWACK_O_RAY, progressive_requirement)),
+                challenge_weapon(RAC3ITEM.QWACK_O_RAY),
             ),
         RAC3LOCATION.NATION_CHAMPIONSHIP_BOUT_II: Has(RAC3ITEM.ANNIHILATION_NATION_2),
         RAC3LOCATION.NATION_QWARKTASTIC_BATTLE: Has(RAC3ITEM.ANNIHILATION_NATION_2),

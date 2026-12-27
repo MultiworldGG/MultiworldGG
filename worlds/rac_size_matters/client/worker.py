@@ -15,7 +15,7 @@ from typing import Any
 from CommonClient import logger
 
 from ..constants import Rac5CutsceneLocations
-from ..constants.options import Rac5Options
+from ..constants.options import RING_LINK_BASE_DEFAULT, Rac5Options
 from ..core import RAC5SaveData, TextColour, address_maps, colored_text, set_trap_durations, vendor_presentation
 from ..core.core import Core
 from ..core.location_checks import LocationChecks
@@ -121,6 +121,7 @@ class GameWorker(
         self._applied_ammo_link: dict[str, int] = {}
 
         self._ring_link_enabled = False
+        self._ring_link_base = RING_LINK_BASE_DEFAULT
         self._reset_ring_link()
         self._trap_link_enabled = False
         self._trap_link_seen = set()
@@ -345,6 +346,7 @@ class GameWorker(
         self._death_link_enabled = bool(self.slot_data.get(Rac5Options.DEATH_LINK, False))
         self._ammo_link_enabled = bool(self.slot_data.get(Rac5Options.AMMO_LINK, False))
         self._ring_link_enabled = bool(self.slot_data.get(Rac5Options.RING_LINK, False))
+        self._set_ring_link_base(int(self.slot_data.get(Rac5Options.RING_LINK_BASE, RING_LINK_BASE_DEFAULT)))
         self._reset_ring_link()
         self._wiring.player_bolts._prev = None
         self._trap_link_enabled = bool(self.slot_data.get(Rac5Options.TRAP_LINK, False))
@@ -588,6 +590,12 @@ class GameWorker(
     def cmd_debug(self) -> None:
         self._debug_messages = not self._debug_messages
         logger.info(f"[RAC] Debug messages {'enabled' if self._debug_messages else 'disabled'}.")
+
+    async def cmd_ringlink_base_multiplier(self, base: int | None) -> None:
+        if base is not None:
+            async with self._pine_lock:
+                self._set_ring_link_base(base)
+        logger.info(f"[RAC] Ring Link base is {self._ring_link_base} bolts per ring.")
 
     async def cmd_link(self, link: str, state: str = "") -> None:
         links = {

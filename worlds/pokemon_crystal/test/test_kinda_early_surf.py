@@ -79,3 +79,23 @@ class KindaEarlySurfDisabledByEntranceRandoTest(PokemonCrystalTestBase):
 
     def test_option_force_disabled(self):
         self.assertFalse(bool(self.world.options.kinda_early_surf))
+
+
+class KindaEarlySurfDisabledByVanillaBadgesTest(PokemonCrystalTestBase):
+    options = {
+        "kinda_early_surf": "true",
+        "randomize_badges": "vanilla",
+    }
+
+    def test_option_force_disabled(self):
+        self.assertFalse(bool(self.world.options.kinda_early_surf))
+
+
+class KindaEarlySurfDisabledByShuffledBadgesTest(PokemonCrystalTestBase):
+    options = {
+        "kinda_early_surf": "true",
+        "randomize_badges": "shuffle",
+    }
+
+    def test_option_force_disabled(self):
+        self.assertFalse(bool(self.world.options.kinda_early_surf))

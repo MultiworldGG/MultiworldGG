@@ -2,6 +2,7 @@ import asyncio
 import time
 import uuid
 
+from ..constants.options import RING_LINK_BASE_MAX, RING_LINK_BASE_MIN
 from ..core.player_bolts import MAX_PLAYER_BOLTS
 
 
@@ -21,7 +22,11 @@ class RingLinkMixin:
                 and not self._connection_sync_pending and self._in_level())
 
     def _bolts_per_ring(self) -> int:
-        return 100 * max(1, self._wiring.player_bolts.multiplier)
+        return self._ring_link_base * max(1, self._wiring.player_bolts.multiplier)
+
+    def _set_ring_link_base(self, base: int) -> None:
+        self._ring_link_base = max(RING_LINK_BASE_MIN, min(RING_LINK_BASE_MAX, base))
+        self._ring_link_remainder = 0
 
     async def _set_ring_link_enabled(self, enabled: bool) -> None:
         async with self._pine_lock:

@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from schema import Schema, Optional
 
 from Options import Choice, DefaultOnToggle, OptionCounter, PerGameCommonOptions, Range, StartInventoryPool, Toggle
 
@@ -384,6 +385,44 @@ class CoupledEntrances(DefaultOnToggle):
     display_name = "Coupled Entrances"
 
 
+class TrapRate(Range):
+    """The percentage of filler items that will be replaced with trap items.
+
+    Database entries will be replaced before other kinds of filler."""
+    display_name = "Trap Rate"
+    range_start = 0
+    range_end = 100
+    default = 10
+
+
+class TrapTypeWeights(OptionCounter):
+    """
+    When a filler item is replaced with a trap, these weights determine the
+    odds for each trap type to be selected.
+    If you don't want a specific trap type, omit it or set its weight to 0.
+    Setting all weights to 0 is the same as setting trap_rate to 0.
+
+    Yanlao Sniper Trap brings back the sniper that Yanlao uses against you
+    in the Boundless Repository gauntlet.
+
+    Prison State Trap puts Yi in the weakened state from the Prison capture
+    sequence, where he walks slowly, cannot dash and cannot use talismans.
+
+    Perfect Parries Trap requires you to do all parries perfectly by making
+    imperfect parries no longer protect you from direct damage.
+    """
+    schema = Schema({
+        Optional("Yanlao Sniper Trap"): lambda n: n >= 0,
+        Optional("Prison State Trap"): lambda n: n >= 0,
+        Optional("Perfect Parries Trap"): lambda n: n >= 0,
+    })
+    display_name = "Trap Type Weights"
+    default = {
+        "Yanlao Sniper Trap": 1,
+        "Prison State Trap": 1,
+        "Perfect Parries Trap": 1,
+    }
+
 # actual Option Groups are specified in the WebWorld in __init__.py for some reason
 @dataclass
 class NineSolsGameOptions(PerGameCommonOptions):
@@ -427,3 +466,7 @@ class NineSolsGameOptions(PerGameCommonOptions):
     randomize_skill_tree: RandomizeSkillTree
     randomize_entrances: RandomizeEntrances
     coupled_entrances: CoupledEntrances
+
+    # Trap Items
+    trap_rate: TrapRate
+    trap_type_weights: TrapTypeWeights

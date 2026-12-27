@@ -15,7 +15,6 @@ from worlds.rac3.options.rangers_options import Rangers
 if TYPE_CHECKING:
     from worlds.rac3.world import RaC3World
 
-
 CHALLENGE_REGIONS = {
     RAC3REGION.TYHRRANOSIS_RANGERS: RAC3REGION.TYHRRANOSIS,
     RAC3REGION.METROPOLIS_RANGERS: RAC3REGION.METROPOLIS,
@@ -32,9 +31,8 @@ for name, location in RAC3_LOCATION_DATA_TABLE.items():
 def get_challenge_locations(region: str | None = None) -> Iterable[RAC3LOCATIONDATA]:
     """Get locations that have challenge descriptions."""
     if region is None:
-        return (location for locations in CHALLENGE_LOCATIONS.values() for location in locations)
-    region = CHALLENGE_REGIONS.get(region, region)
-    return CHALLENGE_LOCATIONS.get(region, ())
+        return (loc for locations in CHALLENGE_LOCATIONS.values() for loc in locations)
+    return CHALLENGE_LOCATIONS.get(CHALLENGE_REGIONS.get(region, region), ())
 
 
 def get_total_locations(world: "RaC3World") -> int:
@@ -45,7 +43,7 @@ def get_total_locations(world: "RaC3World") -> int:
 
 def get_location_names() -> dict[str, int]:
     """Returns a dictionary mapping location names to their apcodes"""
-    return {name: data.AP_CODE for name, data in RAC3_LOCATION_DATA_TABLE.items()}
+    return {loc: data.AP_CODE for loc, data in RAC3_LOCATION_DATA_TABLE.items()}
 
 
 def get_from_tag(tag) -> set[str]:
@@ -79,9 +77,9 @@ def get_end_location_names(lock_command_center: bool) -> set[str]:
         locations.update({RAC3VENDORLOCATION.PHOENIX_SKIN_31, RAC3VENDORLOCATION.PHOENIX_SKIN_32,
                           RAC3TROPHY.PHOENIX_TITANIUM_COLLECTOR, RAC3TROPHY.PHOENIX_SKILL_MASTER,
                           RAC3VENDORLOCATION.AQUATOS_SHIELD_CHARGER})
-        for location, data in RAC3_LOCATION_DATA_TABLE.items():
+        for loc, data in RAC3_LOCATION_DATA_TABLE.items():
             if data.REGION == RAC3REGION.COMMAND_CENTER:
-                locations.add(location)
+                locations.add(loc)
     return locations
 
 

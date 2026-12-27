@@ -767,4 +767,10 @@ SONG_DATA: Dict[str, SongData] = {
     "M.I.L.F": SongData(2900891, "104-3", "SO FUNKIN' MUSE", True, 5, 7, 10),
     "Ugh": SongData(2900892, "104-4", "SO FUNKIN' MUSE", True, 6, 8, 10),
     "Stress Pico Mix": SongData(2900893, "104-5", "SO FUNKIN' MUSE", True, 5, 7, 10),
+    "IT'S ONLY TIME": SongData(2900894, "105-0", "The Star Catcher on Christmas Eve", False, 2, 5, 8),
+    "Dance All Night": SongData(2900895, "105-1", "The Star Catcher on Christmas Eve", False, 3, 6, 8),
+    "Otobikari": SongData(2900896, "105-2", "The Star Catcher on Christmas Eve", True, 3, 6, 9),
+    "Moonlight Delight": SongData(2900897, "105-3", "The Star Catcher on Christmas Eve", False, 4, 7, 9),
+    "Corpse and Wonderland": SongData(2900898, "105-4", "The Star Catcher on Christmas Eve", False, 7, 9, 11),
+    "Shinigami Shoujo to Seiya no Negai": SongData(2900899, "105-5", "The Star Catcher on Christmas Eve", False, 3, 6, 9),
 }

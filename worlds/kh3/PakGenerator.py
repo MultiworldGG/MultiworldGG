@@ -516,6 +516,44 @@ def export_exact_randomized_options_from_container(
     return result
 
 
+def auto_map_checks(slot: dict) -> dict:
+    """Project eligible checks without using item placements, including in races."""
+    from types import SimpleNamespace
+    from .Data import junk_pool_setting
+    from .Ingredients import INGREDIENTS_BY_ID, INGREDIENT_SPOTS, CARIBBEAN_INGREDIENT_SPOT_IDS
+
+    options = SimpleNamespace(**slot.get("universal_tracker", {}).get("options", {}))
+    excluded = set(getattr(options, "exclude_locations", ()))
+    chests, spots, ingredients = [], [], set()
+    last_emblem = 0
+    for row in slot.get("bridge", {}).get("locations", ()):
+        table = row.get("source_table")
+        if (row.get("type") not in {"treasure", "kh02_chest", "ingredient", "lucky_emblem"}
+                and table != "MusicChest"):
+            continue
+        if row.get("ap_location_name") in excluded or junk_pool_setting(row, options):
+            continue
+        source = row["source_id"]
+        if table == "LuckyMark":
+            last_emblem = max(last_emblem, int(source))
+        elif table == "Ingredient":
+            ingredients.add(source)
+        elif table == "IngredientSpot":
+            spots.append({"id": source})
+        else:
+            chests.append(source.removeprefix("Treasure:"))
+
+    if ingredients:
+        active = {INGREDIENTS_BY_ID[key]: key for key in ingredients}
+        for spot in INGREDIENT_SPOTS:
+            if slot.get("exclude_caribbean_ingredients") and spot["id"] in CARIBBEAN_INGREDIENT_SPOT_IDS:
+                continue
+            drops = [active[name] for name in spot["drops"] if name in active]
+            if drops:
+                spots.append({"id": spot["id"], "drops": drops})
+    return {"chests": chests, "emblem_target": last_emblem, "ingredients": spots}
+
+
 def write_container_seed_metadata(
     kh3_output_dir: Path,
     container_data: dict[str, Any],
@@ -532,6 +570,7 @@ def write_container_seed_metadata(
         "slot": int(container_data["slot"]),
         "slot_name": str(container_data["slot_name"]),
         "slot_data": race_slot_data(container_data["slot_data"]),
+        "auto_map": auto_map_checks(container_data["slot_data"]),
         "foreign_item_manifest": export.foreign_item_manifest,
         "placement_summary": export.placement_summary,
     }

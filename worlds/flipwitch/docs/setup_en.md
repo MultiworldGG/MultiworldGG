@@ -1,14 +1,24 @@
-# Flipwitch Setup Guide
-## Requirements
+# Flipwitch Randomizer Setup
 
-You will need:
-- [MultiworldGG Client](https://github.com/MultiworldGG/MultiworldGG/releases)
-- The [Latest Flipwitch AP Client](https://github.com/Witchybun/FlipwitchAPClient/releases)
+## Required Software
 
-Optional:
-- [Poptracker Autotracker Bundle](https://github.com/SomeLazyGamer/flipwitch_tracker/releases)
+- [Flipwitch (e.g. Steam version)](https://store.steampowered.com/app/1748620/FlipWitch_Forbidden_Sex_Hex/)
+- [Flipwitch BepInEx Mod](https://github.com/Witchybun/FlipwitchAPClient/releases)
 
-## Installation
-* Download the latest Flipwitch Client (FlipwitchXXX.zip)
-* Unpack the FlipwitchXXX.zip file into the main folder of your install, where Flipwitch.exe is.
-* FOR LINUX USERS: In steam, under Launch Options for the program, put in WINEDLLOVERRIDES="winhttp.dll=n,b" %command%, otherwise it won't launch properly.
+## Optional Software
+
+- [ArchipelagoTextClient](https://github.com/MultiworldGG/MultiworldGG/releases)
+
+## Installing Flipwitch
+1. Download mod.
+2. Extract all files into the same folder as the Flipwitch executable (you should have a BepInEx folder in the same folder as the executable after doing this)
+
+## Joining a MultiWorld Game
+
+1. Launch Flipwitch.  If on Linux, add `WINEDLLOVERRIDES="winhttp.dll=n,b" %command% ` to Launch Options before doing this.
+2. Enter the Archipelago server address, slot name, and password (if you have one)
+3. Connect.
+4. Start new game, pick Normal mode.
+5. Enjoy!
+
+To continue a game, follow the same connection steps.

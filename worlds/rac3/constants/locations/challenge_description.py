@@ -1,16 +1,25 @@
 """Campaign menu description IDs and their Archipelago reward locations."""
 
 from worlds.rac3.constants.locations.general import RAC3LOCATION
+from worlds.rac3.constants.locations.skillpoints import RAC3SKILLPOINT
 from worlds.rac3.constants.locations.tbolts import RAC3TBOLT
 from worlds.rac3.constants.version import RAC3VERSION
-
 
 CHALLENGE_COMPLETE_LOC_KEY = "CHALLENGE_COMPLETE"
 CHALLENGE_COMPLETE_MSG = "Challenge Complete.\1All Rewards Collected."
 FINAL_BOSS_CHALLENGES = {RAC3LOCATION.COMMAND_CENTER_NEFARIOUS, RAC3LOCATION.COMMAND_CENTER_BIOBLITERATOR}
 
+# Rewards shown alongside a challenge that have their own collection requirements.
+CHALLENGE_REWARD_CONDITIONS = {
+    RAC3TBOLT.PHOENIX_VR_TRAINING: "for collecting the Titanium Bolt",
+    RAC3TBOLT.PHOENIX_VR_NERVES: "for collecting the Titanium Bolt",
+    RAC3SKILLPOINT.PHOENIX_VR_TRAINING: "for earning the \"Beat Helga's Best Time\" Skill Point",
+    RAC3SKILLPOINT.NATION_BASH: 'for earning the "Bash the Bug" Skill Point',
+    RAC3LOCATION.BLACKWATER_CITY_COMPLETE: "for completing all 3 missions",
+}
+
 VR_TRAINING_NAME = 0x160A
-# Name an description use same string in game, so we separate them
+# Name and description use same string in game, so we separate them
 VR_TRAINING_DESCRIPTION = VR_TRAINING_NAME + 1
 GAUNTLET_DESCRIPTION = 0x160D
 
@@ -46,6 +55,7 @@ LOCATION_DESCRIPTION_TEXT_IDS: dict[str, tuple[int, ...]] = {
     RAC3LOCATION.PHOENIX_HYPERSHOT: (VR_TRAINING_DESCRIPTION,),
     RAC3LOCATION.PHOENIX_VR_TRAINING: (VR_TRAINING_DESCRIPTION,),
     RAC3TBOLT.PHOENIX_VR_TRAINING: (VR_TRAINING_DESCRIPTION,),
+    RAC3SKILLPOINT.PHOENIX_VR_TRAINING: (VR_TRAINING_DESCRIPTION,),
     RAC3LOCATION.PHOENIX_VR_WARM_UP: (0x0C2A,),
     RAC3LOCATION.PHOENIX_VR_D_L_D: (0x0C2B,),
     RAC3LOCATION.PHOENIX_VR_SPEED_ROUND: (0x0C2C,),
@@ -67,6 +77,7 @@ LOCATION_DESCRIPTION_TEXT_IDS: dict[str, tuple[int, ...]] = {
     RAC3LOCATION.NATION_CHAMPIONSHIP_BOUT: (0x0C43,),
     RAC3LOCATION.NATION_MEET_COURTNEY: (0x129B, 0x0DA5),
     RAC3LOCATION.NATION_INFOBOT_HOLOSTAR: (0x129B, 0x0DA5),
+    RAC3SKILLPOINT.NATION_BASH: (0x129B, 0x0DA5),
     RAC3LOCATION.NATION_NINJA_CHALLENGE: (0x0DA3,),
     RAC3LOCATION.NATION_COUNTING_DUCKS: (0x0DA7,),
     RAC3LOCATION.NATION_CYCLING_WEAPONS: (0x0DA9,),

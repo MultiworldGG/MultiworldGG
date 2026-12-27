@@ -6,9 +6,7 @@ import os
 from pathlib import Path
 from typing import Any, Callable, Protocol
 
-from CommonClient import logger
-
-from .save_file_policy import checked_root
+from .save_file_policy import checked_root, inspect_save_tree
 from .save_management import (
     backup_vanilla_save_files as backup_vanilla_saves,
 )
@@ -27,7 +25,6 @@ from .save_management import (
 from .save_management import (
     summarize_save_directory as summarize_save_files,
 )
-from .seed_guard import SeedGuardService
 
 
 class SaveManagementSource(Protocol):
@@ -102,8 +99,18 @@ class SaveManagementService:
             backup_current_save=backup_current_save,
         )
 
-    def backup_vanilla_save_files(self) -> dict[str, Any]:
-        return backup_vanilla_saves(getattr(self.source, "vanilla_save_dir", self.source.bridge_save_dir))
+    def vanilla_backup_candidates(self) -> tuple[Path, ...]:
+        directory = getattr(self.source, "vanilla_save_dir", self.source.bridge_save_dir)
+        inventory = inspect_save_tree(directory)
+        return inventory.files + inventory.kept
+
+    def backup_vanilla_save_files(self, *, confirmed_files: tuple[Path, ...]) -> dict[str, Any]:
+        directory = getattr(self.source, "vanilla_save_dir", self.source.bridge_save_dir)
+        if not confirmed_files or self.vanilla_backup_candidates() != confirmed_files:
+            raise ValueError("The save folder changed while the prompt was open. No files were moved.")
+        if self.process_running():
+            raise ValueError("Close KH3 before backing up saves. No files were moved.")
+        return backup_vanilla_saves(directory)
 
     def restore_vanilla_save_files(self) -> dict[str, Any]:
         return restore_vanilla_saves(getattr(self.source, "vanilla_save_dir", self.source.bridge_save_dir))
@@ -155,102 +162,5 @@ class SaveManagementService:
             seen.add(key)
             unique.append(target)
         return unique
-
-    def backup_vanilla_saves_before_ap_install(self) -> None:
-        if getattr(self.source, "steam_local_save_dir", None):
-            # The redirected game cannot overwrite vanilla saves. In particular,
-            # never archive an unassociated V3 run as vanilla during Patch Game.
-            return
-        save_dir = self.source.bridge_save_dir.expanduser().resolve()
-        associated_seed, _guard_version = SeedGuardService(self.source).save_seed_association_for_dir(save_dir)
-        if associated_seed:
-            # A first-time player may have had no vanilla saves to back up.
-            # Reinstalling the runtime must not move their first AP saves into
-            # the still-absent vanilla backup and leave the live folder empty.
-            logger.info(
-                "Keeping active KH3 saves associated with AP seed %s in %s during runtime installation.",
-                associated_seed,
-                save_dir,
-            )
-            return
-        result = self.backup_vanilla_save_files()
-        errors = result.get("errors") if isinstance(result.get("errors"), list) else []
-        if result.get("status") == "exists":
-            logger.info(
-                "Vanilla KH3 save backup already exists at %s; leaving current saves in place.",
-                result.get("backup_dir"),
-            )
-        elif result.get("status") == "missing":
-            logger.info("No KH3 save directory found for vanilla backup: %s", result.get("save_dir"))
-        elif errors:
-            logger.warning(
-                "Vanilla KH3 save backup completed partially: moved %s file(s), kept %s safe file(s), with %s error(s).",
-                result.get("moved_files", 0),
-                result.get("kept_files", 0),
-                len(errors),
-            )
-            for error in errors[:5]:
-                logger.warning("KH3 vanilla save backup error: %s", error)
-        elif int(result.get("moved_files", 0)) > 0:
-            logger.info(
-                "Moved %s vanilla KH3 save file(s) to %s before installing AP; kept %s safe file(s).",
-                result.get("moved_files", 0),
-                result.get("backup_dir"),
-                result.get("kept_files", 0),
-            )
-
-    def preserve_unidentified_saves_before_ap_install(self, save_dir: Path) -> dict[str, Any]:
-        """Safely clear unassociated saves before the first managed AP run."""
-
-        save_dir = checked_root(save_dir)
-        if self.process_running():
-            return {
-                "status": "game_running",
-                "mode": "none",
-                "save_dir": str(save_dir),
-                "preserved_files": 0,
-                "preserved_dir": None,
-                "errors": ["Close KINGDOM HEARTS III before preserving its active saves."],
-            }
-
-        vanilla_result = backup_vanilla_saves(save_dir)
-        vanilla_errors = (
-            vanilla_result.get("errors")
-            if isinstance(vanilla_result.get("errors"), list)
-            else []
-        )
-        if vanilla_result.get("status") != "exists":
-            return {
-                "status": str(vanilla_result.get("status") or ""),
-                "mode": "vanilla_backup",
-                "save_dir": str(save_dir),
-                "preserved_files": int(vanilla_result.get("moved_files", 0)),
-                "preserved_dir": vanilla_result.get("backup_dir"),
-                "errors": vanilla_errors,
-            }
-
-        # A protected vanilla backup already exists, so the unidentified live
-        # files may be an older AP run. Archive them separately instead of
-        # overwriting or mislabelling the known vanilla backup.
-        archive_result = delete_active_save_files(
-            save_dir,
-            preserve_root=True,
-            archive_label="Unmanaged",
-            backup_current_save=True,
-        )
-        archive_errors = (
-            archive_result.get("errors")
-            if isinstance(archive_result.get("errors"), list)
-            else []
-        )
-        return {
-            "status": str(archive_result.get("status") or ""),
-            "mode": "unmanaged_archive",
-            "save_dir": str(save_dir),
-            "preserved_files": int(archive_result.get("archived_files", 0)),
-            "preserved_dir": archive_result.get("archive_dir"),
-            "errors": archive_errors,
-        }
-
 
 __all__ = ["SaveManagementService", "SaveManagementSource"]

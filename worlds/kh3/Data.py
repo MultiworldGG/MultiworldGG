@@ -587,11 +587,13 @@ FIXED_SORA_CHRINIT_ABILITY_ITEM_NAMES = frozenset(
     for _field_name, _runtime_token, item_name in FIXED_SORA_CHRINIT_ABILITY_FIELDS
 )
 
+AERIAL_DODGE = "Ability: Aerial Dodge"
+
 DEFAULT_BASE_ABILITY_CHRINIT_FIELDS = (
     ("EquipAbility0", "ETresAbilityKind::LIBRA", "Ability: Scan"),
     ("EquipAbility1", "ETresAbilityKind::DODGE", "Ability: Dodge Roll"),
     ("EquipAbility2", "ETresAbilityKind::AIRSLIDE", "Ability: Air Slide"),
-    ("EquipAbility3", "ETresAbilityKind::AIRDODGE", "Ability: Aerial Dodge"),
+    ("EquipAbility3", "ETresAbilityKind::AIRDODGE", AERIAL_DODGE),
     ("EquipAbility4", "ETresAbilityKind::REFLECT_GUARD", "Ability: Block"),
     ("EquipAbility5", "ETresAbilityKind::SUPERSLIDE", "Ability: Superslide"),
     ("EquipAbility6", "ETresAbilityKind::FRIEND_AID", "Ability: Assist Friends"),

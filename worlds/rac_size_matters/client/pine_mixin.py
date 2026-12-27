@@ -4,7 +4,7 @@ from traceback import format_exc
 
 from CommonClient import logger
 
-from ..core import TextColour, address_maps, colored_text, reconcile_traps
+from ..core import address_maps, reconcile_traps
 from ..core.address_maps import SUPPORTED_GAMES
 from ..core.save_data import highest_weapon_levels
 from ..core.traps import traps_ready
@@ -252,9 +252,6 @@ class PineMixin:
             self._read_initial_state_sync()
             if not self._wiring.at_main_menu:
                 reconcile_traps(self.pine)
-            self._write_notification_text(colored_text(
-                "Connected to ", TextColour.YELLOW, "PCSX2", TextColour.WHITE,
-            ))
         self._notification_item_index = len(self.items_received)
         self._weapon_state_restored = False
         await self.force_sync()

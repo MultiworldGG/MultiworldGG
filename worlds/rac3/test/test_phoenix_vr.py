@@ -21,15 +21,13 @@ class TestPhoenixVRRules(RAC3TestBase):
         for name in (RAC3ITEM.FLORANA, RAC3ITEM.STARSHIP_PHOENIX):
             state.collect(self.world.create_item(name), prevent_sweep=True)
 
-        for location in (
-            RAC3LOCATION.PHOENIX_VR_WARM_UP,
-            RAC3LOCATION.PHOENIX_VR_D_L_D,
-            RAC3LOCATION.PHOENIX_VR_SPEED_ROUND,
-            RAC3LOCATION.PHOENIX_VR_HOT_STEPPER,
-            RAC3LOCATION.PHOENIX_VR_90_SECOND,
-            RAC3LOCATION.PHOENIX_VR_NERVES,
-            RAC3TBOLT.PHOENIX_VR_NERVES,
-        ):
+        for location in (RAC3LOCATION.PHOENIX_VR_WARM_UP,
+                         RAC3LOCATION.PHOENIX_VR_D_L_D,
+                         RAC3LOCATION.PHOENIX_VR_SPEED_ROUND,
+                         RAC3LOCATION.PHOENIX_VR_HOT_STEPPER,
+                         RAC3LOCATION.PHOENIX_VR_90_SECOND,
+                         RAC3LOCATION.PHOENIX_VR_NERVES,
+                         RAC3TBOLT.PHOENIX_VR_NERVES,):
             with self.subTest(location=location):
                 self.assertTrue(self.world.get_location(location).can_reach(state))
 

@@ -12,6 +12,7 @@ class GoalMuseum(Toggle):
     On:   Insomniac Museum Teleporter is required to goal
     ---------------------------------------------------------------------------------------
     WARNING: This requires ALL TROPHIES, effectively a 100% completion of the game.
-    Enables ngplus_items if disabled so the Omega Arsenal trophy can be obtained.
+    Automatically enables ngplus_items for Omega Arsenal and ngplus_start to reach 200 Nanotech for Nanofinder.
+    You start in Challenge Mode without the NG+ bolt multiplier unless you explicitly enabled it.
     """
     display_name = RAC3OPTION.GOAL_MUSEUM

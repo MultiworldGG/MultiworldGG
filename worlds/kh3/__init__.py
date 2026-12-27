@@ -33,6 +33,7 @@ from .Bridge import (
 from .CharacterUnlocks import CHARACTER_UNLOCK_ITEM_ALIASES, CHARACTER_UNLOCK_ITEM_NAMES
 from .WallRun import WALL_RUN, WORLD_WALL_RUN_ITEMS
 from .Data import (
+    AERIAL_DODGE,
     TRAP_ITEM_NAMES,
     CHEST_LOGIC_REQUIREMENTS,
     CLASSIC_KINGDOM_ALL_GAMES_SOURCE_ID,
@@ -433,7 +434,15 @@ class KH3World(World):
 
     def generate_early(self) -> None:
         self._restore_universal_tracker_options()
+        if self.options.portal_unlocks.value != PortalUnlocks.option_keyblades:
+            self.options.friend_unlocks.value = 1
         self._validate_combat_ally_starting_inventory()
+        for inventory in (self.options.start_inventory, self.options.start_inventory_from_pool):
+            if self.options.banish_aerial_dodge.value:
+                inventory.value.pop(AERIAL_DODGE, None)
+            if not self.options.friend_unlocks.value:
+                for name in PARTY_MEMBER_UNLOCK_ITEM_NAMES:
+                    inventory.value.pop(name, None)
         self.extracted_data = load_extracted_data()
         normalized_locations = normalize_locations(self.extracted_data)
         self.starting_inventory_locations = [
@@ -530,6 +539,8 @@ class KH3World(World):
             for location in source_locations
             if location.get("type") != "level_up"
         ])
+        if self.options.banish_aerial_dodge.value:
+            item_counts.pop(AERIAL_DODGE, None)
         filler_item_count = len(source_locations) - sum(item_counts.values())
         filler_item_count += sum(
             item_counts.pop(item_name, 0)
@@ -1031,7 +1042,7 @@ class KH3World(World):
         )
 
     def _add_party_member_unlock_item_pool_items(self, item_pool: list[Item]) -> None:
-        if not PARTY_MEMBER_UNLOCK_EXTRA_ITEM_POOL_ITEMS:
+        if not self.options.friend_unlocks.value:
             return
         existing_item_names = {
             item.name
@@ -1129,15 +1140,21 @@ class KH3World(World):
             item_names.add(STYLE_CHANGE_UNLOCK_ITEM)
         return item_names
 
+    def _enabled_base_abilities(self) -> set[str]:
+        abilities = set(DEFAULT_BASE_ABILITY_ITEM_NAMES)
+        if self.options.banish_aerial_dodge.value:
+            abilities.discard(AERIAL_DODGE)
+        return abilities
+
     def _starting_default_base_ability_item_names(self) -> set[str]:
         if not bool(self.options.default_base_abilities.value):
             return set()
-        return set(DEFAULT_BASE_ABILITY_ITEM_NAMES)
+        return self._enabled_base_abilities()
 
     def _default_base_ability_item_names_to_add(self) -> set[str]:
         if bool(self.options.default_base_abilities.value):
             return set()
-        return set(DEFAULT_BASE_ABILITY_ITEM_NAMES)
+        return self._enabled_base_abilities()
 
     def _replace_removable_item_pool_items(
         self,

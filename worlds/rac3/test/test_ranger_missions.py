@@ -2,7 +2,7 @@
 
 from struct import unpack_from
 from unittest import TestCase
-from unittest.mock import Mock, call
+from unittest.mock import call, Mock
 
 from BaseClasses import CollectionState
 from worlds.rac3.client.rac3_interface import Rac3Interface
@@ -10,9 +10,8 @@ from worlds.rac3.constants.game_state import RAC3GAMESTATE
 from worlds.rac3.constants.items import RAC3ITEM
 from worlds.rac3.constants.locations.general import RAC3LOCATION
 from worlds.rac3.constants.locations.trophies import RAC3TROPHY
-from worlds.rac3.constants.ranger_missions import (
-    RANGER_AVAILABILITY_BRANCH, RANGER_AVAILABILITY_BRANCH_OFFSET, RANGER_AVAILABILITY_DELAY_SLOT, RANGER_MISSION_PATCHES,
-)
+from worlds.rac3.constants.ranger_missions import (RANGER_AVAILABILITY_BRANCH, RANGER_AVAILABILITY_BRANCH_OFFSET,
+                                                   RANGER_AVAILABILITY_DELAY_SLOT, RANGER_MISSION_PATCHES)
 from worlds.rac3.constants.region import RAC3REGION
 from worlds.rac3.constants.version import RAC3VERSION
 from worlds.rac3.options.prog_wrench_options import ProgressiveWrench
@@ -44,17 +43,13 @@ class TestRangerMissionRules(RAC3TestBase):
     def test_finales_are_in_logic_with_their_own_requirements(self):
         state = CollectionState(self.multiworld)
         state.prog_items[self.player].clear()
-        for item in (
-            RAC3ITEM.FLORANA, RAC3ITEM.STARSHIP_PHOENIX, RAC3ITEM.MARCADIA, RAC3ITEM.BLACKWATER_CITY,
-            RAC3ITEM.ARIDIA, RAC3ITEM.METROPOLIS, RAC3ITEM.TYHRRANOSIS,
-        ):
+        for item in (RAC3ITEM.FLORANA, RAC3ITEM.STARSHIP_PHOENIX, RAC3ITEM.MARCADIA, RAC3ITEM.BLACKWATER_CITY,
+                     RAC3ITEM.ARIDIA, RAC3ITEM.METROPOLIS, RAC3ITEM.TYHRRANOSIS):
             state.collect(self.world.create_item(item), prevent_sweep=True)
 
-        for location in (
-            RAC3LOCATION.ARIDIA_RANGERS_5,
-            RAC3LOCATION.BLACKWATER_CITY_RANGERS_3,
-            RAC3LOCATION.TYHRRANOSIS_RANGERS_4,
-        ):
+        for location in (RAC3LOCATION.ARIDIA_RANGERS_5,
+                         RAC3LOCATION.BLACKWATER_CITY_RANGERS_3,
+                         RAC3LOCATION.TYHRRANOSIS_RANGERS_4):
             with self.subTest(location=location):
                 self.assertTrue(self.world.get_location(location).can_reach(state))
 
@@ -143,7 +138,8 @@ class TestRangerMissionClient(TestCase):
         interface._write32 = Mock()
 
         self.assertTrue(interface.ranger_mission_cycler())
-        interface._read32_batch.assert_called_once_with([address, address + 4, replay, replay + 4], should_convert=False)
+        interface._read32_batch.assert_called_once_with([address, address + 4, replay, replay + 4],
+                                                        should_convert=False)
         interface._write_bytes.assert_called_once_with(patch.code_address, code, should_convert=False)
         interface._write32.assert_not_called()
 

@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import Protocol, ClassVar
 
-from Options import Toggle, Choice, Range, PerGameCommonOptions
+from Options import Toggle, Choice, Range, PerGameCommonOptions, OptionSet
 
 
 class FlipwitchOption(Protocol):
@@ -118,11 +118,29 @@ class QuestForSex(Choice):
     default = 2
 
 
-class CrystalTeleports(Toggle):
+class CrystalTeleports(Choice):
     """Shuffles the crystal teleports other than the starting warp.  Item is obtained by interacting with a teleport panel.
-    Chaos Castle teleport is omitted due to triviality."""
+    Chaos Castle teleport is omitted due to triviality.
+    Off: Vanilla interaction; interacting unlocks the warp.
+    Loose: Teleports are items, interacting also unlocks the warp.
+    Strict: Teleports are items, interacting does not unlock the warp."""
     internal_name = "crystal_teleports"
     display_name = "Crystal Teleports"
+    option_off = 0
+    option_loose = 1
+    option_strict = 2
+    default = 0
+
+
+class ObjectRando(OptionSet):
+    """Randomizes particular world items per area.  These objects are non-functional or don't exist until the corresponding item is found.
+    Honey Blocks: Yellow bounce blocks.
+    Ladders: Climbable surfaces.
+    Areas include: Witchy Woods, Spirit City, Ghostly Castle, Jigoku, Fungal Forest, Tengoku, Umi Umi, Chaos Castle."""
+    internal_name = "object_rando"
+    display_name = "Object Rando"
+    valid_keys = ["Honey Blocks", "Ladders"]
+    default = []
 
 
 class JunkHint(Range):
@@ -167,6 +185,7 @@ class FlipwitchOptions(PerGameCommonOptions):
     gachapon_shuffle: GachaponShuffle
     quest_for_sex: QuestForSex
     crystal_teleports: CrystalTeleports
+    object_rando: ObjectRando
     junk_hint: JunkHint
     i_am_a_gooner: IAmAGooner
     death_link: FuckLink

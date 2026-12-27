@@ -122,7 +122,7 @@ def project_runtime_documents(metadata: dict) -> dict[str, dict]:
     slot_data = slot_payload(metadata.get("slot_data", {}))
     identity = slot_data.get("kh3_seed", {})
     settings = {key: value for key, value in metadata.items() if key in {
-        "seed", "slot", "slot_name", "native_randomization",
+        "seed", "slot", "slot_name", "native_randomization", "auto_map",
         "enemy_randomization_initially_enabled", "boss_randomization_initially_enabled",
         "party_randomization_initially_enabled", "party_randomize_on_room_change"}}
     # Settings consumers need options, not the location catalog.

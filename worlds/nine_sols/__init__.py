@@ -65,6 +65,10 @@ class NineSolsWebWorld(WebWorld):
             RandomizeEntrances,
             CoupledEntrances,
         ]),
+        OptionGroup("Trap Items", [
+            TrapRate,
+            TrapTypeWeights,
+        ]),
     ]
 
 

@@ -189,7 +189,12 @@ class ClientRunActionsMixin:
         active_save_dir, _source = self._get_client_status_presenter().active_runtime_save_directory()
         checked_root(self.bridge_save_dir)
         save_dir = checked_root(active_save_dir or self.bridge_save_dir)
-        seed_id, _guard_version = self.save_seed_association_for_dir(save_dir)
+        return self._verified_run_saves(save_dir)
+
+    def _verified_run_saves(self, save_dir: Path) -> ActiveRunSaves:
+        seed_id, guard_version = self.save_seed_association_for_dir(save_dir)
+        if not seed_id or guard_version < self._client_api.KH3_SAVE_SEED_GUARD_VERSION:
+            return self._client_api.ActiveRunSaves(save_dir, None, None)
         return self._client_api.ActiveRunSaves(save_dir, seed_id, self.save_run_association_for_dir(save_dir))
 
     async def _stop_kh3_run_bridge(self, *, disconnect: bool) -> None:

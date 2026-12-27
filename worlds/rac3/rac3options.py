@@ -9,6 +9,7 @@ from worlds.rac3.options.armor_upgrade_options import ArmorUpgrade
 from worlds.rac3.options.armor_vendor_options import ArmorVendors
 from worlds.rac3.options.bonus_vidcomic_health_options import BonusVidComicHealthUpgrades
 from worlds.rac3.options.clank_options import ClankOptions
+from worlds.rac3.options.deathlink_behavior_options import DeathlinkBehavior
 from worlds.rac3.options.exclude_options import RAC3ExcludeLocations
 from worlds.rac3.options.filler_magnitude_options import FillerMagnitude
 from worlds.rac3.options.filler_weight_options import FillerWeight
@@ -34,7 +35,6 @@ from worlds.rac3.options.goal_tbolts_options import GoalTbolts
 from worlds.rac3.options.helpdesk_options import HelpDesk
 from worlds.rac3.options.lock_cc_options import LockCommandCenter
 from worlds.rac3.options.multiplier_options import BoltAndXPMultiplier
-from worlds.rac3.options.deathlink_behavior_options import DeathlinkBehavior
 from worlds.rac3.options.nanotech_limitation_options import NanotechLimitation
 from worlds.rac3.options.nanotech_options import NanotechMilestones
 from worlds.rac3.options.ngplus_item_options import NGPlusItems
@@ -300,5 +300,5 @@ slot_data_options: list[str] = [
     RAC3OPTION.VENDOR_ACCESS,
     RAC3OPTION.BONUS_VIDCOMIC_HEALTH,
     RAC3OPTION.VIDCOMIC_HEALTH_UPGRADES,
-    RAC3OPTION.DEATHLINK_BEHAVIOR
+    RAC3OPTION.DEATHLINK_BEHAVIOR,
 ]

@@ -33,6 +33,7 @@ RUNTIME_SLOT_OPTION_NAMES = (
     "portal_unlocks",
     "level_lock",
     "ally_characters",
+    "friend_unlocks",
     "gate_opener_count",
     "include_space",
     "include_grindy_space_missions",
@@ -142,6 +143,7 @@ RANDOMIZER_POOL_NAMES = {
 
 RANDOMIZER_EXCEPTION_NAMES = {
     "default_base_abilities": "Default Base Abilities",
+    "banish_aerial_dodge": "Banish Aerial Dodge",
     "junk_classic_kingdom_reward": "Replace Classic Kingdom Reward",
     "junk_golden_herc_rewards": "Replace Golden Herc Rewards",
     "allow_all_stats": "Allow All Stats",
@@ -941,6 +943,12 @@ class BossesPool(KH3EnemyPoolMode):
     }
 
 
+class FriendUnlocks(DefaultOnToggle):
+    """Shuffle Party Member items to unlock friends. Off makes every friend
+    available from the start. Party Members and Mixed portals always force this on."""
+    display_name = "Enable Friend Unlocks"
+
+
 class PartyMembersPool(KH3EnemyPoolMode):
     """
     Sets the initial state of Randomize Party Members in the in-game
@@ -953,11 +961,11 @@ class PartyMembersPool(KH3EnemyPoolMode):
         "vanilla": (
             "Start party randomization disabled with Friend 1 and Friend 2 "
             "set to Vanilla, using the game's party choices. You can select "
-            "received Party Member items or None later in the in-game settings menu."
+            "available friends or None later in the in-game settings menu."
         ),
         "randomize": (
             "Start party randomization enabled. The runtime chooses from "
-            "received Party Member items; it can be disabled in the in-game settings menu."
+            "available friends. You can turn it off in the in-game settings menu."
         ),
     }
 
@@ -970,6 +978,11 @@ class AutoEquipEssentialAbilities(DefaultOnToggle):
     """
 
     display_name = "Auto Equip Essential Abilities"
+
+
+class BanishAerialDodge(Toggle):
+    """Remove Aerial Dodge from Sora's starting abilities and the item pool."""
+    display_name = "Banish Aerial Dodge"
 
 
 class DefaultBaseAbilities(Toggle):
@@ -1106,8 +1119,8 @@ class EnemyChaos(Toggle):
 class PartyChaos(Toggle):
     """
     Sets the initial state of Reroll Party Every Room in GoA Options. When ON,
-    the received random party rerolls on every room change. When OFF, the
-    random pair stays stable until the available Party Member items change.
+    the random party rerolls on every room change. When OFF, the
+    random pair stays stable until the available friends change.
     """
 
     display_name = "Reroll Party Every Room"
@@ -1355,6 +1368,9 @@ class ColorRandomization(Choice):
     Chaos adds random colours to the scenery, props and other characters
     in playable rooms. It also changes the room's colour grading where available.
 
+    On December 24 and 25, all enabled modes use Christmas colours based on
+    the player's local date.
+
     This sets the starting value only. It can be changed at any time from
     AP Options in the in-game settings menu, and that choice is saved.
     """
@@ -1454,28 +1470,38 @@ class HideLockedChestIcons(Toggle):
     display_name = "Hide Locked Chest Icons"
 
 
-class MapChestIcons(DefaultOnToggle):
-    """Initially show chest icons on both maps."""
+class MapIconMode(Choice):
+    option_off = 0
+    option_on = 1
+    option_auto = 2
+    default = option_auto
+
+
+class MapChestIcons(MapIconMode):
+    """Auto shows unopened chests outside junk pools. On includes junk chests."""
     display_name = "Chest Icons"
 
 
-class MapEmblemIcons(DefaultOnToggle):
-    """Initially show Lucky Emblem icons on both maps."""
+class MapEmblemIcons(MapIconMode):
+    """Auto shows unphotographed emblems until the last randomized milestone.
+    On shows all unphotographed emblems."""
     display_name = "Lucky Emblem Icons"
 
 
-class MapIngredientIcons(DefaultOnToggle):
-    """Initially show ingredient icons on both maps."""
+class MapIngredientIcons(MapIconMode):
+    """Auto hides pickups on both maps when Ingredientsanity is off.
+    With Ingredientsanity or Ingredientsanity+ it follows remaining checks.
+    On shows all tracked pickups."""
     display_name = "Ingredient Icons"
 
 
-class MinimapIcons(DefaultOnToggle):
-    """Initially show AP collectible icons on the minimap."""
+class MinimapIcons(MapIconMode):
+    """Auto follows the seed's checks on the minimap. On shows all remaining pickups for enabled icon types."""
     display_name = "Minimap Icons"
 
 
-class LargeMapIcons(DefaultOnToggle):
-    """Initially show AP collectible icons on the large map."""
+class LargeMapIcons(MapIconMode):
+    """Auto follows the seed's checks on the large map. On shows all remaining pickups for enabled icon types."""
     display_name = "Large Map Icons"
 
 
@@ -1616,6 +1642,7 @@ class MelodyOfMemorySongWhitelist(OptionSet):
 
 class MelodyOfMemorySongBlacklist(OptionSet):
     """Exclude individual songs or Theme:, World:, and Source: categories.
+    The Copyright theme combines Openings & Story Themes and Disney Film Songs.
     Whitelisted songs always remain eligible. An empty whitelist uses all
     non-blacklisted songs. Songs repeat when the eligible pool is too small.
     """
@@ -1841,8 +1868,10 @@ class KH3Options(PerGameCommonOptions):
     enemies_pool: EnemiesPool
     bosses_pool: BossesPool
     boss_blacklist: BossBlacklist
+    friend_unlocks: FriendUnlocks
     party_members_pool: PartyMembersPool
     default_base_abilities: DefaultBaseAbilities
+    banish_aerial_dodge: BanishAerialDodge
     auto_equip_essential_abilities: AutoEquipEssentialAbilities
     wall_run_mode: WallRunMode
     start_with_magic: StartWithMagic
@@ -2021,6 +2050,7 @@ option_groups = [
         AllyCharacters,
         GateOpenerCount,
         DefaultBaseAbilities,
+        BanishAerialDodge,
         AutoEquipEssentialAbilities,
         StartWithMagic,
         StartWithLinks,
@@ -2117,6 +2147,7 @@ option_groups = [
         DefaultDataBattles,
         DefaultEndGameBattles,
         DefaultYozoraBattle,
+        FriendUnlocks,
         PartyMembersPool,
         PartyChaos,
     ]),

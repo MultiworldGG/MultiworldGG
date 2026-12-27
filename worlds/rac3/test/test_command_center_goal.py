@@ -30,9 +30,6 @@ class TestCommandCenterGoal(RAC3TestBase):
         "titanium_bolts": TitaniumBolts.option_false,
     }
 
-    def setUp(self) -> None:
-        self.world_setup(seed=42)
-
     def test_lock_is_ignored_when_neither_final_boss_is_required(self) -> None:
         self.options = {**type(self).options, "goal_nef": GoalNef.option_false}
         self.world_setup(seed=42)
@@ -48,11 +45,9 @@ class TestCommandCenterGoal(RAC3TestBase):
         self.assertEqual(slot_data[RAC3OPTION.PRE_END], len(completion_locations))
 
     def test_only_the_maximum_vanilla_titanium_bolt_goal_is_reduced(self) -> None:
-        for randomized, target, expected in (
-            (TitaniumBolts.option_false, 40, 39),
-            (TitaniumBolts.option_false, 39, 39),
-            (TitaniumBolts.option_true, 40, 40),
-        ):
+        for randomized, target, expected in ((TitaniumBolts.option_false, 40, 39),
+                                             (TitaniumBolts.option_false, 39, 39),
+                                             (TitaniumBolts.option_true, 40, 40),):
             with self.subTest(randomized=randomized, target=target):
                 self.options = {**type(self).options, "titanium_bolts": randomized, "goal_tbolts": target}
                 self.world_setup(seed=42)
@@ -69,10 +64,12 @@ class TestCommandCenterGoal(RAC3TestBase):
         self.assertTrue(victory.can_reach(state))
         self.assertTrue(collector.can_reach(state))
 
-        state.remove(museum.item)
+        if museum.item:
+            state.remove(museum.item)
         self.assertFalse(victory.can_reach(state))
         self.assertTrue(infobot.can_reach(state))
-        state.remove(infobot.item)
+        if infobot.item:
+            state.remove(infobot.item)
         self.assertFalse(state.has(RAC3ITEM.COMMAND_CENTER, self.player))
         self.assertFalse(collector.can_reach(state))
         self.assertTrue(self.world.get_location(RAC3EVENT.T_BOLT[0]).can_reach(state))

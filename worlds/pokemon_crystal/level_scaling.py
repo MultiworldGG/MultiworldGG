@@ -10,61 +10,62 @@ from .options import LevelScaling
 from .utils import bound
 
 
-def perform_level_scaling(multiworld: MultiWorld):
-    # Milestones that define sphere boundaries for the level curve.
-    # Commented out events are for future-proofing (e.g. ER).
-    battle_events = frozenset({
-        # "EVENT_RIVAL_CHERRYGROVE_CITY",
-        # "EVENT_BEAT_SAGE_LI", # Sprout Tower Boss
-        "EVENT_ZEPHYR_BADGE_FROM_FALKNER",
-        "EVENT_CLEARED_SLOWPOKE_WELL",
-        # "EVENT_HIVE_BADGE_FROM_BUGSY",
-        "EVENT_RIVAL_AZALEA_TOWN",
-        "EVENT_PLAIN_BADGE_FROM_WHITNEY",
-        # "EVENT_BEAT_KIMONO_GIRL_MIKI", # final girl
-        "EVENT_RELEASED_THE_BEASTS",  # behind the Burned Tower rival fight
-        "EVENT_BURNED_TOWER_MORTY",
-        "EVENT_FOG_BADGE_FROM_MORTY",
-        "EVENT_BEAT_POKEFANM_DEREK",  # Route 39
-        "EVENT_STORM_BADGE_FROM_CHUCK",
-        # "EVENT_FOUGHT_EUSINE", # in Cianwood, for legendary hunt maybe? could be fun.
-        "EVENT_MINERAL_BADGE_FROM_JASMINE",
-        "EVENT_CLEARED_ROCKET_HIDEOUT",
-        "EVENT_GLACIER_BADGE_FROM_PRYCE",
-        "EVENT_BEAT_ROCKET_EXECUTIVEM_3",  # False Director
-        "EVENT_RIVAL_GOLDENROD_UNDERGROUND",
-        # "EVENT_BEAT_ROCKET_GRUNTF_3", # Puzzle Room
-        # "EVENT_BEAT_ROCKET_GRUNTM_24", # Warehouse
-        "EVENT_CLEARED_RADIO_TOWER",
-        "EVENT_RISING_BADGE_FROM_CLAIR",
-        "EVENT_BEAT_COOLTRAINERM_DARIN",  # Dragon's Den Entrance
-        "EVENT_RIVAL_VICTORY_ROAD",
-        "EVENT_BEAT_ELITE_4_WILL",
-        "EVENT_BEAT_ELITE_4_KOGA",
-        "EVENT_BEAT_ELITE_4_BRUNO",
-        "EVENT_BEAT_ELITE_4_KAREN",
-        "EVENT_BEAT_ELITE_FOUR",
-        "EVENT_FAST_SHIP_LAZY_SAILOR",  # boat quest
-        "EVENT_THUNDER_BADGE_FROM_LTSURGE",
-        "EVENT_MARSH_BADGE_FROM_SABRINA",
-        "EVENT_RAINBOW_BADGE_FROM_ERIKA",
-        # "EVENT_BEAT_BIRD_KEEPER_BOB", # Route 18
-        "EVENT_SOUL_BADGE_FROM_JANINE",
-        # "EVENT_BEAT_POKEFANM_JOSHUA", # Fred
-        # "EVENT_BEAT_COOLTRAINERM_KEVIN", # Fabulous Prize
-        "EVENT_CLEARED_ROUTE_4",
-        "EVENT_CASCADE_BADGE_FROM_MISTY",
-        "EVENT_BOULDER_BADGE_FROM_BROCK",
-        "EVENT_VOLCANO_BADGE_FROM_BLAINE",
-        "EVENT_EARTH_BADGE_FROM_BLUE",
-        "EVENT_VIRIDIAN_GYM_BLUE",
-        "EVENT_BEAT_RIVAL_IN_MT_MOON",
-        "EVENT_RESTORED_POWER_TO_KANTO",
-        # "EVENT_RIVAL_INDIGO_PLATEAU_POKECENTER", # this is the league rematch, wed and fri only; requires mt. moon rival
-        "EVENT_KOJI_ALLOWS_YOU_PASSAGE_TO_TIN_TOWER",  # 3rd of Wise Trio.
-        "EVENT_BEAT_RED",  # Either Red is the final boss, or he's not lol.  Either way, might as well have a roof.
-    })
+# Milestones that define sphere boundaries for the level curve.
+# Commented out events are for future-proofing (e.g. ER).
+BATTLE_EVENTS = frozenset({
+    # "EVENT_RIVAL_CHERRYGROVE_CITY",
+    # "EVENT_BEAT_SAGE_LI", # Sprout Tower Boss
+    "Zephyr Badge",
+    "EVENT_CLEARED_SLOWPOKE_WELL",
+    # "Hive Badge",
+    "EVENT_RIVAL_AZALEA_TOWN",
+    "Plain Badge",
+    # "EVENT_BEAT_KIMONO_GIRL_MIKI", # final girl
+    "EVENT_RELEASED_THE_BEASTS",  # behind the Burned Tower rival fight
+    "EVENT_BURNED_TOWER_MORTY",
+    "Fog Badge",
+    "EVENT_BEAT_POKEFANM_DEREK",  # Route 39
+    "Storm Badge",
+    # "EVENT_FOUGHT_EUSINE", # in Cianwood, for legendary hunt maybe? could be fun.
+    "Mineral Badge",
+    "EVENT_CLEARED_ROCKET_HIDEOUT",
+    "Glacier Badge",
+    "EVENT_BEAT_ROCKET_EXECUTIVEM_3",  # False Director
+    "EVENT_RIVAL_GOLDENROD_UNDERGROUND",
+    # "EVENT_BEAT_ROCKET_GRUNTF_3", # Puzzle Room
+    # "EVENT_BEAT_ROCKET_GRUNTM_24", # Warehouse
+    "EVENT_CLEARED_RADIO_TOWER",
+    "Rising Badge",
+    "EVENT_BEAT_COOLTRAINERM_DARIN",  # Dragon's Den Entrance
+    "EVENT_RIVAL_VICTORY_ROAD",
+    "EVENT_BEAT_ELITE_4_WILL",
+    "EVENT_BEAT_ELITE_4_KOGA",
+    "EVENT_BEAT_ELITE_4_BRUNO",
+    "EVENT_BEAT_ELITE_4_KAREN",
+    "EVENT_BEAT_ELITE_FOUR",
+    "EVENT_FAST_SHIP_LAZY_SAILOR",  # boat quest
+    "Thunder Badge",
+    "Marsh Badge",
+    "Rainbow Badge",
+    # "EVENT_BEAT_BIRD_KEEPER_BOB", # Route 18
+    "Soul Badge",
+    # "EVENT_BEAT_POKEFANM_JOSHUA", # Fred
+    # "EVENT_BEAT_COOLTRAINERM_KEVIN", # Fabulous Prize
+    "EVENT_CLEARED_ROUTE_4",
+    "Cascade Badge",
+    "Boulder Badge",
+    "Volcano Badge",
+    "Earth Badge",
+    "EVENT_VIRIDIAN_GYM_BLUE",
+    "EVENT_BEAT_RIVAL_IN_MT_MOON",
+    "EVENT_RESTORED_POWER_TO_KANTO",
+    # "EVENT_RIVAL_INDIGO_PLATEAU_POKECENTER", # this is the league rematch, wed and fri only; requires mt. moon rival
+    "EVENT_KOJI_ALLOWS_YOU_PASSAGE_TO_TIN_TOWER",  # 3rd of Wise Trio.
+    "EVENT_BEAT_RED",  # Either Red is the final boss, or he's not lol.  Either way, might as well have a roof.
+})
 
+
+def perform_level_scaling(multiworld: MultiWorld):
     level_scaling_required = False
     for world in multiworld.get_game_worlds(data.manifest.game):
         if world.options.level_scaling != LevelScaling.option_off:
@@ -94,6 +95,10 @@ def perform_level_scaling(multiworld: MultiWorld):
         w.options.level_scaling == LevelScaling.option_spheres_and_distance
         for w in multiworld.get_game_worlds(data.manifest.game)
     )
+
+    # Collected mid-sphere, like the events these items would be without remote items
+    remote_vanilla_locations = {loc for world in multiworld.get_game_worlds(data.manifest.game)
+                                for loc in world.remote_vanilla_locations}
 
     locations_by_region = defaultdict(set)
     for loc in locations:
@@ -146,7 +151,10 @@ def perform_level_scaling(multiworld: MultiWorld):
             sphere_locations |= newly_reachable
 
             for loc in newly_reachable:
-                if loc.is_event and loc.item and loc.name not in battle_events:
+                is_battle_event = (loc.game == data.manifest.game and loc.item
+                                   and loc.item.name in BATTLE_EVENTS)
+                if ((loc.is_event or loc in remote_vanilla_locations)
+                        and loc.item and not is_battle_event):
                     collected_locations.add(loc)
                     state.collect(loc.item, True, loc)
 

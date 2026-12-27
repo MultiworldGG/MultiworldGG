@@ -309,7 +309,6 @@ class ClientConnectionMixin:
             raise self._client_api.KH3RunManagerError("The installed seed pak changed before automatic activation.")
         pak_path, expected_seed = selected
         save_dir = checked_root(self.bridge_save_dir)
-        save_seed, _guard_version = self.save_seed_association_for_dir(save_dir)
         return self._client_api.AutoActivationRequest(
             pak_path,
             expected_seed,
@@ -317,7 +316,7 @@ class ClientConnectionMixin:
             self.normalized_kh3_run_server_address(self.server_address),
             self.auth,
             self.kh3_room_page_url(),
-            self._client_api.ActiveRunSaves(save_dir, save_seed, self.save_run_association_for_dir(save_dir)),
+            self._verified_run_saves(save_dir),
         )
 
     def _apply_auto_activated_connected_run(self, run: KH3RunInfo) -> None:
