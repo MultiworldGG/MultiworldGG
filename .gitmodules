@@ -321,8 +321,8 @@
 [submodule "worlds/flipwitch"]
 	path = worlds/flipwitch
 	url = https://github.com/Witchybun/FlipwitchAPClient.git
-	tag = 2.0.2
-	version = 2.0.2
+	tag = 2.0.4
+	version = 2.0.4
 	asset = flipwitch.apworld
 [submodule "worlds/fm"]
 	path = worlds/fm
@@ -463,8 +463,8 @@
 [submodule "worlds/kh3"]
 	path = worlds/kh3
 	url = https://github.com/ashandarei/KH3APWorld.git
-	tag = 2.2.0
-	version = 2.2.0
+	tag = 2.3.0
+	version = 2.3.0
 	asset = kh3.apworld
 [submodule "worlds/kindergarten_2"]
 	path = worlds/kindergarten_2
@@ -754,8 +754,8 @@
 [submodule "worlds/pokemon_frlg"]
 	path = worlds/pokemon_frlg
 	url = https://github.com/vyneras/Archipelago.git
-	tag = 1.1.5
-	version = 1.1.5
+	tag = 1.1.6
+	version = 1.1.6
 [submodule "worlds/pokemon_rb"]
 	path = worlds/pokemon_rb
 	url = https://github.com/Alchav/Archipelago.git
@@ -1111,8 +1111,8 @@
 [submodule "worlds/twilight_princess"]
 	path = worlds/twilight_princess
 	url = https://github.com/WritingHusky/Twilight_Princess_apworld.git
-	tag = v0.4.1
-	version = 0.4.0.post2
+	tag = v0.4.2
+	version = 0.4.0.post3
 [submodule "worlds/tww"]
 	path = worlds/tww
 	url = https://github.com/ArchipelagoMW/Archipelago.git
