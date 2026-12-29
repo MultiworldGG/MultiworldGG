@@ -463,8 +463,8 @@
 [submodule "worlds/kh3"]
 	path = worlds/kh3
 	url = https://github.com/ashandarei/KH3APWorld.git
-	tag = 2.3.0
-	version = 2.3.0
+	tag = 2.3.1
+	version = 2.3.1
 	asset = kh3.apworld
 [submodule "worlds/kindergarten_2"]
 	path = worlds/kindergarten_2
@@ -1016,8 +1016,8 @@
 [submodule "worlds/stardew_valley"]
 	path = worlds/stardew_valley
 	url = https://github.com/agilbert1412/StardewArchipelago.git
-	tag = 8.2.1
-	version = 8.2.0.post2
+	tag = 8.2.3
+	version = 8.2.0.post4
 	asset = stardew_valley.apworld
 [submodule "worlds/subnautica"]
 	path = worlds/subnautica
