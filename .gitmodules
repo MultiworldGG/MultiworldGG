@@ -158,8 +158,8 @@
 [submodule "worlds/crystal_project"]
 	path = worlds/crystal_project
 	url = https://github.com/Emerassi/CrystalProjectAPWorld.git
-	tag = CrystalProject-v0.19.0
-	version = 0.19.0
+	tag = CrystalProject-v0.20.0
+	version = 0.20.0
 [submodule "worlds/ctjot"]
 	path = worlds/ctjot
 	url = https://github.com/Anguirel86/Archipelago.git
@@ -463,8 +463,8 @@
 [submodule "worlds/kh3"]
 	path = worlds/kh3
 	url = https://github.com/ashandarei/KH3APWorld.git
-	tag = 2.3.1
-	version = 2.3.1
+	tag = 2.3.2
+	version = 2.3.2
 	asset = kh3.apworld
 [submodule "worlds/kindergarten_2"]
 	path = worlds/kindergarten_2
@@ -605,8 +605,8 @@
 [submodule "worlds/mmzero3"]
 	path = worlds/mmzero3
 	url = https://github.com/brodieberger/MMZero3Archipelago.git
-	tag = v0.5.0
-	version = 0.5.0
+	tag = v0.5.1
+	version = 0.5.1
 [submodule "worlds/momodoramoonlitfarewell"]
 	path = worlds/momodoramoonlitfarewell
 	url = https://github.com/alditoOt/Momodora-Moonlit-Farewell-Randomizer.git
@@ -1142,8 +1142,8 @@
 [submodule "worlds/undertale_beta"]
 	path = worlds/undertale_beta
 	url = https://github.com/jonloveslegos/Archipelago.git
-	tag = undertale-beta-2.0.0-3.2-fix
-	version = 2.0.0.post12
+	tag = undertale-beta-2.0.0-4
+	version = 2.0.0.post13
 [submodule "worlds/v6"]
 	path = worlds/v6
 	url = https://github.com/ArchipelagoMW/Archipelago.git
