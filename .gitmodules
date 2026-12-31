@@ -463,8 +463,8 @@
 [submodule "worlds/kh3"]
 	path = worlds/kh3
 	url = https://github.com/ashandarei/KH3APWorld.git
-	tag = 2.3.2
-	version = 2.3.2
+	tag = 2.3.3
+	version = 2.3.3
 	asset = kh3.apworld
 [submodule "worlds/kindergarten_2"]
 	path = worlds/kindergarten_2
