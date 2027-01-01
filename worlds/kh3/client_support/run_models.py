@@ -4,13 +4,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from ..platform_support import seed_saves
+
 
 class KH3RunManagerError(RuntimeError):
     """A user-actionable run-library or activation failure."""
-
-
-class RunOwnsSaveDirectory(KH3RunManagerError):
-    """Deleting the run would orphan a recorded save directory."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -26,20 +24,22 @@ class KH3RunInfo:
     active: bool
     installed: bool
     pak_available: bool
-    has_save: bool
     run_dir: Path | None
     managed_pak_path: Path | None
     installed_pak_path: Path | None
-    save_snapshot_dir: Path | None
     bridge_dirs: tuple[Path, ...]
+    seed_save_dir: Path | None = None
     added_at_utc: str = ""
     last_activated_at_utc: str = ""
     server_address: str = ""
     connection_slot_name: str = ""
     room_url: str = ""
     connection_host: str = ""
-    bridge_dir_name: str = ""
     platform: str = ""
+
+    @property
+    def bridge_dir_name(self) -> str:
+        return seed_saves.folder_name(self.seed_id, self.player)
 
     @property
     def effective_slot_name(self) -> str:
@@ -58,7 +58,6 @@ class KH3RunConnectionProfile:
     server_address: str = ""
     room_url: str = ""
     connection_host: str = ""
-    bridge_dir_name: str = ""
 
     @property
     def effective_slot_name(self) -> str:
@@ -67,14 +66,11 @@ class KH3RunConnectionProfile:
 
 @dataclass(frozen=True, slots=True)
 class KH3RunActivationResult:
-    """Completed run activation and the files moved into each side."""
+    """Selected run and the outcome of activating it."""
 
     run: KH3RunInfo
     previous_run_id: str | None
     switched: bool
-    saved_current_files: int
-    restored_target_files: int
-    save_dir: Path
     warnings: tuple[str, ...] = ()
 
 
@@ -83,11 +79,6 @@ class KH3RunSuspensionResult:
     """An active run preserved in managed storage and removed from the live mods folder."""
 
     run: KH3RunInfo
-    saved_current_files: int
-    save_dir: Path
-    warnings: tuple[str, ...] = ()
-    # None leaves the missing owner's files and association in place for activation.
-    save_run: KH3RunInfo | None = None
 
 
 @dataclass(frozen=True, slots=True)

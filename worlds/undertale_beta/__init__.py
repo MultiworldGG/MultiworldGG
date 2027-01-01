@@ -4,7 +4,7 @@ from .Items import UndertaleItem, item_table, required_armor, required_weapons, 
 from .Locations import advancement_table, exclusion_table
 from .er_rules import set_er_location_rules
 from .er_scripts import create_er_regions_vanilla, UndertaleERLocation
-from .er_data import door_name_list, genocide_missing_rooms
+from .er_data import door_name_list, genocide_missing_rooms, neutral_missing_rooms
 from worlds.generic.Rules import exclusion_rules
 from BaseClasses import Tutorial, Item, MultiWorld
 from .Options import UndertaleOptions
@@ -15,6 +15,7 @@ from multiprocessing import Process
 from typing import Dict, List, Any
 import math
 import typing
+from .Rule_Parser import *
 
 
 
@@ -136,7 +137,15 @@ class UndertaleWorld(World):
             "asgore_req_def": self.options.asgore_req_def.value,
             "start_inventory_from_pool": self.options.start_inventory_from_pool.value,
             "advanced_logic": bool(self.options.advanced_logic.value),
-            "procedural_spell_amount": self.options.procedural_spell_amount.value
+            "procedural_spell_amount": self.options.procedural_spell_amount.value,
+            "ruins_kill_count": self.options.ruins_kill_count.value,
+            "snowdin_kill_count": self.options.snowdin_kill_count.value,
+            "waterfall_kill_count": self.options.waterfall_kill_count.value,
+            "hotland_kill_count": self.options.hotland_kill_count.value,
+            "rando_dog_residue": bool(self.options.rando_dog_residue.value),
+            "ice_trap_death_removal": bool(self.options.ice_trap_death_removal.value),
+            "reduction_trap_length": self.options.reduction_trap_length.value,
+            "reduction_trap_death_removal": bool(self.options.reduction_trap_death_removal.value)
         }
 
     def get_filler_item_name(self):
@@ -171,7 +180,7 @@ class UndertaleWorld(World):
             self.options.spare_sanity.value = 0
             self.options.rando_shoot.value = 0
         if self.options.kill_sanity.value != 2:
-            self.options.kill_sanity_pack_size.value = 40
+            self.options.kill_sanity_pack_size.value = 100
         if self.options.spare_sanity.value == 1:
             self.options.spare_sanity_pack_size.value = self.options.spare_sanity_max.value
 
@@ -289,6 +298,8 @@ class UndertaleWorld(World):
             self.all_door_locks = []
             if self.options.door_locks.value > 0:
                 rand_door_list = door_name_list.copy()
+                if self.options.route_required.current_key == "neutral":
+                    rand_door_list = [item for item in rand_door_list if (item.split(" <-> ")[0] not in neutral_missing_rooms and item.split(" <-> ")[1] not in neutral_missing_rooms)]
                 if self.options.route_required.current_key == "genocide":
                     rand_door_list = [item for item in rand_door_list if (item.split(" <-> ")[0] not in genocide_missing_rooms and item.split(" <-> ")[1] not in genocide_missing_rooms)]
                 rand_door_list = [item for item in rand_door_list if (item not in self.options.excluded_door_locks.value and item not in self.options.mandatory_door_locks.value and item.split(" <-> ")[1]+" <->"+item.split(" <-> ")[0] not in self.options.mandatory_door_locks.value and item.split(" <-> ")[1]+" <->"+item.split(" <-> ")[0] not in self.options.excluded_door_locks.value)]
@@ -340,6 +351,9 @@ class UndertaleWorld(World):
         if not self.options.rando_jump:
             itempool.remove("Jump")
             self.multiworld.push_precollected(self.create_item("Jump"))
+        if not self.options.rando_dog_residue:
+            itempool.remove("Dog Residue")
+            self.get_location("Deploy Dog at Artifact").place_locked_item(self.create_item("Dog Residue"))
         if not self.options.rando_strings:
             itempool.remove("Loose Strings")
             self.multiworld.push_precollected(self.create_item("Loose Strings"))
@@ -402,10 +416,10 @@ class UndertaleWorld(World):
             self.multiworld.push_precollected(self.create_item("Hotland Population Pack"))
             exclusion_pool.update(exclusion_table["NoKills"])
         else:
-            itempool += ["Ruins Population Pack"] * math.ceil(20/self.options.kill_sanity_pack_size.value)
-            itempool += ["Snowdin Population Pack"] * math.ceil(16/self.options.kill_sanity_pack_size.value)
-            itempool += ["Waterfall Population Pack"] * math.ceil(18/self.options.kill_sanity_pack_size.value)
-            itempool += ["Hotland Population Pack"] * math.ceil(40/self.options.kill_sanity_pack_size.value)
+            itempool += ["Ruins Population Pack"] * math.ceil(self.options.ruins_kill_count.value/self.options.kill_sanity_pack_size.value)
+            itempool += ["Snowdin Population Pack"] * math.ceil(self.options.snowdin_kill_count.value/self.options.kill_sanity_pack_size.value)
+            itempool += ["Waterfall Population Pack"] * math.ceil(self.options.waterfall_kill_count.value/self.options.kill_sanity_pack_size.value)
+            itempool += ["Hotland Population Pack"] * math.ceil(self.options.hotland_kill_count.value/self.options.kill_sanity_pack_size.value)
         if self.options.ice_traps.value > 0:
             itempool += ["Ice Trap"] * self.options.ice_traps.value
         if self.options.procedural_spell_amount.value > 0:

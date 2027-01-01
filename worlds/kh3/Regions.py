@@ -14,6 +14,26 @@ HUB_REGION_NAME = "Garden of Assemblage"
 KEYBLADE_GRAVEYARD_REMIND_SHARED_REGION_NAME = "Keyblade Graveyard / Re Mind Shared Chests"
 
 
+# Original physical slots, even when boss randomization changes their occupants.
+# A missing world means the portal has a special requirement in Rules.py.
+DATA_BATTLE_PORTALS = {
+    ("Event", "EVENT_DATAB_001"): ("Data Master Xehanort", "Re Mind"),
+    ("Event", "EVENT_DATAB_002"): ("Data Ansem", "Dark World"),
+    ("Event", "EVENT_DATAB_003"): ("Data Xemnas", "Twilight Town"),
+    ("Event", "EVENT_DATAB_004"): ("Data Xigbar", "Olympus"),
+    ("Event", "EVENT_DATAB_005"): ("Data Luxord", "The Caribbean"),
+    ("Event", "EVENT_DATAB_006"): ("Data Larxene", "Arendelle"),
+    ("Event", "EVENT_DATAB_007"): ("Data Marluxia", "Kingdom of Corona"),
+    ("Event", "EVENT_DATAB_008"): ("Data Saïx", None),
+    ("Event", "EVENT_DATAB_009"): ("Data Terra-Xehanort", "Keyblade Graveyard"),
+    ("Event", "EVENT_DATAB_010"): ("Data Dark Riku", "San Fransokyo"),
+    ("Event", "EVENT_DATAB_011"): ("Data Vanitas", "Monstropolis"),
+    ("Event", "EVENT_DATAB_012"): ("Data Young Xehanort", "Toy Box"),
+    ("Event", "EVENT_DATAB_013"): ("Data Xion", None),
+}
+DATA_BATTLE_REGIONS = frozenset(name for name, _ in DATA_BATTLE_PORTALS.values())
+
+
 def create_regions(multiworld: MultiWorld, player: int, locations: list[dict],
                    logic_references: list[dict] = ()) -> None:
     menu = Region("Menu", player, multiworld)
@@ -31,6 +51,12 @@ def create_regions(multiworld: MultiWorld, player: int, locations: list[dict],
             # Opening Darkside precedes the hub and needs no portal keyblade.
             hub.locations.append(KH3Location(
                 player, location["name"], location_name_to_id[location["name"]], hub))
+            continue
+        if source_key in DATA_BATTLE_PORTALS:
+            # The room also exists without the optional all-fights Riku reward.
+            world_groups.setdefault("Data Battles", [])
+            battle, _ = DATA_BATTLE_PORTALS[source_key]
+            world_groups[battle].append(location)
             continue
         region_name = (
             KEYBLADE_GRAVEYARD_REMIND_SHARED_REGION_NAME
@@ -76,7 +102,12 @@ def create_regions(multiworld: MultiWorld, player: int, locations: list[dict],
     regions.extend(world_regions.values())
     for world_name, world_locations in sorted(world_groups.items()):
         region = world_regions[world_name]
-        parent = world_regions['Space'] if world_name in SPACE_REGIONS else hub
+        if world_name in DATA_BATTLE_REGIONS:
+            parent = world_regions["Data Battles"]
+        elif world_name in SPACE_REGIONS:
+            parent = world_regions["Space"]
+        else:
+            parent = hub
 
         world_entrance = Entrance(player, f"To {world_name}", parent)
         parent.exits.append(world_entrance)

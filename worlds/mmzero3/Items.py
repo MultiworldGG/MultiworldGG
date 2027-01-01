@@ -319,6 +319,18 @@ item_data_table: Dict[str, MMZero3ItemData] = {
         can_create=lambda world: world.options.legacy_stages.value,
     ),
 
+    # Zero 2's forms
+    "Energy Form": MMZero3ItemData(code=232, type=ItemClassification.useful, can_create=lambda world: world.options.legacy_stages.value),
+    "Erase Form": MMZero3ItemData(code=233, type=ItemClassification.useful, can_create=lambda world: world.options.legacy_stages.value),
+    "Defense Form": MMZero3ItemData(code=234, type=ItemClassification.useful, can_create=lambda world: world.options.legacy_stages.value),
+    "Rise Form": MMZero3ItemData(code=235, type=ItemClassification.useful, can_create=lambda world: world.options.legacy_stages.value),
+    "Power Form": MMZero3ItemData(code=236, type=ItemClassification.useful, can_create=lambda world: world.options.legacy_stages.value),
+    "Active Form": MMZero3ItemData(code=237, type=ItemClassification.useful, can_create=lambda world: world.options.legacy_stages.value),
+    "X Form": MMZero3ItemData(code=238, type=ItemClassification.useful, can_create=lambda world: world.options.legacy_stages.value),
+    "Proto Form": MMZero3ItemData(code=239, type=ItemClassification.useful, can_create=lambda world: world.options.legacy_stages.value),
+    # Progression: Lets you do charge attacks without needing the charge.
+    "Ultimate Form": MMZero3ItemData(code=240, type=ItemClassification.progression, can_create=lambda world: world.options.legacy_stages.value),
+
     # Advances the Resistance Base's story state. Mostly just unlocks new NPC dialogue
     "Story Progress": MMZero3ItemData(
         code=228,
@@ -363,6 +375,7 @@ item_categories: Dict[str, Container[int]] = {
     "EX Skills": range(206, 218),
     "Subtanks": range(221, 223),
     "Weapons": [*range(224, 228), 231],
+    "Forms": range(232, 241),
     "Traps": range(310, 313),
 }
 

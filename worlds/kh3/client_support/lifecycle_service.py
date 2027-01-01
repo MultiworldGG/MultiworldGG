@@ -55,7 +55,7 @@ class SaveDirectoryRestartCallbacks:
     game_running: Callable[[], bool]
     wait_shutdown: Callable[[], Awaitable[None]]
     start_bridge: Callable[[], None]
-    save_dir: Callable[[], Path]
+    save_dir: Callable[[], Path | None]
     schedule: Callable[[Awaitable[None]], None]
 
 
@@ -200,8 +200,11 @@ class BridgeLifecycleService:
                     "the bridge was not restarted against the new directory."
                 )
                 return
+            selected = callbacks.save_dir()
+            if selected is None:
+                return
             callbacks.start_bridge()
-            self._log_info("Restarted the KH3 save bridge for: %s", callbacks.save_dir())
+            self._log_info("Restarted the KH3 save bridge for: %s", selected)
         except RuntimeError as exc:
             self._log_warning("Could not restart the KH3 save watcher: %s", exc)
         finally:

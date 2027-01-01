@@ -23,7 +23,7 @@ class CommandExecutionCallbacks:
     bridge: Callable[[], Path | None]
     root: Callable[[], Path]
     mods: Callable[[], Path]
-    saves: Callable[[], Path]
+    saves: Callable[[], Path | None]
     probe_directory: Callable[[], Path]
     delete_sidecar: Callable[[str], None]
     install_runtime: Callable[[], bool]
@@ -61,7 +61,7 @@ class ClientCommandExecutor:
             launch_kh3_game(self._client.root())
         elif kind is Kind.DOWNLOAD_GOA_MOD:
             try:
-                download_goa_mod(self._client.mods(), cache_path=goa_mod_status_cache_path())
+                return download_goa_mod(self._client.mods(), cache_path=goa_mod_status_cache_path())
             finally:
                 self._client.invalidate_goa()
         else:
@@ -77,7 +77,9 @@ class ClientCommandExecutor:
         }
         if kind in directories:
             path, description = directories[kind]
-            open_path(path(), description=description, create_directory=True)
+            target = path()
+            if target is not None:
+                open_path(target, description=description, create_directory=True)
             return
         callback = {
             Kind.EXPORT_DEBUG_BUNDLE: self._client.export_debug,

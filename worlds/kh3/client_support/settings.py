@@ -39,7 +39,6 @@ class KH3ClientSettings:
 
     kh3_dir: Path | None = None
     kh3_win64_dir: Path | None = None
-    kh3_save_dir: Path | None = None
     kh3_mods_dir: Path | None = None
     kh3_ue4ss_log: Path | None = None
     kh3_ap_probe_config: Path | None = None
@@ -58,7 +57,6 @@ class KH3ClientSettings:
         return cls(
             kh3_dir=_environment_path(source, "KH3_DIR"),
             kh3_win64_dir=_environment_path(source, "KH3_WIN64_DIR"),
-            kh3_save_dir=_environment_path(source, "KH3_SAVE_DIR"),
             kh3_mods_dir=_environment_path(source, "KH3_MODS_DIR"),
             kh3_ue4ss_log=_environment_path(source, "KH3_UE4SS_LOG"),
             kh3_ap_probe_config=_environment_path(source, "KH3_AP_PROBE_CONFIG"),

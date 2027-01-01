@@ -6,7 +6,9 @@ from functools import lru_cache
 from itertools import count
 from typing import Iterable
 
-from .Ingredients import CARIBBEAN_INGREDIENT_SPOT_IDS, append_ingredient_locations, ingredient_spot_is_junk
+from .Ingredients import (
+    CARIBBEAN_INGREDIENT_SPOT_IDS, INGREDIENT_SPOTS_BY_ID, append_ingredient_locations, ingredient_spot_is_junk,
+)
 from .Adversaries import append_adversary_locations
 from .Battlegates import BATTLEGATE_ZERO_LOCATION
 from .CharacterUnlocks import (
@@ -86,8 +88,6 @@ PORTAL_KEYBLADE_REGION_LOCKS = {
     "Arendelle": "Crystal Snow",
     "Kingdom of Corona": "Ever After",
     "Dark World": "Oblivion",
-    "Radiant Garden": "Oathkeeper",
-    "Data Battles": "Oathkeeper",
     "San Fransokyo": "Nano Gear",
     "Monstropolis": "Happy Gear",
     "Toy Box": "Favorite Deputy",
@@ -202,7 +202,8 @@ GATE_OPENER_RUNTIME_TOKEN = "KEY_ITEM20"
 ULTIMA_WEAPON_SHARD_RUNTIME_TOKEN = "KH3AP_ULTIMA_WEAPON_SHARD"
 ULTIMA_WEAPON_SHARD_RUNTIME_TOKEN_PREFIX = f"{ULTIMA_WEAPON_SHARD_RUNTIME_TOKEN}::"
 
-PORTAL_KEYBLADE_ITEM_NAMES = frozenset(PORTAL_KEYBLADE_REGION_LOCKS.values())
+XION_KEYBLADES = ("Oathkeeper", "Oblivion")
+PORTAL_KEYBLADE_ITEM_NAMES = frozenset(PORTAL_KEYBLADE_REGION_LOCKS.values()).union(XION_KEYBLADES)
 
 # Receiving the designated member opens the world; party composition is irrelevant.
 PORTAL_PARTY_REGION_LOCKS = {
@@ -217,8 +218,6 @@ PORTAL_PARTY_REGION_LOCKS = {
     "Dark World": ("Party Member: Aqua",),
     "Keyblade Graveyard": ("Party Member: Ventus",),
     "Re Mind": ("Party Member: Kairi",),
-    "Radiant Garden": ("Party Member: Riku",),
-    "Data Battles": ("Party Member: Riku",),
 }
 PORTAL_PARTY_ITEM_NAMES = frozenset(
     name for names in PORTAL_PARTY_REGION_LOCKS.values() for name in names
@@ -266,9 +265,6 @@ TIER_ONE_PORTAL_KEYBLADE_ITEM_NAMES = frozenset(
     for region_name in WORLD_DIFFICULTY_TIERS[1]
     if region_name in PORTAL_KEYBLADE_REGION_LOCKS
 )
-
-# Avoid advancing through small late-game tiers after finding only one portal keyblade.
-HIGHER_TIER_TIER_ONE_KEYBLADE_COUNT = 3
 
 TWILIGHT_TOWN_PORTAL_LOGIC_REQUIREMENTS = parse_requirement_summary(
     "Block OR Air Slide OR Dodge Roll"
@@ -1426,11 +1422,32 @@ def randomized_skein_worlds(options) -> tuple[str, ...]:
                  if not _is_replace_location_pool_option(options, WORLD_LOCATION_POOL_OPTIONS[world]))
 
 
+def ingredient_world_junk_setting(spot: dict, options) -> str | None:
+    option = WORLD_LOCATION_POOL_OPTIONS[spot["world"]]
+    return option if _is_replace_location_pool_option(options, option) else None
+
+
+def _ingredient_routes(dependency: LocationDependency, options):
+    # LogicData already removes unreliable pickups. An excluded world supplies
+    # no reward at all, while a junk world can still supply a local consumable.
+    exclude_caribbean = _option_value(options, "exclude_caribbean_ingredients")
+    sources = tuple(key for key in dependency.source_keys
+                    if not exclude_caribbean or key[1] not in CARIBBEAN_INGREDIENT_SPOT_IDS)
+    randomized = tuple(key for key in sources
+                       if not ingredient_world_junk_setting(INGREDIENT_SPOTS_BY_ID[key[1]], options))
+    return sources, randomized
+
+
 def junk_pool_setting(location: dict, options) -> str | None:
     if uses_junk_chests(location, options):
         return JUNK_CHEST_OPTIONS[location["world"]]
     if ingredient_spot_is_junk(location):
         return "ingredients"
+    if location.get("source_table") == "IngredientSpot":
+        return ingredient_world_junk_setting(INGREDIENT_SPOTS_BY_ID[location["source_id"]], options)
+    if location.get("source_table") == "Ingredient":
+        sources, randomized = _ingredient_routes(LOCATION_LOGIC_DEPENDENCIES[chest_source_key(location)], options)
+        return "ingredients" if sources and not randomized else None
     workshop_option = WORKSHOP_OPTIONS.get(location.get("type"))
     if workshop_option:
         if _is_replace_location_pool_option(options, workshop_option):
@@ -1582,15 +1599,16 @@ def build_item_name_to_id(data: dict) -> dict[str, int]:
 
 
 def location_logic_dependencies_for_options(options) -> dict[SourceKey, LocationDependency]:
-    if not _option_value(options, "exclude_caribbean_ingredients") or _option_value(options, "ingredients") != 1:
+    if _option_value(options, "ingredients") != 1:
         return LOCATION_LOGIC_DEPENDENCIES
     dependencies = LOCATION_LOGIC_DEPENDENCIES.copy()
     for key, dependency in LOCATION_LOGIC_DEPENDENCIES.items():
         if key[0] != "Ingredient":
             continue
-        sources = tuple(source for source in dependency.source_keys if source[1] not in CARIBBEAN_INGREDIENT_SPOT_IDS)
+        sources, randomized = _ingredient_routes(dependency, options)
         if sources:
-            dependencies[key] = require_any_location(*sources)
+            # Preserve physical access for optional local junk only.
+            dependencies[key] = require_any_location(*(randomized or sources))
         else:
             del dependencies[key]
     return dependencies

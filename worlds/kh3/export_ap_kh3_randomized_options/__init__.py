@@ -335,7 +335,7 @@ def build_hint_location_entries(
     hint_locations = [
         dict(entry)
         for entry in placement_entries
-        if int(entry.get("recipient_slot", kh3_slot)) == kh3_slot
+        if not entry.get("local_junk") and int(entry.get("recipient_slot", kh3_slot)) == kh3_slot
     ]
     seen = {
         (
@@ -1114,6 +1114,7 @@ def export_randomized_options_from_bridge_data(
                 "ap_location_name": bridge_location["ap_location_name"],
                 "bridge_key": bridge_location["bridge_key"],
                 "location_type": location_type,
+                **({"local_junk": True} if bridge_location.get("local_junk") else {}),
                 "source_table": bridge_location["source_table"],
                 "source_id": bridge_location["source_id"],
                 "world": bridge_location.get("world"),

@@ -10,7 +10,6 @@ from rule_builder.rules import (
     HasAll,
     HasAllCounts,
     HasAny,
-    HasFromListUnique,
     Or,
     True_,
 )
@@ -29,18 +28,17 @@ from .Data import (
     CLASSIC_KINGDOM_UNLOCK_ITEM_NAMES_BY_GAME_ID,
     CONTROLLER_UNLOCK_ITEM_NAMES_BY_OPTION,
     EVENT_LOGIC_REQUIREMENTS,
-    HIGHER_TIER_TIER_ONE_KEYBLADE_COUNT,
     INGREDIENT_LOGIC_REQUIREMENTS,
     LEVELS_PER_XP_WORLD,
     LEVEL_UP_XP_SOURCE_REGION_NAMES,
     LUCKY_EMBLEM_LOGIC_REQUIREMENTS_BY_WORLD,
-    PORTAL_KEYBLADE_REGION_LOCKS,
+    PORTAL_KEYBLADE_ITEM_NAMES,
     PROGRESSIVE_KEYBLADE_LEVEL_ITEM_NAME_BY_KEYBLADE,
     SHARED_SKEIN_WORLDS,
     THE_CARIBBEAN_PORTAL_LOGIC_REQUIREMENTS,
     TWILIGHT_TOWN_PORTAL_LOGIC_REQUIREMENTS,
     VICTORY_BONUS_LOGIC_REQUIREMENTS,
-    WORLD_DIFFICULTY_TIERS,
+    XION_KEYBLADES,
     YOZORA_REWARD_SOURCE_KEY,
     chest_source_key,
     goal_required_item_counts,
@@ -54,7 +52,7 @@ from .Adversaries import ADVERSARIES_BY_ID, ADVERSARY_WORLDS
 from .Locations import COMPLETION_LOCATION_NAME
 from .Logic import MAGIC_UNLOCK_ITEM
 from .Options import UltimaWeaponMode
-from .Regions import HUB_REGION_NAME, KEYBLADE_GRAVEYARD_REMIND_SHARED_REGION_NAME
+from .Regions import DATA_BATTLE_PORTALS, HUB_REGION_NAME, KEYBLADE_GRAVEYARD_REMIND_SHARED_REGION_NAME
 from .kh02.locations import KH02_MAGIC_REQUIRED_SOURCE_IDS, KH02_WORLD
 from .rule_helpers import CountReachableRules, requirement_rule
 from .WallRun import WALL_RUN, WALL_RUN_REGION_GROUPS, WORLD_WALL_RUN_ITEMS
@@ -64,7 +62,18 @@ from .Workshop import (
     PHOTO_WORLD_COMPLETION_EXTRA_SOURCES,
 )
 
-ALWAYS_LEVEL_UP_FORBIDDEN_ITEM_NAMES = frozenset(PORTAL_KEYBLADE_REGION_LOCKS.values())
+ALWAYS_LEVEL_UP_FORBIDDEN_ITEM_NAMES = PORTAL_KEYBLADE_ITEM_NAMES
+
+GOAL_WORLD_SOURCES = {
+    **COLISEUM_WORLD_COMPLETION_SOURCES,
+    "Dark World": (("VBonus", "Vbonus_067"),),
+}
+DATA_WORLD_SOURCES = {
+    **GOAL_WORLD_SOURCES,
+    "Keyblade Graveyard": (("VBonus", "Vbonus_075"),),
+    "Re Mind": (("VBonus", "VBonus_DLC_015"),),
+}
+
 NON_JUNK_ITEM_FLAGS = int(ItemClassification.progression | ItemClassification.useful)
 # Treescape cannot be revisited from the labyrinth before the player can escape.
 ARENDELLE_STARTING_CHEST_SOURCE_KEYS = frozenset({
@@ -125,10 +134,9 @@ def set_rules(world) -> None:
         return CanReachRegion(row["world"]) & location_rule(source_key)
 
     @cache
-    def can_complete_coliseum_world(region_name):
+    def can_complete_world(region_name):
         return CanReachRegion(region_name) & And(*(
-            can_reach_source(source_key)
-            for source_key in COLISEUM_WORLD_COMPLETION_SOURCES[region_name]
+            can_reach_source(key) for key in DATA_WORLD_SOURCES[region_name]
         ))
 
     @cache
@@ -186,10 +194,10 @@ def set_rules(world) -> None:
                     rule &= CanReachRegion(region) & And(*(
                         can_reach_source(key) for key in PHOTO_WORLD_COMPLETION_EXTRA_SOURCES[region]))
                 else:
-                    rule &= can_complete_coliseum_world(region)
+                    rule &= can_complete_world(region)
             rule &= And(*(can_reach_source(key) for key in PHOTO_MISSION_ADDITIONAL_SOURCES.get(mission, ())))
         elif row.get("type") == "synthesis":
-            rule &= And(*(can_complete_coliseum_world(name) for name in COLISEUM_WORLD_COMPLETION_SOURCES))
+            rule &= And(*(can_complete_world(name) for name in COLISEUM_WORLD_COMPLETION_SOURCES))
             if row["synthesis_order"] > 15:
                 rule &= CanReachLocation(COMPLETION_LOCATION_NAME)
         if row.get("type") == "keyblade_upgrade":
@@ -216,7 +224,7 @@ def set_rules(world) -> None:
 
         if row["source_table"] == "OlympusColiseumCup":
             cup_id = row["source_id"]
-            rule &= And(True_(), *(can_complete_coliseum_world(name)
+            rule &= And(True_(), *(can_complete_world(name)
                                    for name in COLISEUM_CUP_REQUIRED_WORLDS[cup_id]))
             if cup_id in COLISEUM_POSTGAME_CUP_IDS:
                 rule &= CanReachLocation(COMPLETION_LOCATION_NAME)
@@ -261,7 +269,7 @@ def set_rules(world) -> None:
 
     if world.options.include_space.value:
         world.space_world_completion_rules = tuple(
-            can_complete_coliseum_world(name) for name in COLISEUM_WORLD_COMPLETION_SOURCES
+            can_complete_world(name) for name in COLISEUM_WORLD_COMPLETION_SOURCES
         )
 
     hub = world.multiworld.get_region(HUB_REGION_NAME, player)
@@ -274,13 +282,8 @@ def set_rules(world) -> None:
             rule = HasAllCounts(final_door_required_item_counts) if final_door_required_item_counts else True_()
             required_worlds = int(world.options.worlds_required.value)
             if required_worlds:
-                completion_sources = {
-                    **COLISEUM_WORLD_COMPLETION_SOURCES,
-                    "Dark World": (("VBonus", "Vbonus_067"),),
-                }
                 rule &= CountReachableRules(*(
-                    CanReachRegion(region) & And(True_(), *(can_reach_source(key) for key in sources))
-                    for region, sources in completion_sources.items()
+                    can_complete_world(region) for region in GOAL_WORLD_SOURCES
                     if region in existing_region_names
                 ), count=required_worlds, label="Completed worlds")
         elif region_name == KH02_WORLD:
@@ -294,12 +297,6 @@ def set_rules(world) -> None:
             rule = Has(portal_items[region_name])
         elif region_name == "Level Ups":
             rule = Or(*xp_source_rules)
-        # Story worlds rely on their check-level combat requirements.
-        # Only Data Battles retains the three tier-one world access gate.
-        if region_name == "Data Battles":
-            rule &= HasFromListUnique(
-                *(portal_items[name] for name in sorted(WORLD_DIFFICULTY_TIERS[1]) if name in portal_items),
-                count=HIGHER_TIER_TIER_ONE_KEYBLADE_COUNT)
         if region_name == "Twilight Town":
             rule &= world_requirement(TWILIGHT_TOWN_PORTAL_LOGIC_REQUIREMENTS, region_name)
         if region_name == "Keyblade Graveyard":
@@ -307,13 +304,27 @@ def set_rules(world) -> None:
         if region_name == "The Caribbean":
             rule &= world_requirement(THE_CARIBBEAN_PORTAL_LOGIC_REQUIREMENTS, region_name)
         if region_name == "Olympus Coliseum":
-            rule &= can_complete_coliseum_world("Olympus")
+            rule &= can_complete_world("Olympus")
         # Rule Builder registers indirect region dependencies for these entrances.
         world.set_rule(entrance, rule)
 
     for row in world.active_locations:
         source_key = (row["source_table"], row["source_id"])
         location = world.multiworld.get_location(row["name"], player)
+        if source_key in DATA_BATTLE_PORTALS:
+            # The portal opens at the story milestone. Combat requirements belong
+            # to the reward, so the tracker can distinguish entry from victory.
+            battle, required_world = DATA_BATTLE_PORTALS[source_key]
+            if required_world is not None:
+                portal_rule = can_complete_world(required_world)
+            elif source_key[1] == "EVENT_DATAB_008":
+                portal_rule = CountReachableRules(
+                    *(can_complete_world(name) for name in DATA_WORLD_SOURCES),
+                    count=3, label="Completed worlds for Data Saïx",
+                )
+            else:
+                portal_rule = HasAll(*XION_KEYBLADES)
+            world.set_rule(world.multiworld.get_entrance(f"To {battle}", player), portal_rule)
         world.set_rule(location, location_rule(source_key))
 
         # Item placement restrictions are separate from access rules.

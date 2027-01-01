@@ -115,7 +115,8 @@ class PinnedProbeResource:
         """Verify the DLL and collect its accompanying license files from the same ZIP."""
         config = self.config
         url = f"https://github.com/{REPOSITORY}/releases/download/{config['release_tag']}/{config['asset']}"
-        archive = verified_archive(url, config["archive_size"], config["archive_sha256"], _download, cache_dir)
+        archive = verified_archive(url, config["archive_size"], config["archive_sha256"], _download,
+                                   cache_dir, patch_asset=cache_dir is not None)
         with zipfile.ZipFile(io.BytesIO(archive)) as package:
             matches = [entry for entry in package.infolist() if entry.filename == DLL_ENTRY]
             if len(matches) != 1 or matches[0].file_size != config["size"]:

@@ -81,6 +81,7 @@ from .Data import (
     filter_locations_for_options,
     goal_required_item_counts,
     goal_required_item_names,
+    ingredient_world_junk_setting,
     is_always_on_location,
     load_extracted_data,
     local_seeded_reward_requires_bridge_delivery,
@@ -604,9 +605,55 @@ class KH3World(World):
                 item_pool, SPACE_POOL_ITEMS, "Gummi space rewards",
                 set(MUNNY_POUCH_ITEM_NAMES) if self._moogle_shop_funding_plan.shop_check_count > 0 else set(),
             )
+        self._place_local_junk(item_pool)
         # Convert only the filler left after all requested rewards have a slot.
         self._add_trap_items(item_pool)
         self.multiworld.itempool.extend(item_pool)
+
+    def _place_local_junk(self, item_pool: list[Item]) -> None:
+        # Keep the original reward sources, including progression from junked
+        # worlds. Each local reward retires one filler slot before AP fill.
+        junk = [loc for loc in self.multiworld.get_locations(self.player) if loc.filler_only]
+        needed = sum(loc.item is None for loc in junk)
+        tracker = getattr(self, "_tracker_runtime_slot_data", None)
+        # UT reconstructs access from an already filled seed. Its new RNG
+        # stream rolls different pouch counts, which cannot impose a second
+        # funding requirement on the actual seed's checks.
+        protected = set(SPACE_COSMETICS)
+        if tracker is None and self._moogle_shop_funding_plan.shop_check_count:
+            protected.update(MUNNY_POUCH_ITEM_NAMES)
+        common, other = [], []
+        for index, item in enumerate(item_pool):
+            if item.classification == ItemClassification.filler and item.name not in protected:
+                (common if item.name in FILLER_ITEM_NAMES else other).append(index)
+        shortage = needed - len(common) - len(other)
+        if shortage > 0:
+            settings = Counter(loc.junk_setting for loc in junk if loc.item is None)
+            contributors = ", ".join(f"{name} ({count})" for name, count in settings.most_common(5))
+            raise OptionError(
+                f"{self.multiworld.get_player_name(self.player)} has too few KH3 checks left after Junk. "
+                f"{len(item_pool) - needed} checks remain for {len(item_pool) - needed + shortage} rewards. "
+                f"Free up at least {shortage} {'check' if shortage == 1 else 'checks'} "
+                f"by switching Junk pools to Randomize or raising limits. "
+                f"Largest contributors: {contributors}."
+            )
+        # Prefer repeatable filler over unique vanilla rewards.
+        removed = set(self.random.sample(common, min(len(common), needed)))
+        removed.update(self.random.sample(other, needed - len(removed)))
+        item_pool[:] = [item for index, item in enumerate(item_pool) if index not in removed]
+
+        consumables = [name for name in FILLER_ITEM_NAMES if name in CONSUMABLE_ITEM_NAMES]
+        saved_rewards = {row["ap_location_name"]: row["local_junk"]
+                         for row in tracker["bridge"]["locations"] if "local_junk" in row} if tracker else {}
+        for loc in junk:
+            # Retain the access node for CanReachLocation dependencies and UT.
+            # An addressless, locked reward never enters AP's location table.
+            loc.address = None
+            loc.show_in_spoiler = False
+            if loc.item is None:
+                name = saved_rewards[loc.name] if tracker else self.random.choice(consumables)
+                loc.place_locked_item(self.create_item(name))
+            loc.item.code = None
 
     def _place_fixed_rewards(self) -> None:
         victory_location = self.multiworld.get_location(COMPLETION_LOCATION_NAME, self.player)
@@ -1195,8 +1242,9 @@ class KH3World(World):
             )
 
         if len(removable_indices) < len(item_names):
-            raise RuntimeError(
-                f"Unable to add {label} without replacing progression items."
+            shortage = len(item_names) - len(removable_indices)
+            raise OptionError(
+                f"Unable to add {label}. Free up at least {shortage} more {'check' if shortage == 1 else 'checks'}."
             )
 
         for index in sorted(self.random.sample(removable_indices, len(item_names)), reverse=True):
@@ -1330,7 +1378,7 @@ class KH3World(World):
 
         placements = [
             dict(row, item_name=row["assigned_item_name"], location_player_slot=self.player)
-            for row in bridge_locations if row.get("assigned_item_player") == self.player
+            for row in bridge_locations if not row.get("local_junk") and row.get("assigned_item_player") == self.player
         ]
         locations = getattr(self, "_output_remote_hint_locations", None)
         if locations is None:
@@ -1410,8 +1458,11 @@ class KH3World(World):
             if location.item is None:
                 continue
             item = location.item
+            if location.filler_only:
+                bridge_location["local_junk"] = item.name
             bridge_location.update(seed_reward_assignment(
-                item.code, item.player, item.flags, self.player, self.multiworld.get_player_name(item.player),
+                self.item_name_to_id[item.name] if location.filler_only else item.code,
+                item.player, item.flags, self.player, self.multiworld.get_player_name(item.player),
                 self.multiworld.game[item.player], item.name,
             ))
             if bridge_location.get("type") == "shop":
@@ -1462,6 +1513,18 @@ class KH3World(World):
         slot_data["music_chest_bonus_checks"] = 1
         # Keep the native/client wire key compatible with the installed probe.
         slot_data["ingredient_checks"] = int(self.options.ingredients.value == 1)
+        if slot_data["ingredient_checks"]:
+            from .Ingredients import INGREDIENT_SPOTS
+            # The native field-prize event can identify a world even when the
+            # individual pickup actor is unavailable.
+            slot_data["ingredient_junk_worlds"] = sorted({
+                spot["id"].split("_", 1)[0] for spot in INGREDIENT_SPOTS
+                if ingredient_world_junk_setting(spot, self.options)
+            })
+            slot_data["ingredient_junk_types"] = [
+                row["source_id"] for row in bridge_data["locations"]
+                if row["source_table"] == "Ingredient" and "local_junk" in row
+            ]
         slot_data["adversary_checks"] = int(self.options.adversary_checks.value)
         if self.options.portal_unlocks.value == PortalUnlocks.option_mixed:
             slot_data["mixed_portal_unlocks"] = self.portal_unlock_items.copy()

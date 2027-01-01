@@ -6,6 +6,7 @@ from collections.abc import Callable
 from pathlib import Path
 import sys
 
+from ...platform_support import seed_saves
 from ..platform_seed_download import KH3PlatformSeedDownloadService
 from ..run_manager import KH3RunConnectionProfile, KH3RunDeleteResult, KH3RunInfo, KH3RunManagerService
 from ..run_pruning import RunPruningService
@@ -18,7 +19,7 @@ class ClientRunLibraryMixin:
     def kh3_run_library_root(self) -> Path:
         return self._client_api.Path(self._client_api.Utils.user_path("kh3", "runs")).resolve()
 
-    def kh3_bridge_root(self) -> Path:
+    def _kh3_bridge_base(self) -> Path:
         if self.bridge_root_override is not None:
             return self.bridge_root_override.resolve()
         if sys.platform.startswith("linux") and self.kh3_dir is not None:
@@ -27,20 +28,20 @@ class ClientRunLibraryMixin:
             return (self.kh3_dir / "Archipelago" / "bridge").resolve()
         return self._client_api.Path(self._client_api.Utils.user_path("kh3", "bridge")).resolve()
 
+    def kh3_bridge_root(self) -> Path:
+        return self._kh3_bridge_base() / seed_saves.storefront(self.kh3_dir)
+
     def kh3_generated_pak_root(self) -> Path:
         return self._client_api.Path(self._client_api.Utils.user_path("kh3", "generated-paks")).resolve()
 
     def _create_run_manager_service(self) -> KH3RunManagerService:
         return self._client_api.KH3RunManagerService(
             run_root=self.kh3_run_library_root,
-            bridge_root=self.kh3_bridge_root,
+            bridge_root=self._kh3_bridge_base,
             mods_dir=lambda: self.kh3_mods_dir,
-            save_dir=lambda: self.bridge_save_dir,
+            seed_save_root=lambda: self.seed_save_root,
             process_running=lambda: self._client_api.is_process_running(self._client_api.KH3_PROCESS_NAME),
-            platform=lambda: "steam" if self._client_api.is_likely_steam_kh3_root_dir(self.kh3_dir) else "egs",
-            legacy_platforms=lambda: self._client_api.SeedGuardService.legacy_run_platforms(
-                self._client_api.Utils.persistent_load().get("kh3_client", {}),
-            ),
+            platform=lambda: seed_saves.storefront(self.kh3_dir),
         )
 
     def _get_run_manager_service(self) -> KH3RunManagerService:
@@ -107,17 +108,11 @@ class ClientRunLibraryMixin:
         run_id: str,
         *,
         allow_active: bool = False,
-        save_dir_override: Path | str | None = None,
-        active_save_seed_id: str | None = None,
-        active_save_run_id: str | None = None,
     ) -> KH3RunDeleteResult:
         return self._get_run_manager_service().delete_run(
             run_id,
             active_bridge_dir=self.bridge_dir,
             allow_active=allow_active,
-            save_dir_override=save_dir_override,
-            active_save_seed_id=active_save_seed_id,
-            active_save_run_id=active_save_run_id,
         )
 
     def open_kh3_run_library(self) -> None:
@@ -224,6 +219,10 @@ class ClientRunLibraryMixin:
             self._finish_kh3_run_action()
 
     def _observe_active_kh3_run_connection_profile(self, runs: list[KH3RunInfo]) -> None:
+        # A single manually installed pak also selects a seed directory, even
+        # before the user imports a connection profile for it.
+        installed = [run for run in runs if run.installed]
+        self._set_installed_save_dir(installed[0].seed_save_dir if len(installed) == 1 else None)
         active_run = next((run for run in runs if run.active and run.managed), None)
         if active_run is None:
             if getattr(self, "kh3_active_connection_profile_run_id", None) is not None:
@@ -235,6 +234,8 @@ class ClientRunLibraryMixin:
         self._apply_active_kh3_run_connection_profile(active_run)
 
     def _set_active_kh3_run_profile(self, profile: KH3RunInfo | KH3RunConnectionProfile) -> None:
+        if isinstance(profile, KH3RunInfo) and profile.active:
+            self._set_installed_save_dir(profile.seed_save_dir)
         self.kh3_active_connection_profile_run_id = profile.run_id
         self.kh3_run_connection_slot_name = str(profile.connection_slot_name or "").strip()
 

@@ -25,7 +25,7 @@ from ..installer_support.paths import (
     kh3_executable_contains_signature,
     ue4ss_path_specific_config_dir,
 )
-from .epic_preview import epic_manifests, registered_preview_index
+from .epic_preview import epic_manifests, linux_preview_index, registered_preview_index
 
 EPIC_MANIFEST_DIR = Path(r"C:\ProgramData\Epic\EpicGamesLauncher\Data\Manifests")
 KH3_EXECUTABLE_NAME = "KINGDOM HEARTS III.exe"
@@ -525,6 +525,11 @@ def detect_kh3_install_dir(
     settings = settings or load_kh3_client_settings()
     normalized_source = source.strip().casefold()
     if normalized_source == "auto":
+        if (settings.kh3_steamapps_dir is None and settings.kh3_epic_manifest_dir is None
+                and linux_preview_index() is not None):
+            native = _epic_manifest_kh3_roots(settings)
+            if native:
+                return native[0]
         return detect_steam_kh3_install_dir(settings) or detect_egs_kh3_install_dir(settings)
     if normalized_source == "steam":
         return detect_steam_kh3_install_dir(settings)

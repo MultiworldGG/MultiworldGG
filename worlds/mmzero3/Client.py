@@ -116,10 +116,7 @@ class MMZero3Client(BizHawkClient):
         self.options_set = True
 
     async def read_mailbox(self, ctx: "BizHawkClientContext") -> Optional[Dict[str, Any]]:
-        """One read of gAp. None means the ROM isn't ready.
-
-        ApInit runs on the first Process_Game(), so the ready value not matching means the game is still booting or in the starting menu.
-        """
+        """Reads gAp. None means ROM isn't ready."""
         if self.version_mismatch or ctx.slot is None or not ctx.server_locations:
             return None
 
@@ -312,9 +309,7 @@ class MMZero3Client(BizHawkClient):
             ])
 
     async def handle_goal(self, ctx: "BizHawkClientContext") -> None:
-        """
-        Check if final stage is cleared.
-        """
+        """Check if final stage is cleared."""
         if ctx.finished_game:
             return
         if FINAL_STAGE_LOCATION not in self.locations_reported:
@@ -354,6 +349,7 @@ class MMZero3Client(BizHawkClient):
     async def handle_shop_hints(self, ctx: "BizHawkClientContext", mailbox: Dict[str, Any]) -> None:
         """
         Hint the shop slots the player pressed SELECT on.
+        
         WIP the shop only has one set of items unlocked from the start, this will be updated later.
         """
         asked = mailbox["shop_hinted"]

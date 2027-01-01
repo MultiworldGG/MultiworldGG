@@ -141,7 +141,7 @@ class BridgeStatusService:
             bridge_dir=str(source.bridge_dir),
             protocol_name=source.slot_data["bridge"]["protocol_name"],
             protocol_version=source.slot_data["bridge"]["protocol_version"],
-            tracked_checks=len(source.slot_data["bridge"]["locations"]),
+            tracked_checks=sum(not row.get("local_junk") for row in source.slot_data["bridge"]["locations"]),
             reported_checks=len(game_state.get("checked_locations", [])),
             received_item_count=native_summary.get("received_count"),
             pending_ap_item_count=native_summary.get("pending_count"),

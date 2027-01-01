@@ -879,6 +879,7 @@ item_table: Dict[str, ItemData] = {
     "Equipment - Hand of Midas": ItemData(EQUIPMENT, 494 + equipment_index_offset, ItemClassification.useful, 0, 0, 0, 1), #Tier 5 Unique, The Sequoia, End-Game Zones
     "Equipment - Ghendolfs Ring": ItemData(EQUIPMENT, 242 + equipment_index_offset, ItemClassification.useful, 0),
     "Equipment - Master Material": ItemData(EQUIPMENT, 284 + equipment_index_offset, ItemClassification.useful, 0),
+    "Equipment - Rebirth Earrings": ItemData(EQUIPMENT, 611 + equipment_index_offset, ItemClassification.progression, 0, 0, 0, 1),
 
     #Progressive Equipment
     #the highest equipment id is 590 so these ids start at 600

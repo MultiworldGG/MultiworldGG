@@ -2,8 +2,9 @@ import json
 from pathlib import Path
 
 import Utils
+
 from ..RomData import RomData
-from ..text.decoding import parse_text_dict, parse_all_texts
+from ..text.decoding import parse_all_texts, parse_text_dict
 
 
 def load_vanilla_dict_data(seasons: bool) -> None | dict[str, str]:
@@ -27,9 +28,7 @@ def load_vanilla_text_data(seasons: bool) -> None | dict[str, str]:
     return json.load(open(vanilla_text_file, encoding="utf-8"))
 
 
-def save_vanilla_text_data(dictionary: dict[str, str],
-                           texts: dict[str, str],
-                           seasons: bool) -> None:
+def save_vanilla_text_data(dictionary: dict[str, str], texts: dict[str, str], seasons: bool) -> None:
     text_dir = Path(Utils.cache_path("oos_ooa/text"))
     text_dir.mkdir(parents=True, exist_ok=True)
 
@@ -44,7 +43,9 @@ def save_vanilla_text_data(dictionary: dict[str, str],
         json.dump(texts, f, ensure_ascii=False)
 
 
-def get_text_data(rom_data: RomData, get_dictionary: bool, seasons: bool) -> tuple[None | dict[str, str], dict[str, str]]:
+def get_text_data(
+    rom_data: RomData, get_dictionary: bool, seasons: bool
+) -> tuple[dict[str, str] | None, dict[str, str]]:
     result = load_vanilla_text_data(seasons)
     if result is not None:
         if get_dictionary:

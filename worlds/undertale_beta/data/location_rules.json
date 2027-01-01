@@ -1,0 +1,3422 @@
+{
+	"regions": {
+		"Menu": {
+			"connections": [
+				{
+					"cannot_doorlock": true,
+					"destination": "room_area1",
+					"rule": ""
+				}
+			]
+		},
+		"room_area1": {
+			"connections": [
+				{
+					"cannot_doorlock": true,
+					"destination": "room_area1_2",
+					"rule": "|1;Ruins Key|"
+				},
+				{
+					"cannot_doorlock": true,
+					"destination": "room_tundra1",
+					"rule": "|Snowdin Key|"
+				},
+				{
+					"cannot_doorlock": true,
+					"destination": "room_water1",
+					"rule": "|Waterfall Key|"
+				},
+				{
+					"cannot_doorlock": true,
+					"destination": "room_fire_prelab",
+					"rule": "|Hotland Key|"
+				},
+				{
+					"cannot_doorlock": true,
+					"destination": "room_castle_elevatorout",
+					"rule": ""
+				}
+			]
+		},
+		"room_area1_2": {
+			"connections": [
+				{
+					"destination": "room_ruins1",
+					"rule": ""
+				},
+				{
+					"cannot_doorlock": true,
+					"destination": "room_area1",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins1": {
+			"connections": [
+				{
+					"destination": "room_ruins2",
+					"rule": ""
+				},
+				{
+					"destination": "room_area1_2",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins2": {
+			"connections": [
+				{
+					"destination": "room_ruins3",
+					"rule": ""
+				},
+				{
+					"destination": "room_ruins1",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins3": {
+			"connections": [
+				{
+					"destination": "room_ruins4",
+					"rule": ""
+				},
+				{
+					"destination": "room_ruins2",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins4": {
+			"connections": [
+				{
+					"destination": "room_ruins5",
+					"rule": ""
+				},
+				{
+					"destination": "room_ruins3",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins5": {
+			"connections": [
+				{
+					"destination": "room_ruins6",
+					"rule": ""
+				},
+				{
+					"destination": "room_ruins4",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins6": {
+			"connections": [
+				{
+					"destination": "room_ruins7",
+					"rule": ""
+				},
+				{
+					"destination": "room_ruins5",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins7": {
+			"can_encounter": "ruins",
+			"connections": [
+				{
+					"destination": "room_ruins8",
+					"rule": ""
+				},
+				{
+					"destination": "room_ruins7A",
+					"rule": ""
+				},
+				{
+					"destination": "room_ruins6",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins7A": {
+			"locations": {
+				"Monster Candy Bowl 1": {
+					"id": 79014,
+					"rule": ""
+				},
+				"Monster Candy Bowl 2": {
+					"id": 79015,
+					"rule": ""
+				},
+				"Monster Candy Bowl 3": {
+					"id": 79016,
+					"rule": ""
+				},
+				"Monster Candy Bowl 4": {
+					"id": 79017,
+					"rule": ""
+				}
+			},
+			"connections": [
+				{
+					"destination": "room_ruins7",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins8": {
+			"can_encounter": "ruins",
+			"connections": [
+				{
+					"destination": "room_ruins7",
+					"rule": ""
+				},
+				{
+					"destination": "room_ruins9",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins9": {
+			"can_encounter": "ruins",
+			"connections": [
+				{
+					"destination": "room_ruins8",
+					"rule": ""
+				},
+				{
+					"destination": "room_ruins10",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins10": {
+			"can_encounter": "ruins",
+			"locations": {
+				"Ruins Invisible Crack Maze": {
+					"id": 79092,
+					"req": [ "extra_chests" ],
+					"rule": ""
+				}
+			},
+			"connections": [
+				{
+					"destination": "room_ruins9",
+					"rule": ""
+				},
+				{
+					"destination": "room_ruins11",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins11": {
+			"can_encounter": "ruins",
+			"connections": [
+				{
+					"destination": "room_ruins10",
+					"rule": ""
+				},
+				{
+					"destination": "room_ruins12A",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins12A": {
+			"connections": [
+				{
+					"destination": "room_ruins11",
+					"rule": ""
+				},
+				{
+					"destination": "room_ruins12",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins12": {
+			"connections": [
+				{
+					"destination": "room_ruins12A",
+					"rule": ""
+				},
+				{
+					"destination": "room_ruins12B",
+					"rule": ""
+				},
+				{
+					"destination": "room_ruins13",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins12B": {
+			"locations": {
+				"Left Spider Bake Sale": {
+					"id": 79018,
+					"rule": "$can_pay$"
+				},
+				"Right Spider Bake Sale": {
+					"id": 79019,
+					"rule": "$can_pay$"
+				}
+			},
+			"connections": [
+				{
+					"destination": "room_ruins12",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins13": {
+			"can_encounter": "ruins",
+			"connections": [
+				{
+					"destination": "room_ruins12",
+					"rule": ""
+				},
+				{
+					"destination": "room_ruins14",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins14": {
+			"can_encounter": "ruins",
+			"locations": {
+				"Faded Ribbon": {
+					"id": 79020,
+					"rule": ""
+				}
+			},
+			"connections": [
+				{
+					"destination": "room_ruins13",
+					"rule": ""
+				},
+				{
+					"destination": "room_ruins15A",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins15A": {
+			"can_encounter": "ruins",
+			"connections": [
+				{
+					"destination": "room_ruins14",
+					"rule": ""
+				},
+				{
+					"destination": "room_ruins15B",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins15B": {
+			"can_encounter": "ruins",
+			"connections": [
+				{
+					"destination": "room_ruins15A",
+					"rule": ""
+				},
+				{
+					"destination": "room_ruins15C",
+					"rule": ""
+				},
+				{
+					"cannot_doorlock": true,
+					"destination": "room_ruins15E",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins15C": {
+			"can_encounter": "ruins",
+			"connections": [
+				{
+					"destination": "room_ruins15B",
+					"rule": ""
+				},
+				{
+					"destination": "room_ruins15D",
+					"rule": ""
+				},
+				{
+					"cannot_doorlock": true,
+					"destination": "room_ruins15E",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins15D": {
+			"can_encounter": "ruins",
+			"connections": [
+				{
+					"destination": "room_ruins16",
+					"rule": ""
+				},
+				{
+					"destination": "room_ruins15C",
+					"rule": ""
+				},
+				{
+					"cannot_doorlock": true,
+					"destination": "room_ruins15E",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins15E": {
+			"locations": {
+				"Ruins Colored Lever Fall Room": {
+					"id": 79076,
+					"req": [ "extra_chests" ],
+					"rule": ""
+				}
+			},
+			"connections": [
+				{
+					"destination": "room_ruins15A",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins16": {
+			"connections": [
+				{
+					"destination": "room_ruins15D",
+					"rule": ""
+				},
+				{
+					"destination": "room_ruins17",
+					"rule": ""
+				},
+				{
+					"destination": "room_ruins19",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins17": {
+			"connections": [
+				{
+					"destination": "room_ruins16",
+					"rule": ""
+				},
+				{
+					"destination": "room_ruins18OLD",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins18OLD": {
+			"locations": {
+				"Toy Knife": {
+					"id": 79021,
+					"rule": ""
+				}
+			},
+			"connections": [
+				{
+					"destination": "room_ruins17",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruins19": {
+			"connections": [
+				{
+					"destination": "room_ruins16",
+					"rule": ""
+				},
+				{
+					"destination": "room_torhouse1",
+					"rule": ""
+				}
+			]
+		},
+		"room_torhouse1": {
+			"connections": [
+				{
+					"destination": "room_ruins19",
+					"rule": ""
+				},
+				{
+					"destination": "room_torhouse2",
+					"rule": ""
+				},
+				{
+					"destination": "room_torhouse3",
+					"rule": ""
+				},
+				{
+					"destination": "room_basement1",
+					"rule": ""
+				}
+			]
+		},
+		"room_torhouse2": {
+			"connections": [
+				{
+					"destination": "room_torhouse1",
+					"rule": ""
+				},
+				{
+					"destination": "room_kitchen",
+					"rule": ""
+				}
+			]
+		},
+		"room_kitchen": {
+			"locations": {
+				"Ruins Toriel's Kitchen": {
+					"id": 79078,
+					"req": [ "extra_chests" ],
+					"rule": ""
+				}
+			},
+			"connections": [
+				{
+					"destination": "room_torhouse2",
+					"rule": ""
+				}
+			]
+		},
+		"room_torhouse3": {
+			"connections": [
+				{
+					"destination": "room_torhouse1",
+					"rule": ""
+				},
+				{
+					"destination": "room_torielroom",
+					"rule": ""
+				},
+				{
+					"destination": "room_asrielroom",
+					"rule": ""
+				}
+			]
+		},
+		"room_torielroom": {
+			"locations": {
+				"Ruins Toriel's Room": {
+					"id": 79077,
+					"req": [ "extra_chests" ],
+					"rule": ""
+				}
+			},
+			"connections": [
+				{
+					"destination": "room_torhouse2",
+					"rule": ""
+				}
+			]
+		},
+		"room_asrielroom": {
+			"locations": {
+				"B.Scotch Pie": {
+					"id": 79022,
+					"rule": ""
+				}
+			},
+			"connections": [
+				{
+					"destination": "room_torhouse2",
+					"rule": ""
+				}
+			]
+		},
+		"room_basement1": {
+			"connections": [
+				{
+					"destination": "room_torhouse1",
+					"rule": ""
+				},
+				{
+					"destination": "room_basement2",
+					"rule": "[room_torhouse2] & [room_torhouse3]"
+				}
+			]
+		},
+		"room_basement2": {
+			"connections": [
+				{
+					"destination": "room_basement1",
+					"rule": ""
+				},
+				{
+					"destination": "room_basement3",
+					"rule": ""
+				}
+			]
+		},
+		"room_basement3": {
+			"connections": [
+				{
+					"destination": "room_basement2",
+					"rule": ""
+				},
+				{
+					"destination": "room_basement4",
+					"rule": ""
+				}
+			]
+		},
+		"room_basement4": {
+			"locations": {
+				"Toriel Fight": {
+					"id": 79066,
+					"rule": ""
+				}
+			},
+			"connections": [
+				{
+					"destination": "room_basement3",
+					"rule": ""
+				},
+				{
+					"destination": "room_basement5",
+					"rule": "{Toriel Fight}"
+				}
+			]
+		},
+		"room_basement5": {
+			"connections": [
+				{
+					"destination": "room_basement4",
+					"rule": ""
+				},
+				{
+					"destination": "room_ruinsexit",
+					"rule": ""
+				}
+			]
+		},
+		"room_ruinsexit": {
+			"connections": [
+				{
+					"destination": "room_basement5",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra1": {
+			"connections": [
+				{
+					"cannot_doorlock": true,
+					"destination": "room_area1",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra2",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra2": {
+			"connections": [
+				{
+					"destination": "room_tundra1",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra3",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra3": {
+			"can_encounter": "snowdin",
+			"connections": [
+				{
+					"destination": "room_tundra2",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra4",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra3A",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra3A": {
+			"connections": [
+				{
+					"destination": "room_tundra3",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra4": {
+			"can_encounter": "snowdin",
+			"connections": [
+				{
+					"destination": "room_tundra3",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra5",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra5": {
+			"connections": [
+				{
+					"destination": "room_tundra4",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra6",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra6": {
+			"can_encounter": "snowdin",
+			"connections": [
+				{
+					"destination": "room_tundra5",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra7",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra6A",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra6A": {
+			"connections": [
+				{
+					"destination": "room_tundra6",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra7": {
+			"can_encounter": "snowdin",
+			"connections": [
+				{
+					"destination": "room_tundra6",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra8",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra8": {
+			"connections": [
+				{
+					"destination": "room_tundra7",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra8A",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra9",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra8A": {
+			"connections": [
+				{
+					"destination": "room_tundra8",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra9": {
+			"connections": [
+				{
+					"destination": "room_tundra8",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra_spaghetti",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra_spaghetti": {
+			"connections": [
+				{
+					"destination": "room_tundra9",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra_snowpuzz",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra_snowpuzz": {
+			"can_encounter": "snowdin",
+			"connections": [
+				{
+					"destination": "room_tundra_xoxosmall",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra_spaghetti",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra_xoxosmall": {
+			"connections": [
+				{
+					"destination": "room_tundra_snowpuzz",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra_xoxopuzz",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra_xoxopuzz": {
+			"connections": [
+				{
+					"destination": "room_tundra_xoxosmall",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra_randoblock",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra_randoblock": {
+			"connections": [
+				{
+					"destination": "room_tundra_xoxopuzz",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra_lesserdog",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra_lesserdog": {
+			"connections": [
+				{
+					"destination": "room_tundra_randoblock",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra_iceentrance",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra_iceentrance": {
+			"connections": [
+				{
+					"destination": "room_tundra_lesserdog",
+					"rule": ""
+				},
+				{
+					"cannot_doorlock": true,
+					"destination": "room_tundra_icehole",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra_iceexit_new",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra_poffzone",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra_icehole": {
+			"connections": [
+				{
+					"destination": "room_tundra_iceentrance",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra_iceexit_new": {
+			"connections": [
+				{
+					"destination": "room_tundra_iceentrance",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra_iceexit",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra_iceexit": {
+			"connections": [
+				{
+					"destination": "room_icecave1",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra_iceexit_new",
+					"rule": ""
+				}
+			]
+		},
+		"room_icecave1": {
+			"connections": [
+				{
+					"destination": "room_tundra_iceexit",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra_poffzone": {
+			"connections": [
+				{
+					"destination": "room_tundra_iceentrance",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra_dangerbridge",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra_dangerbridge": {
+			"can_encounter": "snowdin",
+			"connections": [
+				{
+					"destination": "room_tundra_poffzone",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra_town",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra_town": {
+			"connections": [
+				{
+					"destination": "room_tundra_dangerbridge",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra_inn",
+					"rule": ""
+				},
+				{
+					"destination": "room_shop1",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra_town2",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra_grillby",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra_library",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra_sanshouse",
+					"rule": "{Papyrus Fight}",
+					"req": [ "pacifist" ]
+				},
+				{
+					"destination": "room_fogroom",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra_sansbasement",
+					"rule": "[room_sanscorridor]",
+					"req": [ "pacifist" ]
+				}
+			]
+		},
+		"room_tundra_town2": {
+			"connections": [
+				{
+					"destination": "room_tundra_dock",
+					"rule": ""
+				},
+				{
+					"destination": "room_tundra_town",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra_dock": {
+			"connections": [
+				{
+					"destination": "room_tundra_town2",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra_inn": {
+			"connections": [
+				{
+					"destination": "room_tundra_town",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra_grillby": {
+			"connections": [
+				{
+					"destination": "room_tundra_town",
+					"rule": ""
+				}
+			]
+		},
+		"room_tundra_library": {
+			"connections": [
+				{
+					"destination": "room_tundra_town",
+					"rule": ""
+				}
+			]
+		},
+		"room_shop1": {
+			"connections": [
+				{
+					"destination": "room_tundra_town",
+					"rule": ""
+				}
+			]
+		},
+		"room_sanshouse": {
+			"connections": [
+				{
+					"destination": "room_tundra_town",
+					"rule": "",
+					"req": [ "pacifist" ]
+				},
+				{
+					"destination": "room_tundra_paproom",
+					"rule": "|Complete Skeleton|",
+					"req": [ "pacifist" ]
+				},
+				{
+					"destination": "room_tundra_sansroom",
+					"rule": "|Complete Skeleton|",
+					"req": [ "pacifist" ]
+				}
+			]
+		},
+		"room_tundra_paproom": {
+			"connections": [
+				{
+					"destination": "room_sanshouse",
+					"req": [ "pacifist" ],
+					"rule": "|Complete Skeleton|"
+				}
+			]
+		},
+		"room_tundra_sansroom": {
+			"connections": [
+				{
+					"destination": "room_sanshouse",
+					"req": [ "pacifist" ],
+					"rule": "|Complete Skeleton|"
+				}
+			]
+		},
+		"room_tundra_sansbasement": {
+			"connections": [
+				{
+					"destination": "room_tundra_town",
+					"req": [ "pacifist" ],
+					"rule": ""
+				}
+			]
+		},
+		"room_fogroom": {
+			"connections": [
+				{
+					"destination": "room_tundra_town",
+					"rule": ""
+				}
+			]
+		},
+		"room_water1": {
+			"connections": [
+				{
+					"cannot_doorlock": true,
+					"destination": "room_area1",
+					"rule": ""
+				},
+				{
+					"destination": "room_water2",
+					"rule": ""
+				}
+			]
+		},
+		"room_water2": {
+			"connections": [
+				{
+					"destination": "room_water1",
+					"rule": ""
+				},
+				{
+					"destination": "room_water3",
+					"rule": ""
+				}
+			]
+		},
+		"room_water3": {
+			"connections": [
+				{
+					"destination": "room_water2",
+					"rule": ""
+				},
+				{
+					"destination": "room_water3A",
+					"rule": ""
+				},
+				{
+					"destination": "room_water4",
+					"rule": ""
+				}
+			]
+		},
+		"room_water3A": {
+			"connections": [
+				{
+					"destination": "room_water3",
+					"rule": ""
+				}
+			]
+		},
+		"room_water4": {
+			"connections": [
+				{
+					"destination": "room_water3",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_bridgepuzz1",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_bridgepuzz1": {
+			"connections": [
+				{
+					"destination": "room_water4",
+					"rule": ""
+				},
+				{
+					"destination": "room_water5",
+					"rule": ""
+				}
+			]
+		},
+		"room_water5": {
+			"connections": [
+				{
+					"destination": "room_water_bridgepuzz1",
+					"rule": ""
+				},
+				{
+					"destination": "room_water5A",
+					"rule": ""
+				},
+				{
+					"destination": "room_water6",
+					"rule": ""
+				}
+			]
+		},
+		"room_water5A": {
+			"connections": [
+				{
+					"destination": "room_water5",
+					"rule": ""
+				}
+			]
+		},
+		"room_water6": {
+			"can_encounter": "waterfall",
+			"connections": [
+				{
+					"destination": "room_water5",
+					"rule": ""
+				},
+				{
+					"destination": "room_water7",
+					"rule": ""
+				}
+			]
+		},
+		"room_water7": {
+			"connections": [
+				{
+					"destination": "room_water6",
+					"rule": ""
+				},
+				{
+					"destination": "room_water8",
+					"rule": ""
+				}
+			]
+		},
+		"room_water8": {
+			"connections": [
+				{
+					"destination": "room_water7",
+					"rule": ""
+				},
+				{
+					"destination": "room_water9",
+					"rule": ""
+				}
+			]
+		},
+		"room_water9": {
+			"connections": [
+				{
+					"destination": "room_water8",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_savepoint1",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_savepoint1": {
+			"connections": [
+				{
+					"destination": "room_water9",
+					"rule": ""
+				},
+				{
+					"destination": "room_water11",
+					"rule": ""
+				}
+			]
+		},
+		"room_water11": {
+			"connections": [
+				{
+					"destination": "room_water_savepoint1",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_nicecream",
+					"rule": ""
+				},
+				{
+					"destination": "room_water12",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_bird",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_nicecream": {
+			"connections": [
+				{
+					"destination": "room_water11",
+					"rule": ""
+				}
+			]
+		},
+		"room_water12": {
+			"can_encounter": "waterfall",
+			"connections": [
+				{
+					"destination": "room_water11",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_shoe",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_onionsan",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_shoe": {
+			"connections": [
+				{
+					"destination": "room_water12",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_onionsan": {
+			"connections": [
+				{
+					"destination": "room_water12",
+					"rule": ""
+				},
+				{
+					"destination": "room_water14",
+					"rule": ""
+				}
+			]
+		},
+		"room_water14": {
+			"connections": [
+				{
+					"destination": "room_water_onionsan",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_piano",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_statue",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_piano": {
+			"connections": [
+				{
+					"destination": "room_water14",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_dogroom",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_statue": {
+			"connections": [
+				{
+					"destination": "room_water14",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_prewaterfall",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_prewaterfall": {
+			"connections": [
+				{
+					"destination": "room_water_statue",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_waterfall",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_waterfall": {
+			"connections": [
+				{
+					"destination": "room_water_prewaterfall",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_waterfall2",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_waterfall2": {
+			"connections": [
+				{
+					"destination": "room_water_waterfall",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_waterfall3",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_waterfall3": {
+			"connections": [
+				{
+					"destination": "room_water_waterfall2",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_waterfall4",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_waterfall4": {
+			"connections": [
+				{
+					"destination": "room_water_waterfall3",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_preundyne",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_preundyne": {
+			"connections": [
+				{
+					"destination": "room_water_waterfall4",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_undynebridge",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_undynebridge": {
+			"connections": [
+				{
+					"destination": "room_water_preundyne",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_undynebridgeend",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_undynebridgeend": {
+			"connections": [
+				{
+					"cannot_doorlock": true,
+					"destination": "room_water_trashzone1",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_trashzone1": {
+			"connections": [
+				{
+					"destination": "room_water_trashsavepoint",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_trashsavepoint": {
+			"connections": [
+				{
+					"destination": "room_water_trashzone1",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_trashzone2",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_trashzone2": {
+			"connections": [
+				{
+					"destination": "room_water_trashsavepoint",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_friendlyhub",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_friendlyhub": {
+			"connections": [
+				{
+					"destination": "room_water_trashzone2",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_bird",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_undyneyard",
+					"rule": "|Fish|",
+					"req": [ "pacifist" ]
+				},
+				{
+					"destination": "room_water_undyneyard",
+					"rule": "",
+					"req": [ "not_pacifist" ]
+				},
+				{
+					"destination": "room_water_blookyard",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_farm",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_shop",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_blookyard": {
+			"connections": [
+				{
+					"destination": "room_water_blookhouse",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_farm",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_hapstablook",
+					"rule": "|Mystery Key|"
+				},
+				{
+					"destination": "room_water_friendlyhub",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_hapstablook": {
+			"connections": [
+				{
+					"destination": "room_water_blookyard",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_farm": {
+			"connections": [
+				{
+					"destination": "room_water_blookyard",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_friendlyhub",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_blookhouse": {
+			"connections": [
+				{
+					"destination": "room_water_blookyard",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_bird": {
+			"connections": [
+				{
+					"destination": "room_water11",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_friendlyhub",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_undyneyard": {
+			"connections": [
+				{
+					"destination": "room_water_friendlyhub",
+					"rule": ""
+				},
+				{
+					"cannot_doorlock": true,
+					"destination": "room_water_undynehouse",
+					"rule": "{Papyrus Hangout} & {Undyne Fight}",
+					"req": [ "pacifist" ]
+				}
+			]
+		},
+		"room_water_undynehouse": {
+			"connections": [
+				{
+					"cannot_doorlock": true,
+					"destination": "room_water_undyneyard",
+					"req": [ "pacifist" ],
+					"rule": ""
+				}
+			]
+		},
+		"room_water_shop": {
+			"connections": [
+				{
+					"destination": "room_water_friendlyhub",
+					"rule": ""
+				},
+				{
+					"destination": "room_shop2",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_dock",
+					"rule": ""
+				},
+				{
+					"destination": "room_water15",
+					"rule": ""
+				}
+			]
+		},
+		"room_shop2": {
+			"connections": [
+				{
+					"destination": "room_water_shop",
+					"rule": ""
+				}
+			]
+		},
+		"room_shop5": {
+			"connections": [
+				{
+					"destination": "room_water_temvillage",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_dock": {
+			"connections": [
+				{
+					"destination": "room_water_shop",
+					"rule": ""
+				}
+			]
+		},
+		"room_water15": {
+			"connections": [
+				{
+					"destination": "room_water_shop",
+					"rule": ""
+				},
+				{
+					"destination": "room_water16",
+					"rule": ""
+				}
+			]
+		},
+		"room_water16": {
+			"connections": [
+				{
+					"destination": "room_water15",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_temvillage",
+					"rule": ""
+				},
+				{
+					"destination": "room_water17",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_temvillage": {
+			"connections": [
+				{
+					"destination": "room_water16",
+					"rule": ""
+				},
+				{
+					"destination": "room_shop5",
+					"rule": ""
+				}
+			]
+		},
+		"room_water17": {
+			"connections": [
+				{
+					"destination": "room_water16",
+					"rule": ""
+				},
+				{
+					"destination": "room_water18",
+					"rule": ""
+				}
+			]
+		},
+		"room_water18": {
+			"connections": [
+				{
+					"destination": "room_water17",
+					"rule": ""
+				},
+				{
+					"destination": "room_water19",
+					"rule": ""
+				}
+			]
+		},
+		"room_water19": {
+			"connections": [
+				{
+					"destination": "room_water18",
+					"rule": ""
+				},
+				{
+					"destination": "room_water20",
+					"rule": "",
+					"req": [ "not_genocide" ]
+				},
+				{
+					"destination": "room_water20",
+					"rule": "",
+					"req": [ "genocide" ]
+				}
+			]
+		},
+		"room_water20": {
+			"connections": [
+				{
+					"destination": "room_water19",
+					"rule": ""
+				},
+				{
+					"destination": "room_water21",
+					"rule": ""
+				}
+			]
+		},
+		"room_water21": {
+			"connections": [
+				{
+					"destination": "room_water20",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_undynefinal",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_undynefinal": {
+			"connections": [
+				{
+					"destination": "room_water21",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_undynefinal2",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_undynefinal2": {
+			"connections": [
+				{
+					"destination": "room_water_undynefinal",
+					"rule": ""
+				},
+				{
+					"destination": "room_water_undynefinal3",
+					"rule": ""
+				}
+			]
+		},
+		"room_water_undynefinal3": {
+			"connections": [
+				{
+					"destination": "room_water_undynefinal2",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire1",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire1": {
+			"connections": [
+				{
+					"destination": "room_water_undynefinal3",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire2",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire2": {
+			"connections": [
+				{
+					"destination": "room_fire1",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_prelab": {
+			"connections": [
+				{
+					"cannot_doorlock": true,
+					"destination": "room_area1",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_dock",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_lab1",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_elevator_l1",
+					"rule": "",
+					"req": [ "not_genocide" ]
+				},
+				{
+					"destination": "room_fire_elevator_l1",
+					"rule": "",
+					"req": [ "genocide" ]
+				}
+			]
+		},
+		"room_fire_dock": {
+			"connections": [
+				{
+					"destination": "room_fire_prelab",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_elevator": {
+			"connections": [
+				{
+					"cannot_doorlock": true,
+					"destination": "room_fire_elevator_l1",
+					"rule": ""
+				},
+				{
+					"cannot_doorlock": true,
+					"destination": "room_fire_elevator_l2",
+					"rule": "",
+					"req": [ "not_genocide" ]
+				},
+				{
+					"cannot_doorlock": true,
+					"destination": "room_fire_elevator_l2",
+					"rule": "",
+					"req": [ "genocide" ]
+				},
+				{
+					"cannot_doorlock": true,
+					"destination": "room_fire_elevator_l3",
+					"rule": "",
+					"req": [ "not_genocide" ]
+				},
+				{
+					"cannot_doorlock": true,
+					"destination": "room_fire_elevator_l3",
+					"rule": "",
+					"req": [ "genocide" ]
+				},
+				{
+					"cannot_doorlock": true,
+					"destination": "room_fire_elevator_r1",
+					"rule": ""
+				},
+				{
+					"cannot_doorlock": true,
+					"destination": "room_fire_elevator_r2",
+					"rule": ""
+				},
+				{
+					"cannot_doorlock": true,
+					"destination": "room_fire_elevator_r3",
+					"rule": "",
+					"req": [ "not_genocide" ]
+				},
+				{
+					"cannot_doorlock": true,
+					"destination": "room_fire_elevator_r3",
+					"rule": "",
+					"req": [ "genocide" ]
+				}
+			]
+		},
+		"room_fire_elevator_l1": {
+			"connections": [
+				{
+					"destination": "room_fire_prelab",
+					"rule": ""
+				},
+				{
+					"cannot_doorlock": true,
+					"destination": "room_fire_elevator",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_lab2": {
+			"connections": [
+				{
+					"destination": "room_fire_lab1",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_lab1": {
+			"connections": [
+				{
+					"destination": "room_fire_prelab",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_lab2",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire3",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_labelevator",
+					"rule": "{Alphys Date} & |DT Extractor|",
+					"req": [ "pacifist" ]
+				}
+			]
+		},
+		"room_fire3": {
+			"connections": [
+				{
+					"destination": "room_fire5",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_lab1",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire5": {
+			"connections": [
+				{
+					"destination": "room_fire3",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire6",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire6": {
+			"connections": [
+				{
+					"destination": "room_fire5",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire6A",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_lasers1",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire6A": {
+			"connections": [
+				{
+					"destination": "room_fire6",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_lasers1": {
+			"connections": [
+				{
+					"destination": "room_fire6",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire7",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire7": {
+			"connections": [
+				{
+					"destination": "room_fire_lasers1",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire8",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire9",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_turn",
+					"rule": "",
+					"req": [ "no_genocide" ]
+				},
+				{
+					"destination": "room_fire_turn",
+					"rule": "",
+					"req": [ "genocide" ]
+				}
+			]
+		},
+		"room_fire8": {
+			"connections": [
+				{
+					"destination": "room_fire7",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_shootguy_2",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire9": {
+			"connections": [
+				{
+					"destination": "room_fire7",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_shootguy_1",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_turn": {
+			"connections": [
+				{
+					"destination": "room_fire7",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_cookingshow",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_cookingshow": {
+			"connections": [
+				{
+					"destination": "room_fire_savepoint1",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_savepoint1": {
+			"connections": [
+				{
+					"destination": "room_fire_cookingshow",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_elevator_r1",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_elevator_r1": {
+			"connections": [
+				{
+					"destination": "room_fire_savepoint1",
+					"rule": ""
+				},
+				{
+					"cannot_doorlock": true,
+					"destination": "room_fire_elevator",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_elevator_r2": {
+			"connections": [
+				{
+					"cannot_doorlock": true,
+					"destination": "room_fire_elevator",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_hotdog",
+					"rule": "",
+					"req": [ "no_genocide" ]
+				}
+			]
+		},
+		"room_fire_hotdog": {
+			"req": [ "no_genocide" ],
+			"connections": [
+				{
+					"req": [ "no_genocide" ],
+					"destination": "room_fire_elevator_r2",
+					"rule": ""
+				},
+				{
+					"req": [ "no_genocide" ],
+					"destination": "room_fire_walkandbranch",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_walkandbranch": {
+			"req": [ "no_genocide" ],
+			"connections": [
+				{
+					"req": [ "no_genocide" ],
+					"destination": "room_fire_hotdog",
+					"rule": ""
+				},
+				{
+					"req": [ "no_genocide" ],
+					"destination": "room_fire_sorry",
+					"rule": ""
+				},
+				{
+					"req": [ "no_genocide" ],
+					"destination": "room_fire_apron",
+					"rule": ""
+				},
+				{
+					"req": [ "no_genocide" ],
+					"destination": "room_fire10",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_sorry": {
+			"req": [ "no_genocide" ],
+			"connections": [
+				{
+					"req": [ "no_genocide" ],
+					"destination": "room_fire_walkandbranch",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_apron": {
+			"req": [ "no_genocide" ],
+			"connections": [
+				{
+					"req": [ "no_genocide" ],
+					"destination": "room_fire_walkandbranch",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire10": {
+			"req": [ "no_genocide" ],
+			"connections": [
+				{
+					"req": [ "no_genocide" ],
+					"destination": "room_fire_walkandbranch",
+					"rule": ""
+				},
+				{
+					"req": [ "no_genocide" ],
+					"destination": "room_fire_rpuzzle",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_rpuzzle": {
+			"req": [ "no_genocide" ],
+			"connections": [
+				{
+					"req": [ "no_genocide" ],
+					"destination": "room_fire10",
+					"rule": ""
+				},
+				{
+					"req": [ "no_genocide" ],
+					"destination": "room_fire_mewmew2",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_mewmew2": {
+			"req": [ "no_genocide" ],
+			"connections": [
+				{
+					"req": [ "no_genocide" ],
+					"destination": "room_fire_rpuzzle",
+					"rule": ""
+				},
+				{
+					"req": [ "no_genocide" ],
+					"destination": "room_fire_boysnightout",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_boysnightout": {
+			"req": [ "no_genocide" ],
+			"connections": [
+				{
+					"req": [ "no_genocide" ],
+					"destination": "room_fire_mewmew2",
+					"rule": ""
+				},
+				{
+					"req": [ "no_genocide" ],
+					"destination": "room_fire_newsreport",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_newsreport": {
+			"req": [ "no_genocide" ],
+			"connections": [
+				{
+					"req": [ "no_genocide" ],
+					"destination": "room_fire_boysnightout",
+					"rule": ""
+				},
+				{
+					"req": [ "no_genocide" ],
+					"destination": "room_fire_coreview2",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_coreview2": {
+			"req": [ "no_genocide" ],
+			"connections": [
+				{
+					"req": [ "no_genocide" ],
+					"destination": "room_fire_newsreport",
+					"rule": ""
+				},
+				{
+					"req": [ "no_genocide" ],
+					"destination": "room_fire_elevator_l2",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_elevator_l2": {
+			"connections": [
+				{
+					"req": [ "no_genocide" ],
+					"destination": "room_fire_coreview2",
+					"rule": ""
+				},
+				{
+					"cannot_doorlock": true,
+					"destination": "room_fire_elevator",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_elevator_l3": {
+			"connections": [
+				{
+					"cannot_doorlock": true,
+					"destination": "room_fire_elevator",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_spidershop",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_spidershop": {
+			"connections": [
+				{
+					"destination": "room_fire_elevator_l3",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_walkandbranch2",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_walkandbranch2": {
+			"connections": [
+				{
+					"destination": "room_fire_spidershop",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_conveyorlaser",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_preshootguy4",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_savepoint2",
+					"rule": "",
+					"req": [ "no_genocide" ]
+				},
+				{
+					"destination": "room_fire_savepoint2",
+					"rule": "",
+					"req": [ "genocide" ]
+				}
+			]
+		},
+		"room_fire_conveyorlaser": {
+			"connections": [
+				{
+					"destination": "room_fire_shootguy_3",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_walkandbranch2",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_shootguy_3": {
+			"connections": [
+				{
+					"destination": "room_fire_conveyorlaser",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_shootguy_4": {
+			"connections": [
+				{
+					"destination": "room_fire_preshootguy4",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_preshootguy4": {
+			"connections": [
+				{
+					"destination": "room_fire_shootguy_4",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_walkandbranch2",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_savepoint2": {
+			"connections": [
+				{
+					"destination": "room_fire_spider",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_walkandbranch2",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_spider": {
+			"connections": [
+				{
+					"destination": "room_fire_savepoint2",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_pacing",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_pacing": {
+			"connections": [
+				{
+					"destination": "room_fire_spider",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_operatest",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_operatest": {
+			"connections": [
+				{
+					"destination": "room_fire_hotelfront_1",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_pacing",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_multitile": {
+			"connections": [
+				{
+					"destination": "room_fire_hotelfront_1",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_hotelfront_1": {
+			"connections": [
+				{
+					"destination": "room_fire_operatest",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_hotelfront_2",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_elevator_r3",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_elevator_r3": {
+			"connections": [
+				{
+					"destination": "room_fire_hotelfront_1",
+					"rule": ""
+				},
+				{
+					"cannot_doorlock": true,
+					"destination": "room_fire_elevator",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_hotelfront_2": {
+			"connections": [
+				{
+					"destination": "room_fire_hotelfront_1",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_hotellobby",
+					"rule": ""
+				},
+				{
+					"destination": "room_shop3",
+					"rule": ""
+				}
+			]
+		},
+		"room_shop3": {
+			"connections": [
+				{
+					"destination": "room_fire_hotelfront_2",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_hotellobby": {
+			"connections": [
+				{
+					"destination": "room_fire_hotelfront_2",
+					"rule": ""
+				},
+				{
+					"destination": "room_shop4",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_restaurant",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_hoteldoors",
+					"rule": ""
+				},
+				{
+					"cannot_doorlock": true,
+					"destination": "room_fire_hotelbed",
+					"rule": "",
+					"req": [ "no_genocide" ]
+				},
+				{
+					"destination": "room_fire_precore",
+					"rule": ""
+				}
+			]
+		},
+		"room_shop4": {
+			"connections": [
+				{
+					"destination": "room_fire_hotellobby",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_restaurant": {
+			"connections": [
+				{
+					"destination": "room_fire_hotellobby",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_hotelbed": {
+			"req": [ "no_genocide" ],
+			"connections": [
+				{
+					"destination": "room_fire_hoteldoors",
+					"req": [ "no_genocide" ],
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_hoteldoors": {
+			"connections": [
+				{
+					"destination": "room_fire_hotellobby",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_precore": {
+			"connections": [
+				{
+					"destination": "room_fire_hotellobby",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core1",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_core1": {
+			"connections": [
+				{
+					"destination": "room_fire_precore",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core2",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core3",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core_premett",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_core2": {
+			"connections": [
+				{
+					"destination": "room_fire_core1",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_core3": {
+			"connections": [
+				{
+					"destination": "room_fire_core1",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core4",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_core4": {
+			"connections": [
+				{
+					"destination": "room_fire_core3",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core5",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_core5": {
+			"connections": [
+				{
+					"destination": "room_fire_core4",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core_freebattle",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core_laserfun",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_core_freebattle": {
+			"connections": [
+				{
+					"destination": "room_fire_core5",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_core_laserfun": {
+			"connections": [
+				{
+					"destination": "room_fire_core5",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core_branch",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_core_branch": {
+			"connections": [
+				{
+					"destination": "room_fire_core_laserfun",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core_bottomleft",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core_bottomright",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core_center",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_core_bottomleft": {
+			"connections": [
+				{
+					"destination": "room_fire_core_branch",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core_left",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_core_left": {
+			"connections": [
+				{
+					"destination": "room_fire_core_bottomleft",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_shootguy_5",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core_topleft",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_shootguy_5": {
+			"connections": [
+				{
+					"destination": "room_fire_core_left",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_core_topleft": {
+			"connections": [
+				{
+					"destination": "room_fire_core_left",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core_treasureleft",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core_top",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_core_treasureleft": {
+			"connections": [
+				{
+					"destination": "room_fire_core_topleft",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_core_top": {
+			"connections": [
+				{
+					"destination": "room_fire_core_topleft",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core_center",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core_topright",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core_warrior",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_core_topright": {
+			"connections": [
+				{
+					"destination": "room_fire_core_top",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core_treasureright",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core_right",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_core_treasureright": {
+			"connections": [
+				{
+					"destination": "room_fire_core_topright",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_core_right": {
+			"connections": [
+				{
+					"destination": "room_fire_core_topright",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core_center",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core_bottomright",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core_bridge",
+					"rule": "",
+					"req": [ "no_genocide" ]
+				},
+				{
+					"destination": "room_fire_core_bridge",
+					"rule": "",
+					"req": [ "genocide" ]
+				}
+			]
+		},
+		"room_fire_core_bottomright": {
+			"connections": [
+				{
+					"destination": "room_fire_core_right",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core_branch",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_core_center": {
+			"connections": [
+				{
+					"destination": "room_fire_core_top",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core_right",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core_branch",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_core_warrior": {
+			"connections": [
+				{
+					"destination": "room_fire_core_top",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_core_bridge": {
+			"connections": [
+				{
+					"destination": "room_fire_core_right",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core_premett",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_core_premett": {
+			"connections": [
+				{
+					"destination": "room_fire_core_bridge",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core1",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core_metttest",
+					"rule": "",
+					"req": [ "no_genocide" ]
+				},
+				{
+					"destination": "room_fire_core_metttest",
+					"rule": "",
+					"req": [ "genocide" ]
+				}
+			]
+		},
+		"room_fire_core_metttest": {
+			"connections": [
+				{
+					"destination": "room_fire_core_premett",
+					"rule": ""
+				},
+				{
+					"destination": "room_fire_core_final",
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_core_final": {
+			"connections": [
+				{
+					"destination": "room_fire_core_metttest",
+					"rule": ""
+				}
+			]
+		},
+		"room_castle_elevatorout": {
+			"connections": [
+				{
+					"cannot_doorlock": true,
+					"destination": "room_area1",
+					"rule": ""
+				},
+				{
+					"destination": "room_castle_precastle",
+					"rule": ""
+				}
+			]
+		},
+		"room_castle_precastle": {
+			"connections": [
+				{
+					"destination": "room_castle_elevatorout",
+					"rule": ""
+				},
+				{
+					"destination": "room_castle_hook",
+					"rule": ""
+				}
+			]
+		},
+		"room_castle_hook": {
+			"connections": [
+				{
+					"destination": "room_castle_precastle",
+					"rule": ""
+				},
+				{
+					"destination": "room_castle_front",
+					"rule": ""
+				}
+			]
+		},
+		"room_castle_front": {
+			"connections": [
+				{
+					"destination": "room_castle_hook",
+					"rule": ""
+				},
+				{
+					"destination": "room_asghouse1",
+					"rule": ""
+				}
+			]
+		},
+		"room_asghouse1": {
+			"connections": [
+				{
+					"destination": "room_castle_front",
+					"rule": ""
+				},
+				{
+					"destination": "room_asghouse2",
+					"rule": ""
+				},
+				{
+					"destination": "room_asghouse3",
+					"rule": ""
+				},
+				{
+					"destination": "room_basement1_final",
+					"rule": "$can_unlock_chain$"
+				}
+			]
+		},
+		"room_asghouse2": {
+			"connections": [
+				{
+					"destination": "room_asghouse1",
+					"rule": ""
+				},
+				{
+					"destination": "room_kitchen_final",
+					"rule": ""
+				}
+			]
+		},
+		"room_kitchen_final": {
+			"connections": [
+				{
+					"destination": "room_asghouse2",
+					"rule": ""
+				}
+			]
+		},
+		"room_asghouse3": {
+			"connections": [
+				{
+					"destination": "room_asgoreroom",
+					"rule": ""
+				},
+				{
+					"destination": "room_asrielroom_final",
+					"rule": ""
+				},
+				{
+					"destination": "room_asghouse1",
+					"rule": ""
+				}
+			]
+		},
+		"room_asgoreroom": {
+			"connections": [
+				{
+					"destination": "room_asghouse3",
+					"rule": ""
+				}
+			]
+		},
+		"room_asrielroom_final": {
+			"connections": [
+				{
+					"destination": "room_asghouse3",
+					"rule": ""
+				}
+			]
+		},
+		"room_basement1_final": {
+			"connections": [
+				{
+					"destination": "room_asghouse1",
+					"rule": ""
+				},
+				{
+					"destination": "room_basement2_final",
+					"rule": ""
+				}
+			]
+		},
+		"room_basement2_final": {
+			"connections": [
+				{
+					"destination": "room_basement3_final",
+					"rule": ""
+				},
+				{
+					"destination": "room_basement1_final",
+					"rule": ""
+				}
+			]
+		},
+		"room_basement3_final": {
+			"connections": [
+				{
+					"destination": "room_basement2_final",
+					"rule": ""
+				},
+				{
+					"destination": "room_basement4_final",
+					"rule": ""
+				}
+			]
+		},
+		"room_basement4_final": {
+			"connections": [
+				{
+					"destination": "room_basement3_final",
+					"rule": ""
+				},
+				{
+					"destination": "room_lastruins_corridor",
+					"rule": ""
+				}
+			]
+		},
+		"room_lastruins_corridor": {
+			"connections": [
+				{
+					"destination": "room_basement4_final",
+					"rule": ""
+				},
+				{
+					"destination": "room_sanscorridor",
+					"rule": ""
+				}
+			]
+		},
+		"room_sanscorridor": {
+			"connections": [
+				{
+					"destination": "room_lastruins_corridor",
+					"rule": ""
+				},
+				{
+					"destination": "room_castle_finalshoehorn",
+					"rule": ""
+				}
+			]
+		},
+		"room_castle_finalshoehorn": {
+			"connections": [
+				{
+					"destination": "room_sanscorridor",
+					"rule": ""
+				},
+				{
+					"destination": "room_castle_coffins1",
+					"rule": ""
+				},
+				{
+					"destination": "room_castle_throneroom",
+					"rule": ""
+				}
+			]
+		},
+		"room_castle_coffins1": {
+			"connections": [
+				{
+					"destination": "room_castle_finalshoehorn",
+					"rule": ""
+				},
+				{
+					"destination": "room_castle_coffins2",
+					"rule": ""
+				}
+			]
+		},
+		"room_castle_throneroom": {
+			"connections": [
+				{
+					"destination": "room_castle_finalshoehorn",
+					"rule": ""
+				},
+				{
+					"destination": "room_castle_prebarrier",
+					"req": [ "no_genocide" ],
+					"rule": ""
+				}
+			]
+		},
+		"room_castle_prebarrier": {
+			"req": [ "no_genocide" ],
+			"connections": [
+				{
+					"destination": "room_castle_throneroom",
+					"req": [ "no_genocide" ],
+					"rule": ""
+				},
+				{
+					"destination": "room_castle_barrier",
+					"req": [ "no_genocide" ],
+					"rule": ""
+				}
+			]
+		},
+		"room_castle_barrier": {
+			"req": [ "no_genocide" ],
+			"connections": [
+				{
+					"destination": "room_castle_prebarrier",
+					"req": [ "no_genocide" ],
+					"rule": ""
+				}
+			]
+		},
+		"room_fire_labelevator": {
+			"req": [ "pacifist" ],
+			"connections": [
+				{
+					"destination": "room_fire_lab1",
+					"req": [ "pacifist" ],
+					"rule": ""
+				},
+				{
+					"cannot_doorlock": true,
+					"destination": "room_truelab_elevatorinside",
+					"req": [ "pacifist" ],
+					"rule": ""
+				}
+			]
+		},
+		"room_truelab_elevatorinside": {
+			"req": [ "pacifist" ],
+			"connections": [
+				{
+					"destination": "room_truelab_elevator",
+					"req": [ "pacifist" ],
+					"rule": ""
+				}
+			]
+		},
+		"room_truelab_elevator": {
+			"req": [ "pacifist" ],
+			"connections": [
+				{
+					"destination": "room_truelab_elevatorinside",
+					"req": [ "pacifist" ],
+					"rule": ""
+				},
+				{
+					"destination": "room_truelab_hall1",
+					"req": [ "pacifist" ],
+					"rule": ""
+				}
+			]
+		},
+		"room_truelab_hall1": {
+			"req": [ "pacifist" ],
+			"connections": [
+				{
+					"destination": "room_truelab_elevator",
+					"req": [ "pacifist" ],
+					"rule": ""
+				},
+				{
+					"destination": "room_truelab_hub",
+					"req": [ "pacifist" ],
+					"rule": ""
+				}
+			]
+		},
+		"room_truelab_hub": {
+			"req": [ "pacifist" ],
+			"connections": [
+				{
+					"destination": "room_truelab_hall1",
+					"req": [ "pacifist" ],
+					"rule": ""
+				},
+				{
+					"destination": "room_truelab_hall2",
+					"req": [ "pacifist" ],
+					"rule": ""
+				},
+				{
+					"destination": "room_truelab_prebed",
+					"req": [ "pacifist" ],
+					"rule": ""
+				},
+				{
+					"destination": "room_truelab_castle_elevator",
+					"req": [ "pacifist" ],
+					"rule": "[room_truelab_redlever] & [room_truelab_bluelever] & [room_truelab_shower] & [room_truelab_tv] & [room_truelab_greenlever] & [room_truelab_fan]"
+				}
+			]
+		},
+		"room_truelab_hall2": {
+			"req": [ "pacifist" ],
+			"connections": [
+				{
+					"destination": "room_truelab_hub",
+					"req": [ "pacifist" ],
+					"rule": ""
+				},
+				{
+					"destination": "room_truelab_operatingroom",
+					"req": [ "pacifist" ],
+					"rule": ""
+				}
+			]
+		},
+		"room_truelab_operatingroom": {
+			"req": [ "pacifist" ],
+			"connections": [
+				{
+					"destination": "room_truelab_hall2",
+					"req": [ "pacifist" ],
+					"rule": ""
+				},
+				{
+					"destination": "room_truelab_redlever",
+					"req": [ "pacifist" ],
+					"rule": ""
+				}
+			]
+		},
+		"room_truelab_redlever": {
+			"req": [ "pacifist" ],
+			"connections": [
+				{
+					"destination": "room_truelab_operatingroom",
+					"req": [ "pacifist" ],
+					"rule": ""
+				}
+			]
+		},
+		"room_truelab_prebed": {
+			"req": [ "pacifist" ],
+			"connections": [
+				{
+					"destination": "room_truelab_bedroom",
+					"req": [ "pacifist" ],
+					"rule": ""
+				},
+				{
+					"destination": "room_truelab_hub",
+					"req": [ "pacifist" ],
+					"rule": ""
+				}
+			]
+		},
+		"room_truelab_bedroom": {
+			"req": [ "pacifist" ],
+			"connections": [
+				{
+					"destination": "room_truelab_prebed",
+					"req": [ "pacifist" ],
+					"rule": ""
+				},
+				{
+					"destination": "room_truelab_mirror",
+					"req": [ "pacifist" ],
+					"rule": ""
+				},
+				{
+					"destination": "room_truelab_hall3",
+					"req": [ "pacifist" ],
+					"rule": ""
+				}
+			]
+		},
+		"room_truelab_mirror": {
+			"req": [ "pacifist" ],
+			"connections": [
+				{
+					"destination": "room_truelab_bedroom",
+					"req": [ "pacifist" ],
+					"rule": ""
+				},
+				{
+					"destination": "room_truelab_bluelever",
+					"req": [ "pacifist" ],
+					"rule": ""
+				}
+			]
+		},
+		"room_truelab_bluelever": {
+			"req": [ "pacifist" ],
+			"connections": [
+				{
+					"destination": "room_truelab_mirror",
+					"req": [ "pacifist" ],
+					"rule": ""
+				}
+			]
+		},
+		"room_truelab_hall3": {
+			"req": [ "pacifist" ],
+			"connections": [
+				{
+					"destination": "room_truelab_bedroom",
+					"req": [ "pacifist" ],
+					"rule": ""
+				},
+				{
+					"destination": "room_truelab_shower",
+					"req": [ "pacifist" ],
+					"rule": ""
+				},
+				{
+					"destination": "room_truelab_determination",
+					"req": [ "pacifist" ],
+					"rule": ""
+				},
+				{
+					"destination": "room_truelab_fan",
+					"req": [ "pacifist" ],
+					"rule": ""
+				}
+			]
+		},
+		"room_truelab_shower": {
+			"req": [ "pacifist" ],
+			"connections": [
+				{
+					"destination": "room_truelab_hall3",
+					"req": [ "pacifist" ],
+					"rule": ""
+				}
+			]
+		},
+		"room_truelab_fan": {
+			"req": [ "pacifist" ],
+			"connections": [
+				{
+					"destination": "room_truelab_hall3",
+					"req": [ "pacifist" ],
+					"rule": ""
+				}
+			]
+		},
+		"room_truelab_determination": {
+			"req": [ "pacifist" ],
+			"connections": [
+				{
+					"destination": "room_truelab_hall3",
+					"req": [ "pacifist" ],
+					"rule": ""
+				},
+				{
+					"destination": "room_truelab_tv",
+					"req": [ "pacifist" ],
+					"rule": ""
+				},
+				{
+					"destination": "room_truelab_cooler",
+					"req": [ "pacifist" ],
+					"rule": ""
+				}
+			]
+		},
+		"room_truelab_tv": {
+			"req": [ "pacifist" ],
+			"connections": [
+				{
+					"destination": "room_truelab_determination",
+					"req": [ "pacifist" ],
+					"rule": ""
+				}
+			]
+		},
+		"room_truelab_cooler": {
+			"req": [ "pacifist" ],
+			"connections": [
+				{
+					"destination": "room_truelab_determination",
+					"req": [ "pacifist" ],
+					"rule": ""
+				},
+				{
+					"destination": "room_truelab_greenlever",
+					"req": [ "pacifist" ],
+					"rule": ""
+				}
+			]
+		},
+		"room_truelab_castle_elevator": {
+			"req": [ "pacifist" ],
+			"connections": [
+				{
+					"destination": "room_truelab_hub",
+					"req": [ "pacifist" ],
+					"rule": ""
+				},
+				{
+					"destination": "room_truelab_prepower",
+					"req": [ "pacifist" ],
+					"rule": ""
+				},
+				{
+					"cannot_doorlock": true,
+					"destination": "room_castle_elevatorout",
+					"req": [ "pacifist" ],
+					"rule": "[room_truelab_power]"
+				}
+			]
+		},
+		"room_truelab_prepower": {
+			"req": [ "pacifist" ],
+			"connections": [
+				{
+					"destination": "room_truelab_castle_elevator",
+					"req": [ "pacifist" ],
+					"rule": ""
+				},
+				{
+					"destination": "room_truelab_power",
+					"req": [ "pacifist" ],
+					"rule": ""
+				}
+			]
+		},
+		"room_truelab_power": {
+			"req": [ "pacifist" ],
+			"connections": [
+				{
+					"destination": "room_truelab_prepower",
+					"req": [ "pacifist" ],
+					"rule": ""
+				}
+			]
+		}
+	}
+}

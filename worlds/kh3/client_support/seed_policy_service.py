@@ -6,8 +6,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
-from .save_service import SaveManagementService
-from .seed_guard import KH3_SAVE_SEED_GUARD_VERSION, SeedGuardService
+from ..platform_support.seed_saves import directory
+from .save_file_policy import checked_root
+from .seed_guard import SeedGuardService
 
 KH3_MINIMUM_SEED_PAK_SIZE_BYTES = 5 * 1024
 
@@ -30,13 +31,12 @@ class PakGuardResult:
 
 @dataclass(frozen=True)
 class SaveSeedDecision:
-    """Current association decision for active KH3 save directories."""
+    """Whether the selected folder matches the expected seed and player."""
 
     expected_seed: str | None
     status: str
     mismatch: bool
     restart_required_seed: str | None
-    targets: tuple[Path, ...]
 
 
 @dataclass(frozen=True)
@@ -59,46 +59,23 @@ class SeedObservationResult:
     restart_required_seed: str | None
 
 
-@dataclass(frozen=True)
-class SaveDirectoryDecision:
-    """Resolved state for an explicit or automatic save-directory selection."""
-
-    save_dir: Path
-    override: bool
-    dynamic_root_override: bool
-    persisted_value: str
-    log_message: str
-
-
 class SeedPolicyService:
-    """Own KH3 seed/save policy while delegating persistence and mutation."""
+    """Validate installed seeds and their selected player directories."""
 
     def __init__(
         self,
         *,
         seed_guard: SeedGuardService,
-        save_management: SaveManagementService,
         mods_dir: Callable[[], Path],
         installed_paks: Callable[[], list[dict[str, Any]]],
         process_running: Callable[[], bool],
-        load_persistent_kh3: Callable[[], dict[str, Any]],
-        resolve_save_dir_input: Callable[[str | Path], Path],
-        resolve_save_dir_for_root: Callable[[Path], Path],
-        is_dynamic_save_root: Callable[[str | Path], bool],
-        is_auto_save_dir: Callable[[str | Path], bool],
         log_info: Callable[..., None],
         log_warning: Callable[..., None],
     ) -> None:
         self.seed_guard = seed_guard
-        self.save_management = save_management
         self.mods_dir = mods_dir
         self.installed_paks = installed_paks
         self.process_running = process_running
-        self.load_persistent_kh3 = load_persistent_kh3
-        self.resolve_save_dir_input = resolve_save_dir_input
-        self.resolve_save_dir_for_root = resolve_save_dir_for_root
-        self.is_dynamic_save_root = is_dynamic_save_root
-        self.is_auto_save_dir = is_auto_save_dir
         self.log_info = log_info
         self.log_warning = log_warning
 
@@ -193,74 +170,28 @@ class SeedPolicyService:
         self,
         *,
         restart_required_seed: str | None,
-        offline_seed_name: str | None,
-        reconnect_run_id: str | None = None,
     ) -> SaveSeedDecision:
         expected_seed = self.seed_guard.expected_seed_id()
         if not expected_seed:
-            return SaveSeedDecision(None, "-", False, restart_required_seed, ())
+            return SaveSeedDecision(None, "-", False, restart_required_seed)
         if restart_required_seed and self.process_running():
             status = (
                 "Mismatch: KH3 is still running after a seed mismatch; close and restart KH3 "
                 f"before reporting checks for {expected_seed}"
             )
-            return SaveSeedDecision(expected_seed, status, True, restart_required_seed, ())
-        next_restart_seed = None if restart_required_seed else restart_required_seed
-        # Cleanup may include old Steam account folders, but the bridge only
-        # reads the selected save directory. Siblings must neither block this
-        # run nor acquire its seed association during a successful guard check.
-        targets = tuple(self.save_management.save_cleanup_targets(include_steam_siblings=False))
-        active_targets = tuple(
-            target
-            for target in targets
-            if int(self.save_management.summarize_save_directory(target).get("active_files", 0)) > 0
-        )
-        if not active_targets:
-            return SaveSeedDecision(
-                expected_seed,
-                f"OK {expected_seed}; no active saves",
-                False,
-                next_restart_seed,
-                targets,
-            )
-
-        offline_seed = self.seed_guard.extract_seed_id(offline_seed_name)
-        if offline_seed and offline_seed != expected_seed:
-            status = f"Mismatch: active KH3 saves may be for {offline_seed}, expected {expected_seed}"
-            return SaveSeedDecision(expected_seed, status, True, next_restart_seed, targets)
-        status = self._associated_save_status(expected_seed, active_targets, reconnect_run_id)
-        return SaveSeedDecision(
-            expected_seed,
-            status,
-            status.startswith("Mismatch:"),
-            next_restart_seed,
-            targets,
-        )
-
-    def _associated_save_status(
-        self, expected_seed: str, active_targets: tuple[Path, ...], reconnect_run_id: str | None,
-    ) -> str:
-        persistent_kh3 = self.load_persistent_kh3()
-        include_scope = len(active_targets) > 1
-        for target in active_targets:
-            scope_text = f" in {self.seed_guard.save_seed_scope_label(target)}" if include_scope else ""
-            persisted_seed, guard_version = self.seed_guard.save_seed_association_for_dir(target, persistent_kh3)
-            if reconnect_run_id and persisted_seed != expected_seed:
-                # The installed pak was already explicitly activated for this
-                # connection. Repair lost or stale preferences without swapping saves.
-                continue
-            if not persisted_seed or guard_version < KH3_SAVE_SEED_GUARD_VERSION:
-                return f"Unverified: keeping the current saves{scope_text} in place"
-            if persisted_seed and persisted_seed != expected_seed:
-                return (
-                    f"Mismatch: active KH3 saves{scope_text} were last associated with "
-                    f"{persisted_seed}, expected {expected_seed}"
-                )
-            if reconnect_run_id:
-                owner = self.seed_guard.save_run_association_for_dir(target, persistent_kh3)
-                if owner and owner != reconnect_run_id:
-                    return f"Unverified: keeping the current saves{scope_text} for the same seed"
-        return f"OK {expected_seed}"
+            return SaveSeedDecision(expected_seed, status, True, restart_required_seed)
+        source = self.seed_guard.source
+        selected = source.seed_save_dir
+        identity = (getattr(source, "slot_data", None) or {}).get("kh3_seed") or {}
+        slot = getattr(source, "slot", None) or identity.get("slot")
+        if selected is not None and source.seed_save_root is not None:
+            try:
+                expected = directory(source.seed_save_root, expected_seed, slot)
+                if selected == expected and checked_root(selected) == selected:
+                    return SaveSeedDecision(expected_seed, f"OK {expected_seed}; player {slot}", False, None)
+            except (ValueError, OSError):
+                pass
+        return SaveSeedDecision(expected_seed, "Mismatch: select the matching KH3 seed and player.", True, None)
 
     def refresh_save_seed_guard(
         self,
@@ -268,26 +199,11 @@ class SeedPolicyService:
         restart_required_seed: str | None,
         offline_seed_name: str | None,
         connected_seed_name: str | None,
-        ignore_unverified_warning: bool = False,
         last_warning: str,
-        reconnect_run_id: str | None = None,
     ) -> SaveGuardResult:
         decision = self.build_save_seed_decision(
             restart_required_seed=restart_required_seed,
-            offline_seed_name=offline_seed_name,
-            reconnect_run_id=reconnect_run_id,
         )
-        if decision.status.startswith("Unverified:"):
-            # Unknown ownership is not a seed switch. Continue without claiming
-            # the folder, scheduling activation or prompting the player.
-            return SaveGuardResult(
-                True,
-                f"Ignored by setting: {decision.status}" if ignore_unverified_warning else decision.status,
-                False,
-                "",
-                decision.restart_required_seed,
-                offline_seed_name,
-            )
         warning = last_warning
         if decision.mismatch:
             if decision.status != last_warning:
@@ -308,9 +224,6 @@ class SeedPolicyService:
             )
 
         if decision.expected_seed:
-            self.seed_guard.store_save_seed_associations_for_targets(
-                list(decision.targets), decision.expected_seed, run_id=reconnect_run_id,
-            )
             offline_seed_name = connected_seed_name or offline_seed_name
         return SaveGuardResult(
             True,
@@ -362,59 +275,3 @@ class SeedPolicyService:
         if restart_required_seed and observed_seed and restart_required_seed != observed_seed:
             restart_required_seed = None
         return SeedObservationResult(seed_name, restart_required_seed)
-
-    def select_save_directory(self, save_dir: str | Path) -> SaveDirectoryDecision:
-        resolved = self.resolve_save_dir_input(save_dir)
-        dynamic_root_override = self.is_dynamic_save_root(save_dir)
-        return SaveDirectoryDecision(
-            resolved,
-            True,
-            dynamic_root_override,
-            str(Path(save_dir).expanduser().resolve()),
-            f"KH3 save directory override set to: {resolved}",
-        )
-
-    def clear_save_directory(self, kh3_dir: Path) -> SaveDirectoryDecision:
-        resolved = self.resolve_save_dir_for_root(kh3_dir)
-        display_path = self.save_management.auto_display_save_root_for_save_dir(resolved)
-        return SaveDirectoryDecision(
-            resolved,
-            False,
-            False,
-            "",
-            f"KH3 save directory override cleared; using detected save directory: {display_path}",
-        )
-
-    def select_save_directory_for_game_root(
-        self,
-        kh3_dir: Path,
-        *,
-        current_save_dir: Path,
-        save_dir_override: bool,
-        dynamic_root_override: bool,
-    ) -> SaveDirectoryDecision | None:
-        save_dir_was_auto = not save_dir_override or (
-            self.is_auto_save_dir(current_save_dir) and not dynamic_root_override
-        )
-        if not save_dir_was_auto:
-            return None
-        resolved = self.resolve_save_dir_for_root(kh3_dir)
-        display_path = self.save_management.auto_display_save_root_for_save_dir(resolved)
-        return SaveDirectoryDecision(
-            resolved,
-            False,
-            False,
-            "",
-            f"KH3 save directory auto-detected from install type: {display_path}",
-        )
-
-
-__all__ = [
-    "InstalledPakDecision",
-    "PakGuardResult",
-    "SaveDirectoryDecision",
-    "SaveGuardResult",
-    "SaveSeedDecision",
-    "SeedObservationResult",
-    "SeedPolicyService",
-]

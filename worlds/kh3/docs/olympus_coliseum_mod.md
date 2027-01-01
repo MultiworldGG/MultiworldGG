@@ -37,7 +37,7 @@ Set **Olympus Coliseum Mod Pool** before generating the seed:
 | --- | --- |
 | **Off** | Cups do not give Archipelago rewards. The mod is optional; if you install it, cups keep their normal rewards. This is the default. |
 | **Randomize** | Each supported cup gives one Archipelago item, which may be needed to finish the run. |
-| **Junk** | Each supported cup gives one filler item (not needed to finish) or a trap. |
+| **Junk** | Each supported cup gives a local consumable and adds no AP check. |
 
 The hidden Sephiroth cup is not included in Archipelago rewards.
 

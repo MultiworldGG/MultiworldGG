@@ -7,9 +7,7 @@ import shutil
 import platformdirs
 import platform
 import uuid
-
 import Utils
-apname = Utils.instance_name if Utils.instance_name else "Archipelago"
 from typing import List, Tuple
 from NetUtils import NetworkItem, ClientStatus
 from . import data_path
@@ -20,684 +18,15 @@ from CommonClient import CommonContext, server_loop, \
     gui_enabled, ClientCommandProcessor, logger, get_base_parser
 from Utils import async_start
 
-undertale_gifting_options = {
-    "AcceptsAnyGift": False,
-    "DesiredTraits": [
-        "Trap", "Heal", "Speed", "Consumable", "Food", "Heal", "Health"
-    ],
-    "MinimumGiftVersion": 2,
-}
 
-undertale_gifts = {
-    "1": {
-        "ItemName": "Monster Candy",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 0.45,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 0.45,
-                "Duration": 1,
-            }
-        ]
-    },
-    "7": {
-        "ItemName": "Spider Donut",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 0.54,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 0.54,
-                "Duration": 1,
-            }
-        ]
-    },
-    "10": {
-        "ItemName": "Spider Cider",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 1.09,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 1.09,
-                "Duration": 1,
-            }
-        ]
-    },
-    "11": {
-        "ItemName": "Butterscotch Pie",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 4.5,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 4.5,
-                "Duration": 1,
-            }
-        ]
-    },
-    "63": {
-        "ItemName": "Snail Pie",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 4.45,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 4.45,
-                "Duration": 1,
-            }
-        ]
-    },
-    "16": {
-        "ItemName": "Snowman Piece",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 2.04,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 2.04,
-                "Duration": 1,
-            }
-        ]
-    },
-    "17": {
-        "ItemName": "Nice Cream",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 0.68,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 0.68,
-                "Duration": 1,
-            }
-        ]
-    },
-    "19": {
-        "ItemName": "Bisicle",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 1,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 1,
-                "Duration": 1,
-            }
-        ]
-    },
-    "20": {
-        "ItemName": "Unisicle",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 0.5,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 0.5,
-                "Duration": 1,
-            }
-        ]
-    },
-    "21": {
-        "ItemName": "Cinnamon Bunny",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 1,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 1,
-                "Duration": 1,
-            }
-        ]
-    },
-    "35": {
-        "ItemName": "Astronaut Food",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 0.95,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 0.95,
-                "Duration": 1,
-            }
-        ]
-    },
-    "37": {
-        "ItemName": "Crab Apple",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 0.81,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 0.81,
-                "Duration": 1,
-            }
-        ]
-    },
-    "41": {
-        "ItemName": "Sea Tea",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 0.6,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 0.45,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Speed",
-                "Quality": 1,
-                "Duration": 1,
-            }
-        ]
-    },
-    "23": {
-        "ItemName": "Abandoned Quiche",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 1.54,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 1.54,
-                "Duration": 1,
-            }
-        ]
-    },
-    "22": {
-        "ItemName": "Temmie Flakes",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 0.09,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 0.09,
-                "Duration": 1,
-            }
-        ]
-    },
-    "28": {
-        "ItemName": "Dog Salad",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 0.45,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 0.45,
-                "Duration": 1,
-            }
-        ]
-    },
-    "36": {
-        "ItemName": "Instant Noodles",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 2.72,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 2.72,
-                "Duration": 1,
-            }
-        ]
-    },
-    "38": {
-        "ItemName": "Hot Dog...?",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 0.9,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 0.9,
-                "Duration": 1,
-            }
-        ]
-    },
-    "39": {
-        "ItemName": "Hot Cat",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 0.95,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 0.95,
-                "Duration": 1,
-            }
-        ]
-    },
-    "59": {
-        "ItemName": "Junk Food",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 0.77,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 0.77,
-                "Duration": 1,
-            }
-        ]
-    },
-    "62": {
-        "ItemName": "Hush Puppy",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 2.96,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 2.96,
-                "Duration": 1,
-            }
-        ]
-    },
-    "42": {
-        "ItemName": "Starfait",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 0.63,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 0.63,
-                "Duration": 1,
-            }
-        ]
-    },
-    "40": {
-        "ItemName": "Glamburger",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 1.22,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 1.22,
-                "Duration": 1,
-            }
-        ]
-    },
-    "43": {
-        "ItemName": "Legendary Hero",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 1.81,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 1.81,
-                "Duration": 1,
-            }
-        ]
-    },
-    "61": {
-        "ItemName": "Face Steak",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 2.72,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 2.72,
-                "Duration": 1,
-            }
-        ]
-    },
-    "58": {
-        "ItemName": "Popato Chisps",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 0.59,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 0.59,
-                "Duration": 1,
-            }
-        ]
-    },
-    "18": {
-        "ItemName": "Puppydough Icecream",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 1.27,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 1.27,
-                "Duration": 1,
-            }
-        ]
-    },
-    "6": {
-        "ItemName": "Pumpkin Rings",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 0.36,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 0.36,
-                "Duration": 1,
-            }
-        ]
-    },
-    "2": {
-        "ItemName": "Croquet Roll",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 0.68,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 0.68,
-                "Duration": 1,
-            }
-        ]
-    },
-    "9": {
-        "ItemName": "Ghost Fruit",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 0.72,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 0.72,
-                "Duration": 1,
-            }
-        ]
-    },
-    "8": {
-        "ItemName": "Stoic Onion",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 0.22,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 0.22,
-                "Duration": 1,
-            }
-        ]
-    },
-    "5": {
-        "ItemName": "Rock Candy",
-        "Amount": 1,
-        "ItemValue": 0,
-        "Traits": [
-            {
-                "Trait": "Consumable",
-                "Quality": 0.04,
-                "Duration": 1,
-            },
-            {
-                "Trait": "Heal",
-                "Quality": 0.04,
-                "Duration": 1,
-            }
-        ]
-    },
-}
-
-
-async def pop_object(ctx, key: str, value: str):
-    await ctx.send_msgs([
-        {
-            "cmd": "Set",
-            "key": key,
-            "default": {},
-            "want_reply": False,
-            "operations": [
-                {"operation": "pop", "value": value}
-            ]
-        }
-    ])
-
-
-async def pick_gift_recipient(ctx, gift):
-    gift_base = undertale_gifts[gift.split("]:::[", maxsplit=1)[0]]
-    most_applicable_slot: str = gift.split("]:::[", maxsplit=1)[1]
-    chosen_slot = ctx.slot
-    for slot in ctx.player_names:
-        if ctx.player_names[slot] == most_applicable_slot:
-            chosen_slot = slot
-            break
-    found_giftee = False
-    for slot, info in ctx.stored_data[ctx.motherbox_key].items():
-        if int(slot) == chosen_slot:
-            found_giftee = True
-            desire = len(set(info["DesiredTraits"]).intersection([trait["Trait"] for trait in gift_base["Traits"]]))
-            if not info["IsOpen"] or (desire <= 0 and not info["AcceptsAnyGift"]):
-                chosen_slot = ctx.slot
-    if not found_giftee:
-        chosen_slot = ctx.slot
-    item_uuid = uuid.uuid4().hex
-    item = {
-        **gift_base,
-        "ID": item_uuid,
-        "Sender": ctx.player_names[ctx.slot],
-        "Receiver": ctx.player_names[chosen_slot],
-        "SenderTeam": ctx.team,
-        "ReceiverTeam": ctx.team,  # for the moment
-        "IsRefund": False
-    }
-    # print(item)
-    # print(str(gift.split("]:::[", maxsplit=1)[0]))
-    if chosen_slot == ctx.slot:
-        filename = f"fail.gift"
-        with open(os.path.join(ctx.save_game_folder, filename), "a") as f:
-            f.write(gift.split("]:::[", maxsplit=1)[0]+"\n")
-            f.close()
-    else:
-        await update_object(ctx, f"Giftbox;{ctx.team};{chosen_slot}", {
-            item_uuid: item,
-        })
-
-
-async def pop_gift(ctx):
-    if ctx.giftbox_key in ctx.stored_data.keys():
-        if ctx.stored_data[ctx.giftbox_key]:
-            key, gift = ctx.stored_data[ctx.giftbox_key].popitem()
-            await pop_object(ctx, ctx.giftbox_key, key)
-            # first, special cases
-            item_to_write = "22"
-            traits = [trait["Trait"] for trait in gift["Traits"]]
-            qualities = [quality["Quality"] for quality in gift["Traits"]]
-            if "Trap" in traits:
-                item_to_write = "trap"
-            elif "Speed" in traits:
-                item_to_write = "41"
-            elif any(x in traits for x in ["Consumable", "Food", "Heal", "Health"]):
-                closeness = 999999
-                for item in undertale_gifts:
-                    if abs(undertale_gifts[item]["Traits"][0]["Quality"]-qualities[traits.index("Consumable")]) < closeness:
-                        closeness = abs(undertale_gifts[item]["Traits"][0]["Quality"]-qualities[traits.index("Consumable")])
-                        item_to_write = item
-            filename = f"add.gift"
-            # print(str(item_to_write))
-            with open(os.path.join(ctx.save_game_folder, filename), "a") as f:
-                f.write(str(item_to_write)+"\n")
-                f.close()
-
-
-async def update_object(ctx, key: str, value: typing.Dict):
-    await ctx.send_msgs([
-        {
-            "cmd": "Set",
-            "key": key,
-            "default": {},
-            "want_reply": False,
-            "operations": [
-                {"operation": "update", "value": value}
-            ]
-        }
-    ])
-
-
-async def initialize_giftboxes(ctx, giftbox_key: str, motherbox_key: str, is_open: bool):
-    ctx.set_notify(motherbox_key, giftbox_key)
-    await update_object(ctx, f"Giftboxes;{ctx.team}", {f"{ctx.slot}":
-        {
-            "IsOpen": is_open,
-            **undertale_gifting_options
-        }})
-    ctx.gifting = is_open
-
+try:
+    from Utils import instance_name as apname
+except ImportError:
+    apname = "Archipelago"
 
 class UndertaleCommandProcessor(ClientCommandProcessor):
     def __init__(self, ctx):
         super().__init__(ctx)
-
-    # def _cmd_gift(self):
-    #         """Toggles gifting for the current game."""
-    #         if not getattr(self.ctx, "gifting", None):
-    #             self.ctx.gifting = True
-    #         else:
-    #             self.ctx.gifting = not self.ctx.gifting
-    #         self.output(f"Gifting set to {self.ctx.gifting}")
-    #         async_start(update_object(self.ctx, f"Giftboxes;{self.ctx.team}",
-    #                                  {f"{self.ctx.slot}": {"IsOpen": self.ctx.gifting, **undertale_gifting_options}}))
 
     def _cmd_patch(self):
         """Patch the game. Only use this command if /auto_patch fails."""
@@ -795,11 +124,6 @@ class UndertaleContext(CommonContext):
     kill_pack_size = None
     spare_pack_size = None
     spare_max = None
-    giftbox_key = ""
-    motherbox_key = ""
-    enable_gifting = False
-    gifting = False
-    initialize_gifting = False
     entrances: List[Tuple[str, str]] = None
     locked_doors: List[str] = None
     save_game_folder = platformdirs.user_config_dir(appname="UNDERTALEAP", ensure_exists=True, appauthor=False)
@@ -813,11 +137,6 @@ class UndertaleContext(CommonContext):
         self.finished_game = False
         self.game = "Undertale Beta"
         self.got_deathlink = False
-        self.giftbox_key = ""
-        self.motherbox_key = ""
-        self.enable_gifting = False
-        self.gifting = False
-        self.initialize_gifting = False
         self.deathlink_status = False
         self.tem_armor = False
         self.entrances = []
@@ -853,11 +172,11 @@ class UndertaleContext(CommonContext):
         for root, dirs, files in os.walk(path):
             for file in files:
                 try:
-                    if "total_pieces" == file or "proc_spell_data.spell" == file or "add.gift" == file or "remove.gift" == file or "doorlock.locked" == file or "team_players" == file or "doorcheck.doorspot" == file or "check.spot" == file or "scout" == file or "entrance_rando.dest" == file or \
+                    if "total_pieces" == file or "kills.amount" == file or "proc_spell_data.spell" == file or "doorlock.locked" == file or "team_players" == file or "doorcheck.doorspot" == file or "check.spot" == file or "scout" == file or "entrance_rando.dest" == file or \
                             "roomrando.enabled" == file:
                         os.remove(os.path.join(root, file))
                     elif file.endswith(("only_tem", "disconnected", "connected", ".item", "items.itsem", ".victory", ".route", ".playerspot", ".mad",
-                                        ".youdied", ".lv", ".flag", ".hint", ".pack", "roomrando", "no_chest", "hub_shop_cost", "hub_shop_count", "allow_gifting")):
+                                        ".youdied", ".lv", ".flag", ".hint", ".pack", "roomrando", "no_chest", "hub_shop_cost", "hub_shop_count", ".death", ".length")):
                         os.remove(os.path.join(root, file))
                 except Exception as error:
                     print(str(error))
@@ -959,7 +278,6 @@ async def process_undertale_cmd(ctx: UndertaleContext, cmd: str, args: dict):
                 for item in ctx.entrances:
                     f.write(item[0] + "\n" + item[1] + "\n")
                 f.close()
-        ctx.enable_gifting = bool(args["slot_data"]["gifting"])
 
         if not args["slot_data"]["key_hunt"]:
             ctx.pieces_needed = 0
@@ -971,8 +289,14 @@ async def process_undertale_cmd(ctx: UndertaleContext, cmd: str, args: dict):
             filename = f"only_tem"
             with open(os.path.join(ctx.save_game_folder, filename), "w") as f:
                 f.close()
-        with open(os.path.join(ctx.save_game_folder, f"allow_gifting"), "w") as f:
-            f.write(str(ctx.enable_gifting))
+        if args["slot_data"]["reduction_trap_death_removal"]:
+            with open(os.path.join(ctx.save_game_folder, "reduction.death"), "w") as f:
+                f.close()
+        if args["slot_data"]["ice_trap_death_removal"]:
+            with open(os.path.join(ctx.save_game_folder, "ice.death"), "w") as f:
+                f.close()
+        with open(os.path.join(ctx.save_game_folder, "reduction.length"), "w") as f:
+            f.write(str(args["slot_data"]["reduction_trap_length"]))
             f.close()
         with open(os.path.join(ctx.save_game_folder, f"hub_shop_cost"), "w") as f:
             f.write(str(args["slot_data"]["hub_shop_cost"]))
@@ -1020,7 +344,16 @@ async def process_undertale_cmd(ctx: UndertaleContext, cmd: str, args: dict):
                 if ctx.player_names[ss] != "Archipelago":
                     f.write(ctx.player_names[ss]+"\n")
             f.close()
-        spell_data = args["slot_data"]["Procedural_Spells"]
+        with open(os.path.join(ctx.save_game_folder, "kills.amount"), "w") as f:
+            f.write(str(args["slot_data"]["ruins_kill_count"])+"\n")
+            f.write(str(args["slot_data"]["snowdin_kill_count"])+"\n")
+            f.write(str(args["slot_data"]["waterfall_kill_count"])+"\n")
+            f.write(str(args["slot_data"]["hotland_kill_count"])+"\n")
+            f.close()
+        if "Procedural_Spells" in args["slot_data"].keys():
+            spell_data = args["slot_data"]["Procedural_Spells"]
+        else:
+            spell_data = []
         with open(os.path.join(ctx.save_game_folder, "proc_spell_data.spell"), "w") as f:
             temp_i = 1
             for spl in spell_data:
@@ -1055,10 +388,6 @@ async def process_undertale_cmd(ctx: UndertaleContext, cmd: str, args: dict):
                 f.write(str(spl[27])+"\n")
                 temp_i += 1
             f.close()
-        ctx.giftbox_key = f"Giftbox;{ctx.team};{ctx.slot}"
-        ctx.motherbox_key = f"Giftboxes;{ctx.team}"
-        await initialize_giftboxes(ctx, ctx.giftbox_key, ctx.motherbox_key, ctx.enable_gifting)
-        ctx.initialize_gifting = True
         filename = f"connected"
         with open(os.path.join(ctx.save_game_folder, filename), "w") as f:
             f.close()
@@ -1098,6 +427,8 @@ async def process_undertale_cmd(ctx: UndertaleContext, cmd: str, args: dict):
 
         if start_index == 0:
             ctx.items_received = []
+            with open(os.path.join(ctx.save_game_folder, "items.itsem"), "w") as f:
+                f.close()
         elif start_index != len(ctx.items_received):
             sync_msg = [{"cmd": "Sync"}]
             if ctx.locations_checked:
@@ -1109,8 +440,6 @@ async def process_undertale_cmd(ctx: UndertaleContext, cmd: str, args: dict):
             placedWeapon = 0
             placedArmor = 0
             filename = "items.itsem"
-            with open(os.path.join(ctx.save_game_folder, filename), "w") as f:
-                f.close()
             for item in args["items"]:
                 itm_id = NetworkItem(*item).location
                 while NetworkItem(*item).location < 0 and \
@@ -1254,21 +583,12 @@ async def game_watcher(ctx: UndertaleContext):
         sending = []
         victory = False
         found_routes = 0
-        if hasattr(ctx, "gifting") and ctx.gifting and ctx.initialize_gifting:
-            await pop_gift(ctx)
         for root, dirs, files in os.walk(path):
             for file in files:
                 if "dontbemad.mad" in file:
                     os.remove(os.path.join(root, file))
                     if "DeathLink" in ctx.tags:
                         await ctx.send_death()
-                if "remove.gift" in file:
-                    if hasattr(ctx, "gifting") and ctx.gifting and ctx.initialize_gifting:
-                        with open(os.path.join(root, file), "r") as f:
-                            lines = f.readlines()
-                        for lin in lines:
-                            await pick_gift_recipient(ctx, lin.rstrip('\n').rstrip(' '))
-                        os.remove(os.path.join(root, file))
                 if "scout" == file:
                     sending = []
                     try:

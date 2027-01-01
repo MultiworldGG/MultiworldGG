@@ -519,7 +519,7 @@ def export_exact_randomized_options_from_container(
 def auto_map_checks(slot: dict) -> dict:
     """Project eligible checks without using item placements, including in races."""
     from types import SimpleNamespace
-    from .Data import junk_pool_setting
+    from .Data import ingredient_world_junk_setting, junk_pool_setting
     from .Ingredients import INGREDIENTS_BY_ID, INGREDIENT_SPOTS, CARIBBEAN_INGREDIENT_SPOT_IDS
 
     options = SimpleNamespace(**slot.get("universal_tracker", {}).get("options", {}))
@@ -546,6 +546,8 @@ def auto_map_checks(slot: dict) -> dict:
     if ingredients:
         active = {INGREDIENTS_BY_ID[key]: key for key in ingredients}
         for spot in INGREDIENT_SPOTS:
+            if ingredient_world_junk_setting(spot, options):
+                continue
             if slot.get("exclude_caribbean_ingredients") and spot["id"] in CARIBBEAN_INGREDIENT_SPOT_IDS:
                 continue
             drops = [active[name] for name in spot["drops"] if name in active]

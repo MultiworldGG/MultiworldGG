@@ -107,6 +107,8 @@ class FlipwitchRules:
             SpiritCityEntrance.city_entrance_to_cc_entrance: self.can_bounce_on_honey_type(ObjectArea.spirit_city),
             SpiritCityEntrance.shopping_district_to_bathroom_male: Has(Upgrade.bewitched_bubble),
             SpiritCityEntrance.shopping_district_to_bathroom_female: Has(Upgrade.bewitched_bubble),
+            SpiritCityEntrance.cemetery_a_to_park: Has(Unlock.goblin_crystal_block),
+            SpiritCityEntrance.city_stairwell_mid_to_park: Has(Unlock.goblin_crystal_block),
             SpiritCityEntrance.shopping_district_to_cabaret_cafe: Has(QuestEventItem.rover_1) &
                                                                                 Has(QuestEventItem.belle_1) &
                                                                                 Has(QuestEventItem.cat_girls_1),
@@ -119,7 +121,7 @@ class FlipwitchRules:
             SpiritCityEntrance.city_stairwell_lower_to_mid: self.can_bounce_on_honey_type(ObjectArea.spirit_city),
             SpiritCityEntrance.city_stairwell_mid_to_upper: self.can_bounce_on_honey_type(ObjectArea.spirit_city),
             SpiritCityEntrance.city_stairwell_upper_to_residential_lane: Has(Unlock.goblin_crystal_block),
-            SpiritCityEntrance.cemetery_a_to_waterfall_tomb: Has(Unlock.goblin_crystal_block),
+            SpiritCityEntrance.park_to_waterfall_tomb: Has(Unlock.goblin_crystal_block),
             SpiritCityEntrance.residential_lane_to_city_stairwell_upper: Has(Unlock.goblin_crystal_block),
             SpiritCityEntrance.jigoku_path_to_pipeworld_entrance: self.can_bounce_on_honey_type(ObjectArea.spirit_city),
             SpiritCityEntrance.ghost_castle_rd_to_pig_mansion_entrance: Has(Upgrade.bewitched_bubble) |
@@ -244,8 +246,8 @@ class FlipwitchRules:
                                                                    self.can_triple_jump()),
             FungalForestEntrance.platform_to_large_room: self.can_climb_on_ladder_type(ObjectArea.fungal),
             # Honestly the honey rule can possibly be removed, but you need it for both paths theoretically.  Also its just nice cause the trick would blow to do from the top anyway.
-            FungalForestEntrance.vertical_junction_to_cute_hall: self.can_triple_jump() | (self.can_bounce_on_honey_type(ObjectArea.fungal) & self.can_double_jump() & Has(Upgrade.demon_wings)),
-            FungalForestEntrance.cute_hall_to_vertical_junction: Has(Upgrade.demon_wings) | self.can_double_jump(),
+            FungalForestEntrance.vertical_junction_lower_to_cute_hall: self.can_triple_jump() | (self.can_bounce_on_honey_type(ObjectArea.fungal) & self.can_double_jump() & Has(Upgrade.demon_wings)),
+            FungalForestEntrance.cute_hall_to_vertical_junction_lower: Has(Upgrade.demon_wings) | self.can_double_jump(),
             FungalForestEntrance.plummet_to_moving_platforms: (self.can_double_jump() & Has(Upgrade.bewitched_bubble)) | (self.slime_start() & self.can_bounce_on_honey_type(ObjectArea.fungal)),
             FungalForestEntrance.mushroom_alter_to_on_top: self.can_present_gender("Female") & (Has(Upgrade.bewitched_bubble) | (Has(Upgrade.demon_wings) & self.can_triple_jump())),
             FungalForestEntrance.mushroom_alter_to_circle_back: self.can_double_jump() | self.can_roll() | Has(Upgrade.demon_wings),
@@ -419,7 +421,7 @@ class FlipwitchRules:
             SpiritCity.toilet_coin: Has(Upgrade.angel_feathers) | (self.can_double_jump() & Has(Upgrade.demon_wings)),
             SpiritCity.cabaret_cherry_key: Has(QuestEventItem.belle_2_b),
             SpiritCity.shop_roof: self.can_double_jump(),
-            SpiritCity.cemetery: Has(Upgrade.mermaid_scale) & Has(Unlock.goblin_crystal_block),
+            SpiritCity.cemetery: Has(Upgrade.mermaid_scale),
             SpiritCity.ghost_key: Has(Upgrade.bewitched_bubble) & Has(Unlock.goblin_crystal_block),
             SpiritCity.alley: Has(Power.slime_form),
             SpiritCity.chaos: Has(Key.abandoned_apartment),

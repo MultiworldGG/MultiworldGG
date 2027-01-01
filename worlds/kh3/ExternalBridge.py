@@ -34,7 +34,7 @@ from .bridge_support.runtime_snapshots import native_process_pid
 from .bridge_support.time import parse_utc_datetime
 from .BridgeSession import KH3BridgeSession
 from .platform_support import process_status as _process_status
-from .platform_support.save_paths import default_save_directory, normalize_save_directory
+from .platform_support.save_paths import normalize_save_directory
 from .RuntimeProfiler import configure_python_profiler, record_python_profile_sample
 from .transport.pipe_transport import transport_for
 
@@ -410,8 +410,10 @@ class SaveFilesBackend:
                     consume("runtime_loot_event.json", self._apply_runtime_loot_event_if_present, binding)
                     consume("runtime_notification_event.json", self._apply_native_notification_if_present, binding)
                     consume("runtime_check_state.json", self._sync_native_checks, binding)
-                    consume("runtime_reconciliation_state.json", lambda s: s.sync_native_receipt_catalog(), binding,
-                            AP_ITEMS_FILE, "ap_status.json")
+                    # Bind to the checks we actually processed. A newer snapshot
+                    # can arrive between the check and receipt handlers.
+                    consume("runtime_reconciliation_state.json", lambda s: s.sync_native_receipt_catalog(),
+                            (binding, session.local_junk_receipts), AP_ITEMS_FILE, "ap_status.json")
                 except Exception as exc:
                     self._report_poll_cycle_exception(status_writer, exc)
                 finally:
@@ -426,7 +428,9 @@ class SaveFilesBackend:
         from .bridge_support.native_check_state import read
         snapshot = read(session)
         if snapshot is not None:
-            session.reconcile_snapshot(snapshot["checked_locations"], snapshot["goal_complete"])
+            from .bridge_support.native_reconciliation import split_local_junk
+            checks = split_local_junk(session, snapshot)
+            session.reconcile_snapshot(checks, snapshot["goal_complete"])
 
     def _report_poll_cycle_exception(self, status_writer, exc):
         message = f"ExternalBridge native-state loop error: {type(exc).__name__}: {exc}"
@@ -577,16 +581,6 @@ class RuntimeSavepointBackend:
         except KeyboardInterrupt:
             self.reporter.write()
             return 0
-
-
-class RuntimeLootEventsBackend:
-    def __init__(self, poll_interval: float = 0.5, reporter: BridgeReporter | None = None):
-        self.poll_interval = poll_interval
-        self.reporter = reporter or _default_reporter()
-
-
-    def run(self, session: KH3BridgeSession, status_writer: BridgeRuntimeStatusWriter | None = None) -> int:
-        return SaveFilesBackend(default_save_directory(), self.poll_interval, reporter=self.reporter).run(session, status_writer)
 
 
 def _load_external_bridge_cli():

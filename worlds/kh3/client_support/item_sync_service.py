@@ -21,7 +21,6 @@ class ItemSyncInput:
     player_names: dict[int, str]
     location_id_to_bridge_key: dict[int, str]
     slot_data: dict[str, Any]
-    bridge_save_dir: Path | None
     lookup_item_name: Callable[[int, str], str]
     lookup_location_name: Callable[[int, int], str]
 

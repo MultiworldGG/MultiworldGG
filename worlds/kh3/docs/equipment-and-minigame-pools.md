@@ -28,7 +28,8 @@ Separate settings control:
 - Flash Tracer Course B.
 
 **Randomize** allows these rewards to contain items needed to finish the run.
-**Junk** limits them to filler items (items not needed to finish) or traps.
+**Junk** removes these checks from Archipelago. You still get a random local
+consumable such as a Potion. Trap Percentage only affects the remaining pool.
 These minigame reward settings start on Junk.
 
 Flantastic Flans includes each flan's one-time high-score reward. Fruit rewards
@@ -41,8 +42,8 @@ high a rank can be needed for important rewards:
 
 | Choice | What it means |
 | --- | --- |
-| **D, C, B, or A** | Ranks up to that choice follow the minigame's reward setting. Higher ranks give only filler or traps. |
-| **Junk** | Every ranked reward gives only filler or traps. |
+| **D, C, B, or A** | Ranks up to that choice follow the minigame's reward setting. Higher ranks give local consumables. |
+| **Junk** | Every ranked reward gives local consumables. |
 
 For example, choose **Randomize** and a maximum rank of **B** to allow
 important items at D, C, and B, while keeping A-rank rewards optional.

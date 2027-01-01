@@ -8,6 +8,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from ..platform_support.epic_preview import linux_proton_prefix
 from ..platform_support.xinput_runtime import LEGACY_XINPUT_SHA256, ensure_windows_xinput, windows_xinput_status
 from .file_ops import (
     _backup_existing_file,
@@ -16,6 +17,7 @@ from .file_ops import (
 )
 from .paths import (
     has_epic_install_metadata,
+    kh3_executable_path,
     kh3_win64_dir,
     proton_user_registry_path_for_kh3_root,
 )
@@ -292,7 +294,7 @@ def prepare_xinput_runtime(kh3_root_dir: Path, timestamp: str) -> dict[str, Any]
         status = xinput_runtime_status(kh3_root_dir)
         if not status.get("path") or not type(kh3_root_dir)(status["path"]).is_file():
             raise ValueError(
-                "The selected KH3 Wine/Proton prefix is unavailable. Launch KH3 once through Steam or Heroic, "
+                "The selected KH3 Wine/Proton prefix is unavailable. Launch KH3 once through Epic, Steam or Heroic, "
                 "close the game, then retry Patch Game. " + str(status.get("reason", ""))
             )
         result = _ensure_proton_overrides(
@@ -313,7 +315,10 @@ def prepare_xinput_runtime(kh3_root_dir: Path, timestamp: str) -> dict[str, Any]
     backup = None
     # Epic ships the same Microsoft DLL as the old AP bundle. Removing it
     # makes the Preview launcher mark the entire game incomplete on import.
-    epic_file = os.name == "nt" and known_legacy and has_epic_install_metadata(kh3_root_dir)
+    epic_file = known_legacy and (
+        has_epic_install_metadata(kh3_root_dir) if os.name == "nt"
+        else linux_proton_prefix(kh3_executable_path(kh3_root_dir)) is not None
+    )
     if known_legacy and not epic_file:
         backup = _unique_backup_path(legacy, timestamp)
         legacy.replace(backup)

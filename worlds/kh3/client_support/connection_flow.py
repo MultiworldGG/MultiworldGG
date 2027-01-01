@@ -26,7 +26,6 @@ class ConnectionState:
 @dataclass(frozen=True)
 class ConnectionFlowCallbacks:
     state: Callable[[], ConnectionState]
-    confirm_cloud: Callable[[], Awaitable[bool]]
     disconnect: Callable[[], Awaitable[None]]
     reset_attempt: Callable[[], None]
     prepare_seed: Callable[[], Awaitable[KH3SeedPreparationResult | None]]
@@ -57,8 +56,6 @@ class ConnectionFlowService:
         self._client = callbacks
 
     async def connect(self, address: str | None, *, slot_name: str | None = None) -> None:
-        if not await self._client.confirm_cloud():
-            return
         await self._client.disconnect()
         self._client.reset_attempt()
         preparation = await self._client.prepare_seed()
@@ -163,7 +160,7 @@ class ConnectionFlowService:
                 "The installed KH3 seed is being opened through a different server hostname; preserving its "
                 "existing server profile before authentication."
             )
-            reason = "the selected server hostname uses a separate save profile"
+            reason = "the selected server hostname uses a separate connection profile"
         if not await self._client.suspend_run(reason):
             self._client.block_pre_auth()
             await self._client.close_socket()

@@ -60,6 +60,37 @@ def state(session):
     return payload
 
 
+# The native catalog accepts sparse indices through 1,000,000. AP indices
+# grow from zero. Reserve the top of that range by immutable seed row so a
+# reconnect, a different check order or a retry never renumbers a receipt.
+MAX_RECEIPT_INDEX = 1_000_000
+
+
+def split_local_junk(session, snapshot):
+    """Route verified native completions without reporting local rewards to AP."""
+    from ..Items import CONSUMABLE_ITEM_NAMES, item_name_to_id
+
+    seed = session.slot_data["kh3_seed"]
+    checked = set(snapshot["checked_locations"])
+    local = []
+    for offset, row in enumerate(session.slot_data["bridge"]["locations"]):
+        name = row.get("local_junk")
+        if not name or row["bridge_key"] not in checked:
+            continue
+        if name not in CONSUMABLE_ITEM_NAMES:
+            raise ValueError(f"Invalid local junk reward at {row['bridge_key']}.")
+        checked.remove(row["bridge_key"])
+        if row.get("bridge_delivery_required"):
+            local.append(JsonObject(
+                index=MAX_RECEIPT_INDEX - offset, item_id=item_name_to_id[name], item_name=name,
+                location_id=row["ap_location_id"], location_name=row["ap_location_name"],
+                from_player=seed["slot"], from_player_name=seed["slot_name"], flags=0,
+            ))
+    session.local_junk_receipts = tuple(local)
+    session.local_junk_process_id = snapshot["process_id"]
+    return sorted(checked)
+
+
 def publish_catalog(session):
     native = state(session)
     if native is None:
@@ -70,13 +101,19 @@ def publish_catalog(session):
     server_checked = tuple(sorted(status.get("checked_locations", []))) if status.get("connected") else ()
     receipts = items.get("items", JsonArray())
     previous = getattr(session, "_native_receipt_catalog_cache", None)
-    binding = (native["process_id"], native["seed_name"], local_slot, server_checked)
+    local = session.local_junk_receipts if session.local_junk_process_id == native["process_id"] else ()
+    binding = (native["process_id"], native["seed_name"], local_slot, server_checked, local)
     if previous is not None and previous.receipts is receipts and previous.binding == binding:
         return
     rows = _catalog_rows(receipts, previous)
+    combined = rows
+    if local:
+        if any(row["index"] >= local[-1]["index"] for row in rows):
+            raise ValueError("KH3 AP receipt index overlaps local junk rewards.")
+        combined = chunked_json_array((*rows.chunks, JsonArray(local)))
     payload = freeze_json({
         "schema": "kh3ap.receipt_catalog.v4", "process_id": native["process_id"],
-        "seed_name": native["seed_name"], "slot": native["slot"], "items": rows,
+        "seed_name": native["seed_name"], "slot": native["slot"], "items": combined,
         "server_checked_locations": list(server_checked),
     })
     # Bridge transport suppresses identical publications, including reconnect.

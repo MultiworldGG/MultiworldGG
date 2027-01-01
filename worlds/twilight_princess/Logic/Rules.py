@@ -2036,10 +2036,14 @@ def set_location_access_rules(world: "TPWorld"):
             can_use(state, player, "Progressive Hero's Bow", 1)
             and can_use(state, player, "Shadow Crystal")
             and can_use(state, player, "Progressive Clawshot", 1)
+            and can_use(state, player, "Ilias Charm")
+            and state.can_reach_region("Kakariko Renados Sanctuary", player)
         ),
         lambda state: (
             can_do_hidden_village_glitched(state, player)
             and can_use(state, player, "Shadow Crystal")
+            and can_use(state, player, "Ilias Charm")
+            and state.can_reach_region("Kakariko Renados Sanctuary", player)
         ),
     )
     set_rule_if_exists(
@@ -4005,14 +4009,24 @@ def set_location_access_rules(world: "TPWorld"):
     set_rule_if_exists(
         "Upper Zoras River Central Underwater Boulder Rupee",
         lambda state: (
-            can_use(state, player, "Iron Boots") and can_use_water_bombs(state, player)
+            can_use(state, player, "Iron Boots")
+            and can_use_water_bombs(state, player)
         ),
+        lambda state: (
+            has_heavy_mod(state, player)
+            and can_use_water_bombs(state, player)
+        )
     )
     set_rule_if_exists(
         "Upper Zoras River East Underwater Boulder Rupee",
         lambda state: (
-            can_use(state, player, "Iron Boots") and can_use_water_bombs(state, player)
+            can_use(state, player, "Iron Boots")
+            and can_use_water_bombs(state, player)
         ),
+        lambda state: (
+            has_heavy_mod(state, player)
+            and can_use_water_bombs(state, player)
+        )
     )
     set_rule_if_exists(
         "Upper Zoras River Female Dragonfly",
@@ -4032,8 +4046,13 @@ def set_location_access_rules(world: "TPWorld"):
     set_rule_if_exists(
         "Upper Zoras River West Underwater Boulder Rupee",
         lambda state: (
-            can_use(state, player, "Iron Boots") and can_use_water_bombs(state, player)
+            can_use(state, player, "Iron Boots")
+            and can_use_water_bombs(state, player)
         ),
+        lambda state: (
+            has_heavy_mod(state, player)
+            and can_use_water_bombs(state, player)
+        )
     )
     set_rule_if_exists(
         "West Hyrule Field Female Butterfly",
@@ -4103,39 +4122,63 @@ def set_location_access_rules(world: "TPWorld"):
             and can_use(state, player, "Iron Boots")
             and can_use_water_bombs(state, player)
         ),
+        lambda state: (
+            can_complete_lanayru_twilight(state, player)  # always True
+            and has_heavy_mod(state, player)
+            and can_use_water_bombs(state, player)
+        )
     )
     set_rule_if_exists(
         "Zoras Domain Chest Behind Waterfall",
-        lambda state: (can_use(state, player, "Shadow Crystal")),
         lambda state: (
             can_use(state, player, "Shadow Crystal")
+            and can_warp_meteor(state, player)
+        ),
+        lambda state: (
+            (
+                (
+                    can_use(state, player, "Shadow Crystal")
+                    and can_warp_meteor(state, player)
+                )
+                or can_complete_lanayru_twilight(state, player)
+            )
             or can_do_bs_moon_boots(state, player)
             or can_use(state, player, "Spinner")
-            or (has_bombs(state, player) and has_sword(state, player))
+            or (
+                has_bombs(state, player)
+                and has_sword(state, player)
+            )
             or can_do_lja(state, player)
         ),
     )
     set_rule_if_exists(
         "Zoras Domain Chest By Mother and Child Isles",
-        lambda state: (True),
+        lambda state: (can_warp_meteor(state, player)),
     )
     set_rule_if_exists(
         "Zoras Domain Extinguish All Torches Chest",
         lambda state: (
             can_use(state, player, "Gale Boomerang")
             and can_use(state, player, "Iron Boots")
+            and can_warp_meteor(state, player)
         ),
         lambda state: (
-            can_use(state, player, "Gale Boomerang") and has_heavy_mod(state, player)
+            can_use(state, player, "Gale Boomerang")
+            and has_heavy_mod(state, player)
+            and can_warp_meteor(state, player)
         ),
     )
     set_rule_if_exists(
         "Zoras Domain Light All Torches Chest",
         lambda state: (
-            can_use(state, player, "Lantern") and can_use(state, player, "Iron Boots")
+            can_use(state, player, "Lantern")
+            and can_use(state, player, "Iron Boots")
+            and can_warp_meteor(state, player)
         ),
         lambda state: (
-            can_use(state, player, "Lantern") and has_heavy_mod(state, player)
+            can_use(state, player, "Lantern")
+            and has_heavy_mod(state, player)
+            and can_warp_meteor(state, player)
         ),
     )
     set_rule_if_exists(
@@ -4156,6 +4199,11 @@ def set_location_access_rules(world: "TPWorld"):
             and can_use(state, player, "Iron Boots")
             and can_use_water_bombs(state, player)
         ),
+        lambda state: (
+            can_complete_lanayru_twilight(state, player)  # always True
+            and has_heavy_mod(state, player)
+            and can_use_water_bombs(state, player)
+        )
     )
     set_rule_if_exists(
         "Zoras Domain Shortcut Ledge Rupee",
@@ -4177,26 +4225,20 @@ def set_location_access_rules(world: "TPWorld"):
         ),
         lambda state: (
             can_complete_lanayru_twilight(state, player)  # always True
-            and (
-                can_use(state, player, "Iron Boots")
-                or can_use(state, player, "Magic Armor")
-            )
+            and has_heavy_mod(state, player)
         ),
     )
     set_rule_if_exists(
         "Zoras Domain Throne East Underwater Rupee",
         lambda state: (
             can_complete_lanayru_twilight(state, player)  # always True
-            and (
-                can_use(state, player, "Iron Boots")
-                or can_use(state, player, "Zora Armor")
-            )
+            and can_use(state, player, "Iron Boots")
+            and can_use(state, player, "Zora Armor")
         ),
         lambda state: (
             can_complete_lanayru_twilight(state, player)  # always True
             and (
-                can_use(state, player, "Iron Boots")
-                or can_use(state, player, "Magic Armor")
+                has_heavy_mod(state, player)
                 or can_use(state, player, "Zora Armor")
             )
         ),
@@ -4205,16 +4247,13 @@ def set_location_access_rules(world: "TPWorld"):
         "Zoras Domain Throne Northwest Underwater Rupee",
         lambda state: (
             can_complete_lanayru_twilight(state, player)  # always True
-            and (
-                can_use(state, player, "Iron Boots")
-                or can_use(state, player, "Zora Armor")
-            )
+            and can_use(state, player, "Iron Boots")
+            and can_use(state, player, "Zora Armor")
         ),
         lambda state: (
             can_complete_lanayru_twilight(state, player)  # always True
             and (
-                can_use(state, player, "Iron Boots")
-                or can_use(state, player, "Magic Armor")
+                has_heavy_mod(state, player)
                 or can_use(state, player, "Zora Armor")
             )
         ),
@@ -4223,16 +4262,13 @@ def set_location_access_rules(world: "TPWorld"):
         "Zoras Domain Throne South Underwater Rupee",
         lambda state: (
             can_complete_lanayru_twilight(state, player)  # always True
-            and (
-                can_use(state, player, "Iron Boots")
-                or can_use(state, player, "Zora Armor")
-            )
+            and can_use(state, player, "Iron Boots")
+            and can_use(state, player, "Zora Armor")
         ),
         lambda state: (
             can_complete_lanayru_twilight(state, player)  # always True
             and (
-                can_use(state, player, "Iron Boots")
-                or can_use(state, player, "Magic Armor")
+                has_heavy_mod(state, player)
                 or can_use(state, player, "Zora Armor")
             )
         ),
@@ -4245,26 +4281,20 @@ def set_location_access_rules(world: "TPWorld"):
         ),
         lambda state: (
             can_complete_lanayru_twilight(state, player)  # always True
-            and (
-                can_use(state, player, "Iron Boots")
-                or can_use(state, player, "Magic Armor")
-            )
+            and has_heavy_mod(state, player)
         ),
     )
     set_rule_if_exists(
         "Zoras Domain Throne West Underwater Rupee",
         lambda state: (
             can_complete_lanayru_twilight(state, player)  # always True
-            and (
-                can_use(state, player, "Iron Boots")
-                or can_use(state, player, "Zora Armor")
-            )
+            and can_use(state, player, "Iron Boots")
+            and can_use(state, player, "Zora Armor")
         ),
         lambda state: (
             can_complete_lanayru_twilight(state, player)  # always True
             and (
-                can_use(state, player, "Iron Boots")
-                or can_use(state, player, "Magic Armor")
+                has_heavy_mod(state, player)
                 or can_use(state, player, "Zora Armor")
             )
         ),

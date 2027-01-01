@@ -5,12 +5,19 @@ from BaseClasses import LocationProgressType
 from Fill import FillError
 from Options import OptionError
 
+from .Regions import DATA_BATTLE_REGIONS
+from .Logic import parse_requirement_summary
+from .LogicData import DATA_BATTLE_COMMON_COMBAT
 from .Data import (
     CLASSIC_KINGDOM_ALL_GAMES_LOCATION_NAME,
     HEART_PIECE_ITEM_NAME,
     THE_CARIBBEAN_PORTAL_LOGIC_REQUIREMENTS,
     TWILIGHT_TOWN_PORTAL_LOGIC_REQUIREMENTS,
 )
+
+
+_DATA_REWARD_REGIONS = DATA_BATTLE_REGIONS | {"Data Battles"}
+_LEVEL_AND_DATA_REGIONS = _DATA_REWARD_REGIONS | {"Level Ups"}
 
 
 def validate_junk_capacity(multiworld, fill_locations, filler_count):
@@ -169,6 +176,7 @@ def prepare_solo_progression_fill(multiworld, fill_locations, progression_items)
     state = multiworld.state.copy()
     locations = [loc for loc in fill_locations if loc.progress_type != LocationProgressType.EXCLUDED]
     remaining = progression_items
+    missing_data_combat_items = None
     while remaining:
         # Include reachable fixed rewards, plando and AP's early placements.
         state.sweep_for_advancements()
@@ -176,7 +184,23 @@ def prepare_solo_progression_fill(multiworld, fill_locations, progression_items)
             return
 
         reachable = [loc for loc in locations if loc.can_reach(state)]
+        if missing_data_combat_items is not None:
+            # The optimistic sweep grants every level-eligible item at once.
+            # A single Data reward cannot be the way out of a level-only
+            # opening if those levels cannot hold even the common combat kit.
+            if all(loc.parent_region.name in _LEVEL_AND_DATA_REGIONS for loc in reachable):
+                if sum(loc.parent_region.name == "Level Ups" for loc in reachable) < missing_data_combat_items:
+                    reachable = [loc for loc in reachable if loc.parent_region.name not in _DATA_REWARD_REGIONS]
         if remaining is progression_items:
+            if reachable and all(loc.parent_region.name == "Level Ups" for loc in reachable):
+                world = multiworld.worlds[1]
+                starting = (world._starting_controller_unlock_item_names()
+                            | world._starting_default_base_ability_item_names())
+                missing_data_combat_items = min(
+                    sum(not any(name in starting or state.has(name, 1) for name in clause)
+                        for clause in route)
+                    for route in parse_requirement_summary(DATA_BATTLE_COMMON_COMBAT)
+                )
             _preserve_opening_portal_checks(multiworld.worlds[1], state, reachable, locations,
                                             fill_locations, progression_items)
         # Let each reachable check supply every progression item it accepts.

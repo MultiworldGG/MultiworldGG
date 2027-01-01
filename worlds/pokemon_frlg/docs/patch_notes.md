@@ -1,3 +1,7 @@
+# 1.1.6
+## Bug Fixes
+* Fixed a logic issue with the `Kindle Road - Crush Girl Tanya Rematch Reward (8 Badges/Gyms)` location
+
 # 1.1.5
 ## Bug Fixes
 * Fixed an issue where the `seafoam` option for `shuffle_dungeons` did not actually reverse the seafoam entrances in game

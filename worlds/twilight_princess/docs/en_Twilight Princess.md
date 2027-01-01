@@ -1,5 +1,10 @@
 # Twilight Princess
 
+## Where is the options page?
+
+The [player options page for this game](../player-options) contains all the options you
+need to configure and export a config file.
+
 ## Does this work with Dusklight?
 
 Currently the Dusklight implentation uses this apworld for generation. The "Twilight Princess Client" in the MultiworldGG launcher does not work with dusklight.

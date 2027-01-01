@@ -137,6 +137,11 @@ def preview_world(values):
         if removed.get(item.name, 0):
             removed[item.name] -= 1
             multiworld.itempool[index] = world.create_filler()
+    # Music chest and bonus placement can change the total when a roll
+    # lands in a junked world or chest pool.
+    if world.options.music_chest_count.value or world.options.music_chest_vanilla_conversion.value:
+        sampled |= any(multiworld.get_location(row["name"], 1).filler_only
+                       for row in world.active_locations if row["type"] in {"treasure", "melody_of_memory"})
     return world, sampled
 
 
@@ -194,5 +199,6 @@ def estimate_pool(values):
     # AP can leave surplus items unplaced. Estimate extra copies against filler.
     if extra > counts["filler"]:
         raise ValueError("Too many extra copies for the estimated filler pool.")
-    return PoolEstimate(len(world.active_locations), counts["progression"], counts["useful"],
+    check_count = sum(loc.address is not None for loc in world.multiworld.get_locations(1))
+    return PoolEstimate(check_count, counts["progression"], counts["useful"],
                         counts["filler"] - extra, counts["traps"], sampled, len(placements))

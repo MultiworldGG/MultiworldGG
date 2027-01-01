@@ -11,27 +11,24 @@ from ...common.patching.Util import simple_hex
 from .unlock_text import add_unlock_texts
 
 
-def load_modded_seasons_text_data() -> None | tuple[dict[str, str], dict[str, str]]:
+def load_modded_seasons_text_data() -> dict[str, str] | None:
     from ...world import OracleOfSeasonsWorld
     text_dir = Path(Utils.cache_path("oos_ooa/text"))
-    dict_file = text_dir.joinpath("seasons_dict.json")
-    if not dict_file.is_file():
-        return None
 
-    text_file = text_dir.joinpath(f"seasons_texts.json")
+    text_file = text_dir.joinpath("seasons_texts.json")
     if text_file.is_file():
         texts: dict[str, Any] = json.load(open(text_file, encoding="utf-8"))
         version = texts.pop("version")
         if version == OracleOfSeasonsWorld.version():
-            return json.load(open(dict_file, encoding="utf-8")), texts
+            return texts
 
-    vanilla_text_file = text_dir.joinpath(f"seasons_texts_vanilla.json")
+    vanilla_text_file = text_dir.joinpath("seasons_texts_vanilla.json")
     if not vanilla_text_file.is_file():
         return None
     texts = json.load(open(vanilla_text_file, encoding="utf-8"))
     apply_text_edits(texts)
     save_seasons_edited_text_data(texts)
-    return json.load(open(dict_file, encoding="utf-8")), texts
+    return texts
 
 
 def save_seasons_edited_text_data(texts: dict[str, str]) -> None:
@@ -278,12 +275,12 @@ def apply_ages_edits(seasons_texts: dict[str, str], ages_rom: RomData) -> None:
     save_seasons_edited_text_data(seasons_texts)
 
 
-def get_modded_seasons_text_data(rom_data: RomData) -> tuple[dict[str, str], dict[str, str]]:
+def get_modded_seasons_text_data(rom_data: RomData) -> dict[str, str]:
     result = load_modded_seasons_text_data()
     if result is not None:
         return result
 
-    dictionary, texts = get_text_data(rom_data, True, True)
+    _, texts = get_text_data(rom_data, False, True)
     apply_text_edits(texts)
     save_seasons_edited_text_data(texts)
-    return dictionary, texts
+    return texts

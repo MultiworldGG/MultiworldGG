@@ -32,7 +32,9 @@ def discover(home: Path | None = None) -> list[dict]:
     roots = [(config / "heroic", config / "legendary", False),
              (home / ".var/app/com.heroicgameslauncher.hgl/config/heroic",
               home / ".var/app/com.heroicgameslauncher.hgl/config/legendary", True)]
-    found = []
+    from .mom_linux_epic import installations
+    found = list(installations())
+    native_roots = {row["game_dir"] for row in found}
     seen = set()
     for heroic, legendary, flatpak in roots:
         # Heroic commonly keeps its own Legendary database inside heroic/.
@@ -43,6 +45,8 @@ def discover(home: Path | None = None) -> list[dict]:
                 if not isinstance(app, str) or not app or any(c in app for c in "/\\"):
                     continue
                 root = Path(item["install_path"]).expanduser().resolve()
+                if str(root) in native_roots:
+                    continue
                 if not (root / MOM_EXE).is_file() or not (root / "GameAssembly.dll").is_file():
                     continue
                 identity = (str(root), str(database), app)
@@ -57,11 +61,15 @@ def discover(home: Path | None = None) -> list[dict]:
 def recipe_for(root: Path) -> dict:
     choices = [row for row in discover() if Path(row["game_dir"]) == root.resolve()]
     if len(choices) != 1:
-        raise RuntimeError("Could not select one Heroic/Legendary registration for this MoM folder. "
+        raise RuntimeError("Could not select one Heroic/Legendary or Epic registration for this MoM folder. "
                            "Use manual Linux configuration (tools/kh3/MOM_LINUX.md).")
     row = choices[0]
     if os.environ.get("FLATPAK_ID"):
         raise RuntimeError("Run the native KH3 client outside Flatpak to configure MoM launching.")
+    if row.get("launcher") == "epic":
+        from .mom_linux_epic import validate
+        validate(row)
+        return row
     flatpak = shutil.which("flatpak") if row["flatpak"] else None
     if row["flatpak"] and not flatpak:
         raise RuntimeError("Flatpak Heroic was detected, but the flatpak launcher is unavailable.")
@@ -214,7 +222,8 @@ def setup(root: Path, kh3_root: Path, progress=lambda message: None) -> str:
     if not (win64 / "KINGDOM HEARTS III.exe").is_file():
         raise RuntimeError("Select the KH3 installation in the client before setting up MoM.")
     progress("Verifying Linux launch settings…")
-    resolve_launch(recipe)  # Validate once without starting either game.
+    if recipe.get("launcher") != "epic":
+        resolve_launch(recipe)  # Validate Legendary without starting either game.
     config_path = win64 / "kh3ap_mom_activity.json"
     existing = read_json(config_path)
     port = existing.get("port")
@@ -223,6 +232,9 @@ def setup(root: Path, kh3_root: Path, progress=lambda message: None) -> str:
             reservation.bind(("127.0.0.1", 0))
             port = reservation.getsockname()[1]
     installer.install(root, progress)
+    if recipe.get("launcher") == "epic":
+        from .mom_linux_epic import configure_loader
+        configure_loader(root)
     token = existing.get("token")
     if not isinstance(token, str) or len(token) != 32 or any(c not in "0123456789abcdef" for c in token):
         token = secrets.token_hex(16)

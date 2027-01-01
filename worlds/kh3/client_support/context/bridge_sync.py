@@ -165,12 +165,11 @@ class ClientBridgeSyncMixin:
                 slot_data=self.slot_data,
                 bridge_root=bridge_root,
                 seed_name=self.seed_name,
-                player_name=self.auth or self.player_names.get(self.slot, "kh3"),
+                slot=self.slot,
                 previous_bridge_dir=self.bridge_dir,
                 checked_locations=self.checked_locations,
                 locations_checked=self.locations_checked,
                 finished_game=self.finished_game,
-                bridge_dir_name=self._active_kh3_bridge_dir_name(),
             )
         )
         self.bridge_dir = result.bridge_dir
@@ -230,7 +229,6 @@ class ClientBridgeSyncMixin:
             player_names=self.player_names,
             location_id_to_bridge_key=getattr(self, "location_id_to_bridge_key", {}),
             slot_data=getattr(self, "slot_data", {}),
-            bridge_save_dir=getattr(self, "bridge_save_dir", None),
             lookup_item_name=lambda item_id, game: self.item_names.lookup_in_game(item_id, game),
             lookup_location_name=lambda location_id, slot: self.location_names.lookup_in_slot(location_id, slot),
         )

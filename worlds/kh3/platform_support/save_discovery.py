@@ -7,8 +7,6 @@ import re
 import sys
 from pathlib import Path
 
-import Utils
-
 from ..client_support.settings import KH3ClientSettings, load_kh3_client_settings
 from .game_discovery import (
     KH3_STEAM_APP_ID,
@@ -17,15 +15,7 @@ from .game_discovery import (
     normalize_kh3_root_dir,
     resolve_kh3_executable_path,
 )
-from .save_paths import (
-    STEAM_ACCOUNT_ID_RE,
-    STEAM_SHARED_SAVE_ACCOUNT_ID,
-    choose_active_savegames_dir,
-    default_save_directory,
-    normalize_save_directory,
-    steam_save_root_from_path,
-    steam_shared_savegames_dir,
-)
+from .save_paths import STEAM_ACCOUNT_ID_RE
 
 
 def _parse_steam_loginusers(text: str) -> list[tuple[str, dict[str, str]]]:
@@ -131,8 +121,17 @@ def _candidate_documents_dirs() -> list[Path]:
     return unique
 
 
-def _choose_active_savegames_dir(save_root: Path) -> Path:
-    return choose_active_savegames_dir(save_root)
+def _epic_config_save_dir(store: Path) -> Path:
+    """Choose an Epic account from its configuration, without probing save files."""
+    accounts = [
+        path for path in store.iterdir()
+        if re.fullmatch(r"[0-9a-fA-F]{32}", path.name) and path.is_dir()
+    ] if store.is_dir() else []
+    if len(accounts) > 1:
+        accounts = [path for path in accounts if (path / "Config").is_dir()]
+    if len(accounts) == 1:
+        return accounts[0] / "SaveGames"
+    return store / "SaveGames"
 
 
 def _steam_save_root_candidates() -> list[Path]:
@@ -182,121 +181,31 @@ def _first_existing_save_root(candidates: list[Path]) -> Path:
     return candidates[0]
 
 
-def _path_is_under(path: Path, root: Path) -> bool:
-    try:
-        path.resolve().relative_to(root.resolve())
-        return True
-    except (OSError, ValueError):
-        return False
-
-
-def is_kh3_auto_save_dir(save_dir: Path | str) -> bool:
-    """Return whether a SaveGames path is under an auto-discovered KH3 root."""
-
-    path = Path(save_dir).expanduser()
-    if path.name.casefold() != "savegames":
-        return False
-    return any(_path_is_under(path, root) for root in (*_steam_save_root_candidates(), *_epic_save_root_candidates()))
-
-
-def _path_has_direct_savegames_child(path: Path) -> bool:
-    return (path / "SaveGames").is_dir()
-
-
-def _path_has_savegames_children(path: Path) -> bool:
-    if not path.is_dir():
-        return False
-    try:
-        children = list(path.iterdir())
-    except OSError:
-        return False
-    return any(child.is_dir() and (child / "SaveGames").is_dir() for child in children)
-
-
-def _looks_like_kh3_account_save_root(path: Path) -> bool:
-    name = path.name.casefold()
-    if STEAM_ACCOUNT_ID_RE.fullmatch(path.name) or name == STEAM_SHARED_SAVE_ACCOUNT_ID:
-        return True
-    return len(path.name) >= 16 and path.parent.name.casefold() in {"steam", "epic games store"}
-
-
-def _looks_like_kh3_account_parent_save_root(path: Path) -> bool:
-    name = path.name.casefold()
-    if name in {"steam", "epic games store"}:
-        return any(part.casefold() == "kingdom hearts iii" for part in path.parts)
-    return _path_has_savegames_children(path)
-
-
-def is_kh3_save_dir_dynamic_root(save_dir: Path | str) -> bool:
-    """Return whether a supplied root requires account SaveGames selection."""
-
-    path = Path(save_dir).expanduser()
-    if path.name.casefold() == "savegames":
-        return False
-    return (
-        _path_has_direct_savegames_child(path)
-        or _looks_like_kh3_account_save_root(path)
-        or _looks_like_kh3_account_parent_save_root(path)
-    )
-
-
-def resolve_kh3_save_dir_input(save_dir: Path | str) -> Path:
-    """Resolve exact, account, or account-parent input to a SaveGames path."""
-
-    path = Path(save_dir).expanduser()
-    steam_save_root = steam_save_root_from_path(path)
-    if steam_save_root is not None:
-        return normalize_save_directory(path)
-    if path.name.casefold() == "savegames":
-        return path.resolve()
-    if path.name.casefold() == "epic games store" and _looks_like_kh3_account_parent_save_root(path):
-        return _choose_active_savegames_dir(path)
-    if _path_has_direct_savegames_child(path) or _looks_like_kh3_account_save_root(path):
-        return (path / "SaveGames").resolve()
-    if _looks_like_kh3_account_parent_save_root(path):
-        return _choose_active_savegames_dir(path)
-    return normalize_save_directory(path)
-
-
 def resolve_kh3_save_dir_for_root(
     kh3_dir: Path,
     settings: KH3ClientSettings | None = None,
 ) -> Path:
-    """Resolve the active Steam or Epic save directory for a KH3 install."""
+    """Locate the storefront account used for Engine.ini, independently of AP saves."""
 
     settings = settings or load_kh3_client_settings()
     kh3_root = normalize_kh3_root_dir(kh3_dir)
     if is_epic_kh3_root_dir(kh3_root, settings):
-        return _choose_active_savegames_dir(_first_existing_save_root(_epic_save_root_candidates()))
+        return _epic_config_save_dir(_first_existing_save_root(_epic_save_root_candidates()))
 
-    steam_save_root = _first_existing_save_root(_steam_save_root_candidates_for_kh3_root(kh3_root))
-    return steam_shared_savegames_dir(steam_save_root)
-
-
-def resolve_default_kh3_save_dir(
-    kh3_dir: Path | None = None,
-    settings: KH3ClientSettings | None = None,
-) -> Path:
-    """Resolve environment, persisted, install-derived, or platform save default."""
-
-    settings = settings or load_kh3_client_settings()
-    if settings.kh3_save_dir is not None:
-        return resolve_kh3_save_dir_input(settings.kh3_save_dir)
-
-    persisted = Utils.persistent_load().get("kh3_client", {}).get("save_dir")
-    if persisted and not is_kh3_auto_save_dir(persisted):
-        return resolve_kh3_save_dir_input(persisted)
-    if kh3_dir is not None:
-        return resolve_kh3_save_dir_for_root(kh3_dir, settings)
-    return default_save_directory()
+    steam = _first_existing_save_root(_steam_save_root_candidates_for_kh3_root(kh3_root))
+    account = active_steam_account_id_for_kh3_root(kh3_root, settings)
+    if account:
+        return steam / account / "SaveGames"
+    if steam.is_dir():
+        accounts = [path for path in steam.iterdir() if STEAM_ACCOUNT_ID_RE.fullmatch(path.name) and path.is_dir()]
+        if len(accounts) == 1:
+            return accounts[0] / "SaveGames"
+    # An unrecognized account fails the Engine.ini path check without creating any files.
+    return steam / "SaveGames"
 
 
 __all__ = [
     "STEAM_ACCOUNT_ID_RE",
     "active_steam_account_id_for_kh3_root",
-    "is_kh3_auto_save_dir",
-    "is_kh3_save_dir_dynamic_root",
-    "resolve_default_kh3_save_dir",
     "resolve_kh3_save_dir_for_root",
-    "resolve_kh3_save_dir_input",
 ]

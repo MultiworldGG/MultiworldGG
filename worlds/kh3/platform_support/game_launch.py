@@ -51,6 +51,8 @@ def _linux_clean_launch_env() -> dict[str, str]:
         "DESKTOP_SESSION",
         "XDG_SESSION_TYPE",
         "XDG_DATA_DIRS",
+        "XDG_DATA_HOME",
+        "XDG_CONFIG_HOME",
         "LANG",
         "LC_ALL",
     )
@@ -68,6 +70,17 @@ def _open_launch_uri(uri: str, *, description: str) -> bool:
         except Exception as exc:
             logger.warning("Could not launch KH3 through %s: %s", description, exc)
             return False
+
+    if uri.startswith("com.epicgames.launcher://"):
+        # The standalone AppImage may have no registered desktop URI handler.
+        launcher = shutil.which("EpicGamesLauncher")
+        if launcher:
+            try:
+                subprocess.Popen([launcher, uri], close_fds=True, env=_linux_clean_launch_env(),
+                                 start_new_session=True)
+                return True
+            except OSError as exc:
+                logger.warning("Could not open Epic Games Launcher: %s", exc)
 
     is_steam = uri.casefold().startswith("steam://")
     is_heroic = uri.casefold().startswith("heroic://")
@@ -112,7 +125,7 @@ def _open_launch_uri(uri: str, *, description: str) -> bool:
         logger.warning("Could not launch KH3 through %s. xdg-open was not found.", description)
         return False
     try:
-        subprocess.Popen([opener, uri], close_fds=True)
+        subprocess.Popen([opener, uri], close_fds=True, env=_linux_clean_launch_env())
         logger.info("Launched KH3 through %s: %s", description, uri)
         return True
     except Exception as exc:

@@ -1297,21 +1297,24 @@ def make_d7_logic() -> list[LogicLine]:
             RegionName.d7_past_darknut_bridge,
             RegionName.d7_darknut_bridge_trampolines,
             TransitionType.BASIC_ONE_WAY,
-            Or(
-                # Reach trampolines directly
-                oos_can_jump_3_wide_pit(),
-                And(
-                    Or(
-                        # Trigger the spinner switch
-                        oos_has_sword(),
-                        oos_has_fools_ore(),
-                        oos_has_rod(),
-                        oos_has_bombs_for_tiles(),
-                        oos_has_bombchus_for_tiles(),
+            And(
+                oos_has_feather(),
+                Or(
+                    # Reach trampolines directly
+                    oos_can_jump_3_wide_pit(),
+                    And(
+                        Or(
+                            # Trigger the spinner switch
+                            oos_has_sword(),
+                            oos_has_fools_ore(),
+                            oos_has_rod(),
+                            oos_has_bombs_for_tiles(),
+                            oos_has_bombchus_for_tiles(),
+                        ),
+                        # Reach trampolines using the magnet gloves
+                        oos_has_feather(),
+                        oos_has_magnet_gloves(),
                     ),
-                    # Reach trampolines using the magnet gloves
-                    oos_has_feather(),
-                    oos_has_magnet_gloves(),
                 ),
             ),
         ),

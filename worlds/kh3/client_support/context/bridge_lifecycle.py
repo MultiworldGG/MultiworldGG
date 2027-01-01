@@ -44,7 +44,6 @@ class ClientBridgeLifecycleMixin:
             validate_slot_data=self._client_api.validate_slot_data_payload,
             protocol_error=self._client_api.BridgeProtocolError,
             atomic_write_json=self._client_api.atomic_write_json,
-            safe_name=self._client_api.Utils.get_file_safe_name,
             configure_profiler=lambda bridge_dir: self._client_api.configure_python_profiler(bridge_dir, log_func=self._client_api.logger.info),
             mark_existing_notifications=self.mark_existing_bridge_notifications_processed,
             installed_pak_compatible=self.is_installed_pak_compatible,
@@ -93,7 +92,6 @@ class ClientBridgeLifecycleMixin:
             atomic_write_json=self._client_api.atomic_write_json,
             create_directory=lambda path: path.mkdir(parents=True, exist_ok=True),
             delete_file=self._client_api.safe_unlink,
-            safe_name=self._client_api.Utils.get_file_safe_name,
             extract_seed_id=self.extract_seed_id,
             log_info=self._client_api.logger.info,
         )
@@ -182,13 +180,13 @@ class ClientBridgeLifecycleMixin:
         self._lifecycle_state().integrated_bridge_save_dir = value
 
     def start_integrated_bridge(self) -> None:
-        self._bridge_observation_paused = False
-        if not self.integrated_bridge_enabled or self.bridge_dir is None:
+        if not self.integrated_bridge_enabled or self.bridge_dir is None or self.seed_save_dir is None:
             return
+        self._bridge_observation_paused = False
         self._get_lifecycle_service().start_integrated_bridge(
             enabled=self.integrated_bridge_enabled,
             bridge_dir=self.bridge_dir,
-            save_dir=self.bridge_save_dir,
+            save_dir=self.seed_save_dir,
         )
 
     def stop_integrated_bridge(self) -> None:

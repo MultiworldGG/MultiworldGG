@@ -455,9 +455,9 @@ class YamlCreator:
                 text.append(f"{count:,} · {count / max(1, pool.shuffled):.1%}")
             note = (f"{pool.checks - pool.shuffled - pool.planned} built-in rewards and {pool.planned} planned rewards. "
                     "Percentages use only this player's shuffled items before multiworld placement. "
-                    "Junk checks still count.")
+                    "Junk rewards stay local and are excluded from the AP check total.")
             if pool.sampled:
-                note += "\n* One repeatable sample of random or weighted settings. Your seed may differ."
+                note += "\n* One sample of random settings or music chest placements. Your seed may differ."
         for label, value in zip(self.estimate_labels.values(), text):
             label.configure(text=value)
         for widget in self.estimate_strip.winfo_children():

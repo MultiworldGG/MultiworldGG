@@ -1,7 +1,7 @@
-"""Native Linux MoM launch lifetime, with no periodic process discovery.
+"""Native Linux MoM launch lifetime.
 
-The configured command must stay alive for the game's entire lifetime (a
-foreground Wine runner or an exec wrapper, not a fire-and-forget launcher URI).
+Heroic and manual commands stay in the foreground. Native Epic dispatches
+through its URI, then a kernel process descriptor tracks the actual game.
 Linux process IDs never cross the Wine boundary; TCP connection lifetime is the
 probe's activity signal. Closing the client also closes that signal.
 """
@@ -37,7 +37,7 @@ def configuration() -> tuple[Path, list[str], int]:
             if saved.get("schema") != 1:
                 raise ValueError("no saved setup")
             root = Path(saved["game_dir"]).resolve(strict=True)
-            command = saved["query"]
+            command = [saved["uri"]] if saved.get("launcher") == "epic" else saved["query"]
             port = saved["port"]
             probe = read_json(Path(saved["probe_config"]))
             if probe.get("port") != port or not saved.get("token") or probe.get("token") != saved["token"]:
@@ -61,7 +61,7 @@ def require_closed() -> None:
             raise RuntimeError("Close the current MoM game before launching another challenge.")
 
 
-def wait_for_exit(exit_signal: socket.socket, connection: socket.socket) -> None:
+def wait_for_exit(exit_signal: socket.socket | int, connection: socket.socket) -> None:
     """Block on kernel events; connection loss must not launch/restart a game."""
     with selectors.DefaultSelector() as events:
         events.register(exit_signal, selectors.EVENT_READ, "exit")
@@ -105,6 +105,29 @@ def launch() -> None:
                     received += part
                 if received != expected:
                     raise RuntimeError("KH3 activity connection did not match this setup. Restart KH3 or run setup again.")
+                if saved.get("launcher") == "epic":
+                    from .mom_linux_epic import launch_and_track
+                    connection.settimeout(None)
+                    descriptor = launch_and_track(root, saved, connection)
+                    _active = descriptor
+
+                    def watch_epic():
+                        global _active
+                        try:
+                            wait_for_exit(descriptor, connection)
+                        finally:
+                            connection.close()
+                            os.close(descriptor)
+                            with _lock:
+                                _active = None
+                            logger.info("MoM exited, released KH3 activity connection.")
+
+                    try:
+                        threading.Thread(target=watch_epic, name="KH3MoMLinuxLifetime", daemon=True).start()
+                    except Exception:
+                        os.close(descriptor)
+                        raise
+                    return
                 command, environment, cwd = resolve_launch(saved)
             connection.settimeout(None)
             exit_signal, exit_sender = socket.socketpair()

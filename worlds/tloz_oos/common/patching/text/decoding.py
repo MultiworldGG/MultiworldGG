@@ -1,5 +1,3 @@
-from typing import Optional
-
 from ..RomData import RomData
 from ..Util import simple_hex
 from ..z80asm.Assembler import GameboyAddress
@@ -79,7 +77,7 @@ def parse_all_texts(rom: RomData, dictionary: dict[str, str], seasons: bool):
     return texts_season
 
 
-def decode_text(rom: RomData, entry_address: int, dictionary: Optional[dict[str, str]] = None) -> str:
+def decode_text(rom: RomData, entry_address: int, dictionary: dict[str, str] | None = None) -> str:
     text = ""
     while True:
         character = rom.read_byte(entry_address)
@@ -163,6 +161,9 @@ def decode_text(rom: RomData, entry_address: int, dictionary: Optional[dict[str,
                 assert character2 == 0xbb
                 text += "Ⓑ"
     return text
+
+def decode_text_direct(text: list[int], dictionary: dict[str, str] | None = None) -> str:
+    return decode_text(RomData(text), 0, dictionary)
 
 
 def fetch_data(rom: RomData, category_id: int, text_id: int, length: int, text_offset_1_address: int, text_offset_2_address: int) -> list[int]:

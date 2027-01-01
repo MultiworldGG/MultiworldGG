@@ -25,6 +25,7 @@ from .Data import (
     PORTAL_PARTY_ITEM_NAMES,
     PORTAL_PARTY_REGION_LOCKS,
     VANILLA_LOCATION_POOL_VALUE,
+    XION_KEYBLADES,
     goal_key_item_counts,
 )
 
@@ -364,16 +365,14 @@ class RoxasChestsanity(Toggle):
 
 
 class JunkSanFransokyoChests(Toggle):
-    """Allow only filler or traps in San Fransokyo (bx) chests, independently
-    of its other rewards.
+    """Remove San Fransokyo chests from AP and give local consumables instead.
     """
 
     display_name = "Junk San Fransokyo Chests"
 
 
 class JunkTheCaribbeanChests(Toggle):
-    """Allow only filler or traps in Caribbean (ca) chests, independently
-    of its other rewards.
+    """Remove Caribbean chests from AP and give local consumables instead.
     """
 
     display_name = "Junk The Caribbean Chests"
@@ -395,9 +394,8 @@ class KH3LocationPoolMode(Choice):
     """
     Controls how a KH3 randomizer item pool participates in item placement.
 
-    `randomize` uses these checks normally. `junk` allows only filler or traps.
-    Generation can fail if the room has too few checks for its useful and
-    progression items.
+    `randomize` uses these checks normally. `junk` removes them from the AP
+    check total and gives local consumables such as Potions.
     """
 
     option_randomize = 2
@@ -406,7 +404,7 @@ class KH3LocationPoolMode(Choice):
     default = option_randomize
     choice_descriptions = {
         "randomize": "Shuffle this pool's rewards into the randomized KH3/AP item placement.",
-        "junk": "Allow only filler or traps. Keep enough normal checks for the room's other rewards.",
+        "junk": "Remove these AP checks and give local consumables instead.",
     }
 
 
@@ -602,7 +600,7 @@ class LuckyEmblemsPool(KH3LocationPoolMode):
     default = KH3LocationPoolMode.option_junk
     choice_descriptions = {
         "randomize": KH3LocationPoolMode.choice_descriptions["randomize"],
-        "junk": "Only filler or traps; never progression or useful items.",
+        "junk": KH3LocationPoolMode.choice_descriptions["junk"],
     }
 
 
@@ -668,7 +666,7 @@ class FlashTracerCourseBPool(KH3LocationPoolMode):
 
 class FestivalDanceMaxRank(Choice):
     """Highest Festival Dance rank eligible for normal AP rewards.
-    Ranks above this are restricted to filler or traps, including the A-rank
+    Ranks above this give local consumables outside AP, including the A-rank
     ability and first-A bonus. Ranks at or
     below the limit still follow Festival Dance Pool. Higher scores also clear all
     lower tiers.
@@ -689,7 +687,7 @@ class FestivalDanceMaxRank(Choice):
 
 class VerumRexMaxRank(FestivalDanceMaxRank):
     """Highest Verum Rex rank eligible for normal AP rewards.
-    Ranks above this are restricted to filler or traps, including the A-rank
+    Ranks above this give local consumables outside AP, including the A-rank
     ability and first-A bonus. Ranks at
     or below the limit still follow Verum Rex Pool. Higher scores also clear
     all lower tiers.
@@ -700,7 +698,7 @@ class VerumRexMaxRank(FestivalDanceMaxRank):
 
 class FrozenSliderMaxRank(FestivalDanceMaxRank):
     """Highest Frozen Slider rank eligible for normal AP rewards.
-    Higher ranks are restricted to filler or traps, including the A-rank
+    Higher ranks give local consumables outside AP, including the A-rank
     ability and first-A bonus. Ranks at or
     below the limit follow Frozen Slider Pool. Higher scores clear all lower tiers.
     Treasure collection rewards are unaffected.
@@ -711,7 +709,7 @@ class FrozenSliderMaxRank(FestivalDanceMaxRank):
 
 class FlashTracerCourseAMaxRank(FestivalDanceMaxRank):
     """Highest Flash Tracer Course A rank eligible for normal AP rewards.
-    Higher ranks are restricted to filler or traps, including the A-rank
+    Higher ranks give local consumables outside AP, including the A-rank
     ability and first-A bonus. Ranks at or
     below the limit follow Flash Tracer Course A Pool. Higher scores clear all lower tiers.
     Course B is configured separately.
@@ -722,7 +720,7 @@ class FlashTracerCourseAMaxRank(FestivalDanceMaxRank):
 
 class FlashTracerCourseBMaxRank(FestivalDanceMaxRank):
     """Highest Flash Tracer Course B rank eligible for normal AP rewards.
-    Higher ranks are restricted to filler or traps, including the A-rank
+    Higher ranks give local consumables outside AP, including the A-rank
     ability and first-A bonus. Ranks at or
     below the limit follow Flash Tracer Course B Pool. Higher scores clear all lower tiers.
     Course A is configured separately.
@@ -767,10 +765,12 @@ class AdversaryChecks(Toggle):
 
 
 class Ingredients(Choice):
-    """Off adds no ingredient checks. Ingredientsanity adds 51 checks for the
-    first field acquisition of each ingredient. Ingredientsanity+ instead adds
-    checks for individual pickup spots, excluding one-time tutorial pickups.
-    Known chance % spots contain junk only. Defaults to Off.
+    """Off adds no ingredient checks. Ingredientsanity adds up to 51 checks,
+    one per ingredient. Pickups in junk worlds don't count toward randomized
+    checks. If all reliable sources are in junk worlds, the ingredient gives
+    only local junk. Ingredientsanity+ checks individual pickup spots, excluding
+    one-time tutorial pickups. Chance spots and spots in junk worlds give only
+    local junk. Defaults to Off.
     """
     display_name = "Ingredients"
     option_off = 0
@@ -810,7 +810,7 @@ class OlympusColiseumPool(KH3LocationPoolMode):
     Controls Archipelago integration for the third-party Olympus Coliseum mod.
     Off disables this integration: the mod is optional. If installed, it keeps its native cup rewards.
     Randomize and Junk require the supported Coliseum mod. 
-    These modes replace each cup's native reward with one AP check.
+    Randomize gives one AP check per cup. Junk gives a local consumable per cup.
     Set the mod's Settings > Unlock Features to Series.
     """
 
@@ -828,7 +828,7 @@ class OlympusColiseumPool(KH3LocationPoolMode):
             "do not match your AP route."
         ),
         "junk": (
-            "Replace each cup's native bundle with one AP check. Allow only filler or traps."
+            "Replace each cup's native bundle with a local consumable outside AP."
         ),
     }
 
@@ -1034,7 +1034,7 @@ class StartWithLinks(Toggle):
 
 
 class JunkClassicKingdomReward(DefaultOnToggle):
-    """Allow only filler or traps in the reward for completing all Classic Kingdom games.
+    """Give a local consumable instead of an AP check for completing all Classic Kingdom games.
     Game unlocks count as progression for the all-games check. When high-score
     checks are off, these unlocks are deprioritized for priority locations and
     skipped by progression balancing.
@@ -1044,7 +1044,7 @@ class JunkClassicKingdomReward(DefaultOnToggle):
 
 
 class JunkGoldenHercRewards(DefaultOnToggle):
-    """Allow only filler or traps in Golden Herc pickups and the turn-in reward."""
+    """Give local consumables instead of AP checks for Golden Herc pickups and the turn-in."""
 
     display_name = "Junk Golden Herc Rewards"
 
@@ -1147,9 +1147,8 @@ class LevelLock(DefaultOnToggle):
 
 class LevelUpLimit(Range):
     """
-    Highest Sora level eligible for non-junk AP items. Levels above this limit contain
-    only filler or traps, never progression or useful items. Set to 1 for junk
-    at every level.
+    Highest Sora level with an AP check. Higher levels give local consumables.
+    Set to 1 to remove all level-up checks from AP.
     """
 
     display_name = "Level Up Limit"
@@ -1181,7 +1180,7 @@ class LuckyEmblemLimit(KH3NumericChoice):
 class MoogleSynthesisLimit(Range):
     """
     Number of ordinary recipes, in native recipe order, eligible for normal
-    AP rewards. Later recipes only receive filler or traps.
+    AP rewards. Later recipes give local consumables outside AP.
     """
 
     display_name = "Moogle Synthesis Limit"
@@ -1742,7 +1741,7 @@ class IncludeSpaceSuperbosses(Toggle):
 
 class GateOpenerCount(Range):
     """Adds Gate Openers to the pool. Spend one from the Gummiphone to permanently
-    open one locked Garden of Assemblage world door. Never opens the final portal.
+    open one locked Garden of Assemblage world door. Excludes the final portal and Data Battles.
     This deliberately bypasses access logic; generation never relies on these items.
     """
     display_name = "Gate Opener Count"
@@ -1764,12 +1763,10 @@ class PortalUnlocks(Choice):
 
 
 def roll_mixed_portal_unlocks(rng) -> dict[str, str]:
-    unlocks = {
+    return {
         region: rng.choice((blade, *PORTAL_PARTY_REGION_LOCKS[region]))
-        for region, blade in PORTAL_KEYBLADE_REGION_LOCKS.items() if region != "Data Battles"
+        for region, blade in PORTAL_KEYBLADE_REGION_LOCKS.items()
     }
-    unlocks["Data Battles"] = unlocks["Radiant Garden"]
-    return unlocks
 
 
 def resolve_portal_unlocks(mode: int, mixed_unlocks: dict | None = None) -> dict[str, str]:
@@ -1780,8 +1777,7 @@ def resolve_portal_unlocks(mode: int, mixed_unlocks: dict | None = None) -> dict
     if (mode != PortalUnlocks.option_mixed or not isinstance(mixed_unlocks, dict)
             or mixed_unlocks.keys() != PORTAL_KEYBLADE_REGION_LOCKS.keys()
             or any(mixed_unlocks[region] not in (blade, *PORTAL_PARTY_REGION_LOCKS[region])
-                   for region, blade in PORTAL_KEYBLADE_REGION_LOCKS.items())
-            or mixed_unlocks["Data Battles"] != mixed_unlocks["Radiant Garden"]):
+                   for region, blade in PORTAL_KEYBLADE_REGION_LOCKS.items())):
         raise ValueError("Invalid KH3 mixed portal unlock assignments.")
     return mixed_unlocks.copy()
 
@@ -1994,7 +1990,8 @@ def build_randomizer_hint_config(options: KH3Options, mixed_unlocks: dict | None
     checks = set(options.important_hint_checks.value)
     checks.difference_update(GOAL_MANAGED_HINT_CHECKS)
     selected = resolve_portal_unlocks(options.portal_unlocks.value, mixed_unlocks)
-    checks.difference_update((PORTAL_KEYBLADE_ITEM_NAMES | PORTAL_PARTY_ITEM_NAMES).difference(selected.values()))
+    portal_items = PORTAL_KEYBLADE_ITEM_NAMES | PORTAL_PARTY_ITEM_NAMES
+    checks.difference_update(portal_items.difference(selected.values(), XION_KEYBLADES))
     checks.update(goal_key_item_counts(int(options.heart_piece_count.value)))
     return {
         "type": HintSelectionType.get_option_name(int(options.hint_selection_type.value)),

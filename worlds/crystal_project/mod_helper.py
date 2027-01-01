@@ -21,7 +21,7 @@ import json
 if TYPE_CHECKING:
     from . import CrystalProjectWorld, home_point_location_index_offset
 
-MAX_SUPPORTED_EDITOR_VERSION: int = 34
+MAX_SUPPORTED_EDITOR_VERSION: int = 36
 
 NPC_ENTITY_TYPE: int = 0 #Could be a boss or an npc check or a store or not a check at all
 SPARK_ENTITY_TYPE: int = 2 #Could be a boss or not a boss
@@ -86,7 +86,7 @@ def get_mod_info() -> List[ModInfoModel]:
     only_files = [f for f in listdir(file_directory) if
                   f.endswith(".json") and isfile(join(file_directory, f))]
 
-    equipment_ids_in_use: List[int] = [591, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 608, 609, 610]
+    equipment_ids_in_use: List[int] = [591, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 608, 609, 610, 611]
     item_ids_in_use: List[int] = [229, 230, 231, 232]
     job_ids_in_use: List[int] = []
     entity_ids_in_use: List[int] = [5000, 5001, 5002, 5004, 5005, 5006, 5007, 5008, 5009, 5010, 5011, 5012, 5013, 5014]
@@ -98,7 +98,13 @@ def get_mod_info() -> List[ModInfoModel]:
         file_text = file.read()
         file_data = ModDataModel(file_text)
 
-        if file_data.EditorVersion <= MAX_SUPPORTED_EDITOR_VERSION:
+        if file_data.EditorVersion > MAX_SUPPORTED_EDITOR_VERSION:
+            message = f"Mod {file_data.Title} was skipped because the editor version was {file_data.EditorVersion}. Archipelago currently only supports mods with editor version {MAX_SUPPORTED_EDITOR_VERSION} or lower."
+            logging.getLogger().info(message)
+        elif file_data.Title == "Gaige":
+            message = f"Mod {file_data.Title} was skipped because reading this mod's data causes the Crystal Project Archipelago Mod to crash."
+            logging.getLogger().info(message)
+        else:
             excluded_ids = get_excluded_ids(file_data)
 
             shifted_equipment_ids: List[ModIncrementedIdData] = []
@@ -165,9 +171,6 @@ def get_mod_info() -> List[ModInfoModel]:
 
             data.append(ModInfoModel(file_data.ID, file_data.Title, order_loaded, file_data, shifted_equipment_ids, shifted_item_ids, shifted_job_ids, shifted_entity_ids, shifted_spark_ids, boss_troop_ids, excluded_ids))
             order_loaded = order_loaded + 1
-        else:
-            message = f"Mod {file_data.Title} was skipped because the editor version was {file_data.EditorVersion}. Archipelago currently only supports mods with editor version {MAX_SUPPORTED_EDITOR_VERSION} or lower."
-            logging.getLogger().info(message)
 
         file.close()
 

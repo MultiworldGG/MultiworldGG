@@ -9,7 +9,6 @@ from dataclasses import dataclass
 
 from .run_actions import RunSelection
 from .run_manager import KH3RunManagerError, KH3RunManagerService
-from .run_models import RunOwnsSaveDirectory
 
 logger = logging.getLogger("Client")
 
@@ -70,17 +69,13 @@ class RunPruningService:
     async def _delete(
         self, manager: KH3RunManagerService, run_id: str, active_run_id: str, *, current_platform_only: bool = True,
     ) -> bool:
-        try:
-            result = await asyncio.to_thread(
-                manager.delete_inactive_run,
-                run_id,
-                expected_active_run_id=active_run_id,
-                active_bridge_dir=self._client.selection().bridge_dir,
-                current_platform_only=current_platform_only,
-            )
-        except RunOwnsSaveDirectory as exc:
-            logger.info("%s", exc)
-            return False
+        result = await asyncio.to_thread(
+            manager.delete_inactive_run,
+            run_id,
+            expected_active_run_id=active_run_id,
+            active_bridge_dir=self._client.selection().bridge_dir,
+            current_platform_only=current_platform_only,
+        )
         if result.errors:
             raise KH3RunManagerError(f"Run {run_id} was partially deleted: {'; '.join(result.errors)}")
         return True

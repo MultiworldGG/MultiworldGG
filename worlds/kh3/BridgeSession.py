@@ -72,6 +72,8 @@ class KH3BridgeSession:
         self._initializing = False
         self._slot_data: dict[str, Any] | None = None
         self._location_index = None
+        self.local_junk_receipts = ()
+        self.local_junk_process_id = None
         self._runtime_grant_profile_signatures: set[str] = set()
         self._runtime_grant_profile_seq = 0
         if not defer_initialization:

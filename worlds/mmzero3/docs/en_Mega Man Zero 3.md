@@ -12,12 +12,12 @@ access item for. Secret disks, weapons, armor chips, EX skills and sub tanks are
 Clearing a stage always brings you back to the Resistance Base, and you can leave any stage at any time.
 
 The mission select screen shows the boss portraits in pages of four, like in vanilla. Use left and right on the d-pad
-(or the shoulder buttons) to switch pages. Hovering over a stage shows its missing checks, including secret disks, items, 1-UPs, bosses and best rank.
-After clearing a stage, choose Explore to revisit it or Retry Mission to fight the boss again and attempt the A+ rank check.
+(or the shoulder buttons) to switch pages. Hovering a stage shows the stage's missing checks. (secret disks, items, 1-UPs, bosses, best rank). 
+Picking a stage you have already cleared allows you to revisit the stage like vanilla, or retry the stage completely, which respawns the boss and allows you to try the A+ rank check again.
 
 ## What is the goal?
 
-Clear the Abandoned Research Laboratory and defeat Omega. The stage opens when you meet the conditions in your options. By default, you must collect 120 secret disks and clear every stage.
+Clear the Abandoned Research Laboratory and defeat Omega. The stage only opens once you have completed certain conditions, set in your YAML options. (Collect 120 secret disks and clear each stage by default).
 
 ## Legacy stages
 
@@ -28,9 +28,11 @@ Zero 2's stages have fewer checks than Zero 3's, so a shuffled seed can have mor
 This option also adds the Chain Rod as a fifth weapon, with the five `Progressive Chain Rod` items.
 You need your own Mega Man Zero 2 (USA) ROM to patch a seed with legacy stages. See the setup guide.
 
-Zero 2's forms are also locations: Energy, Erase, Defense, Rise, Power, Active and X are earned through their vanilla game challenges. Proto Form is earned by clearing Yggdrasil.
+Zero 2's nine forms are added as items. To equip one, open the pause menu and select the Zero spinning figure in the middle. The menu describes what each form does.
 
-Enemy Randomizer, Stage Palette Randomizer and Itemsanity are not currently supported for these stages.
+All of them but Ultimate are also locations: Energy, Erase, Defense, Rise, Power, Active and X are earned through their vanilla game challenges. Proto Form is earned by clearing Yggdrasil.
+
+Enemy Randomizer is not currently supported for these stages.
 
 ## What items and locations get shuffled?
 
@@ -42,8 +44,8 @@ Locations:
 - Both sub tanks
 - Cerveau's Recoil Rod and Shield Boomerang
 - Eleven miniboss fights
-- Optionally, the 1-UPs placed in stages, ten in Zero 3's and 21 in Zero 2's (`extra_life_sanity`, on by default)
-- Optionally, the 82 life capsules and E-Crystals placed in stages (`itemsanity`)
+- Optionally, the 1-UPs placed in stages, ten in Zero 3's and 22 in Zero 2's (`extra_life_sanity`, on by default)
+- Optionally, the life capsules and E-Crystals placed in stages, 82 in Zero 3's and 151 in Zero 2's (`itemsanity`)
 - Optionally, the slots in Cerveau's shop (`shop_slots`)
 - Optionally, the legacy stages' locations (`legacy_stages`, see above)
 
@@ -55,6 +57,7 @@ Items:
 - Two sub tanks
 - Fifteen stage access items, and an added sixteen with `legacy_stages`
 - Two Story Progress items
+- The Chain Rod and Zero 2's forms, with `legacy_stages`
 - E-Crystals as filler, and traps if `trap_percentage` is enabled.
 
 ## Which items can be in another player's world?
@@ -112,7 +115,7 @@ These work with `!hint`, for example `!hint Stage Access` or `!missing Sub Arcad
 
 | Items | |
 | --- | --- |
-| By type | `Secret Disks`, `Stage Access`, `Chips`, `Body Chips`, `Foot Chips`, `Head Chips`, `EX Skills`, `Subtanks`, `Weapons`, `Traps` |
+| By type | `Secret Disks`, `Stage Access`, `Chips`, `Body Chips`, `Foot Chips`, `Head Chips`, `EX Skills`, `Subtanks`, `Weapons`, `Forms`, `Traps` |
 
 ## Is there a tracker?
 

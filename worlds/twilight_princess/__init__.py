@@ -190,14 +190,16 @@ class TPWorld(World):
         options = self.options
 
         enabled_flags = TPFlag.Always
-        enabled_flags |= TPFlag.Boss
+        # enabled_flags |= TPFlag.Boss
         enabled_flags |= add_flag(options.golden_bugs_shuffled, TPFlag.Golden_Bug)
+        enabled_flags |= add_flag(options.golden_bugs_shuffled, TPFlag.Bug_Reward)
         enabled_flags |= add_flag(options.shop_items_shuffled, TPFlag.Shop)
         enabled_flags |= add_flag(options.sky_characters_shuffled, TPFlag.Sky_Book)
         enabled_flags |= add_flag(options.poe_shuffled, TPFlag.Poe)
         enabled_flags |= add_flag(options.npc_items_shuffled, TPFlag.Npc)
         enabled_flags |= add_flag(options.hidden_skills_shuffled, TPFlag.Hidden_Skill)
         enabled_flags |= add_flag(options.heart_piece_shuffled, TPFlag.Heart_Container)
+        enabled_flags |= add_flag(options.heart_piece_shuffled, TPFlag.Heart_Piece)
         enabled_flags |= add_flag(options.overworld_shuffled, TPFlag.Overworld)
         enabled_flags |= add_flag(options.dungeons_shuffled, TPFlag.Dungeon)
         enabled_flags |= add_flag(
@@ -213,17 +215,18 @@ class TPWorld(World):
             TPFlag.Always
             | TPFlag.Dungeon
             | TPFlag.Overworld
-            # | TPFlag.Rupee_Hidden
-            # | TPFlag.Rupee_Freestanding
+            | TPFlag.Rupee_Hidden
+            | TPFlag.Rupee_Freestanding
             | TPFlag.Npc
             | TPFlag.Golden_Bug
-            # | TPFlag.Bug_Reward
+            | TPFlag.Bug_Reward
             | TPFlag.Poe
             | TPFlag.Shop
             # | TPFlag.Quest
-            | TPFlag.Boss
+            # | TPFlag.Boss
             # | TPFlag.Dungeon_Reward
             | TPFlag.Heart_Container
+            | TPFlag.Heart_Piece
             | TPFlag.Hidden_Skill
             | TPFlag.Sky_Book
             | TPFlag.Rupee_Freestanding
@@ -1506,10 +1509,10 @@ class TPWorld(World):
 
         # Use the same weights for filler items used in the base randomizer.
         filler_consumables = [
-            # "Green Rupee",
-            # "Blue Rupee",
-            # "Yellow Rupee",
-            # "Red Rupee",
+            "Green Rupee",
+            "Blue Rupee",
+            "Yellow Rupee",
+            "Red Rupee",
             "Purple Rupee",
             "Orange Rupee",
             "Silver Rupee",
@@ -1530,27 +1533,27 @@ class TPWorld(World):
             "Ice Trap",
         ]
         filler_weights = [
-            # 1,  # Green Rupee
-            # 2,  # Blue Rupee
-            # 3,  # Yellow Rupee
-            # 1,  # Red Rupee
+            1,  # Green Rupee
+            1,  # Blue Rupee
+            3,  # Yellow Rupee
+            4,  # Red Rupee
             2,  # Purple Rupee
-            3,  # Orange Rupee
-            2,  # Silver Rupee
+            1,  # Orange Rupee
+            1,  # Silver Rupee
             # 1,  # Arrows 10
             # 2,  # Arrows 20
-            1,  # Arrows 30
+            2,  # Arrows 30
             1,  # Seeds 50
             # 1,  # Bombs 5
             # 2,  # Bombs 10
             # 2,  # Bombs 20
-            1,  # Bombs 30
+            2,  # Bombs 30
             # 1,  # Bomblings 3
             # 2,  # Bomblings 5
             1,  # Bomblings 10
             # 1,  # Water Bombs 3
             # 2,  # Water Bombs 5
-            1,  # Water Bombs 10
+            2,  # Water Bombs 10
             self.options.trap_frequency.value,  # Ice Trap
         ]
         assert len(filler_consumables) == len(
@@ -1709,6 +1712,9 @@ class TPWorld(World):
             "City in the Sky Entrance Requirements": self.options.skip_city_in_the_sky_entrance.get_option_name(
                 self.options.skip_city_in_the_sky_entrance.value
             ),
+            "Temple of Time Sword Requirement": self.options.tot_entrance.get_option_name(
+                self.options.tot_entrance.value
+            ),
             # Logic Settings
             "Logic Settings": self.options.logic_rules.get_option_name(  # Gen only
                 self.options.logic_rules.value
@@ -1752,6 +1758,12 @@ class TPWorld(World):
             ),
             "Heart Pieces Shuffled": self.options.heart_piece_shuffled.get_option_name(  # Gen only
                 self.options.heart_piece_shuffled.value
+            ),
+            "Freestanding Rupee Shuffled": self.options.freestanding_rupee_shuffled.get_option_name(  # Gen only
+                self.options.freestanding_rupee_shuffled.value
+            ),
+            "Hidden Rupee Shuffled": self.options.hidden_rupee_shuffled.get_option_name(  # Gen only
+                self.options.hidden_rupee_shuffled.value
             ),
             "Overworld Shuffled": self.options.overworld_shuffled.get_option_name(  # Gen only
                 self.options.overworld_shuffled.value

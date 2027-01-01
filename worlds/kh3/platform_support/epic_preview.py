@@ -1,17 +1,18 @@
-"""Read Epic's legacy manifests and Windows Launcher Preview installation index."""
+"""Read Epic's legacy manifests and Launcher Preview installation index."""
 
 from __future__ import annotations
 
 import json
 import logging
 import os
+import sys
 from collections.abc import Iterator
 from pathlib import Path
 
 
 def registered_preview_index() -> Path | None:
     if os.name != "nt":
-        return None
+        return linux_preview_index()
     import winreg
 
     try:
@@ -51,6 +52,16 @@ def preview_installs(index: Path) -> Iterator[tuple[dict, str]]:
             yield item, ":".join(part.strip() for part in parts)
 
 
+def linux_preview_index() -> Path | None:
+    if not sys.platform.startswith("linux"):
+        return None
+    data = Path(os.environ.get("XDG_DATA_HOME", ""))
+    if not data.is_absolute():
+        data = Path.home() / ".local/share"
+    index = data / "com.epicgames.eglv2/installations.jsonl"
+    return index if index.is_file() else None
+
+
 def local_preview_index() -> Path | None:
     if os.name == "nt" and (local := os.environ.get("LOCALAPPDATA")):
         index = Path(local) / "com.epicgames.eglv2/installations.jsonl"
@@ -74,8 +85,11 @@ def epic_manifests(manifest_dir: Path, *, registered: Path | None, explicit: boo
 
     # Legacy files may exist for unrelated games after a partial migration.
     index = registered or local_preview_index()
-    if index is None:
-        return
+    if index is not None:
+        yield from preview_manifests(index)
+
+
+def preview_manifests(index: Path) -> Iterator[dict]:
     for row, app in preview_installs(index):
         location, launch = row.get("dir"), row.get("launchExecutable")
         if not isinstance(location, str) or not isinstance(launch, str) or not launch:
@@ -85,3 +99,19 @@ def epic_manifests(manifest_dir: Path, *, registered: Path | None, explicit: boo
                 or Path(launch).anchor or ".." in Path(launch).parts):
             continue
         yield {"InstallLocation": location, "LaunchExecutable": launch, "AppName": app}
+
+
+def linux_proton_prefix(executable: Path) -> Path | None:
+    """Match the exact installation before choosing Epic's per-artifact prefix."""
+    index = linux_preview_index()
+    if index is None:
+        return None
+    for item in preview_manifests(index):
+        installed = Path(item["InstallLocation"]) / item["LaunchExecutable"]
+        if installed.resolve() != executable.resolve():
+            continue
+        artifact = item["AppName"].rsplit(":", 1)[1]
+        if artifact in (".", "..") or any(c in artifact for c in "/\\\0"):
+            continue
+        return index.parent / "compat/compatdata" / artifact / "pfx"
+    return None

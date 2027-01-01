@@ -37,8 +37,7 @@ def create_item(world: OracleOfSeasonsWorld, name: str) -> Item:
         # as we don't want those locked in a barren dungeon
         name = name.removesuffix("!USEFUL")
         classification = ITEMS_DATA[name]["classification"]
-        if classification == ItemClassification.filler:
-            classification = ItemClassification.useful
+        classification |= ItemClassification.useful
     elif name.endswith("!FILLER"):
         name = name.removesuffix("!FILLER")
         classification = ItemClassification.filler

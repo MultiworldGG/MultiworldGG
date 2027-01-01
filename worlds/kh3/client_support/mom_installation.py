@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import logging
 import os
@@ -119,7 +120,9 @@ def _windows_epic_installs(manifest_root: Path | None) -> Iterator[tuple[Path, s
 def discover_installs(manifest_root: Path | None = None) -> list[tuple[Path, str]]:
     if os.name != "nt" and manifest_root is None:
         from .mom_linux_setup import discover
-        return [(Path(row["game_dir"]), "kh3ap-linux-mom") for row in discover()]
+        rows = discover()
+        native = [row for row in rows if row.get("launcher") == "epic"]
+        return [(Path(row["game_dir"]), "kh3ap-linux-mom") for row in native or rows]
     found = {str(game).casefold(): (game, uri) for game, uri in _windows_epic_installs(manifest_root)}
     if not found:
         logger.info("No launchable MoM registration found in Epic Games Launcher data%s",
@@ -184,7 +187,8 @@ def loader_files(progress=lambda message: None, cache: Path | None = None) -> di
     cache = cache or Path(os.environ.get("LOCALAPPDATA", tempfile.gettempdir())) / "KH3AP/cache"
     cache.mkdir(parents=True, exist_ok=True)
     archive = cache / f"MelonLoader-{LOADER_VERSION}-{LOADER_SHA256[:12]}.zip"
-    if not archive.is_file() or digest(archive.read_bytes()) != LOADER_SHA256:
+    data = archive.read_bytes() if archive.is_file() and archive.stat().st_size <= 40 * 1024 * 1024 else b""
+    if not data or digest(data) != LOADER_SHA256:
         progress("Downloading MelonLoader 0.7.3 (20 MB)…")
         # Reuse system trust and the frozen-Linux host downloader. Creating
         # an SSL context inside an AppImage worker can also crash bundled OpenSSL.
@@ -203,7 +207,8 @@ def loader_files(progress=lambda message: None, cache: Path | None = None) -> di
         atomic_bytes(archive, data)
     progress("Verifying MelonLoader files…")
     result = {}
-    with zipfile.ZipFile(archive) as source:
+    # Extract the same bytes that passed verification, even if the cache changes.
+    with zipfile.ZipFile(io.BytesIO(data)) as source:
         if sum(info.file_size for info in source.infolist()) > 160 * 1024 * 1024:
             raise ValueError("Unexpected MelonLoader archive size.")
         for info in source.infolist():
@@ -382,6 +387,9 @@ def uninstall(root: Path, progress=lambda message: None) -> str:
             state.update(files=remaining, status="modified_files_preserved")
             atomic_write_json(journal, state)
             return "Integration removed where unchanged. Preserved externally modified files: " + ", ".join(remaining)
+        if os.name != "nt" and not preserve_loader:
+            from .mom_linux_epic import restore_loader
+            restore_loader(root, state)
         journal.unlink()
         return ("Previous MoM setup restored. Existing loader/mods and saves were preserved." if preserve_loader
                 else "MoM integration uninstalled. Saves, results, and other user data were preserved.")

@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     from .BridgeSession import KH3BridgeSession
 
 from . import ExternalBridge as _bridge_backend
+from .platform_support.save_paths import default_save_directory
 
 Output = Callable[[object], None]
 
@@ -177,10 +178,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="External bridge backend to run.",
     )
     parser.add_argument("--poll-interval", type=float, default=1.0, help="Polling interval for polling-based backends.")
+    configured = default_save_directory()
     parser.add_argument(
         "--save-dir",
-        default=str(_bridge_backend.default_save_directory()),
-        help="KH3 save directory for the save-files backend.",
+        default=str(configured) if configured else None,
+        help="Selected seed’s SaveGames directory for file and runtime backends.",
     )
     parser.add_argument(
         "--process-name",
@@ -202,14 +204,12 @@ def create_backend(args: argparse.Namespace, reporter: ConsoleReporter):
         return _bridge_backend.CommandFileBackend(args.poll_interval, reporter=reporter)
     if args.backend == "observed-state":
         return _bridge_backend.ObservedStateBackend(args.poll_interval, reporter=reporter)
-    if args.backend == "save-files":
+    if args.backend in {"save-files", "runtime-loot-events"}:
         return _bridge_backend.SaveFilesBackend(
             Path(args.save_dir),
             args.poll_interval,
             reporter=reporter,
         )
-    if args.backend == "runtime-loot-events":
-        return _bridge_backend.RuntimeLootEventsBackend(args.poll_interval, reporter=reporter)
     return _bridge_backend.RuntimeSavepointBackend(
         save_dir=Path(args.save_dir),
         process_name=args.process_name,
@@ -220,7 +220,10 @@ def create_backend(args: argparse.Namespace, reporter: ConsoleReporter):
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.backend in {"save-files", "runtime-loot-events", "runtime-savepoint"} and not args.save_dir:
+        parser.error("Specify the selected seed’s SaveGames directory with --save-dir or KH3_SAVE_DIR.")
     reporter = ConsoleReporter()
     live_pipe = None
     pipe_module = importlib.import_module("worlds.kh3.transport.pipe_transport")
@@ -232,7 +235,7 @@ def main(argv: list[str] | None = None) -> int:
         session = _bridge_backend.KH3BridgeSession(Path(args.bridge_dir))
         session.initialize()
         status_details = {}
-        if args.backend == "save-files":
+        if args.backend in {"save-files", "runtime-loot-events"}:
             resolved_save_dir = str(Path(args.save_dir).expanduser().resolve())
             status_details = {
                 "configured_save_dir": resolved_save_dir,
@@ -242,7 +245,7 @@ def main(argv: list[str] | None = None) -> int:
         status_writer = _bridge_backend.BridgeRuntimeStatusWriter(session, args.backend, details=status_details)
         status_writer.mark_starting()
         backend = create_backend(args, reporter)
-        if live_pipe is not None and args.backend == "save-files":
+        if live_pipe is not None:
             backend.activity_event = live_pipe.activity
         status_writer.mark_running()
         try:

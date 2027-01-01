@@ -255,8 +255,7 @@ class MMZero3World(World):
         if not self.options.randomized_palettes.value:
             return
         for stage_id in Data.STAGE_PALETTES:
-            choices = Palettes.HUES + Palettes.STAGE_THEMES[stage_id]
-            self.stage_palettes[stage_id] = self.random.choice(choices)
+            self.stage_palettes[stage_id] = self.random.choice(list(Palettes.PRESETS))
 
     def set_rules(self) -> None:
         set_rules(self)
