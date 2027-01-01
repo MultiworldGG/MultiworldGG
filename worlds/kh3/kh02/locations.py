@@ -11,15 +11,15 @@ KH02_LOCATION_TYPES = frozenset({"kh02_chest", "kh02_boss", "kh02_objective"})
 KH02_CHEST_ID_BASE = 0x4B4D3400
 KH02_BOSS_ID_BASE = 0x4B4D3500
 
-# dw_08_gimmick_thorn_F's fire-only B3 barriers enclose these chests:
+# Red thorns require Fire. Known B3 barriers in dw_08_gimmick_thorn_F:
 # g_dw_ThornB3_C_2235 at (-2715, -58023, 3596): DW_BOX018;
 # g_dw_ThornB3_C_529 at (-2040, -66429, 7289): DW_BOX019.
 # Aqua supplies Fire, but the shared Magic command must be unlocked.
-KH02_THORN_CHEST_IDS = frozenset({"DW_BOX018", "DW_BOX019"})
+KH02_THORN_CHEST_IDS = frozenset({"DW_BOX018", "DW_BOX019", "DW_BOX020"})
 KH02_MAGIC_REQUIRED_SOURCE_IDS = frozenset({
     *(f"Treasure:{chest}" for chest in KH02_THORN_CHEST_IDS),
     "Objective:016",  # Magic Weakness
-    "Objective:044",  # Forest of Thorns All Treasures includes both chests.
+    "Objective:044",  # Forest of Thorns All Treasures includes the thorn chests.
 })
 
 # Authored chest identities and stable addresses. A native row/journal binding

@@ -16,6 +16,7 @@ import Utils
 
 from ..bridge_support.files import atomic_write_json, load_optional_json_file
 from ..platform_support.download_tls import create_download_ssl_context
+from ..platform_support.patch_download import read_patch_asset
 
 logger = logging.getLogger("Client")
 
@@ -24,9 +25,9 @@ KH3_GOA_MOD_GITHUB_OWNER = "ashandarei"
 KH3_GOA_MOD_GITHUB_REPO = "AP-GOA-KH3"
 # Explicit compatibility selection for the 2.0 client; do not infer
 # compatibility from whichever lower release happens to exist on GitHub.
-KH3_GOA_MOD_RELEASE_TAG = "2.0.9"
-KH3_GOA_MOD_SIZE = 27545863
-KH3_GOA_MOD_SHA256 = "467EB5E5A41BD67AA72FFFE2696A29654101D35682998D315795AB91A5311911"
+KH3_GOA_MOD_RELEASE_TAG = "2.0.10"
+KH3_GOA_MOD_SIZE = 26435070
+KH3_GOA_MOD_SHA256 = "9F9F273BBAE2328EDF1221397380A3B0BE81A1C2F8BF451BA76E9E713A68536F"
 KH3_GOA_MOD_DOWNLOAD_URL = (
     f"https://github.com/{KH3_GOA_MOD_GITHUB_OWNER}/{KH3_GOA_MOD_GITHUB_REPO}/releases/download/"
     f"{KH3_GOA_MOD_RELEASE_TAG}/{KH3_GOA_MOD_FILE_NAME}"
@@ -50,54 +51,21 @@ def _goa_mod_ssl_context() -> ssl.SSLContext:
     return create_download_ssl_context()
 
 
-def _is_certificate_verification_error(exc: BaseException) -> bool:
-    checked: set[int] = set()
-    pending: list[Any] = [exc]
-    while pending:
-        current = pending.pop()
-        if current is None or id(current) in checked:
-            continue
-        checked.add(id(current))
-        if isinstance(current, ssl.SSLCertVerificationError):
-            return True
-        if "CERTIFICATE_VERIFY_FAILED" in str(current).upper():
-            return True
-        pending.extend(
-            [
-                getattr(current, "reason", None),
-                getattr(current, "__cause__", None),
-                getattr(current, "__context__", None),
-            ]
-        )
-    return False
-
-
-def _format_goa_mod_download_error(exc: BaseException) -> str:
-    message = str(exc)
-    if _is_certificate_verification_error(exc):
-        return (
-            f"{message}. TLS certificate verification failed while downloading the Garden of Assemblage pak; "
-            "check the system's trusted certificates or install the supported GoA pak manually from the KH3 setup page."
-        )
-    return message
-
-
 def _open_goa_mod_url(url: str, *, timeout: float):
     request = urllib.request.Request(url)
     return urllib.request.urlopen(request, timeout=timeout, context=_goa_mod_ssl_context())
 
 
+def _fetch_goa_mod(url: str, size: int) -> bytes:
+    with _open_goa_mod_url(url, timeout=60) as response:
+        return response.read(size + 1)
+
+
 def _download_goa_mod_file(url: str, destination: Path) -> None:
-    with _open_goa_mod_url(url, timeout=60) as response, destination.open("wb") as output:
-        remaining = KH3_GOA_MOD_SIZE
-        while remaining:
-            chunk = response.read(min(1024 * 1024, remaining))
-            if not chunk:
-                break
-            output.write(chunk)
-            remaining -= len(chunk)
-        if response.read(1):
-            raise ValueError("GoA pak download exceeds this client's pinned size")
+    data = read_patch_asset(url, KH3_GOA_MOD_SIZE, _fetch_goa_mod)
+    if len(data) > KH3_GOA_MOD_SIZE:
+        raise ValueError("GoA pak download exceeds this client's pinned size")
+    destination.write_bytes(data)
 
 
 def _installed_goa_mod_paths(kh3_mods_dir: Path) -> list[Path]:
@@ -220,13 +188,14 @@ def _goa_mod_path_matches_pins(
     try:
         if path.stat().st_size != KH3_GOA_MOD_SIZE:
             return False
-        actual_sha256 = _cached_goa_file_sha256(path, cache) if cache is not None else None
-        if actual_sha256 is None:
-            if not allow_hash:
-                return None
+        if allow_hash:
             actual_sha256 = _sha256_file(path)
             if cache is not None:
                 _store_goa_file_sha256(path, actual_sha256, cache)
+        else:
+            actual_sha256 = _cached_goa_file_sha256(path, cache) if cache is not None else None
+            if actual_sha256 is None:
+                return None
         return actual_sha256 == KH3_GOA_MOD_SHA256
     except OSError as exc:
         logger.warning("Could not hash installed Garden of Assemblage mod %s: %s", path, exc)
@@ -319,7 +288,7 @@ def _validate_downloaded_goa_mod(path: Path) -> None:
         raise RuntimeError(f"downloaded GoA pak sha256 mismatch: expected {KH3_GOA_MOD_SHA256}, got {actual_sha256}")
 
 
-def download_goa_mod(kh3_mods_dir: Path, *, cache_path: Path | None = None) -> None:
+def download_goa_mod(kh3_mods_dir: Path, *, cache_path: Path | None = None) -> bool:
     kh3_mods_dir.mkdir(parents=True, exist_ok=True)
     with _GOA_STATUS_CACHE_LOCK:
         cache = _load_goa_status_cache(cache_path)
@@ -347,13 +316,13 @@ def download_goa_mod(kh3_mods_dir: Path, *, cache_path: Path | None = None) -> N
         )
         if removed:
             logger.info("Removed %s older Garden of Assemblage pak(s).", removed)
-        return
+        return True
 
     target_path = kh3_mods_dir / KH3_GOA_MOD_FILE_NAME
     temp_path = kh3_mods_dir / f"{KH3_GOA_MOD_FILE_NAME}.download"
     try:
         temp_path.unlink(missing_ok=True)
-        logger.info("Downloading Garden of Assemblage mod to %s", target_path)
+        logger.info("Preparing Garden of Assemblage mod for %s", target_path)
         _download_goa_mod_file(KH3_GOA_MOD_DOWNLOAD_URL, temp_path)
         _validate_downloaded_goa_mod(temp_path)
         temp_path.replace(target_path)
@@ -377,8 +346,10 @@ def download_goa_mod(kh3_mods_dir: Path, *, cache_path: Path | None = None) -> N
         logger.warning(
             "Could not download Garden of Assemblage mod to %s: %s",
             target_path,
-            _format_goa_mod_download_error(exc),
+            exc,
         )
+        return False
+    return True
 
 
 __all__ = [

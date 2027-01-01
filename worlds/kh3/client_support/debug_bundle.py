@@ -530,7 +530,7 @@ def export_kh3_debug_bundle(
     kh3_dir: Path,
     bridge_dir: Path | None,
     kh3_mods_dir: Path,
-    save_dir: Path,
+    save_dir: Path | None,
     ue4ss_log: Path | None,
     config_save_dir: Path | None = None,
     output_dir: Path | None = None,
@@ -588,8 +588,8 @@ def export_kh3_debug_bundle(
     client_logs = _client_log_files()
     sidecars = _runtime_sidecars(win64_dir)
     kh02_summary, kh02_files = capture_movie_evidence(win64_dir)
-    randomizer_save_files = _randomizer_debug_save_files(save_dir)
-    pool_config = inspect_uobject_config(config_save_dir or save_dir)
+    randomizer_save_files = _randomizer_debug_save_files(save_dir) if save_dir else []
+    pool_config = inspect_uobject_config(config_save_dir or save_dir) if config_save_dir or save_dir else {}
     pool_snapshot = snapshot_uobject_pool(kh3_dir)
     summary: dict[str, Any] = {
         "format": "kh3_debug_bundle",
@@ -606,7 +606,7 @@ def export_kh3_debug_bundle(
         "win64_dir": str(win64_dir),
         "bridge_dir": str(bridge_dir) if bridge_dir is not None else None,
         "mods_dir": str(kh3_mods_dir),
-        "save_dir": str(save_dir),
+        "save_dir": str(save_dir) if save_dir else None,
         "uobject_config": pool_config,
         "uobject_pool": pool_snapshot,
         "ue4ss_log": _file_summary(ue4ss_log),
@@ -649,7 +649,7 @@ def export_kh3_debug_bundle(
     }
     included = []
     with zipfile.ZipFile(bundle_path, "w", compression=zipfile.ZIP_DEFLATED, allowZip64=True) as archive:
-        zip_file = DebugBundleArchive(archive, DebugRedactor(save_dir=save_dir))
+        zip_file = DebugBundleArchive(archive, DebugRedactor(save_dir=save_dir or config_save_dir))
         for name, value in kh02_files.items():
             zip_file.writestr(name, value)
             included.append(name)

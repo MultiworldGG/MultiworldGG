@@ -42,3 +42,25 @@ def create_download_ssl_context() -> ssl.SSLContext:
     except NotImplementedError:
         pass
     return context
+
+
+def is_certificate_verification_error(exc: BaseException) -> bool:
+    checked: set[int] = set()
+    pending: list[object] = [exc]
+    while pending:
+        current = pending.pop()
+        if current is None or id(current) in checked:
+            continue
+        checked.add(id(current))
+        if isinstance(current, ssl.SSLCertVerificationError):
+            return True
+        if "CERTIFICATE_VERIFY_FAILED" in str(current).upper():
+            return True
+        pending.extend(
+            [
+                getattr(current, "reason", None),
+                getattr(current, "__cause__", None),
+                getattr(current, "__context__", None),
+            ]
+        )
+    return False

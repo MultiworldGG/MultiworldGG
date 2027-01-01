@@ -214,6 +214,11 @@ def install_kh3_runtime(kh3_root_dir: Path, bridge_dir: Path | None = None) -> d
             }
         ue4ss_result = _copy_tree_contents(staging, win64, timestamp)
         ue4ss_result["skipped"].extend(remote_release["skipped"])
+        if not ue4ss_result["errors"]:
+            try:
+                record_installed(config, win64, remote_release)
+            except (OSError, ValueError) as exc:
+                ue4ss_result["errors"].append(str(exc))
         if ue4ss_result["errors"]:
             return {
                 "status": "partial",
@@ -222,7 +227,6 @@ def install_kh3_runtime(kh3_root_dir: Path, bridge_dir: Path | None = None) -> d
                 "ue4ss_release": remote_release,
                 "status_snapshot": runtime_install_status(kh3_root_dir),
             }
-        record_installed(config, win64, remote_release)
     # Game-specific INIs are installed below, after choosing the loader's directory.
     bundled_result = _copy_tree_contents(
         runtime_source, win64, timestamp, exclude=(*DLL_NAMES, "KH3AP-Licenses", "CustomGameConfigs", "KINGDOM HEARTS III")

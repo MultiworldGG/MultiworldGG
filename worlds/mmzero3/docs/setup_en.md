@@ -16,7 +16,7 @@
 
 ## Installing the APWorld for Archipelago
 
-MultiworldGG includes the world. If you use Archipelago, download `mmzero3.apworld` from the latest release and double-click it to install it, or copy it to `custom_worlds`.
+Download `mmzero3.apworld` from the latest release and double-click it. Archipelago will install it into your `custom_worlds` folder. You can also copy it there yourself.
 
 ## Legacy Stages
 

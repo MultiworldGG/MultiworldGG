@@ -10,9 +10,6 @@ from tkinter import ttk
 
 import Utils
 
-from ..client_support.save_file_policy import is_gameplay_save
-from ..client_support.save_management import has_vanilla_backup
-from ..platform_support import steam_local_saves
 from .view import View
 from .widgets import ContextMenu, Dropdown, Entry, Modal, Switch, Tooltip
 
@@ -47,7 +44,7 @@ class ConfigView(View):
         self.source_menu = ContextMenu(app.root, app.theme.family)
         frame.bind("<Unmap>", lambda _: self.source_menu.unpost(), add="+")
         from ..client_support.custom_music import read_directory
-        values = {"KH3 Dir": str(self.ctx.kh3_dir), "Save Dir": str(self.ctx.display_kh3_save_dir()),
+        values = {"KH3 Dir": str(self.ctx.kh3_dir),
                   "MoM Dir": Utils.persistent_load().get("kh3_client", {}).get("mom_dir", ""),
                   "KH0.2 Dir": Utils.persistent_load().get("kh3_client", {}).get("kh02_dir", ""),
                   "Music Dir": read_directory()}
@@ -68,10 +65,8 @@ class ConfigView(View):
             self.detect_buttons[name] = detect
             if name in ("KH3 Dir", "KH0.2 Dir"):
                 detect.bind("<Button-3>", lambda event, key=name: self.detect_menu(event, key))
-            browse = self.button(row, "", lambda key=name: self.app.spawn(self.browse(key)), icon="more",
-                                 tooltip=f"Browse for {name}")
-            if name == "Save Dir":
-                self.save_controls = (entry, detect, browse)
+            self.button(row, "", lambda key=name: self.app.spawn(self.browse(key)), icon="more",
+                        tooltip=f"Browse for {name}")
             if name in ("KH0.2 Dir", "MoM Dir"):
                 self.mod_buttons[name] = self.button(
                     row, "Checking…", lambda key=name: app.spawn(self.toggle_mod(key)))
@@ -83,29 +78,14 @@ class ConfigView(View):
         self.patch_tooltip = Tooltip(self.patch_button, "Checking the installed runtime…")
         self.button(row, "Export Debug Bundle", lambda: app.spawn(self.export_debug_bundle()),
                     tooltip="Choose debug bundle export options.")
-        self.vanilla_directory = None
         self.vanilla_button = self.button(
-            row, "Checking Saves…", lambda: app.spawn(self.vanilla_action()),
-            tooltip="Back up vanilla saves or restore an existing backup.")
-        self.vanilla_button.state(["disabled"])
-        frame.bind("<Map>", self.invalidate_vanilla_button, add="+")
+            row, "Restore Vanilla KH3", lambda: app.spawn(self.vanilla_action()),
+            tooltip="Remove Archipelago mods and seed files. Keep all saves.")
         self.capture_dump_button = self.button(
             row, "Capture Crash Dump", lambda: app.spawn(self.capture_crash_dump()),
             tooltip="Leave KH3's fatal-error window open. Capture an unredacted dump for private support.")
         if os.name != "nt":
             self.capture_dump_button.state(["disabled"])
-        self.junction = tk.BooleanVar(value=self.ctx.ignore_unverified_save_seed_warnings)
-        saves = self.row()
-        Switch(saves, text="I am using a Windows junction",
-                        variable=self.junction, command=lambda: self.ctx.set_ignore_unverified_save_seed_warnings(
-                            self.junction.get(), persist=True)).pack(side="left", pady=12, padx=(0, 12))
-        self.local_saves = tk.BooleanVar()
-        self.local_switch = Switch(saves, text="Game crash: Failed to create system data",
-                                   variable=self.local_saves, command=lambda: app.spawn(self.toggle_local_saves()))
-        self.local_switch.pack(side="left")
-        Tooltip(self.local_switch, "Steam on Windows only. Use LocalAppData for KH3 and Save Manager. "
-                "Existing saves stay in their original folders.")
-        self.sync_local_saves()
         from ..client_support.fast_new_game import read_settings
         self.fast_new_game = tk.BooleanVar(value=read_settings()["enabled"])
         tweaks = self.row()
@@ -124,11 +104,10 @@ class ConfigView(View):
             row = self.row(footer)
             ttk.Label(row, text=title, width=12).pack(side="left")
             if action:
-                self.button(row, "", action, icon="folder", tooltip=f"Open {title}")
+                button = self.button(row, "", action, icon="folder", tooltip=f"Open {title}")
                 if key == "save":
-                    self.delete_saves_button = self.button(
-                        row, "", lambda: app.spawn(self.delete_save_files()), icon="trash",
-                        tooltip="Delete save files (confirmation required)")
+                    self.open_save_button = button
+                    button.state(["disabled"])
             label = ttk.Label(row, text="Checking…")
             label.pack(side="left", fill="x", expand=True)
             self.labels[key] = label
@@ -154,61 +133,6 @@ class ConfigView(View):
                 bind_scroll(child)
         bind_scroll(frame)
         canvas.bind("<MouseWheel>", scroll)
-
-    def sync_local_saves(self):
-        enabled = bool(self.ctx.steam_local_save_dir)
-        self.local_saves.set(enabled)
-        self.local_switch.state(["!disabled" if steam_local_saves.available(self.ctx.kh3_dir) else "disabled"])
-        for control in self.save_controls:
-            control.state(["disabled" if enabled else "!disabled"])
-        self.paths["Save Dir"].set(str(self.ctx.display_kh3_save_dir()))
-
-    async def toggle_local_saves(self):
-        enabled = self.local_saves.get()
-        try:
-            if self.app.action_running or self.ctx.kh3_run_action_running:
-                return
-            self.ctx.set_steam_local_saves(enabled)
-        except (OSError, ValueError) as exc:
-            await self.app.form("Steam Save Directory", str(exc))
-        finally:
-            self.sync_local_saves()
-
-    async def delete_save_files(self):
-        from ..client_support.save_file_policy import checked_root
-        from ..client_support.save_management import delete_confirmed_save_files
-        from ..platform_support.process_status import is_process_running
-        if self.app.action_running or self.ctx.kh3_run_action_running:
-            return
-        self.app.action_running = True
-        try:
-            target = checked_root(self.ctx.bridge_save_dir)
-            if await asyncio.to_thread(is_process_running, "KINGDOM HEARTS III.exe"):
-                await self.app.form("Close KH3", "Close KH3 before deleting save files.")
-                return
-            accepted = await self.app.form(
-                "Delete Save Files", f"Permanently delete recognized KH3 game and randomizer saves from:\n{target}\n\n"
-                "This includes autosaves, manual saves, and game system data. Unrecognized files and folders, "
-                "configuration files, ModLoader settings, and existing backups are kept.\n\n"
-                "This cannot be undone. No new backup will be created.", submit="Delete Save Files")
-            if accepted is None:
-                return
-            if self.ctx.kh3_run_action_running or checked_root(self.ctx.bridge_save_dir) != target:
-                raise RuntimeError("The active save directory changed. Open Delete Save Files again.")
-            if await asyncio.to_thread(is_process_running, "KINGDOM HEARTS III.exe"):
-                raise RuntimeError("KH3 was started. Close it before deleting save files.")
-            result = await asyncio.to_thread(delete_confirmed_save_files, target)
-            message = f"Deleted {result['removed_files']} save files from {target}."
-            if result["errors"]:
-                message += "\nSome files could not be deleted:\n" + "\n".join(result["errors"])
-            logging.getLogger("Client").info(message)
-            await self.app.form("Save File Deletion", message)
-        except Exception as exc:
-            logging.getLogger("Client").error("Could not delete save files: %s", exc)
-            await self.app.form("Could Not Delete Save Files", str(exc))
-        finally:
-            self.app.action_running = False
-            self.app.next_refresh = 0
 
     def toggle_fast_new_game(self):
         from ..client_support.fast_new_game import read_settings, save_settings
@@ -302,7 +226,7 @@ class ConfigView(View):
             self.paths[key].set(selected)
             await self.apply(key)
 
-    async def apply(self, key, *, offer_patch=True, auto_save=False):
+    async def apply(self, key, *, offer_patch=True):
         if self.app.action_running or self.ctx.kh3_run_action_running:
             return False
         value = self.paths[key].get().strip()
@@ -310,14 +234,9 @@ class ConfigView(View):
             raise ValueError(f"{key} cannot be blank.")
         if key == "KH3 Dir":
             self.ctx.set_kh3_dir(value, persist=True)
-            if auto_save:
-                self.ctx.clear_kh3_save_dir_override(persist=True)
             self.ctx.configure_probe_for_current_bridge()
-            self.sync_local_saves()
             if offer_patch and await self.app.prompt_patch_game_confirmation():
                 await self.patch()
-        elif key == "Save Dir":
-            self.ctx.set_kh3_save_dir(value, persist=True)
         elif key == "KH0.2 Dir":
             from ..kh02.installation import save_selection
             install = await asyncio.to_thread(save_selection, Path(value), self.ctx.kh3_dir)
@@ -353,9 +272,6 @@ class ConfigView(View):
         if key == "Music Dir":
             self.paths[key].set("")
             await self.apply(key)
-        elif key == "Save Dir":
-            self.ctx.clear_kh3_save_dir_override(persist=True)
-            self.paths[key].set(str(self.ctx.display_kh3_save_dir()))
         elif key == "MoM Dir":
             from ..client_support.mom_installation import discover_installs
             choices = await self.work(discover_installs)
@@ -381,7 +297,7 @@ class ConfigView(View):
             choice = await self.work(lambda: detect_kh3_install_dir(source=source))
             if choice:
                 self.paths[key].set(str(choice))
-                await self.apply(key, auto_save=True)
+                await self.apply(key)
             else:
                 logging.getLogger("Client").warning("Could not detect a KH3 installation from %s. Use Browse to select it.", source)
         self.next_status = 0
@@ -399,75 +315,37 @@ class ConfigView(View):
             # log. Keep those messages visible while the worker runs.
             self.app.tabs.select(self.app.pages["Archipelago"])
             logging.getLogger("Client").info("Patching KH3 in: %s", self.ctx.kh3_dir)
-            installed = await self.work(self.ctx.install_kh3_runtime_files_in_subprocess)
+            await self.work(self.ctx.install_kh3_runtime_files_in_subprocess)
         except Exception as exc:
             logging.getLogger("Client").exception("Could not patch KH3")
             if not self.app.closed:
                 await self.app.form("Could Not Patch KH3", str(exc))
-        else:
-            if installed and not self.app.closed:
-                await self.offer_vanilla_backup()
         finally:
             if started and not self.app.closed:
                 self.patch_button.configure(text="Patch Game")
                 self.patch_button.state(["!disabled"])
             self.next_status = 0
 
-    def invalidate_vanilla_button(self, event=None):
-        self.vanilla_directory = None
-
-    async def refresh_vanilla_button(self):
-        directory = self.ctx.vanilla_save_dir
-        if self.vanilla_directory == directory:
-            return
-        try:
-            available = await asyncio.to_thread(has_vanilla_backup, directory)
-        except OSError as exc:
-            logging.getLogger("Client").warning("Could not check the vanilla backup: %s", exc)
-            available = None
-        if self.app.closed or directory != self.ctx.vanilla_save_dir:
-            return
-        self.vanilla_directory = directory
-        self.vanilla_has_backup = available
-        if available is None:
-            self.vanilla_button.configure(text="Backup Unavailable")
-            self.vanilla_button.state(["disabled"])
-        else:
-            self.vanilla_button.configure(text="Restore Vanilla KH3" if available else "Back Up Vanilla Saves")
-            self.vanilla_button.state(["!disabled"])
-
     async def vanilla_action(self):
         from ..platform_support.process_status import is_process_running
         if self.app.action_running or self.ctx.kh3_run_action_running:
             return
-        directory = self.ctx.vanilla_save_dir
         game = self.ctx.kh3_dir
         self.vanilla_button.state(["disabled"])
         try:
-            if directory != self.vanilla_directory or self.vanilla_has_backup is None:
-                return
-            restoring = self.vanilla_has_backup
-            if await asyncio.to_thread(has_vanilla_backup, directory) != restoring:
-                await self.app.form("Vanilla Backup Changed", "The backup changed. Check the updated button and try again.")
-                return
-            if not restoring:
-                await self.offer_vanilla_backup(manual=True)
+            if self.app.closed:
                 return
             title = "Restore Vanilla KH3"
             message = (
-                "Are you sure you want to restore vanilla KH3? This removes the Archipelago mod and seed files, "
-                "archives your current saves and moves your vanilla backup back into the active save folder."
-                f"\n\nGame folder\n{game}\n\nSave folder\n{directory}"
+                f"Remove the Archipelago mod and seed files from {game}?\n\n"
+                "Your randomizer and vanilla saves will stay in place."
             )
             if await self.app.form(title, message, submit=title) is None or self.app.closed:
                 return
             if await asyncio.to_thread(is_process_running, "KINGDOM HEARTS III.exe"):
                 raise ValueError("Close KH3 before removing the Archipelago mod.")
-            if not await asyncio.to_thread(has_vanilla_backup, directory):
-                raise ValueError("The vanilla backup is no longer available. No files were changed.")
-            if (self.app.action_running or self.ctx.kh3_run_action_running or
-                    directory != self.ctx.vanilla_save_dir or game != self.ctx.kh3_dir):
-                raise ValueError("The game or save selection changed or is busy. Please try again.")
+            if self.app.action_running or self.ctx.kh3_run_action_running or game != self.ctx.kh3_dir:
+                raise ValueError("The selected game changed or is busy. Please try again.")
             self.ctx.uninstall_kh3_ap_files()
             self.next_status = 0
         except Exception as exc:
@@ -475,50 +353,8 @@ class ConfigView(View):
             if not self.app.closed:
                 await self.app.form("Vanilla KH3", str(exc))
         finally:
-            self.invalidate_vanilla_button()
             if not self.app.closed:
-                await self.refresh_vanilla_button()
-
-    async def offer_vanilla_backup(self, *, manual=False):
-        logger = logging.getLogger("Client")
-        try:
-            files = await self.work(self.ctx.vanilla_backup_candidates)
-            if self.app.closed or files is None:
-                return
-            if manual:
-                directory = self.ctx.vanilla_save_dir
-                if not any(is_gameplay_save(path.relative_to(directory)) for path in files):
-                    await self.app.form("Back Up Vanilla Saves", "There are no current saves to back up.")
-                    return
-                question = f"Are you sure you want to back up your current saves as vanilla KH3?\n{directory}"
-            elif files:
-                question = "Are your current save files from a vanilla (unmodded) KH3 game?"
-            else:
-                return
-            answer = await self.app.form(
-                "Back Up Vanilla Saves" if manual else "KH3 Patched Successfully",
-                f"{question}\n\nYes moves your saves to a backup so the randomizer starts fresh. "
-                "You can recover them with Restore Vanilla KH3.\n\n"
-                "No leaves your saves in place. If you're unsure, choose No.",
-                submit="Yes", cancel="No",
-            )
-            if answer is None or self.app.closed:
-                return
-            result = await self.work(lambda: self.ctx.backup_vanilla_save_files(confirmed_files=files))
-            self.invalidate_vanilla_button()
-            if result is None:
-                raise ValueError("Another Save Manager action is in progress. No files were moved.")
-            if result["status"] == "exists":
-                raise ValueError("A vanilla backup already exists. Your current saves and that backup were left in place.")
-            if result["errors"]:
-                raise ValueError("\n".join(result["errors"]))
-            if not result["moved_files"]:
-                raise ValueError("No recognized KH3 saves were found to back up.")
-            logger.info("Moved %s vanilla save files to %s.", result["moved_files"], result["backup_dir"])
-        except Exception as exc:
-            logger.exception("The vanilla save backup did not finish")
-            if not self.app.closed:
-                await self.app.form("Vanilla Backup Incomplete", str(exc))
+                self.vanilla_button.state(["!disabled"])
 
     async def capture_crash_dump(self):
         if not await self.apply("KH3 Dir", offer_patch=False):
@@ -681,11 +517,12 @@ class ConfigView(View):
 
     async def refresh(self):
         self.labels["mods"].configure(text=str(self.ctx.kh3_mods_dir))
-        self.labels["save"].configure(text=str(self.ctx.display_kh3_save_dir()))
+        save_dir = self.ctx.seed_save_dir
+        self.labels["save"].configure(text=str(save_dir) if save_dir else "No active seed")
+        self.open_save_button.state(["!disabled" if save_dir else "disabled"])
         self.labels["bridge"].configure(text=str(self.ctx.bridge_dir or "-"))
         if self.busy:
             return
-        await self.refresh_vanilla_button()
         await self.refresh_mod_buttons()
         if time.monotonic() < self.next_status:
             return
@@ -696,10 +533,7 @@ class ConfigView(View):
             return
         self.app.update_title(summary.ue4ss_status, summary.goa_version)
         self.patch_button.configure(style="Primary.TButton" if summary.installed else "Alert.TButton")
-        from ..platform_support.game_discovery import is_likely_steam_kh3_root_dir
         self.patch_tooltip.text = summary.patch_tooltip
-        if is_likely_steam_kh3_root_dir(Path(self.ctx.kh3_dir)):
-            self.patch_tooltip.text += "\n\nSteam: Patch Game also disables Steam Cloud for KINGDOM HEARTS III only."
         value = self.paths["MoM Dir"].get().strip()
         message = "Select a MoM directory."
         if value:

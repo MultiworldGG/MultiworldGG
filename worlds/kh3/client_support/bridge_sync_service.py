@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from ..platform_support import seed_saves
 from ..bridge_support.files import bridge_exists, file_signature, safe_unlink
 from ..RuntimeSeed import slot_payload
 from .json_snapshot import freeze_json
@@ -24,12 +25,11 @@ class BridgeInitializationInput:
     slot_data: dict[str, Any]
     bridge_root: Path
     seed_name: str | None
-    player_name: str
+    slot: int
     previous_bridge_dir: Path | None
     checked_locations: set[int]
     locations_checked: set[int]
     finished_game: bool
-    bridge_dir_name: str = ""
 
 
 @dataclass(frozen=True)
@@ -86,7 +86,6 @@ class BridgeSyncService:
         validate_slot_data: Callable[[dict[str, Any], str], dict[str, Any]],
         protocol_error: type[Exception],
         atomic_write_json: Callable[[Path, dict[str, Any]], None],
-        safe_name: Callable[[str], str],
         configure_profiler: Callable[[Path], None],
         mark_existing_notifications: Callable[[], None],
         installed_pak_compatible: Callable[[], bool],
@@ -114,7 +113,6 @@ class BridgeSyncService:
         self.validate_slot_data = validate_slot_data
         self.protocol_error = protocol_error
         self.atomic_write_json = atomic_write_json
-        self.safe_name = safe_name
         self.configure_profiler = configure_profiler
         self.mark_existing_notifications = mark_existing_notifications
         self.installed_pak_compatible = installed_pak_compatible
@@ -174,15 +172,13 @@ class BridgeSyncService:
         if not bridge_data:
             raise RuntimeError("Connected KH3 slot is missing bridge metadata.")
 
-        requested_bridge_name = str(source.bridge_dir_name or "").strip()
-        if requested_bridge_name and Path(requested_bridge_name).name != requested_bridge_name:
-            raise RuntimeError("Managed KH3 bridge directory name is invalid.")
-        slot_name = requested_bridge_name or self.safe_name(f"{source.seed_name}_{source.player_name}")
-        bridge_dir = source.bridge_root / slot_name
+        seed = (source.seed_name or "").removeprefix("AP_")
+        bridge_dir = source.bridge_root / seed_saves.folder_name(seed, source.slot)
         bridge_dir.mkdir(parents=True, exist_ok=True)
         self.configure_profiler(bridge_dir)
-        key_to_id = {location["bridge_key"]: location["ap_location_id"] for location in bridge_data["locations"]}
-        id_to_key = {location["ap_location_id"]: location["bridge_key"] for location in bridge_data["locations"]}
+        key_to_id = {row["bridge_key"]: row["ap_location_id"] for row in bridge_data["locations"]
+                     if not row.get("local_junk")}
+        id_to_key = {location_id: key for key, location_id in key_to_id.items()}
         observation = self.load_observation_snapshot(bridge_dir, key_to_id)
         preserved_keys, preserved_goal = observation if observation is not None else (set(), False)
         preserved_ids = {key_to_id[key] for key in preserved_keys}

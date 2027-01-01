@@ -1175,17 +1175,22 @@ def can_press_mines_switch(state: CollectionState, player: int):
 def can_free_all_monkeys(state: CollectionState, player: int):
     return (
         can_break_monkey_cage(state, player)
-        and (
-            can_use(state, player, "Lantern")
-            or (
-                can_use(state, player, "Forest Temple Small Key", 4)
-                and (has_bombs(state, player) or can_use(state, player, "Iron Boots"))
-            )
-        )
+        # Removed because keysy frees some monkeys
+        # # but keysy is not used in this so those monkeys must be taken into account
+        # and (
+        #     can_use(state, player, "Lantern")
+        #     or (
+        #         can_use(state, player, "Forest Temple Small Key", 4)
+        #         and (has_bombs(state, player) or can_use(state, player, "Iron Boots"))
+        #     )
+        # )
+        and can_use(state, player, "Lantern")
         and can_burn_webs(state, player)
-        and can_use(state, player, "Gale Boomerang")
+        and can_defeat_BigBaba(state, player)
         and can_defeat_Bokoblin(state, player)
+        and can_use(state, player, "Gale Boomerang")
         and can_use(state, player, "Forest Temple Small Key", 4)
+        and (state._tp_glitched(player) or can_defeat_Walltula(state, player))
     )
 
 

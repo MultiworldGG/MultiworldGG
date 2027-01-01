@@ -30,6 +30,7 @@ mmzero3_options_presets: Dict[str, Dict[str, Any]] = {
         "infinite_lives": True,
         "attack_mode_b": True,
         "double_tap_dash": False,
+        "air_spin_slash": "jump_slash",
         "death_link": False,
 
         # Traps
@@ -40,5 +41,8 @@ mmzero3_options_presets: Dict[str, Dict[str, Any]] = {
         "randomized_palettes": True,
         "disk_name_popup": True,
         "enemy_disk_markers": True,
+        "zero_color": "form",
+        "zero_fixed_color": "red",
+        "hit_blood": True,
     },
 }

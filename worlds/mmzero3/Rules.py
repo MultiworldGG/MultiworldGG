@@ -17,9 +17,14 @@ def set_rules(world: "MMZero3World") -> None:
             copies_needed -= 1
         return state.has(f"Progressive {weapon}", player, copies_needed)
 
+    # Ultimate Form's let you do charge attacks without having charge
+    def has_charge(state, weapon: str, ability: str) -> bool:
+        return has_weapon_at(state, weapon, ability) or (
+            state.has("Ultimate Form", player) and has_weapon_at(state, weapon, "Owns"))
+
     # Breaking blocks, moving platforms, and the rod jump.
     def has_rod(state):
-        return has_weapon_at(state, "Recoil Rod", "Charged Rod")
+        return has_charge(state, "Recoil Rod", "Charged Rod")
 
     def has_mobility(state):
         return state.has("Double Jump Foot Chip", player) or has_rod(state)
@@ -27,10 +32,10 @@ def set_rules(world: "MMZero3World") -> None:
     def has_flame(state):
         if not state.has("Flame Body Chip", player):
             return False
-        return (has_weapon_at(state, "Buster", "Full Charge")
-                or has_weapon_at(state, "Z-Saber", "Charged Slash")
-                or has_weapon_at(state, "Recoil Rod", "Charged Rod")
-                or has_weapon_at(state, "Shield Boomerang", "Charged Throw")
+        return (has_charge(state, "Buster", "Full Charge")
+                or has_charge(state, "Z-Saber", "Charged Slash")
+                or has_charge(state, "Recoil Rod", "Charged Rod")
+                or has_charge(state, "Shield Boomerang", "Charged Throw")
                 or (state.has("EX Skill: Split Heavens", player)
                     and has_weapon_at(state, "Z-Saber", "Owns")))
 
@@ -53,7 +58,7 @@ def set_rules(world: "MMZero3World") -> None:
     set_rule(world.multiworld.get_entrance("To Zero 2 Forms", player),
              lambda state: state.has_any([f"{stage} Access" for stage in world.stages()], player))
     world.add_location_rule("Erase Form", lambda state: has_weapon_at(state, "Shield Boomerang", "Owns"))
-    world.add_location_rule("Defense Form", lambda state: has_weapon_at(state, "Shield Boomerang", "Charged Throw"))
+    world.add_location_rule("Defense Form", lambda state: has_charge(state, "Shield Boomerang", "Charged Throw"))
     world.add_location_rule("Rise Form", lambda state: has_weapon_at(state, "Z-Saber", "Owns"))
     world.add_location_rule("Power Form", lambda state: has_weapon_at(state, "Chain Rod", "Owns"))
     world.add_location_rule("Active Form", lambda state: has_weapon_at(state, "Z-Saber", "Owns"))
@@ -121,12 +126,15 @@ def set_rules(world: "MMZero3World") -> None:
         "Forest of Anatre 1-UP: In Tree Near Start",
         "Old Residential E-Crystal (1): Stump Door",
         "Old Residential Energy (1): Stump Door",
-        "Old Residential E-Crystal (4): Door after Cutscene",
-        "Old Residential E-Crystal (5): Door after Cutscene",
-        "Old Residential E-Crystal (6): Door after Cutscene",
+        "Old Residential E-Crystal (4): Door After Cutscene",
+        "Old Residential E-Crystal (5): Door After Cutscene",
+        "Old Residential E-Crystal (6): Door After Cutscene",
         "Forest of Anatre Energy (1): Treetops Above Generator Cannon",
         "Forest of Dysis Cyber Elf Yeppie: Forest Treetop",
         "Forest of Dysis Cyber Elf Ashiro: Forest Treetop (2)",
+        "Forest of Dysis 1-UP (1): Forest Treetop",
+        "Forest of Dysis E-Crystal (1): Treetops Near Start",
+        "Forest of Dysis E-Crystal (2): Treetops Near Start",
     ]:
         world.add_location_rule(loc_name, has_flame)
 
@@ -156,8 +164,17 @@ def set_rules(world: "MMZero3World") -> None:
 
     # Elf boxes behind blocks the Chain Rod can pull
     for loc_name in [
-        "Residential Area Cyber Elf Rireff: First Upper Ledge",
-        "Residential Area Cyber Elf Estan: Second Upper Ledge",
+        "Residential Area Cyber Elf Rireff: 1st Upper Ledge",
+        "Residential Area Cyber Elf Estan: 2nd Upper Ledge",
+        "Power Room E-Crystal (2): Cubby After 1st Gazamir",
+        "Power Room Energy (3): Upper Floor Cubbies",
+        "Power Room E-Crystal (3): Upper Floor Cubbies",
+        "Power Room E-Crystal (4): Upper Floor Cubbies",
+        "Power Room E-Crystal (5): Upper Floor Cubbies",
+        "Power Room E-Crystal (6): Upper Floor Cubbies",
+        "Power Room Energy (5): Cubby After Pink Pipe Room",
+        "Forest of Notus Energy (3): Upper Ruins Cubby",
+        "Forest of Notus Energy (5): Final Cubby",
     ]:
         world.add_location_rule(loc_name, lambda state: has_weapon_at(state, "Chain Rod", "Owns"))
 
@@ -178,9 +195,9 @@ def set_rules(world: "MMZero3World") -> None:
                                 or state.has("Disk 048: Putite (Non-Lethal Spikes)", player))
 
     for loc_name in [
-        "Aegis Volcano Base (3) 026: Platform Above First Room",
+        "Aegis Volcano Base (3) 026: Platform Above 1st Room",
         "Aegis Volcano Base (5) 073: Platform After Pushed Container",
-        "Aegis Volcano Base Energy: Platform Above First Room",
+        "Aegis Volcano Base Energy: Platform Above 1st Room",
         "Forest of Dysis Cyber Elf Kereff: Ruins Ceiling",
         "Power Room 1-UP (1): Upper Left Spike Room",
     ]:

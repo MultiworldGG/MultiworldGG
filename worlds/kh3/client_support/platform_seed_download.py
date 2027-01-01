@@ -20,7 +20,7 @@ from email.message import Message
 from pathlib import Path
 from typing import Any
 
-from ..platform_support.download_tls import create_download_ssl_context
+from ..platform_support.download_tls import create_download_ssl_context, is_certificate_verification_error
 
 KH3_PLATFORM_ROOM_FORMAT = "kh3_platform_room"
 KH3_PLATFORM_ROOM_FORMAT_VERSION = 1
@@ -84,28 +84,6 @@ class KH3PlatformSeedDownloadResult:
 
 def _platform_ssl_context() -> ssl.SSLContext:
     return create_download_ssl_context()
-
-
-def _is_certificate_verification_error(exc: BaseException) -> bool:
-    checked: set[int] = set()
-    pending: list[Any] = [exc]
-    while pending:
-        current = pending.pop()
-        if current is None or id(current) in checked:
-            continue
-        checked.add(id(current))
-        if isinstance(current, ssl.SSLCertVerificationError):
-            return True
-        if "CERTIFICATE_VERIFY_FAILED" in str(current).upper():
-            return True
-        pending.extend(
-            (
-                getattr(current, "reason", None),
-                getattr(current, "__cause__", None),
-                getattr(current, "__context__", None),
-            )
-        )
-    return False
 
 
 def _safe_path_fragment(value: str) -> str:
@@ -375,7 +353,7 @@ class KH3PlatformSeedDownloadService:
                     self.sleep(self.retry_delay * (attempt + 1))
         if isinstance(last_error, KH3PlatformSeedDownloadError):
             raise last_error
-        if last_error is not None and _is_certificate_verification_error(last_error):
+        if last_error is not None and is_certificate_verification_error(last_error):
             raise KH3PlatformSeedDownloadError(
                 "TLS certificate verification failed while looking up the KH3 player download. "
                 "Check the system's trusted certificates or import the player file manually."
@@ -460,7 +438,7 @@ class KH3PlatformSeedDownloadService:
         except KH3PlatformSeedDownloadError:
             raise
         except (OSError, urllib.error.URLError, http.client.HTTPException) as exc:
-            if _is_certificate_verification_error(exc):
+            if is_certificate_verification_error(exc):
                 raise KH3PlatformSeedDownloadError(
                     "TLS certificate verification failed while downloading the KH3 player file. "
                     "Check the system's trusted certificates or import the player file manually."

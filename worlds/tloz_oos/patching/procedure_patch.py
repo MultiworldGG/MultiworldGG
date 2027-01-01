@@ -9,11 +9,10 @@ import yaml
 import Utils
 from settings import get_settings
 from worlds.Files import APPatchExtension, APProcedurePatch, APTokenMixin
-from .functions.unlocks import define_unlocks
 
 from ..common.patching.RomData import RomData
 from ..common.patching.rooms.encoding import write_room_data
-from ..common.patching.text.encoding import write_text_data
+from ..common.patching.text.rom_writer import write_text_data_without_dict
 from ..common.patching.z80asm.Assembler import GameboyAddress, Z80Assembler, Z80Block
 from ..options import OracleOfSeasonsLinkedHerosCave
 from .constants import CAVE_DATA, DEFINES, DUNGEON_ENTRANCES, DUNGEON_EXITS
@@ -50,6 +49,7 @@ from .functions.patch_data_items import interpret_location_data
 from .functions.room_edits import apply_room_edits
 from .functions.start_inventory import set_player_start_inventory
 from .functions.text_edits import define_dungeon_items_text_constants, make_text_data
+from .functions.unlocks import define_unlocks
 from .puzzle_rando import randomize_puzzles
 
 
@@ -87,7 +87,7 @@ class OoSPatchExtensions(APPatchExtension):
         random.seed(seed + cast(int, caller.player))
 
         assembler = Z80Assembler(CAVE_DATA, DEFINES, rom, ages_rom)
-        dictionary, texts = get_modded_seasons_text_data(rom_data)
+        texts = get_modded_seasons_text_data(rom_data)
         if patch_data["options"]["cross_items"]:
             if texts["TX_0053"] == "":  # Check if cane text exists
                 # If not, add the Ages texts
@@ -132,7 +132,7 @@ class OoSPatchExtensions(APPatchExtension):
 
         # Parse assembler files, compile them and write the result in the ROM
         logging.info("Compiling ASM files...")
-        write_text_data(rom_data, dictionary, texts, True)
+        write_text_data_without_dict(rom_data, texts, True)
         write_room_data(rom_data, room_data, True)
         for file_path in get_asm_files(patch_data):
             yaml_data = pkgutil.get_data(__name__, file_path)

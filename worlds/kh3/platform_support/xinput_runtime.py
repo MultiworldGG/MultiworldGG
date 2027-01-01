@@ -14,6 +14,8 @@ from pathlib import Path
 from typing import Any
 
 from ..RuntimeDownload import _read_url
+from .epic_preview import linux_proton_prefix
+from .patch_download import read_patch_asset
 
 logger = logging.getLogger("Client")
 DIRECTX_URL = (
@@ -98,7 +100,7 @@ def _directx_package() -> Path:
     package = directx_cache_path()
     if not _verified_package(package):
         logger.info("XInput: downloading Microsoft's DirectX June 2010 runtime (95.6 MB).")
-        data = _read_url(DIRECTX_URL, DIRECTX_SIZE)
+        data = read_patch_asset(DIRECTX_URL, DIRECTX_SIZE, _read_url)
         if len(data) != DIRECTX_SIZE or hashlib.sha256(data).hexdigest() != DIRECTX_SHA256:
             raise RuntimeError("DirectX download failed size/SHA-256 verification")
         package.parent.mkdir(parents=True, exist_ok=True)
@@ -232,7 +234,7 @@ def _check_heroic_overrides(settings: dict) -> None:
 
 
 def wine_prefix_for_kh3(root: Path) -> Path | None:
-    """Find only a prefix associated with this selected Steam/Heroic installation."""
+    """Find only a prefix associated with the selected Steam, Epic or Heroic installation."""
     path_type = type(root)
     root = root.expanduser().resolve()
     steamapps = next((path for path in (root, *root.parents) if path.name.casefold() == "steamapps"), None)
@@ -249,6 +251,10 @@ def wine_prefix_for_kh3(root: Path) -> Path | None:
         if len(candidates) > 1:
             raise ValueError("Multiple KH3 Proton prefixes were found; select the library containing the active prefix.")
         return next(iter(candidates), expected)
+
+    epic = linux_proton_prefix(root / "Binaries/Win64/KINGDOM HEARTS III.exe")
+    if epic is not None:
+        return epic
 
     home = path_type.home()
     config_home = path_type(os.environ.get("XDG_CONFIG_HOME", str(home / ".config")))

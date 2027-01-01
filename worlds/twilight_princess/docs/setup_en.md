@@ -12,7 +12,7 @@ You'll need the following components to be able to play/generate with Twilight P
 
 - Install [MultiworldGG](https://github.com/MultiworldGG/MultiworldGG/releases) v0.7 or higher.\
    **Make sure to install the Generator if you intend to generate multiworlds.**
-- If you want to use AP: The latest version of the [Twilight Princess APWorld](https://github.com/WritingHusky/twilight_princess/releases/latest).
+- The latest version of the [Twilight Princess APWorld](https://github.com/WritingHusky/Twilight_Princess_apworld/releases/latest).
 
 If you're playing Twilight Princess, you'll also need:
 
@@ -103,8 +103,7 @@ Before connecting make sure you have created and placed your seed file.
 Once you do, follow these steps to connect to the room:
 
 1. Open Dolphin and use it to open Twilight Princess. (Ensure `Enable Emulated Memory Size Override` is disabled. See troubleshooting for more details)
-2. Start the REL loader save file and select APTest as the seed you want to use.
-   The game will restart if you press 'R + Z' a console will pop up and it should say "Archipelego Randomizer - v1.3" at the top
+2. Start the REL loader save file. The game will restart if you press 'R + Z' a console will pop up and it should say "Archipelego Randomizer - v1.3" at the top
 3. Start a new save file and leave links name as default, it will change when you begin.
 4. Start `MultiworldGGLauncher.exe` (without `.exe` on Linux) and choose `Twilight Princess Client`, which will open the
    text client. It should automatically connect to Dolphin.
@@ -118,7 +117,7 @@ Once you do, follow these steps to connect to the room:
 
 There's a working PopTracker pack for TP at: https://github.com/Kizugaya/TPRAP_poptracker/releases/latest <br/>
 You will need to install PopTracker itself at: https://github.com/black-sliver/PopTracker/releases/latest <br/>
-If you have any issues with it, please DM `☆☬𝓚𝓲𝓻𝓲𝓽𝓸☬☆`/`kizugaya` on Discord or ping him in the [#twilight-princess](https://discord.com/channels/731205301247803413/1369050080887312506) channel in the [Archipelago Discord](https://discord.gg/archipelago). You can also open an Issue on GitHub on his Pack.
+If you have any issues with it, please DM `☆☬𝓚𝓲𝓻𝓲𝓽𝓸☬☆`/`kizugaya` on Discord or ping him in the [MultiworldGG Discord](https://discord.multiworld.gg). You can also open an Issue on GitHub on his Pack.
 
 ## Troubleshooting
 

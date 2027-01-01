@@ -11,9 +11,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = get_base_parser(description="Kingdom Hearts III Archipelago bridge client.")
     parser.add_argument("--name", default=None, help="Slot Name to connect as.")
     for option, description in (
-        ("--bridge-root", "Override the output directory for KH3 bridge JSON files."),
+        ("--bridge-root", "Set the base directory for <store>/AP_<seed>-<slot> bridge folders."),
         ("--kh3-dir", "Override the KH3 game directory used for derived client paths."),
-        ("--save-dir", "Override the KH3 save directory used by the integrated bridge."),
         ("--ue4ss-log", "Override the UE4SS.log path included in diagnostic exports."),
         ("--probe-config", "Override KH3APProbeCpp config.lua path to update with the current bridge directory."),
         ("--kh3-mods-dir", "Override the KH3 Content/Paks/~mods directory opened by the KH3 Config tab."),

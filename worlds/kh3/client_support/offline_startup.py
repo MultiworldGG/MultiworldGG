@@ -54,8 +54,7 @@ class OfflineStartupService:
             if not self._client.still_current(source):
                 logger.info("Skipped offline setup because client state changed while storing the seed.")
                 return False
-        # Enrollment can create the first profile. Its exact ID must be available
-        # before the offline bridge records ownership of this save folder.
+        # Enrollment can create the first profile. Use its login for the offline bridge.
         active_profile = await asyncio.to_thread(self._client.profile_reader())
         if not self._client.still_current(source):
             return False

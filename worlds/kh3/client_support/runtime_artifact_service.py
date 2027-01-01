@@ -15,8 +15,7 @@ class RuntimeArtifactActionKind(Enum):
     LOG_WARNING = "log_warning"
     WRITE_PROBE_CONFIG = "write_probe_config"
     UNINSTALL_RUNTIME_ARTIFACTS = "uninstall_runtime_artifacts"
-    RESTORE_VANILLA_SAVES = "restore_vanilla_saves"
-    DISCONNECT_AFTER_RESTORE = "disconnect_after_restore"
+    DISCONNECT_AFTER_UNINSTALL = "disconnect_after_uninstall"
     ENSURE_GOA_MOD = "ensure_goa_mod"
     INSTALL_RUNTIME_FILES = "install_runtime_files"
 
@@ -67,18 +66,6 @@ class UninstallResult:
     removed_paks: int
     removed_dirs: int
     updated_mods_txt: int
-    errors: tuple[str, ...]
-
-
-@dataclass(frozen=True, slots=True)
-class VanillaRestoreResult:
-    """Normalized result of the existing vanilla-save restore service."""
-
-    status: str
-    backup_dir: Any
-    archive_dir: Any
-    restored_files: int
-    archived_current_files: int
     errors: tuple[str, ...]
 
 
@@ -146,16 +133,10 @@ class RuntimeArtifactService:
 
     @staticmethod
     def plan_runtime_uninstall() -> RuntimeArtifactPlan:
-        return RuntimeArtifactPlan(
-            tuple(
-                RuntimeArtifactAction(kind)
-                for kind in (
-                    RuntimeArtifactActionKind.UNINSTALL_RUNTIME_ARTIFACTS,
-                    RuntimeArtifactActionKind.RESTORE_VANILLA_SAVES,
-                    RuntimeArtifactActionKind.DISCONNECT_AFTER_RESTORE,
-                )
-            )
-        )
+        return RuntimeArtifactPlan((
+            RuntimeArtifactAction(RuntimeArtifactActionKind.UNINSTALL_RUNTIME_ARTIFACTS),
+            RuntimeArtifactAction(RuntimeArtifactActionKind.DISCONNECT_AFTER_UNINSTALL),
+        ))
 
     @staticmethod
     def normalize_uninstall_result(result: Mapping[str, Any]) -> UninstallResult:
@@ -209,75 +190,6 @@ class RuntimeArtifactService:
             )
         )
 
-    @staticmethod
-    def normalize_restore_result(result: Mapping[str, Any]) -> VanillaRestoreResult:
-        errors = result.get("errors") if isinstance(result.get("errors"), list) else []
-        return VanillaRestoreResult(
-            status=str(result.get("status") or ""),
-            backup_dir=result.get("backup_dir"),
-            archive_dir=result.get("archive_dir"),
-            restored_files=int(result.get("restored_files", 0)),
-            archived_current_files=int(result.get("archived_current_files", 0)),
-            errors=tuple(str(error) for error in errors),
-        )
-
-    @staticmethod
-    def plan_restore_report(result: VanillaRestoreResult) -> RuntimeArtifactPlan:
-        if result.status == "missing":
-            return RuntimeArtifactPlan(
-                (
-                    RuntimeArtifactAction(
-                        RuntimeArtifactActionKind.LOG_INFO,
-                        text="No vanilla KH3 save backup found at %s; no saves were restored.",
-                        log_args=(result.backup_dir,),
-                    ),
-                )
-            )
-        if result.status == "empty":
-            return RuntimeArtifactPlan(
-                (
-                    RuntimeArtifactAction(
-                        RuntimeArtifactActionKind.LOG_INFO,
-                        text="Vanilla KH3 save backup at %s was empty; no saves were restored.",
-                        log_args=(result.backup_dir,),
-                    ),
-                )
-            )
-        if result.errors:
-            actions = [
-                RuntimeArtifactAction(
-                    RuntimeArtifactActionKind.LOG_WARNING,
-                    text=(
-                        "Restored vanilla KH3 saves partially: restored %s file(s), archived %s current AP save file(s), "
-                        "with %s error(s)."
-                    ),
-                    log_args=(result.restored_files, result.archived_current_files, len(result.errors)),
-                )
-            ]
-            actions.extend(
-                RuntimeArtifactAction(
-                    RuntimeArtifactActionKind.LOG_WARNING,
-                    text="KH3 vanilla save restore error: %s",
-                    log_args=(error,),
-                )
-                for error in result.errors[:5]
-            )
-            return RuntimeArtifactPlan(tuple(actions))
-        return RuntimeArtifactPlan(
-            (
-                RuntimeArtifactAction(
-                    RuntimeArtifactActionKind.LOG_INFO,
-                    text=("Restored %s vanilla KH3 save file(s) from %s; archived %s current AP save file(s) to %s."),
-                    log_args=(
-                        result.restored_files,
-                        result.backup_dir,
-                        result.archived_current_files,
-                        result.archive_dir or "no archive needed",
-                    ),
-                ),
-            )
-        )
-
 
 __all__ = [
     "ProbeConfigPathInput",
@@ -287,5 +199,4 @@ __all__ = [
     "RuntimeArtifactPlan",
     "RuntimeArtifactService",
     "UninstallResult",
-    "VanillaRestoreResult",
 ]

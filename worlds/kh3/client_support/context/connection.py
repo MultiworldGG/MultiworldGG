@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable
-from pathlib import Path
 from typing import Any
 
 from ...Bridge import BridgeProtocolError
@@ -13,7 +12,6 @@ from ..client_packets import ClientPacketService, ConnectedSetupService
 from ..connected_run import AutoActivationRequest, ConnectedRunService
 from ..connection_flow import ConnectionFlowService, ConnectionState
 from ..run_manager import KH3RunInfo, KH3RunSuspensionResult
-from ..save_file_policy import checked_root
 from ..seed_import_service import KH3SeedImportError, KH3SeedPreparationResult
 
 class ClientConnectionMixin:
@@ -97,7 +95,6 @@ class ClientConnectionMixin:
         return self._client_api.ConnectionFlowService(
             self._client_api.ConnectionFlowCallbacks(
                 state=self._connection_flow_state,
-                confirm_cloud=self.confirm_steam_cloud_disabled_before_connect,
                 disconnect=self.disconnect,
                 reset_attempt=self._reset_kh3_connection_attempt,
                 prepare_seed=lambda: self._prepare_missing_seed_pak(trigger="connecting"),
@@ -172,7 +169,8 @@ class ClientConnectionMixin:
             ),
         )
 
-    def _apply_suspended_kh3_run(self, result: KH3RunSuspensionResult, save_dir: Path) -> None:
+    def _apply_suspended_kh3_run(self, result: KH3RunSuspensionResult) -> None:
+        self.seed_save_dir = None
         self.bridge_dir = None
         self.offline_seed_name = None
         self.auth = None
@@ -181,17 +179,12 @@ class ClientConnectionMixin:
         self.kh3_active_connection_profile_run_id = None
         self.kh3_run_connection_slot_name = ""
         self.kh3_auth_inferred_from_installed_pak = False
-        if result.save_run is not None:
-            self.store_save_seed_associations_for_targets(
-                [save_dir], result.save_run.seed_id, run_id=result.save_run.run_id,
-            )
 
     async def _suspend_installed_kh3_run_for_server(self, *, reason: str) -> bool:
         return await self._create_connected_run_service().suspend(
             reason=reason,
             suspension=self._client_api.SuspensionCallbacks(
                 bridge_dir=lambda: self.bridge_dir,
-                saves=self._active_kh3_run_saves,
                 game_running=lambda: self._client_api.is_process_running(self._client_api.KH3_PROCESS_NAME),
                 stop_bridge=self.stop_integrated_bridge,
                 wait_bridge=self.wait_for_integrated_bridge_shutdown,
@@ -238,7 +231,7 @@ class ClientConnectionMixin:
         rows = installed[0]["slot_data"]["bridge"]["locations"]
         return attach_seed_rewards(slot_data, {
             row["ap_location_id"]: {key: row[key] for key in ASSIGNMENT_FIELDS if key in row}
-            for row in rows
+            for row in rows if not row.get("local_junk")
         })
 
     def _reset_connected_kh3_state(self, args: dict[str, Any]) -> None:
@@ -287,7 +280,7 @@ class ClientConnectionMixin:
                 warn_pak=self.warn_if_installed_pak_mismatch,
                 compatible_pak=self.is_installed_pak_compatible,
                 pak_status=self.build_installed_pak_status,
-                save_guard=lambda: self.refresh_save_seed_guard(reconnecting=True),
+                save_guard=self.refresh_save_seed_guard,
                 disable_checks=lambda: setattr(self, "kh3_check_reporting_enabled", False),
                 activation_pending=lambda: bool(getattr(self, "kh3_auto_activation_pending", False)),
                 game_running=lambda: self._client_api.is_process_running(self._client_api.KH3_PROCESS_NAME),
@@ -308,7 +301,6 @@ class ClientConnectionMixin:
         if selected is None:
             raise self._client_api.KH3RunManagerError("The installed seed pak changed before automatic activation.")
         pak_path, expected_seed = selected
-        save_dir = checked_root(self.bridge_save_dir)
         return self._client_api.AutoActivationRequest(
             pak_path,
             expected_seed,
@@ -316,7 +308,6 @@ class ClientConnectionMixin:
             self.normalized_kh3_run_server_address(self.server_address),
             self.auth,
             self.kh3_room_page_url(),
-            self._verified_run_saves(save_dir),
         )
 
     def _apply_auto_activated_connected_run(self, run: KH3RunInfo) -> None:
@@ -338,11 +329,6 @@ class ClientConnectionMixin:
                 disable_checks=lambda: setattr(self, "kh3_check_reporting_enabled", False),
                 wait_bridge=self.wait_for_integrated_bridge_shutdown,
                 request=self._connected_auto_activation_request,
-                remember_save_owner=lambda run, save_dir: self.store_save_seed_associations_for_targets(
-                    [save_dir],
-                    run.seed_id,
-                    run_id=run.run_id,
-                ),
                 apply=self._apply_auto_activated_connected_run,
                 disconnect_guard=lambda error: self.disconnect_for_seed_guard("save_seed_mismatch", error),
                 clear_pending=lambda: setattr(self, "kh3_auto_activation_pending", False),
@@ -387,7 +373,6 @@ class ClientConnectionMixin:
                 slot_name=getattr(self, "auth", None),
                 seed_name=getattr(self, "seed_name", None),
             ),
-            resolve_saves=self._active_kh3_run_saves,
             fallback_room=self._connected_kh3_platform_room_fallback_url,
             progress=self._set_kh3_run_action_status,
             resolve_inline_rewards=resolve_inline_rewards,
@@ -399,7 +384,7 @@ class ClientConnectionMixin:
             self._load_connected_pak_rewards(self.slot_data, run)
         )
         self._set_active_kh3_run_profile(run)
-        self._commit_prepared_seed_save_ownership(prepared)
+        self._clear_kh3_save_seed_guard_state()
         self.auth = self._connection_slot_name_for_run(run)
         self.offline_seed_name = f"AP_{run.seed_id}"
         self.kh3_seed_bootstrap_pending = False
@@ -425,7 +410,7 @@ class ClientConnectionMixin:
     async def _scout_seed_rewards(self, server, slot_data: dict[str, Any]) -> dict[str, Any]:
         if self.server is not server or not self._is_ap_connected() or slot_data is not self.slot_data:
             raise KH3SeedImportError("The room connection changed before KH3 could request its rewards.")
-        locations = [row["ap_location_id"] for row in slot_data["bridge"]["locations"]]
+        locations = [row["ap_location_id"] for row in slot_data["bridge"]["locations"] if not row.get("local_junk")]
         if not set(locations) <= self.server_locations:
             raise KH3SeedImportError("The server is missing locations from the KH3 seed catalog.")
         reply = asyncio.get_running_loop().create_future()

@@ -12,6 +12,7 @@ from pathlib import Path
 from re import Pattern
 from typing import Any
 
+from ..platform_support import seed_saves
 from ..RuntimeSeed import encode_document, metadata_payload, slot_payload
 from .seed_paks import kh3_pak_player_name
 
@@ -40,7 +41,6 @@ class OfflineBridgeInitializationInput:
     auth: str | None
     server_address: str | None
     team: int | None
-    bridge_dir_name: str = ""
 
 
 @dataclass(frozen=True)
@@ -79,7 +79,6 @@ class OfflineBridgeService:
         atomic_write_json: Callable[[Path, dict[str, Any]], None],
         create_directory: Callable[[Path], None],
         delete_file: Callable[[Path], None],
-        safe_name: Callable[[str], str],
         extract_seed_id: Callable[[Any], str | None],
         log_info: Callable[..., None],
     ) -> None:
@@ -99,7 +98,6 @@ class OfflineBridgeService:
         self.atomic_write_json = atomic_write_json
         self.create_directory = create_directory
         self.delete_file = delete_file
-        self.safe_name = safe_name
         self.extract_seed_id = extract_seed_id
         self.log_info = log_info
 
@@ -110,14 +108,6 @@ class OfflineBridgeService:
             self.log_info("Ignoring invalid cached KH3 seed metadata %s: %s. "
                           "Will rebuild from the matching installed pak if compatible.", path, exc)
             return None
-
-    @staticmethod
-    def normalize_archive_seed_name(value: str | None) -> str:
-        """Normalize the archive seed component used in bridge directory names."""
-        text = str(value or "").strip()
-        if text.startswith("AP_"):
-            text = text[3:]
-        return text or "kh3"
 
     def discover_installed_paks(self, source: InstalledPakDiscoveryInput) -> list[dict[str, Any]]:
         """Return installed seed paks in the established path ordering."""
@@ -190,22 +180,23 @@ class OfflineBridgeService:
         if loaded is None:
             return None
         metadata, pak_path, slot_data = loaded
-        seed_name, slot_name = self._offline_names(metadata)
-        requested_bridge_name = str(source.bridge_dir_name or "").strip()
-        if requested_bridge_name and Path(requested_bridge_name).name != requested_bridge_name:
-            self.log_info("Managed KH3 bridge directory name is invalid: %s", requested_bridge_name)
+        seed_id, slot_name, slot = self.metadata_identity(metadata)
+        if not seed_id or slot is None:
+            self.log_info("Missing KH3 seed or player number in %s", pak_path)
             return None
-        bridge_dir = source.bridge_root / (
-            requested_bridge_name
-            or self.safe_name(f"{seed_name}_{slot_name}")
-        )
+        try:
+            bridge_dir = source.bridge_root / seed_saves.folder_name(seed_id, slot)
+        except ValueError:
+            self.log_info("Missing or invalid KH3 seed or player number in %s", pak_path)
+            return None
         self.create_directory(bridge_dir)
         bridge_data = slot_data.get("bridge", {})
-        key_to_id = {entry["bridge_key"]: entry["ap_location_id"] for entry in bridge_data["locations"]}
-        id_to_key = {entry["ap_location_id"]: entry["bridge_key"] for entry in bridge_data["locations"]}
+        key_to_id = {row["bridge_key"]: row["ap_location_id"] for row in bridge_data["locations"]
+                     if not row.get("local_junk")}
+        id_to_key = {location_id: key for key, location_id in key_to_id.items()}
         return OfflineBridgeInitializationResult(
             bridge_dir=bridge_dir,
-            offline_seed_name=seed_name,
+            offline_seed_name=seed_id,
             auth=source.auth or slot_name,
             slot_data=slot_data,
             location_key_to_id=key_to_id,
@@ -273,10 +264,10 @@ class OfflineBridgeService:
             slot_name = self.infer_slot_name_from_pak(pak_path)
             if not slot_name:
                 continue
-            requested_bridge_name = str(source.bridge_dir_name or "").strip()
-            if requested_bridge_name and Path(requested_bridge_name).name != requested_bridge_name:
-                return None
-            bridge_dir = source.bridge_root / (requested_bridge_name or self.safe_name(f"{seed_id}_{slot_name}"))
+            try:
+                bridge_dir = source.bridge_root / seed_saves.folder_name(seed_id, int(match["player"]))
+            except ValueError:
+                continue
             metadata_path = bridge_dir / "kh3_ap_seed_metadata.json"
             metadata = self._load_seed_metadata(metadata_path)
             if not isinstance(metadata, dict) or metadata.get("format") != "kh3_ap_seed_metadata":
@@ -300,64 +291,33 @@ class OfflineBridgeService:
             return metadata, pak_path, slot_data
         return None
 
-    def _offline_names(self, metadata: dict[str, Any]) -> tuple[str, str]:
-        foreign_manifest = metadata.get("foreign_item_manifest")
-        archive_name = foreign_manifest.get("archive_name") if isinstance(foreign_manifest, dict) else None
-        seed_name = self.normalize_archive_seed_name(
-            Path(str(archive_name)).stem if archive_name else str(metadata.get("seed") or "kh3")
-        )
-        slot_name = str(metadata.get("slot_name") or metadata.get("kh3_player_name") or "kh3")
-        return seed_name, slot_name
-
     def offline_bridge_matches(self, metadata: dict[str, Any], bridge_dir: Path) -> bool:
-        """Decide whether AP-owned observations belong to the installed seed."""
-        current_seed, current_slot_name, current_slot = self.metadata_identity(metadata)
-        previous_status = self._load_previous_status(bridge_dir)
-        previous_status_identity = self._status_identity(previous_status)
-        if previous_status_identity[0] and previous_status_identity[1]:
-            return self._identities_match(
-                previous_status_identity,
-                (current_seed, current_slot_name, current_slot),
+        """Only reuse observations for the same numeric seed and player slot."""
+        seed, _, slot = self.metadata_identity(metadata)
+        if not seed or slot is None or slot <= 0:
+            return False
+        status = self._load_previous_status(bridge_dir)
+        if "seed_name" in status or "slot" in status:
+            return (
+                self.extract_seed_id(status.get("seed_name")) == seed
+                and type(status.get("slot")) is int and status["slot"] == slot
             )
-
-        previous_metadata = self._load_seed_metadata(bridge_dir / "kh3_ap_seed_metadata.json")
-        if isinstance(previous_metadata, dict):
-            previous_identity = self.metadata_identity(previous_metadata)
-            return self._identities_match(previous_identity, (current_seed, current_slot_name, current_slot))
-
-        return False
-
-    def _status_identity(self, status: dict[str, Any]) -> tuple[str | None, str, int | None]:
-        return (
-            self.extract_seed_id(status.get("seed_name")),
-            str(status.get("player_name") or "").strip(),
-            status.get("slot") if isinstance(status.get("slot"), int) else None,
-        )
+        previous = self._load_seed_metadata(bridge_dir / "kh3_ap_seed_metadata.json")
+        if not isinstance(previous, dict):
+            return False
+        old_seed, _, old_slot = self.metadata_identity(previous)
+        return (old_seed, old_slot) == (seed, slot)
 
     def metadata_identity(self, metadata: dict[str, Any]) -> tuple[str | None, str, int | None]:
         """Return the stable seed, player, and slot identity from pak metadata."""
-        foreign_manifest = metadata.get("foreign_item_manifest")
-        archive_name = foreign_manifest.get("archive_name") if isinstance(foreign_manifest, dict) else None
-        seed_source = Path(str(archive_name)).stem if archive_name else metadata.get("seed")
+        # The archive can be renamed by a host. Use the identity validated against the pak.
+        seed_source = metadata.get("seed")
         slot_value = metadata.get("slot")
         return (
             self.extract_seed_id(seed_source),
             str(metadata.get("slot_name") or metadata.get("kh3_player_name") or "").strip(),
-            slot_value if isinstance(slot_value, int) else None,
+            slot_value if type(slot_value) is int else None,
         )
-
-    @staticmethod
-    def _identities_match(
-        previous: tuple[str | None, str, int | None],
-        current: tuple[str | None, str, int | None],
-    ) -> bool:
-        previous_seed, previous_name, previous_slot = previous
-        current_seed, current_name, current_slot = current
-        if not previous_seed or previous_seed != current_seed:
-            return False
-        if previous_name and current_name and previous_name != current_name:
-            return False
-        return not (previous_slot is not None and current_slot is not None and previous_slot != current_slot)
 
     def write_offline_files(
         self,

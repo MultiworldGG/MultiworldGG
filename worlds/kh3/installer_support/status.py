@@ -55,7 +55,7 @@ def existing_ue4ss_file_state(win64: Path) -> dict[str, str]:
         if not installed.exists():
             state[name] = "missing"
         elif name in DLL_NAMES:
-            # Latest-release hashes are checked only during explicit Patch Game.
+            # Installed DLL hashes are checked only during explicit Patch Game.
             # Status polling must not make network requests or compare old loose DLLs.
             state[name] = remote_states.get(name, "installed")
         elif _resource_metadata_equal(bundled, installed):

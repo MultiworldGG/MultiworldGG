@@ -328,6 +328,9 @@ def write_tokens(world: "MMZero3World", patch: MMZero3ProcedurePatch) -> None:
         u8  randomEnemies;
         u8  doubleTapDash;
         u8  airSpinSlash;
+        u8  zeroColor;
+        u8  zeroFixedColor;
+        u8  hitBlood;
         u8  slotImport[15];
         u8  requiredStages;
         u16 totalChecks;
@@ -368,6 +371,9 @@ def write_tokens(world: "MMZero3World", patch: MMZero3ProcedurePatch) -> None:
         "attackMode": 1 if world.options.attack_mode_b.value else 0,
         "doubleTapDash": 1 if world.options.double_tap_dash.value else 0,
         "airSpinSlash": world.options.air_spin_slash.value,
+        "zeroColor": world.options.zero_color.value,
+        "zeroFixedColor": world.options.zero_fixed_color.value,
+        "hitBlood": 1 if world.options.hit_blood.value else 0,
         "randomEnemies": 1 if world.enemies else 0,
         "playerName": world.player_name.encode("utf-8").ljust(Data.SEED_CONFIG_FIELDS["playerName"][1], b"\0"),
         "slotImport": bytes(legacy_stage_names.index(stage) if stage in legacy_stage_names else Data.AP_SLOT_OWN

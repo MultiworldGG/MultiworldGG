@@ -31,8 +31,7 @@ def create_er_regions_vanilla(world: "UndertaleWorld"):
 
     for location_name, location_id in location_table.items():
         if regions.__contains__(location_table[location_name].er_region) and (
-                location_name not in exclusion_table["NoKills"] or (world.options.kill_sanity != 0 and (
-                world.options.route_required == "genocide" or world.options.route_required == "all_routes"))) and (
+                location_name not in exclusion_table["NoKills"]) and (
                 location_name not in exclusion_table["NoStats"] or (world.options.rando_stats and (
                 world.options.route_required == "genocide" or world.options.route_required == "all_routes"))) and (
                 location_name not in exclusion_table["ChestLocations"] or
@@ -68,6 +67,26 @@ def create_er_regions_vanilla(world: "UndertaleWorld"):
                     UndertaleERLocation(world.player, "Hotland Spare " + str(i + 1), 78313 + i,
                                         regions[region_name]) for i in
                     range(world.options.spare_sanity_max.value)]
+        if (world.options.kill_sanity != 0 and (world.options.route_required == "genocide" or world.options.route_required == "all_routes")):
+            if region_name == "Ruins Grind Rooms":
+                regions[region_name].locations += [
+                    UndertaleERLocation(world.player, "Ruins Kill " + str(i + 1), 6000 + i, regions[region_name])
+                    for i in range(world.options.ruins_kill_count.value)]
+            elif region_name == "Snowdin Grind Rooms":
+                regions[region_name].locations += [
+                    UndertaleERLocation(world.player, "Snowdin Kill " + str(i + 1), 7000 + i,
+                                        regions[region_name]) for i in
+                    range(world.options.snowdin_kill_count.value)]
+            elif region_name == "Waterfall Grind Rooms":
+                regions[region_name].locations += [
+                    UndertaleERLocation(world.player, "Waterfall Kill " + str(i + 1), 8000 + i,
+                                        regions[region_name]) for i in
+                    range(world.options.waterfall_kill_count.value)]
+            elif region_name == "Hotland Grind Rooms":
+                regions[region_name].locations += [
+                    UndertaleERLocation(world.player, "Hotland Kill " + str(i + 1), 9000 + i,
+                                        regions[region_name]) for i in
+                    range(world.options.hotland_kill_count.value)]
 
     for region in regions.values():
         world.multiworld.regions.append(region)

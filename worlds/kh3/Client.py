@@ -48,10 +48,8 @@ from .client_support import deathlink_service as deathlink_support
 from .client_support import deathlink_settings
 from .client_support import item_sync_service as item_sync_support
 from .client_support import launch_preparation as launch_preparation_support
-from .client_support import save_service as save_service_support
 from .client_support import seed_guard as seed_guard_support
 from .client_support import seed_policy_service as seed_policy_support
-from .client_support import steam_cloud_client as steam_cloud_support
 from .client_support.bridge_publication import BridgePublicationService, BridgeRefreshCallbacks, BridgeRefreshInput
 from .client_support.bridge_publisher import OrderedBridgePublisher
 from .client_support.bridge_runtime import (
@@ -111,7 +109,7 @@ from .client_support.platform_seed_download import (
 from .client_support.poptracker import PopTrackerSyncService, TrackerCallbacks, TrackerRoute
 from .client_support.presentation import ClientStatusPresenter
 from .client_support.recovery_commands import RecoveryCommandService
-from .client_support.run_actions import ActiveRunSaves, RunActionCallbacks, RunActionService, RunSelection
+from .client_support.run_actions import RunActionCallbacks, RunActionService, RunSelection
 from .client_support.run_connection import RunConnectionCallbacks, RunConnectionService, normalize_server_address
 from .client_support.run_manager import (
     KH3RunActivationResult,
@@ -156,16 +154,7 @@ from .platform_support.game_discovery import (
 )
 from .platform_support.path_opening import open_path
 from .platform_support.process_status import get_process_status
-from .platform_support.save_discovery import (
-    is_kh3_auto_save_dir,
-    is_kh3_save_dir_dynamic_root,
-    resolve_kh3_save_dir_for_root,
-    resolve_kh3_save_dir_input,
-)
-from .platform_support.steam_cloud import (
-    detect_kh3_steam_cloud_state,
-    disable_kh3_steam_cloud,
-)
+from .platform_support.save_discovery import resolve_kh3_save_dir_for_root
 from .RuntimeProfiler import PythonProfileScope, configure_python_profiler
 from .transport.pipe_transport import transport_for
 from .client_support.context.paths import ClientPathsMixin
@@ -195,12 +184,9 @@ _CHAT_ITEM_ALIASES = {
     },
 }
 
-KH3_SAVE_SEED_ASSOCIATIONS_KEY = seed_guard_support.KH3_SAVE_SEED_ASSOCIATIONS_KEY
-KH3_SAVE_SEED_GUARD_VERSION = seed_guard_support.KH3_SAVE_SEED_GUARD_VERSION
 ItemSyncInput = item_sync_support.ItemSyncInput
 ItemSyncService = item_sync_support.ItemSyncService
 DeathLinkService = deathlink_support.DeathLinkService
-SaveManagementService = save_service_support.SaveManagementService
 SeedGuardService = seed_guard_support.SeedGuardService
 SeedPolicyService = seed_policy_support.SeedPolicyService
 BridgeInitializationInput = bridge_sync_support.BridgeInitializationInput
@@ -222,16 +208,11 @@ OutgoingMessageInput = client_transport_support.OutgoingMessageInput
 
 KH3_LOCATION_CHECK_TRANSPORT_LOG_FILE = client_transport_support.KH3_LOCATION_CHECK_TRANSPORT_LOG_FILE
 KH3_LOCATION_CHECK_TRANSPORT_STATE_FILE = client_transport_support.KH3_LOCATION_CHECK_TRANSPORT_STATE_FILE
-KH3_STEAM_CLOUD_WARNING = steam_cloud_support.KH3_STEAM_CLOUD_WARNING
-KH3_STEAM_CLOUD_UNKNOWN_WARNING = steam_cloud_support.KH3_STEAM_CLOUD_UNKNOWN_WARNING
-KH3_STEAM_CLOUD_ACKNOWLEDGED_KEY = steam_cloud_support.KH3_STEAM_CLOUD_ACKNOWLEDGED_KEY
-KH3_STEAM_CLOUD_CONFIRMATION_TEXT = steam_cloud_support.KH3_STEAM_CLOUD_CONFIRMATION_TEXT
 
 
 
 # Public facade used by the context mixins and supported test adapters.
 __all__ = [
-    "ActiveRunSaves",
     "AutoActivationCallbacks",
     "AutoActivationRequest",
     "BRIDGE_PROTOCOL_NAME",
@@ -305,15 +286,11 @@ __all__ = [
     "bound_runtime_snapshot",
     "configure_python_profiler",
     "datetime",
-    "detect_kh3_steam_cloud_state",
-    "disable_kh3_steam_cloud",
     "export_kh3_debug_bundle",
     "freeze_slot_location_catalog",
     "goa_mod_install_status",
     "goa_mod_status_cache_path",
     "infer_kh3_ap_slot_name_from_pak_name",
-    "is_kh3_auto_save_dir",
-    "is_kh3_save_dir_dynamic_root",
     "is_likely_steam_kh3_root_dir",
     "kh3_platform_room_fallback_url",
     "kh3_room_page_url_from_slot_data",
@@ -328,7 +305,6 @@ __all__ = [
     "resolve_game_root_paths",
     "resolve_item_display_name",
     "resolve_kh3_save_dir_for_root",
-    "resolve_kh3_save_dir_input",
     "run_integrated_bridge_worker",
     "safe_unlink",
     "seed_pak_metadata_cache_path",
@@ -448,7 +424,6 @@ class KH3Context(
     # replace factories and platform helpers without knowing the private adapters.
     _client_api = sys.modules[__name__]
 
-    KH3_STEAM_CLOUD_CONFIRMATION_TEXT = KH3_STEAM_CLOUD_CONFIRMATION_TEXT
     command_processor = KH3CommandProcessor
     game = "Kingdom Hearts III"
     items_handling = 0b111
@@ -461,7 +436,6 @@ class KH3Context(
         *,
         integrated_bridge: bool = True,
         kh3_dir: str | None = None,
-        save_dir: str | None = None,
         ue4ss_log: str | None = None,
         probe_config: str | None = None,
         kh3_mods_dir: str | None = None,
@@ -473,20 +447,14 @@ class KH3Context(
         self._apply_initial_paths(
             resolve_client_paths(
                 kh3_dir=kh3_dir,
-                save_dir=save_dir,
                 ue4ss_log=ue4ss_log,
                 probe_config=probe_config,
                 mods_dir=kh3_mods_dir,
-                persisted_save_dir=Utils.persistent_load().get("kh3_client", {}).get("save_dir"),
             )
         )
         self.bridge_poll_interval = bridge_poll_interval
         persistent_kh3 = Utils.persistent_load().get("kh3_client", {})
         self.auto_delete_old_kh3_runs = persistent_kh3.get("auto_delete_old_kh3_runs") is True
-        self.steam_cloud_disabled_acknowledged = persistent_kh3.get(KH3_STEAM_CLOUD_ACKNOWLEDGED_KEY) is True
-        self.ignore_unverified_save_seed_warnings = bool(
-            persistent_kh3.get("ignore_unverified_save_seed_warnings", False)
-        )
         self.integrated_bridge_activity_event = threading.Event()
         self.kh3_run_action_running = False
         self.kh3_run_action_label = ""
@@ -525,10 +493,6 @@ class KH3Context(
         self.secret_report_hint_service = SecretReportHintService()
         self.deathlink_service = self._create_deathlink_service()
         self.seed_guard_service = SeedGuardService(self)
-        self.save_management_service = SaveManagementService(
-            self,
-            process_running=lambda: is_process_running(KH3_PROCESS_NAME),
-        )
         self.run_manager_service = self._create_run_manager_service()
         self.seed_import_service = self._create_seed_import_service()
         self.platform_seed_download_service = self._create_platform_seed_download_service()
@@ -565,10 +529,6 @@ class KH3Context(
         self._get_deathlink_service().handle_incoming(self.bridge_dir, data)
 
     @staticmethod
-    def auto_display_save_root_for_save_dir(save_dir: Path | str) -> Path:
-        return SaveManagementService.auto_display_save_root_for_save_dir(save_dir)
-
-    @staticmethod
     def _connection_slot_name_for_run(run: KH3RunInfo) -> str:
         return run.effective_slot_name
 
@@ -603,70 +563,12 @@ class KH3Context(
     def extract_seed_id(seed_name: Any) -> str | None:
         return SeedGuardService.extract_seed_id(seed_name)
 
-    @staticmethod
-    def save_seed_scope_key(save_dir: Path | str) -> str:
-        return SeedGuardService.save_seed_scope_key(save_dir)
-
-    @staticmethod
-    def save_seed_scope_label(save_dir: Path | str) -> str:
-        return SeedGuardService.save_seed_scope_label(save_dir)
-
-    @classmethod
-    def load_save_seed_associations(cls, persistent_kh3: dict[str, Any]) -> dict[str, dict[str, Any]]:
-        return SeedGuardService.load_save_seed_associations(persistent_kh3)
-
-    @staticmethod
-    def delete_save_files(
-        save_dir: Path,
-        *,
-        preserve_root: bool = True,
-        archive_label: str | None = None,
-        backup_current_save: bool = True,
-    ) -> dict[str, Any]:
-        return SaveManagementService.delete_save_files(
-            save_dir,
-            preserve_root=preserve_root,
-            archive_label=archive_label,
-            backup_current_save=backup_current_save,
-        )
-
-    @staticmethod
-    def find_save_backup_dirs(save_dir: Path) -> list[Path]:
-        return SaveManagementService.find_save_backup_dirs(save_dir)
-
-    @staticmethod
-    def delete_save_files_and_backups(
-        save_dir: Path,
-        *,
-        archive_label: str | None = None,
-        backup_current_save: bool = True,
-    ) -> dict[str, Any]:
-        return SaveManagementService.delete_save_files_and_backups(
-            save_dir,
-            archive_label=archive_label,
-            backup_current_save=backup_current_save,
-        )
-
-    @staticmethod
-    def summarize_save_directory(save_dir: Path) -> dict[str, int]:
-        return SaveManagementService.summarize_save_directory(save_dir)
-
-    @staticmethod
-    def steam_sibling_save_dirs(save_dir: Path) -> list[Path]:
-        return SaveManagementService.steam_sibling_save_dirs(save_dir)
-
     def _launch_kh3_game_now(self) -> None:
         if self.kh3_run_action_running:
             logger.info("Finish the current Save Manager action before launching KH3.")
             return
-        if self.steam_local_save_dir:
-            from .platform_support.steam_local_saves import require_support
-            try:
-                require_support(self.kh3_dir)
-            except (OSError, ValueError) as exc:
-                logger.error("Cannot launch KH3 with local Steam saves. %s", exc)
-                return
-        if not self.restore_installed_backup_if_empty():
+        if self._refresh_seed_save_storage() > 1:
+            logger.error("Launch cancelled. Select one KH3 seed pak in Save Manager.")
             return
         if not self._ensure_modloader_pak_priority():
             return
@@ -688,7 +590,6 @@ class KH3Context(
     def _install_kh3_runtime_files(self) -> bool:
         if not self._ensure_modloader_pak_priority():
             return False
-        self.disable_steam_cloud_during_patch_game()
         return self._apply_runtime_artifact_plan(self._get_runtime_artifact_service().plan_runtime_install())
 
     def run_gui(self) -> None:
@@ -964,7 +865,6 @@ async def main(
     *,
     integrated_bridge: bool = True,
     kh3_dir: str | None = None,
-    save_dir: str | None = None,
     ue4ss_log: str | None = None,
     probe_config: str | None = None,
     kh3_mods_dir: str | None = None,
@@ -976,7 +876,6 @@ async def main(
         bridge_root,
         integrated_bridge=integrated_bridge,
         kh3_dir=kh3_dir,
-        save_dir=save_dir,
         ue4ss_log=ue4ss_log,
         probe_config=probe_config,
         kh3_mods_dir=kh3_mods_dir,
@@ -986,11 +885,10 @@ async def main(
         ctx.auth = name
 
     offline_startup_safe = await asyncio.to_thread(deactivate_incompatible_seed_paks, ctx.kh3_mods_dir)
+    ctx._refresh_seed_save_storage()
 
     if gui_enabled:
         ctx.lifecycle_service.start_gui()
-    else:
-        ctx.warn_about_steam_cloud_if_needed()
     ctx.lifecycle_service.start_cli()
 
     ctx.lifecycle_service.start_bridge_watcher()
@@ -1024,7 +922,6 @@ def launch(*args: str) -> None:
             parsed.bridge_root,
             integrated_bridge=not parsed.no_integrated_bridge,
             kh3_dir=parsed.kh3_dir,
-            save_dir=parsed.save_dir,
             ue4ss_log=parsed.ue4ss_log,
             probe_config=parsed.probe_config,
             kh3_mods_dir=parsed.kh3_mods_dir,

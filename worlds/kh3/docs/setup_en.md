@@ -41,11 +41,28 @@ all selected players for that run.
 
 ## 2. Prepare the game
 
-1. Close Kingdom Hearts III and open **KH3 Client** from the MultiworldGG Launcher.
-2. In **KH3 Config**, check **KH3 Dir** and **Save Dir**. Leave save cleanup set to **Backup**.
+On Linux, automatic detection checks the native Epic Games Launcher first.
+You can still select a Heroic or Steam installation in **KH3 Dir**. Launch
+KH3 once from the launcher that owns that copy, then close the game. If you
+use Epic's AppImage, register its desktop entry or make it available as
+`EpicGamesLauncher` on your PATH.
+
+1. Close Kingdom Hearts III and open **KH3 Client** from the Archipelago Launcher.
+2. In **KH3 Config**, check **KH3 Dir**. The client selects the save folder automatically.
 3. Click **Patch Game** to install the required mods. Follow any prompts and wait for it to finish.
 
-Run **Patch Game** again after updating the Kingdom Hearts III world.
+Run **Patch Game** again after updating `kh3.apworld`. Patching leaves your
+vanilla saves in place. To remove the mod and seed files, close KH3 and select
+**Restore Vanilla KH3**. This leaves vanilla saves, older backups and randomizer saves in place.
+
+**Save Dir** shows **No active seed** until one seed pak is installed. Each
+seed and player has its own folder. Switching runs leaves the saves in place.
+
+- Windows uses `%LOCALAPPDATA%\KH3AP\Saves\<store>\AP_<seed>-<player>\SaveGames`.
+- Linux uses `Archipelago/Saves/<store>/AP_<seed>-<player>/SaveGames` under the game directory.
+
+The store is `steam` or `egs`. These folders are local. Steam Auto-Cloud
+doesn't sync them, and Patch Game leaves your Steam Cloud setting unchanged.
 
 ## 3. Join your room and play
 
@@ -69,17 +86,20 @@ again after the client finishes.
 3. Click **Activate** beside the run you want to continue.
 4. Reconnect, launch KH3, and load that run's save.
 
-Save Manager remembers each run's connection details, game saves, and progress.
-Activating a run restores the saves that belong to it.
+Save Manager remembers each run's connection details. With per-seed saves,
+activating a run selects its existing folder. Right-click the active run and
+choose **Open seed saves** to see its files.
 
 ## Start a different run
 
-Close KH3 and connect to the new room. If the client asks you to clear saves
-from the previous run, enable **Auto remove saves on new seed**, or use the
-trash button for saves in **KH3 Config** while KH3 is closed.
+Close KH3 and connect to the new room. Each storefront, seed number and player
+slot has its own save folder. Hosting the same seed again with the same slot
+reuses that folder. You don't need to clear saves when switching seeds.
 
-With cleanup set to **Backup**, the client keeps the old saves before preparing
-the new run. Choosing deletion instead removes that protection.
+On Windows, the folders are under `%LOCALAPPDATA%\KH3AP\Saves`. On Linux,
+look in `Archipelago/Saves` under the KH3 game directory. Back up your saves
+before uninstalling the game or moving to a new computer. Existing saves in
+Documents stay there. The client doesn't import them automatically.
 
 ## If your host gives you a player file
 
@@ -96,14 +116,11 @@ can use the cached ZIP offline. Importing a ready-made `.pak` skips this downloa
 
 | Problem | What to do |
 | --- | --- |
-| KH3 Client is missing from the launcher. | Update MultiworldGG and restart the launcher. On Archipelago, reinstall `kh3.apworld`. |
-| KH3 crashes with "Failed to create system data" on Steam for Windows. | Run **Patch Game**, then enable **Game crash: Failed to create system data** in **KH3 Config**. KH3 and Save Manager will use LocalAppData. Existing saves stay in their original folders. |
-| The client asks you to disable Steam Cloud. | Turn off Steam Cloud for KH3 in the game's Steam properties. |
+| KH3 Client is missing from the launcher. | Install `kh3.apworld` again and restart the launcher. |
 | On Steam, KH3 crashes with “expecting 187, received 181.” when entering the data room | Close KH3 and delete the `*_0_P.*` files in `Content/Paks`, one level above `~mods`. |
-| On Linux, patching asks you to start KH3 once. | Launch KH3 through Steam or Heroic, close it, and run **Patch Game** again. |
+| On Linux, patching asks you to start KH3 once. | Launch KH3 through Epic, Steam or Heroic, close it, and run **Patch Game** again. |
 | Completed chests or challenges are not showing up. | Close KH3, run **Patch Game**, connect the client, and launch KH3 again. |
 | The client says the room and your saves do not match. | Close KH3, activate the matching run in **Save Manager**, and reconnect. |
-| Old saves are blocking a new run. | Close KH3 and use automatic save cleanup or the trash button for saves in **KH3 Config**. Keep **Backup** selected if you want to return to those saves. |
 
 If you still need help, use **Export Debug Bundle** in **KH3 Config** and share
 it with your support request, along with the error message you saw.

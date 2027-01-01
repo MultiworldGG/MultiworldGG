@@ -186,7 +186,7 @@ class KillSanityPackSize(Range):
 
 class LoveReductionTraps(Range):
     """Adds this many Love Reduction Traps to the pool. Only matters if your goal includes Genocide route, and has Randomize LOVE enabled
-    Permenantly reduces your current LOVE by 1 (Max HP and ATK cannot be lowered below 1, and the Stat Menu displays ATK and DEF as 10 lower than it actually is)
+    Reduces your current LOVE by 1 (Max HP and ATK cannot be lowered below 1)
     Warning: High values tend to cause many Hub Shop locations to be added to fit all of the items"""
     display_name = "LOVE Reduction Traps"
     default = 0
@@ -196,7 +196,7 @@ class LoveReductionTraps(Range):
 
 class MaxHPReductionTraps(Range):
     """Adds this many Max HP Reduction Traps to the pool. Only matters if your goal includes Genocide route, and has Randomize Stats enabled
-    Permenantly reduces your current Max HP by 4 (Minimum of 1)
+    Reduces your current Max HP by 4 (Minimum of 1)
     Warning: High values tend to cause many Hub Shop locations to be added to fit all of the items"""
     display_name = "Max HP Reduction Traps"
     default = 0
@@ -206,7 +206,7 @@ class MaxHPReductionTraps(Range):
 
 class ATKReductionTraps(Range):
     """Adds this many ATK Reduction Traps to the pool. Only matters if your goal includes Genocide route, and has Randomize Stats enabled
-    Permenantly reduces your current ATK by 2 (Minimum of 1, and is display as 10 lower in the Stat Menu)
+    Reduces your current ATK by 2 (Minimum of 1)
     Warning: High values tend to cause many Hub Shop locations to be added to fit all of the items"""
     display_name = "ATK Reduction Traps"
     default = 0
@@ -216,12 +216,43 @@ class ATKReductionTraps(Range):
 
 class DEFReductionTraps(Range):
     """Adds this many DEF Reduction Traps to the pool. Only matters if your goal includes Genocide route, and has Randomize Stats enabled
-    Permenantly reduces your current DEF by 1 (No minimum, and is display as 10 lower in the Stat Menu)
+    Reduces your current DEF by 1 (No minimum)
     Warning: High values tend to cause many Hub Shop locations to be added to fit all of the items"""
     display_name = "DEF Reduction Traps"
     default = 0
     range_start = 0
     range_end = 15
+
+
+class ReductionTrapLength(NamedRange):
+    """Amount of battles Stat Reduction Traps will last.
+    Forever: Stat Reduction Traps will never go away, you will have lowered stats for the rest of the playthrough.
+    1-100: Stat Reduction Traps will go away after this many battles occur.
+    Only matters if including Stat Reduction Traps (LOVE, HP, ATK, DEF)"""
+    
+    display_name = "Reduction Trap Length"
+    default = 3
+    range_start = 0
+    range_end = 100
+    special_range_names = {
+        "forever": 0,
+    }
+
+
+class ReductionTrapsDeathRemoval(Toggle):
+    """If dying removes Stat Reduction Traps regardless of chosen length.
+    Only matters if including Stat Reduction Traps (LOVE, HP, ATK, DEF)"""
+    
+    display_name = "Reduction Trap Death Removal"
+    default = 1
+
+
+class IceTrapDeathRemoval(Toggle):
+    """If dying removes Ice Traps.
+    Only matters if including Ice Traps"""
+    
+    display_name = "Ice Trap Death Removal"
+    default = 1
 
 
 class CutItems(Toggle):
@@ -356,14 +387,67 @@ class AddDoorLocks(NamedRange):
     The doors at the hub will never be locked
     Adds one location at each locked transition as well, approach the transition to obtain the location, can still be obtained even after unlocking it.
     If the current room has a locked transition, you can press W to warp to the hub, to prevent you from being softlocked inside a one-way room.
-    Genocide route goal lowers the possible maximum to 190."""
+    Neutral route goal lowers the possible maximum to 213.
+    Genocide route goal lowers the possible maximum to 201."""
     
     display_name = "Door Locks Added"
     default = 0
     range_start = 0
-    range_end = 206
+    range_end = 217
     special_range_names = {
         "maximum": range_end,
+    }
+
+
+class RuinsKillCount(NamedRange):
+    """Amount of kills needed to clear Ruins.
+    Only matters if goal includes Genocide."""
+    
+    display_name = "Ruins Kill Count"
+    default = "vanilla"
+    range_start = 1
+    range_end = 100
+    special_range_names = {
+        "vanilla": 20,
+    }
+
+
+class SnowdinKillCount(NamedRange):
+    """Amount of kills needed to clear Snowdin.
+    Only matters if goal includes Genocide."""
+    
+    display_name = "Snowdin Kill Count"
+    default = "vanilla"
+    range_start = 1
+    range_end = 100
+    special_range_names = {
+        "vanilla": 16,
+    }
+
+
+class WaterfallKillCount(NamedRange):
+    """Amount of kills needed to clear Waterfall.
+    Only matters if goal includes Genocide."""
+    
+    display_name = "Waterfall Kill Count"
+    default = "vanilla"
+    range_start = 1
+    range_end = 100
+    special_range_names = {
+        "vanilla": 18,
+    }
+
+
+class HotlandKillCount(NamedRange):
+    """Amount of kills needed to clear Hotland.
+    Only matters if goal includes Genocide."""
+    
+    display_name = "Hotland Kill Count"
+    default = "vanilla"
+    range_start = 1
+    range_end = 100
+    special_range_names = {
+        "vanilla": 40,
     }
 
 
@@ -401,6 +485,12 @@ class BalanceProceduralSpells(Toggle):
     default = 1
 
 
+class RandomizeDogResidue(Toggle):
+    """Randomize the Dog Residue from completing the Piano puzzle in Waterfall."""
+    display_name = "Randomize Dog Residue"
+    default = 0
+
+
 @dataclass
 class UndertaleOptions(PerGameCommonOptions):
     start_inventory_from_pool:                StartInventoryPool
@@ -413,6 +503,7 @@ class UndertaleOptions(PerGameCommonOptions):
     key_hunt:                                 KeyHunt
     key_pieces:                               KeyPieces
     extra_key_pieces:                         ExtraKeyPieces
+    rando_dog_residue:                        RandomizeDogResidue
     rando_item_button:                        RandoBattleOptions
     rando_jump:                               RandomizeJump
     rando_shoot:                              RandomizeShoot
@@ -428,6 +519,10 @@ class UndertaleOptions(PerGameCommonOptions):
     spare_sanity_pack_size:                   SpareSanityPackSize
     kill_sanity:                              KillSanity
     kill_sanity_pack_size:                    KillSanityPackSize
+    ruins_kill_count:                         RuinsKillCount
+    snowdin_kill_count:                       SnowdinKillCount
+    waterfall_kill_count:                     WaterfallKillCount
+    hotland_kill_count:                       HotlandKillCount
     door_locks:                               AddDoorLocks
     mandatory_door_locks:                     MandatoryDoorLocks
     excluded_door_locks:                      ExcludedDoorLocks
@@ -445,9 +540,12 @@ class UndertaleOptions(PerGameCommonOptions):
     no_equips:                                NoEquips
     only_flakes:                              OnlyFlakes
     ice_traps:                                IceTraps
+    ice_trap_death_removal:                   IceTrapDeathRemoval
     love_reduction_traps:                     LoveReductionTraps
     max_hp_reduction_traps:                   MaxHPReductionTraps
     atk_reduction_traps:                      ATKReductionTraps
     def_reduction_traps:                      DEFReductionTraps
+    reduction_trap_length:                    ReductionTrapLength
+    reduction_trap_death_removal:             ReductionTrapsDeathRemoval
     # gifting:                                  Gifting
     # entrance_rando:                           EntranceRando

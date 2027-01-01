@@ -1315,7 +1315,7 @@ def set_rules(world: "PokemonFRLGWorld") -> None:
     location_rules["Kindle Road - Plateau Item"] = CanRockSmash()
     location_rules["Kindle Road - Item Behind Smashable Rock"] = CanRockSmash()
     location_rules["Kindle Road - Crush Girl Tanya Rematch Reward (6 Badges/Gyms)"] = TrainerRematch(6)
-    location_rules["Kindle Road - Crush Girl Tanya Rematch Reward (8 Badges/Gyms)"] = TrainerRematch(6)
+    location_rules["Kindle Road - Crush Girl Tanya Rematch Reward (8 Badges/Gyms)"] = TrainerRematch(8)
     location_rules["Kindle Road - Crush Kin Mik & Kia Reward"] = HasWildPokemon()
     location_rules["Kindle Road - Crush Kin Mik & Kia Rematch Reward (6 Badges/Gyms)"] = (
         HasWildPokemon() & TrainerRematch(6)

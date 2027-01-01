@@ -23,7 +23,7 @@ def engine_ini_path(save_dir: Path) -> Path:
     if (save_dir.name.casefold() != "savegames"
             or account.parent.name.casefold() not in {"steam", "epic games store"}
             or not re.fullmatch(r"[0-9a-fA-F]{16,32}", account.name)):
-        raise ValueError("Select the KH3 account's SaveGames folder before installing Engine.ini.")
+        raise ValueError("Could not identify the KH3 account for Engine.ini. Start KH3 once through your storefront and retry.")
     return account / "Config" / "Engine.ini"
 
 

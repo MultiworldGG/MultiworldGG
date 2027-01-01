@@ -44,7 +44,7 @@ item_table = {
     "Punch Card": ItemData(77026, ItemClassification.filler),
     "Annoying Dog": ItemData(77027, ItemClassification.filler),
     "Dog Salad": ItemData(77028, ItemClassification.filler),
-    "Dog Residue": ItemData(77029, ItemClassification.filler),
+    "Dog Residue": ItemData(77029, ItemClassification.progression),
     "Astronaut Food": ItemData(77035, ItemClassification.filler),
     "Instant Noodles": ItemData(77036, ItemClassification.useful),
     "Crab Apple": ItemData(77037, ItemClassification.filler),
@@ -201,6 +201,7 @@ key_items = {
     "Yellow Bullets": 1,
     "Loose Strings": 1,
     "Spear Shield": 1,
+    "Dog Residue": 1,
 }
 
 junk_weights_all = {

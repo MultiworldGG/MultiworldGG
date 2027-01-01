@@ -43,9 +43,9 @@ def _private_key(key: str) -> bool:
 
 
 class DebugRedactor:
-    def __init__(self, *, save_dir: Path):
+    def __init__(self, *, save_dir: Path | None):
         # Longest roots first; retain useful relative module/config paths.
-        roots = [(str(save_dir), "[SAVE_DIR]")]
+        roots = [(str(save_dir), "[SAVE_DIR]")] if save_dir else []
         for variable in ("USERPROFILE", "HOME"):
             value = os.environ.get(variable)
             if value:

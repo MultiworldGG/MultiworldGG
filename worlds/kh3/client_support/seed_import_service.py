@@ -26,8 +26,6 @@ from ..PakGenerator import (
 from ..SlotData import SERVER_SEED_FORMAT_VERSION
 from ..ap_archive import ArchiveValidationError, SlotSummary, list_kh3_slots
 from .run_manager import KH3RunInfo, KH3RunManagerError, KH3RunManagerService
-from .save_file_policy import checked_root
-from .seed_guard import KH3_SAVE_SEED_GUARD_VERSION, SeedGuardService
 from .seed_paks import extract_kh3_ap_seed_metadata_from_pak, kh3_pak_player_name
 
 KH3_SEED_CONTAINER_SUFFIX = ".apkh3"
@@ -40,10 +38,6 @@ logger = logging.getLogger("Client")
 
 class KH3SeedImportError(RuntimeError):
     """A user-actionable KH3 seed source generation or selection failure."""
-
-
-class KH3SaveConflictError(KH3SeedImportError):
-    """Changing the source of a pak cannot resolve conflicting save ownership."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,7 +61,6 @@ class KH3SeedPreparationResult:
     generated_paks: tuple[Path, ...] = ()
     archived_source_path: Path | None = None
     warnings: tuple[str, ...] = ()
-    activated_save_dir: Path | None = None
 
 
 PathSource = Path | Callable[[], Path]
@@ -108,20 +101,6 @@ class KH3SeedImportService:
         self.container_writer = container_writer or self._write_seed_container
         self.seed_metadata_loader = seed_metadata_loader
 
-    def _active_save_owner(
-        self, save_dir_override: Path | str | None, seed_id: str | None, run_id: str | None,
-    ) -> tuple[str | None, str | None]:
-        """Read the scoped association without making any changes to SaveGames."""
-        directory = self._activated_save_dir(save_dir_override)
-        record = SeedGuardService.stored_save_associations().get(SeedGuardService.save_seed_scope_key(directory), {})
-        if record:
-            if record["guard_version"] < KH3_SAVE_SEED_GUARD_VERSION:
-                return None, None
-            if seed_id and record["seed_id"] != seed_id:
-                raise KH3SaveConflictError("The KH3 save folder changed during seed preparation.")
-            return record["seed_id"], run_id or record.get("run_id")
-        return SeedGuardService.extract_seed_id(seed_id), run_id
-
     def activate_installed_run_for_connection(
         self,
         pak_path: Path,
@@ -131,11 +110,8 @@ class KH3SeedImportService:
         server_address: str,
         connection_slot_name: str,
         room_url: str | None,
-        save_dir_override: Path,
-        active_save_seed_id: str | None,
-        active_save_run_id: str | None,
     ) -> KH3SeedPreparationResult:
-        """Reconcile a copied pak with its save profile before starting the bridge."""
+        """Register a copied pak with its connection profile before starting the bridge."""
         if self.process_running():
             raise KH3SeedImportError("Close KINGDOM HEARTS III, then reconnect to activate this run automatically.")
         identity = self.run_manager.pak_identity(pak_path)
@@ -153,25 +129,16 @@ class KH3SeedImportService:
         )
         if reconnect_run is not None and enrollment.run.run_id != reconnect_run.run_id:
             raise KH3SeedImportError("The KH3 connection profile changed during reconnect. Reconnect to try again.")
-        save_seed, save_run = self._active_save_owner(save_dir_override, active_save_seed_id, active_save_run_id)
-        result = self.run_manager.activate(
-            enrollment.run.run_id, save_dir_override=save_dir_override,
-            active_save_seed_id=save_seed, active_save_run_id=save_run,
-        )
+        result = self.run_manager.activate(enrollment.run.run_id)
         return KH3SeedPreparationResult(
             "activated", source_path=pak_path, installed_run=result.run,
-            activated_save_dir=result.save_dir, warnings=result.warnings,
+            warnings=result.warnings,
         )
 
     @staticmethod
     def _resolve_path(source: PathSource) -> Path:
         value = source() if callable(source) else source
         return Path(value).expanduser().resolve()
-
-    def _activated_save_dir(self, save_dir_override: Path | str | None) -> Path:
-        if save_dir_override is not None:
-            return checked_root(Path(save_dir_override))
-        return self.run_manager.save_dir
 
     @property
     def mods_dir(self) -> Path:
@@ -499,9 +466,6 @@ class KH3SeedImportService:
         self,
         *,
         preferred_slot_name: str | None = None,
-        save_dir_override: Path | str | None = None,
-        active_save_seed_id: str | None = None,
-        active_save_run_id: str | None = None,
         progress: ProgressCallback | None = None,
     ) -> KH3SeedPreparationResult:
         if self.run_manager.installed_pak_count():
@@ -534,16 +498,10 @@ class KH3SeedImportService:
                 enrollment.run,
                 progress=progress,
             )
-            effective_save_seed_id, effective_save_run_id = self._active_save_owner(
-                save_dir_override, active_save_seed_id, active_save_run_id,
-            )
             self._report(progress, "Installing the generated KH3 seed pak...")
             activation = self.run_manager.activate(
                 managed_run.run_id,
                 require_no_installed_pak=True,
-                save_dir_override=save_dir_override,
-                active_save_seed_id=effective_save_seed_id,
-                active_save_run_id=effective_save_run_id,
             )
             if self._is_direct_mods_container(source):
                 self._report(progress, "Moving the processed seed source out of ~mods...")
@@ -552,7 +510,6 @@ class KH3SeedImportService:
                 status="installed",
                 source_path=source,
                 installed_run=activation.run,
-                activated_save_dir=activation.save_dir,
                 generated_paks=(generated[0].pak_path.resolve(),),
                 archived_source_path=archived_source,
                 warnings=activation.warnings + ((cleanup_warning,) if cleanup_warning else ()),
@@ -570,9 +527,6 @@ class KH3SeedImportService:
         expected_slot: int | None = None,
         expected_slot_name: str | None = None,
         expected_seed_name: str | None = None,
-        save_dir_override: Path | str | None = None,
-        active_save_seed_id: str | None = None,
-        active_save_run_id: str | None = None,
         progress: ProgressCallback | None = None,
     ) -> KH3SeedPreparationResult:
         """Generate, manage, and install the authenticated player's pak from Connected slot data."""
@@ -650,22 +604,15 @@ class KH3SeedImportService:
                 enrollment.run,
                 progress=progress,
             )
-            effective_save_seed_id, effective_save_run_id = self._active_save_owner(
-                save_dir_override, active_save_seed_id, active_save_run_id,
-            )
             self._report(progress, "Installing the generated KH3 seed pak...")
             activation = self.run_manager.activate(
                 run.run_id,
                 require_no_installed_pak=True,
-                save_dir_override=save_dir_override,
-                active_save_seed_id=effective_save_seed_id,
-                active_save_run_id=effective_save_run_id,
             )
             return KH3SeedPreparationResult(
                 status="installed",
                 source_path=source_path.resolve(),
                 installed_run=activation.run,
-                activated_save_dir=activation.save_dir,
                 generated_paks=(generated[0].pak_path.resolve(),),
                 warnings=activation.warnings,
             )
@@ -700,9 +647,6 @@ class KH3SeedImportService:
         expected_slot: int | None = None,
         expected_slot_name: str | None = None,
         expected_seed_name: str | None = None,
-        save_dir_override: Path | str | None = None,
-        active_save_seed_id: str | None = None,
-        active_save_run_id: str | None = None,
         progress: ProgressCallback | None = None,
     ) -> KH3SeedPreparationResult:
         """Manage and install one authenticated player's hosted pak or seed container."""
@@ -763,22 +707,15 @@ class KH3SeedImportService:
                 ),
             )
             run = self._store_embedded_seed_metadata(pak_paths[0], enrollment.run, progress=progress)
-            effective_save_seed_id, effective_save_run_id = self._active_save_owner(
-                save_dir_override, active_save_seed_id, active_save_run_id,
-            )
             self._report(progress, "Installing the downloaded KH3 seed pak...")
             activation = self.run_manager.activate(
                 run.run_id,
                 require_no_installed_pak=True,
-                save_dir_override=save_dir_override,
-                active_save_seed_id=effective_save_seed_id,
-                active_save_run_id=effective_save_run_id,
             )
             return KH3SeedPreparationResult(
                 status="installed",
                 source_path=source,
                 installed_run=activation.run,
-                activated_save_dir=activation.save_dir,
                 generated_paks=tuple(pak_paths),
                 warnings=activation.warnings,
             )
@@ -812,7 +749,6 @@ __all__ = [
     "KH3_GENERATED_ARCHIVE_SUFFIX",
     "KH3_IMPORTABLE_SEED_SUFFIXES",
     "KH3_SEED_CONTAINER_SUFFIX",
-    "KH3SaveConflictError",
     "KH3SeedImportError",
     "KH3SeedImportResult",
     "KH3SeedImportService",

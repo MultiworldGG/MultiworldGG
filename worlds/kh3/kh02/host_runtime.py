@@ -12,6 +12,7 @@ from ..bridge_support.files import atomic_write_json
 from ..installer_support.file_ops import _backup_existing_file, _replace_file_bytes
 from ..installer_support.resources import _runtime_resource
 from ..platform_support.download_tls import create_download_ssl_context
+from ..platform_support.patch_download import read_patch_asset
 
 HOST_PAK = "KH02_CastleTownHost_P.pak"
 HOST_MANIFEST = "host-manifest.json"
@@ -33,12 +34,15 @@ def host_manifest(resource=_runtime_resource) -> dict:
     return entry
 
 
+def _download(url: str, size: int) -> bytes:
+    with urllib.request.urlopen(url, timeout=60, context=create_download_ssl_context()) as response:
+        return response.read(size + 1)
+
+
 def host_pak_bytes(resource=_runtime_resource) -> bytes:
     entry = host_manifest(resource)
-    url = (f"https://github.com/{entry['repository']}/releases/download/"
-           f"{entry['release_tag']}/{HOST_PAK}")
-    with urllib.request.urlopen(url, timeout=60, context=create_download_ssl_context()) as response:
-        data = response.read(entry["size"] + 1)
+    url = f"https://github.com/{entry['repository']}/releases/download/{entry['release_tag']}/{HOST_PAK}"
+    data = read_patch_asset(url, entry["size"], _download)
     if len(data) != entry["size"] or hashlib.sha256(data).hexdigest() != entry["sha256"]:
         raise ValueError("KH0.2 host map failed size/SHA-256 verification")
     return data

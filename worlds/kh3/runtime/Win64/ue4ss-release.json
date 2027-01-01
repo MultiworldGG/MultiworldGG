@@ -1,6 +1,10 @@
 {
   "repository": "ashandarei/ue4ss-goa",
   "release_tag": "v3.0.5",
+  "dll_sizes": {
+    "UE4SS.dll": 16544256,
+    "dwmapi.dll": 123392
+  },
   "ue4ss_sha256": "f24c1aa4aee32fcb6685080261665eb117c67c6a914eef1a02969f99fb4b8591",
   "proxy_sha256": {
     "dwmapi.dll": "027d188d2bbdd77820644d679079c876c990285cefcc59f1feb5e4d64b2e0ce8"

@@ -40,6 +40,9 @@ def legacy_stages_on(world: "MMZero3World") -> bool:
 def legacy_extra_life_sanity_on(world: "MMZero3World") -> bool:
     return world.options.legacy_stages.value and world.options.extra_life_sanity.value
 
+def legacy_itemsanity_on(world: "MMZero3World") -> bool:
+    return world.options.legacy_stages.value and world.options.itemsanity.value
+
 location_data_table: Dict[str, MMZero3LocationData] = {
 
     "Resistance Base 023: Room 02D - 1 Story Progress": MMZero3LocationData(region="Resistance Base 2", address=23),
@@ -78,7 +81,7 @@ location_data_table: Dict[str, MMZero3LocationData] = {
     "Aegis Volcano Base 146: 4th Lamplort Kill": MMZero3LocationData(region="Aegis Volcano Base", address=146),
     "Aegis Volcano Base (1) 047: Ledge Above Lava": MMZero3LocationData(region="Aegis Volcano Base", address=47),
     "Aegis Volcano Base (2) 102: 1st Box Inside": MMZero3LocationData(region="Aegis Volcano Base", address=102),
-    "Aegis Volcano Base (3) 026: Platform Above First Room": MMZero3LocationData(region="Aegis Volcano Base", address=26),
+    "Aegis Volcano Base (3) 026: Platform Above 1st Room": MMZero3LocationData(region="Aegis Volcano Base", address=26),
     "Aegis Volcano Base (4) 114: Push 1st Container": MMZero3LocationData(region="Aegis Volcano Base", address=114),
     "Aegis Volcano Base (5) 073: Platform After Pushed Container": MMZero3LocationData(region="Aegis Volcano Base", address=73),
     "Aegis Volcano Base (6) 152: 10th Crossbyne Kill (Miniboss)": MMZero3LocationData(region="Aegis Volcano Base", address=152),
@@ -195,8 +198,8 @@ location_data_table: Dict[str, MMZero3LocationData] = {
     "Snowy Plains (7) 123: 2nd Rail Set Start": MMZero3LocationData(region="Snowy Plains", address=123),
     "Snowy Plains (8) 086: 2nd Rail Set Middle": MMZero3LocationData(region="Snowy Plains", address=86),
     
-    "Sunken Library (1) 125: Ledge Above First Pool": MMZero3LocationData(region="Sunken Library", address=125),
-    "Sunken Library (2) 051: Under Second Pool": MMZero3LocationData(region="Sunken Library", address=51),
+    "Sunken Library (1) 125: Ledge Above 1st Pool": MMZero3LocationData(region="Sunken Library", address=125),
+    "Sunken Library (2) 051: Under 2nd Pool": MMZero3LocationData(region="Sunken Library", address=51),
     "Sunken Library (3) 043: Last Exposed Wire": MMZero3LocationData(region="Sunken Library", address=43),
     "Sunken Library (4) 033: Past Exposed Wires": MMZero3LocationData(region="Sunken Library", address=33),
     "Sunken Library (5) 094: End of 1st Passage": MMZero3LocationData(region="Sunken Library", address=94),
@@ -303,7 +306,7 @@ location_data_table: Dict[str, MMZero3LocationData] = {
     "Oceanic Highway Ruins 1-UP: 1st Section Platforms": MMZero3LocationData(region="Oceanic Highway Ruins", address=231, can_create=extra_life_sanity_on),
     "Old Residential 1-UP (1): Right of Fork": MMZero3LocationData(region="Old Residential", address=232, can_create=extra_life_sanity_on),
     "Old Residential 1-UP (2): Left Fork Door": MMZero3LocationData(region="Old Residential", address=233, can_create=extra_life_sanity_on),
-    "Missile Factory 1-UP: Towards End Of Missile": MMZero3LocationData(region="Missile Factory", address=234, can_create=extra_life_sanity_on),
+    "Missile Factory 1-UP: Towards End of Missile": MMZero3LocationData(region="Missile Factory", address=234, can_create=extra_life_sanity_on),
     "Forest of Anatre 1-UP: In Tree Near Start": MMZero3LocationData(region="Forest of Anatre", address=235, can_create=extra_life_sanity_on),
     "Energy Facility 1-UP: Girder Maze Top Left": MMZero3LocationData(region="Energy Facility", address=236, can_create=extra_life_sanity_on),
     "Snowy Plains 1-UP: Pit Before 2nd Rail Set": MMZero3LocationData(region="Snowy Plains", address=237, can_create=extra_life_sanity_on), 
@@ -329,12 +332,12 @@ location_data_table: Dict[str, MMZero3LocationData] = {
     "Derelict Spacecraft Energy: Ledge After Entrance": MMZero3LocationData(region="Derelict Spacecraft", address=302, can_create=itemsanity_on),
 
     "Aegis Volcano Base E-Crystal (1): Ledge Above Lava": MMZero3LocationData(region="Aegis Volcano Base", address=303, can_create=itemsanity_on),
-    "Aegis Volcano Base Energy: Platform Above First Room": MMZero3LocationData(region="Aegis Volcano Base", address=304, can_create=itemsanity_on), #mobility
+    "Aegis Volcano Base Energy: Platform Above 1st Room": MMZero3LocationData(region="Aegis Volcano Base", address=304, can_create=itemsanity_on), #mobility
     "Aegis Volcano Base E-Crystal (2): Push 1st Container": MMZero3LocationData(region="Aegis Volcano Base", address=305, can_create=itemsanity_on), #recoil
     "Aegis Volcano Base E-Crystal (3): Push 1st Container": MMZero3LocationData(region="Aegis Volcano Base", address=306, can_create=itemsanity_on), #recoil
     "Aegis Volcano Base E-Crystal (4): After Mini Boss": MMZero3LocationData(region="Aegis Volcano Base", address=307, can_create=itemsanity_on),
     "Aegis Volcano Base E-Crystal (5): Ascent After Mini Boss": MMZero3LocationData(region="Aegis Volcano Base", address=308, can_create=itemsanity_on),
-    "Aegis Volcano Base E-Crystal (6): After Second Lava Blocks": MMZero3LocationData(region="Aegis Volcano Base", address=309, can_create=itemsanity_on),
+    "Aegis Volcano Base E-Crystal (6): After 2nd Lava Blocks": MMZero3LocationData(region="Aegis Volcano Base", address=309, can_create=itemsanity_on),
 
     "Oceanic Highway Ruins E-Crystal (1): 1st Pit Breakable": MMZero3LocationData(region="Oceanic Highway Ruins", address=310, can_create=itemsanity_on), #recoil
     "Oceanic Highway Ruins E-Crystal (2): 1st Pit Breakable": MMZero3LocationData(region="Oceanic Highway Ruins", address=311, can_create=itemsanity_on), #recoil
@@ -344,7 +347,7 @@ location_data_table: Dict[str, MMZero3LocationData] = {
     "Oceanic Highway Ruins E-Crystal (6): Above Cyber Door": MMZero3LocationData(region="Oceanic Highway Ruins", address=315, can_create=itemsanity_on),
     "Oceanic Highway Ruins Energy (1): 1st Section Platforms": MMZero3LocationData(region="Oceanic Highway Ruins", address=316, can_create=itemsanity_on),
     "Oceanic Highway Ruins Energy (2): Destroy Box Using Boss": MMZero3LocationData(region="Oceanic Highway Ruins", address=317, can_create=itemsanity_on),
-    "Oceanic Highway Ruins Energy (3): Platform after 2nd Pressure Pad": MMZero3LocationData(region="Oceanic Highway Ruins", address=318, can_create=itemsanity_on),
+    "Oceanic Highway Ruins Energy (3): Platform After 2nd Pressure Pad": MMZero3LocationData(region="Oceanic Highway Ruins", address=318, can_create=itemsanity_on),
     "Oceanic Highway Ruins E-Crystal (7): Spiked Platforms": MMZero3LocationData(region="Oceanic Highway Ruins", address=319, can_create=itemsanity_on),
 
     "Weapons Repair Factory Energy (1): Before 1st Junk Pit": MMZero3LocationData(region="Weapons Repair Factory", address=320, can_create=itemsanity_on),
@@ -362,9 +365,9 @@ location_data_table: Dict[str, MMZero3LocationData] = {
     "Old Residential Energy (1): Stump Door": MMZero3LocationData(region="Old Residential", address=331, can_create=itemsanity_on), #fire
     "Old Residential E-Crystal (2): Above 1st Door": MMZero3LocationData(region="Old Residential", address=332, can_create=itemsanity_on),
     "Old Residential E-Crystal (3): Above 1st Door": MMZero3LocationData(region="Old Residential", address=333, can_create=itemsanity_on),
-    "Old Residential E-Crystal (4): Door after Cutscene": MMZero3LocationData(region="Old Residential", address=334, can_create=itemsanity_on), #fire
-    "Old Residential E-Crystal (5): Door after Cutscene": MMZero3LocationData(region="Old Residential", address=335, can_create=itemsanity_on), #fire
-    "Old Residential E-Crystal (6): Door after Cutscene": MMZero3LocationData(region="Old Residential", address=336, can_create=itemsanity_on), #fire
+    "Old Residential E-Crystal (4): Door After Cutscene": MMZero3LocationData(region="Old Residential", address=334, can_create=itemsanity_on), #fire
+    "Old Residential E-Crystal (5): Door After Cutscene": MMZero3LocationData(region="Old Residential", address=335, can_create=itemsanity_on), #fire
+    "Old Residential E-Crystal (6): Door After Cutscene": MMZero3LocationData(region="Old Residential", address=336, can_create=itemsanity_on), #fire
     "Old Residential Energy (2): Top Right Secret Door": MMZero3LocationData(region="Old Residential", address=337, can_create=itemsanity_on),
     "Old Residential E-Crystal (7): Top Right Secret Door": MMZero3LocationData(region="Old Residential", address=338, can_create=itemsanity_on),
     "Old Residential E-Crystal (8): Top Right Secret Door": MMZero3LocationData(region="Old Residential", address=339, can_create=itemsanity_on),
@@ -374,7 +377,7 @@ location_data_table: Dict[str, MMZero3LocationData] = {
     "Old Residential E-Crystal (11): Falling Platforms": MMZero3LocationData(region="Old Residential", address=343, can_create=itemsanity_on),
     "Old Residential E-Crystal (12): Falling Platforms": MMZero3LocationData(region="Old Residential", address=344, can_create=itemsanity_on),
     "Old Residential E-Crystal (13): Top Left Past Bombers": MMZero3LocationData(region="Old Residential", address=345, can_create=itemsanity_on), #mobility
-    "Old Residential Energy (4): Climb after Miniboss": MMZero3LocationData(region="Old Residential", address=346, can_create=itemsanity_on),
+    "Old Residential Energy (4): Climb After Miniboss": MMZero3LocationData(region="Old Residential", address=346, can_create=itemsanity_on),
     "Old Residential Energy (5): Before Top Right Secret Door": MMZero3LocationData(region="Old Residential", address=347, can_create=itemsanity_on),
     "Old Residential Energy (6): Breakable Blocks by Bombers": MMZero3LocationData(region="Old Residential", address=348, can_create=itemsanity_on), # rod
 
@@ -405,9 +408,9 @@ location_data_table: Dict[str, MMZero3LocationData] = {
     "Energy Facility Energy (3): Ascent After 1st Reactor": MMZero3LocationData(region="Energy Facility", address=368, can_create=itemsanity_on),
     "Energy Facility E-Crystal (1): Ascent After 1st Reactor": MMZero3LocationData(region="Energy Facility", address=369, can_create=itemsanity_on),
     "Energy Facility E-Crystal (2): Ascent After 1st Reactor": MMZero3LocationData(region="Energy Facility", address=370, can_create=itemsanity_on),
-    "Energy Facility Energy (4): Before Second Reactor": MMZero3LocationData(region="Energy Facility", address=371, can_create=itemsanity_on),
+    "Energy Facility Energy (4): Before 2nd Reactor": MMZero3LocationData(region="Energy Facility", address=371, can_create=itemsanity_on),
 
-    "Sunken Library Energy (1): Ledge Above First Pool": MMZero3LocationData(region="Sunken Library", address=372, can_create=itemsanity_on),
+    "Sunken Library Energy (1): Ledge Above 1st Pool": MMZero3LocationData(region="Sunken Library", address=372, can_create=itemsanity_on),
     "Sunken Library Energy (2): Incorrect Room": MMZero3LocationData(region="Sunken Library", address=373, can_create=itemsanity_on),
     "Sunken Library E-Crystal (1): Incorrect Room": MMZero3LocationData(region="Sunken Library", address=374, can_create=itemsanity_on),
     "Sunken Library Energy (3): Incorrect Room": MMZero3LocationData(region="Sunken Library", address=375, can_create=itemsanity_on),
@@ -433,7 +436,7 @@ location_data_table: Dict[str, MMZero3LocationData] = {
 
     "Complete Computer Zone": MMZero3LocationData(region="Computer Zone", address=416, can_create=legacy_stages_on),
     "A+ Rank Clear: Computer Zone": MMZero3LocationData(region="Computer Zone", address=417, can_create=legacy_stages_on),
-    "Computer Zone Cyber Elf Ishilar: Third Ice Platform": MMZero3LocationData(region="Computer Zone", address=418, can_create=legacy_stages_on),
+    "Computer Zone Cyber Elf Ishilar: 3rd Ice Platform": MMZero3LocationData(region="Computer Zone", address=418, can_create=legacy_stages_on),
     "Computer Zone Cyber Elf Fuppie: Frost Golem Room": MMZero3LocationData(region="Computer Zone", address=419, can_create=legacy_stages_on),
     "Computer Zone Cyber Elf Acool: Upper Alcove Past Golem": MMZero3LocationData(region="Computer Zone", address=420, can_create=legacy_stages_on),
     "Computer Zone Cyber Elf Stickie: 5th Mechanical Fish Kill": MMZero3LocationData(region="Computer Zone", address=421, can_create=legacy_stages_on),
@@ -452,9 +455,9 @@ location_data_table: Dict[str, MMZero3LocationData] = {
     "A+ Rank Clear: Power Room": MMZero3LocationData(region="Power Room", address=449, can_create=legacy_stages_on),
     "Power Room Cyber Elf Stocttus: Pipes Near Start": MMZero3LocationData(region="Power Room", address=450, can_create=legacy_stages_on),
     "Power Room Cyber Elf Grandie: Secret Upper Corridor": MMZero3LocationData(region="Power Room", address=451, can_create=legacy_stages_on),
-    "Power Room Cyber Elf Culoppe: Secret Lower Corridor": MMZero3LocationData(region="Power Room", address=452, can_create=legacy_stages_on),
+    "Power Room Cyber Elf Culoppe: Pink Pipe Room": MMZero3LocationData(region="Power Room", address=452, can_create=legacy_stages_on),
     "Power Room Cyber Elf Lanite: Kill Flame Golem": MMZero3LocationData(region="Power Room", address=453, can_create=legacy_stages_on),
-    "Power Room Cyber Elf Beelanch: First Reactor's Drop": MMZero3LocationData(region="Power Room", address=454, can_create=legacy_stages_on),
+    "Power Room Cyber Elf Beelanch: 1st Reactor's Drop": MMZero3LocationData(region="Power Room", address=454, can_create=legacy_stages_on),
     "Power Room Cyber Elf Bomphew: 4th Mine Kill": MMZero3LocationData(region="Power Room", address=455, can_create=legacy_stages_on),
     "Power Room Cyber Elf Beestin: 7th Copter Kill": MMZero3LocationData(region="Power Room", address=456, can_create=legacy_stages_on),
     "Power Room Cyber Elf Dable: Destroy U4": MMZero3LocationData(region="Power Room", address=457, can_create=legacy_stages_on),
@@ -472,14 +475,14 @@ location_data_table: Dict[str, MMZero3LocationData] = {
 
     "Complete Residential Area": MMZero3LocationData(region="Residential Area", address=480, can_create=legacy_stages_on),
     "A+ Rank Clear: Residential Area": MMZero3LocationData(region="Residential Area", address=481, can_create=legacy_stages_on),
-    "Residential Area Cyber Elf Rireff: First Upper Ledge": MMZero3LocationData(region="Residential Area", address=482, can_create=legacy_stages_on),
-    "Residential Area Cyber Elf Estan: Second Upper Ledge": MMZero3LocationData(region="Residential Area", address=483, can_create=legacy_stages_on),
+    "Residential Area Cyber Elf Rireff: 1st Upper Ledge": MMZero3LocationData(region="Residential Area", address=482, can_create=legacy_stages_on),
+    "Residential Area Cyber Elf Estan: 2nd Upper Ledge": MMZero3LocationData(region="Residential Area", address=483, can_create=legacy_stages_on),
     "Residential Area Cyber Elf Bircarry: 5th Gli-Eye Kill": MMZero3LocationData(region="Residential Area", address=484, can_create=legacy_stages_on),
     "Residential Area Cyber Elf Beebite: 8th Pantheon Guardian Kill": MMZero3LocationData(region="Residential Area", address=485, can_create=legacy_stages_on),
 
     "Complete Bombardment Aircraft": MMZero3LocationData(region="Bombardment Aircraft", address=496, can_create=legacy_stages_on),
     "A+ Rank Clear: Bombardment Aircraft": MMZero3LocationData(region="Bombardment Aircraft", address=497, can_create=legacy_stages_on),
-    "Bombardment Aircraft Cyber Elf Peatan: Beside Golem Room": MMZero3LocationData(region="Bombardment Aircraft", address=498, can_create=legacy_stages_on),
+    "Bombardment Aircraft Cyber Elf Peatan: After Golem Room": MMZero3LocationData(region="Bombardment Aircraft", address=498, can_create=legacy_stages_on),
     "Bombardment Aircraft Cyber Elf Stockel: Alcove Before Lasers": MMZero3LocationData(region="Bombardment Aircraft", address=499, can_create=legacy_stages_on),
     "Bombardment Aircraft Cyber Elf Aterner: Top of Box Filled Room": MMZero3LocationData(region="Bombardment Aircraft", address=500, can_create=legacy_stages_on),
     "Bombardment Aircraft Cyber Elf Reloppe: Above Pylon": MMZero3LocationData(region="Bombardment Aircraft", address=501, can_create=legacy_stages_on),
@@ -516,13 +519,13 @@ location_data_table: Dict[str, MMZero3LocationData] = {
     "Complete Shuttle Factory": MMZero3LocationData(region="Shuttle Factory", address=560, can_create=legacy_stages_on),
     "A+ Rank Clear: Shuttle Factory": MMZero3LocationData(region="Shuttle Factory", address=561, can_create=legacy_stages_on),
     "Shuttle Factory Cyber Elf Stoctem: Hidden in Pipes": MMZero3LocationData(region="Shuttle Factory", address=562, can_create=legacy_stages_on),
-    "Shuttle Factory Cyber Elf Euppie: Ride Side of Climb": MMZero3LocationData(region="Shuttle Factory", address=563, can_create=legacy_stages_on),
+    "Shuttle Factory Cyber Elf Euppie: Right Side of Climb": MMZero3LocationData(region="Shuttle Factory", address=563, can_create=legacy_stages_on),
     "Shuttle Factory Cyber Elf M-orossa: 3rd Signaloid Kill": MMZero3LocationData(region="Shuttle Factory", address=564, can_create=legacy_stages_on),
     "Shuttle Factory Cyber Elf Jettah: 3rd Shield Guard Kill": MMZero3LocationData(region="Shuttle Factory", address=565, can_create=legacy_stages_on),
 
     "Complete Neo Arcadia Temple": MMZero3LocationData(region="Neo Arcadia Temple", address=576, can_create=legacy_stages_on),
     "A+ Rank Clear: Neo Arcadia Temple": MMZero3LocationData(region="Neo Arcadia Temple", address=577, can_create=legacy_stages_on),
-    "Neo Arcadia Temple Cyber Elf Nureff: First Upper Alcove": MMZero3LocationData(region="Neo Arcadia Temple", address=578, can_create=legacy_stages_on),
+    "Neo Arcadia Temple Cyber Elf Nureff: 1st Upper Alcove": MMZero3LocationData(region="Neo Arcadia Temple", address=578, can_create=legacy_stages_on),
     "Neo Arcadia Temple Cyber Elf Parick: Late Upper Alcove": MMZero3LocationData(region="Neo Arcadia Temple", address=579, can_create=legacy_stages_on),
     "Neo Arcadia Temple Cyber Elf Beellet: 3rd Ring Cannon Kill": MMZero3LocationData(region="Neo Arcadia Temple", address=580, can_create=legacy_stages_on),
 
@@ -534,13 +537,13 @@ location_data_table: Dict[str, MMZero3LocationData] = {
 
     "Complete Temple of Ice": MMZero3LocationData(region="Temple of Ice", address=608, can_create=legacy_stages_on),
     "A+ Rank Clear: Temple of Ice": MMZero3LocationData(region="Temple of Ice", address=609, can_create=legacy_stages_on),
-    "Temple of Ice Cyber Elf Oreff: First Flooded Room": MMZero3LocationData(region="Temple of Ice", address=610, can_create=legacy_stages_on),
-    "Temple of Ice Cyber Elf Meloppe: Icy RoomAlcove": MMZero3LocationData(region="Temple of Ice", address=611, can_create=legacy_stages_on),
+    "Temple of Ice Cyber Elf Oreff: 1st Flooded Room": MMZero3LocationData(region="Temple of Ice", address=610, can_create=legacy_stages_on),
+    "Temple of Ice Cyber Elf Meloppe: Icy Room Alcove": MMZero3LocationData(region="Temple of Ice", address=611, can_create=legacy_stages_on),
     "Temple of Ice Cyber Elf Clocpull: Ledge Beside Shaft": MMZero3LocationData(region="Temple of Ice", address=612, can_create=legacy_stages_on),
 
     "Complete Temple of Wind": MMZero3LocationData(region="Temple of Wind", address=624, can_create=legacy_stages_on),
     "A+ Rank Clear: Temple of Wind": MMZero3LocationData(region="Temple of Wind", address=625, can_create=legacy_stages_on),
-    "Temple of Wind Cyber Elf M-oreno: Second Laser Room": MMZero3LocationData(region="Temple of Wind", address=626, can_create=legacy_stages_on),
+    "Temple of Wind Cyber Elf M-oreno: 2nd Laser Room Lower": MMZero3LocationData(region="Temple of Wind", address=626, can_create=legacy_stages_on),
     "Temple of Wind Cyber Elf Stocpell: Far Right Alcove": MMZero3LocationData(region="Temple of Wind", address=627, can_create=legacy_stages_on),
     "Temple of Wind Cyber Elf Beesult: 8th Pantheon Hunter Kill": MMZero3LocationData(region="Temple of Wind", address=628, can_create=legacy_stages_on),
     "Temple of Wind Cyber Elf Birhelp: 5th Barrier Ship Kill": MMZero3LocationData(region="Temple of Wind", address=629, can_create=legacy_stages_on),
@@ -568,6 +571,7 @@ location_data_table: Dict[str, MMZero3LocationData] = {
     "Bombardment Aircraft Miniboss: Golem Type E": MMZero3LocationData(region="Bombardment Aircraft", address=671, can_create=legacy_stages_on),
     "Forest of Notus Miniboss: Pinofeel": MMZero3LocationData(region="Forest of Notus", address=672, can_create=legacy_stages_on),
     "Crystal Cave Miniboss: Golem Type E": MMZero3LocationData(region="Crystal Cave", address=673, can_create=legacy_stages_on),
+    
     # Legacy stages' 1-UPs
     "Sand Wilderness 1-UP: Cliff Alcove": MMZero3LocationData(region="Sand Wilderness", address=674, can_create=legacy_extra_life_sanity_on),
     "Computer Zone 1-UP (1): Final Ice Platform": MMZero3LocationData(region="Computer Zone", address=675, can_create=legacy_extra_life_sanity_on),
@@ -582,30 +586,199 @@ location_data_table: Dict[str, MMZero3LocationData] = {
     "Computer Zone 2 1-UP: Above Boss Door": MMZero3LocationData(region="Computer Zone 2", address=684, can_create=legacy_extra_life_sanity_on),
     "Crystal Cave 1-UP: Hidden Passage Before Cave": MMZero3LocationData(region="Crystal Cave", address=685, can_create=legacy_extra_life_sanity_on),
     "Neo Arcadia Temple 1-UP: Between Spikes": MMZero3LocationData(region="Neo Arcadia Temple", address=686, can_create=legacy_extra_life_sanity_on),
-    "Temple of Flame 1-UP: Second Pillar Room": MMZero3LocationData(region="Temple of Flame", address=687, can_create=legacy_extra_life_sanity_on),
+    "Temple of Flame 1-UP: 2nd Pillar Room": MMZero3LocationData(region="Temple of Flame", address=687, can_create=legacy_extra_life_sanity_on),
     "Temple of Ice 1-UP (1): Icy Room Spike Wall": MMZero3LocationData(region="Temple of Ice", address=688, can_create=legacy_extra_life_sanity_on),
     "Temple of Ice 1-UP (2): Above Boss Door": MMZero3LocationData(region="Temple of Ice", address=689, can_create=legacy_extra_life_sanity_on),
     "Temple of Wind 1-UP (1): Leftmost Pillar": MMZero3LocationData(region="Temple of Wind", address=690, can_create=legacy_extra_life_sanity_on),
-    "Temple of Wind 1-UP (2): Second Laser Room": MMZero3LocationData(region="Temple of Wind", address=691, can_create=legacy_extra_life_sanity_on),
-    "Temple of Wind 1-UP (3): Top Left First Room": MMZero3LocationData(region="Temple of Wind", address=692, can_create=legacy_extra_life_sanity_on),
-    "Temple of Wind 1-UP (4): Roof of First Building": MMZero3LocationData(region="Temple of Wind", address=693, can_create=legacy_extra_life_sanity_on),
+    "Temple of Wind 1-UP (2): 2nd Laser Room Upper": MMZero3LocationData(region="Temple of Wind", address=691, can_create=legacy_extra_life_sanity_on),
+    "Temple of Wind 1-UP (3): Top Left 1st Room": MMZero3LocationData(region="Temple of Wind", address=692, can_create=legacy_extra_life_sanity_on),
+    "Temple of Wind 1-UP (4): Roof of 1st Building": MMZero3LocationData(region="Temple of Wind", address=693, can_create=legacy_extra_life_sanity_on),
     "Yggdrasil 1-UP: Above Spikes": MMZero3LocationData(region="Yggdrasil", address=694, can_create=legacy_extra_life_sanity_on),
+    # Missed this one before, oops
+    "Shuttle Factory 1-UP: Behind Hanging Pipe": MMZero3LocationData(region="Shuttle Factory", address=695, can_create=legacy_extra_life_sanity_on),
 
     # Legacy stages' sub tanks
-    "Forest of Dysis Subtank: Inside Spike Pit": MMZero3LocationData(region="Forest of Dysis", address=695, can_create=legacy_stages_on),
-    "Forest of Notus Subtank: Past Spike Pit": MMZero3LocationData(region="Forest of Notus", address=696, can_create=legacy_stages_on),
+    "Forest of Dysis Subtank: Inside Spike Pit": MMZero3LocationData(region="Forest of Dysis", address=696, can_create=legacy_stages_on),
+    "Forest of Notus Subtank: Past Spike Pit": MMZero3LocationData(region="Forest of Notus", address=697, can_create=legacy_stages_on),
 
     # Yggdrasil's refights
-    "Yggdrasil Refight: Hyleg Ourobockle": MMZero3LocationData(region="Yggdrasil", address=697, can_create=legacy_stages_on),
-    "Yggdrasil Refight: Poler Kamrous": MMZero3LocationData(region="Yggdrasil", address=698, can_create=legacy_stages_on),
-    "Yggdrasil Refight: Phoenix Magnion": MMZero3LocationData(region="Yggdrasil", address=699, can_create=legacy_stages_on),
-    "Yggdrasil Refight: Panter Flauclaws": MMZero3LocationData(region="Yggdrasil", address=700, can_create=legacy_stages_on),
-    "Yggdrasil Refight: Anchus Brothers": MMZero3LocationData(region="Yggdrasil", address=701, can_create=legacy_stages_on),
-    "Yggdrasil Refight: Burble Hekelot": MMZero3LocationData(region="Yggdrasil", address=702, can_create=legacy_stages_on),
+    "Yggdrasil Refight: Hyleg Ourobockle": MMZero3LocationData(region="Yggdrasil", address=698, can_create=legacy_stages_on),
+    "Yggdrasil Refight: Poler Kamrous": MMZero3LocationData(region="Yggdrasil", address=699, can_create=legacy_stages_on),
+    "Yggdrasil Refight: Phoenix Magnion": MMZero3LocationData(region="Yggdrasil", address=700, can_create=legacy_stages_on),
+    "Yggdrasil Refight: Panter Flauclaws": MMZero3LocationData(region="Yggdrasil", address=701, can_create=legacy_stages_on),
+    "Yggdrasil Refight: Anchus Brothers": MMZero3LocationData(region="Yggdrasil", address=702, can_create=legacy_stages_on),
+    "Yggdrasil Refight: Burble Hekelot": MMZero3LocationData(region="Yggdrasil", address=703, can_create=legacy_stages_on),
+
+    # Legacy itemsanity:
+    "Sand Wilderness Energy: Crumbling Rocks": MMZero3LocationData(region="Sand Wilderness", address=794, can_create=legacy_itemsanity_on),
+
+    "Computer Zone E-Crystal (1): Above Facility Entrance": MMZero3LocationData(region="Computer Zone", address=795, can_create=legacy_itemsanity_on),
+    "Computer Zone Energy (1): Before Midboss Door": MMZero3LocationData(region="Computer Zone", address=796, can_create=legacy_itemsanity_on),
+    "Computer Zone E-Crystal (2): Climb Bottom by Spikes": MMZero3LocationData(region="Computer Zone", address=797, can_create=legacy_itemsanity_on),
+    "Computer Zone Energy (2): Top of Final Climb": MMZero3LocationData(region="Computer Zone", address=798, can_create=legacy_itemsanity_on),
+
+    "Train Energy (1): Inside 4th Car": MMZero3LocationData(region="Train", address=799, can_create=legacy_itemsanity_on),
+    "Train E-Crystal: Inside Box Car": MMZero3LocationData(region="Train", address=800, can_create=legacy_itemsanity_on),
+    "Train Energy (2): Middle Train Coupling": MMZero3LocationData(region="Train", address=801, can_create=legacy_itemsanity_on),
+    "Train Energy (3): Last Box Car": MMZero3LocationData(region="Train", address=802, can_create=legacy_itemsanity_on),
+
+    "Power Room Energy (1): Lower Before 1st Reactor": MMZero3LocationData(region="Power Room", address=803, can_create=legacy_itemsanity_on),
+    "Power Room Energy (2): Upper Left Spike Room": MMZero3LocationData(region="Power Room", address=804, can_create=legacy_itemsanity_on),
+    "Power Room E-Crystal (1): Secret Upper Corridor": MMZero3LocationData(region="Power Room", address=805, can_create=legacy_itemsanity_on),
+    "Power Room E-Crystal (2): Cubby After 1st Gazamir": MMZero3LocationData(region="Power Room", address=806, can_create=legacy_itemsanity_on),
+    "Power Room Energy (3): Upper Floor Cubbies": MMZero3LocationData(region="Power Room", address=807, can_create=legacy_itemsanity_on),
+    "Power Room E-Crystal (3): Upper Floor Cubbies": MMZero3LocationData(region="Power Room", address=808, can_create=legacy_itemsanity_on),
+    "Power Room E-Crystal (4): Upper Floor Cubbies": MMZero3LocationData(region="Power Room", address=809, can_create=legacy_itemsanity_on),
+    "Power Room E-Crystal (5): Upper Floor Cubbies": MMZero3LocationData(region="Power Room", address=810, can_create=legacy_itemsanity_on),
+    "Power Room E-Crystal (6): Upper Floor Cubbies": MMZero3LocationData(region="Power Room", address=811, can_create=legacy_itemsanity_on),
+    "Power Room E-Crystal (7): Pink Pipe Room": MMZero3LocationData(region="Power Room", address=812, can_create=legacy_itemsanity_on),
+    "Power Room E-Crystal (8): Pink Pipe Room": MMZero3LocationData(region="Power Room", address=813, can_create=legacy_itemsanity_on),
+    "Power Room E-Crystal (9): Pink Pipe Room": MMZero3LocationData(region="Power Room", address=814, can_create=legacy_itemsanity_on),
+    "Power Room E-Crystal (10): Pink Pipe Room": MMZero3LocationData(region="Power Room", address=815, can_create=legacy_itemsanity_on),
+    "Power Room E-Crystal (11): Pink Pipe Room": MMZero3LocationData(region="Power Room", address=816, can_create=legacy_itemsanity_on),
+    "Power Room E-Crystal (12): Pink Pipe Room": MMZero3LocationData(region="Power Room", address=817, can_create=legacy_itemsanity_on),
+    "Power Room Energy (4): Flame Golem Room": MMZero3LocationData(region="Power Room", address=818, can_create=legacy_itemsanity_on),
+    "Power Room E-Crystal (13): Flame Golem Room": MMZero3LocationData(region="Power Room", address=819, can_create=legacy_itemsanity_on),
+    "Power Room E-Crystal (14): Flame Golem Room": MMZero3LocationData(region="Power Room", address=820, can_create=legacy_itemsanity_on),
+    "Power Room E-Crystal (15): Flame Golem Room": MMZero3LocationData(region="Power Room", address=821, can_create=legacy_itemsanity_on),
+    "Power Room E-Crystal (16): Flame Golem Room": MMZero3LocationData(region="Power Room", address=822, can_create=legacy_itemsanity_on),
+    "Power Room Energy (5): Cubby After Pink Pipe Room": MMZero3LocationData(region="Power Room", address=823, can_create=legacy_itemsanity_on),
+    "Power Room E-Crystal (17): After Pink Pipe Room": MMZero3LocationData(region="Power Room", address=824, can_create=legacy_itemsanity_on),
+    "Power Room E-Crystal (18): Pink Ladder Room": MMZero3LocationData(region="Power Room", address=825, can_create=legacy_itemsanity_on),
+    "Power Room Energy (6): Pink Ladder Room": MMZero3LocationData(region="Power Room", address=826, can_create=legacy_itemsanity_on),
+
+    "Forest of Dysis E-Crystal (1): Treetops Near Start": MMZero3LocationData(region="Forest of Dysis", address=827, can_create=legacy_itemsanity_on),
+    "Forest of Dysis E-Crystal (2): Treetops Near Start": MMZero3LocationData(region="Forest of Dysis", address=828, can_create=legacy_itemsanity_on),
+    "Forest of Dysis E-Crystal (3): Forest Floor Roots": MMZero3LocationData(region="Forest of Dysis", address=829, can_create=legacy_itemsanity_on),
+    "Forest of Dysis E-Crystal (4): Forest Treetop": MMZero3LocationData(region="Forest of Dysis", address=830, can_create=legacy_itemsanity_on),
+    "Forest of Dysis E-Crystal (5): Forest Treetop": MMZero3LocationData(region="Forest of Dysis", address=831, can_create=legacy_itemsanity_on),
+    "Forest of Dysis E-Crystal (6): Forest Treetop": MMZero3LocationData(region="Forest of Dysis", address=832, can_create=legacy_itemsanity_on),
+    "Forest of Dysis E-Crystal (7): Treetop Before Ruins": MMZero3LocationData(region="Forest of Dysis", address=833, can_create=legacy_itemsanity_on),
+    "Forest of Dysis E-Crystal (8): Cliffside Ledge": MMZero3LocationData(region="Forest of Dysis", address=834, can_create=legacy_itemsanity_on),
+    "Forest of Dysis Energy (1): Cliffside Ledge": MMZero3LocationData(region="Forest of Dysis", address=835, can_create=legacy_itemsanity_on),
+    "Forest of Dysis Energy (2): Upper Ruins Corridor": MMZero3LocationData(region="Forest of Dysis", address=836, can_create=legacy_itemsanity_on),
+    "Forest of Dysis E-Crystal (9): Room Behind Midboss": MMZero3LocationData(region="Forest of Dysis", address=837, can_create=legacy_itemsanity_on),
+    "Forest of Dysis E-Crystal (10): Room Behind Midboss": MMZero3LocationData(region="Forest of Dysis", address=838, can_create=legacy_itemsanity_on),
+    "Forest of Dysis E-Crystal (11): Room Behind Midboss": MMZero3LocationData(region="Forest of Dysis", address=839, can_create=legacy_itemsanity_on),
+    "Forest of Dysis E-Crystal (12): Room Behind Midboss": MMZero3LocationData(region="Forest of Dysis", address=840, can_create=legacy_itemsanity_on),
+    "Forest of Dysis E-Crystal (13): Room Behind Midboss": MMZero3LocationData(region="Forest of Dysis", address=841, can_create=legacy_itemsanity_on),
+    "Forest of Dysis E-Crystal (14): Room Behind Midboss": MMZero3LocationData(region="Forest of Dysis", address=842, can_create=legacy_itemsanity_on),
+    "Forest of Dysis Energy (3): Ruins After Spikes": MMZero3LocationData(region="Forest of Dysis", address=843, can_create=legacy_itemsanity_on),
+    "Forest of Dysis Energy (4): Ceiling Crusher Hallway": MMZero3LocationData(region="Forest of Dysis", address=844, can_create=legacy_itemsanity_on),
+
+    "Residential Area E-Crystal: Gap Between Buildings": MMZero3LocationData(region="Residential Area", address=845, can_create=legacy_itemsanity_on),
+    "Residential Area Energy: Gap Between Buildings": MMZero3LocationData(region="Residential Area", address=846, can_create=legacy_itemsanity_on),
+
+    "Bombardment Aircraft Energy (1): Between Hull Fins": MMZero3LocationData(region="Bombardment Aircraft", address=847, can_create=legacy_itemsanity_on),
+    "Bombardment Aircraft E-Crystal (1): Aircraft Entrance": MMZero3LocationData(region="Bombardment Aircraft", address=848, can_create=legacy_itemsanity_on),
+    "Bombardment Aircraft E-Crystal (2): Aircraft Entrance": MMZero3LocationData(region="Bombardment Aircraft", address=849, can_create=legacy_itemsanity_on),
+    "Bombardment Aircraft E-Crystal (3): Laser Corridor": MMZero3LocationData(region="Bombardment Aircraft", address=850, can_create=legacy_itemsanity_on),
+    "Bombardment Aircraft E-Crystal (4): Laser Corridor": MMZero3LocationData(region="Bombardment Aircraft", address=851, can_create=legacy_itemsanity_on),
+    "Bombardment Aircraft Energy (2): Laser Corridor": MMZero3LocationData(region="Bombardment Aircraft", address=852, can_create=legacy_itemsanity_on),
+    "Bombardment Aircraft E-Crystal (5): After Golem Room": MMZero3LocationData(region="Bombardment Aircraft", address=853, can_create=legacy_itemsanity_on),
+    "Bombardment Aircraft Energy (3): Bottom of Left Shaft": MMZero3LocationData(region="Bombardment Aircraft", address=854, can_create=legacy_itemsanity_on),
+    "Bombardment Aircraft Energy (4): Below Pylon": MMZero3LocationData(region="Bombardment Aircraft", address=855, can_create=legacy_itemsanity_on),
+
+    "Forest of Notus E-Crystal (1): Treetop at Start": MMZero3LocationData(region="Forest of Notus", address=856, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (2): Forest Treetops": MMZero3LocationData(region="Forest of Notus", address=857, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (3): Forest Treetops": MMZero3LocationData(region="Forest of Notus", address=858, can_create=legacy_itemsanity_on),
+    "Forest of Notus Energy (1): Forest Treetops": MMZero3LocationData(region="Forest of Notus", address=859, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (4): Top of Outer Ruins": MMZero3LocationData(region="Forest of Notus", address=860, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (5): Top of Outer Ruins": MMZero3LocationData(region="Forest of Notus", address=861, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (6): Above Ruins Entrance": MMZero3LocationData(region="Forest of Notus", address=862, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (7): Above Ruins Entrance": MMZero3LocationData(region="Forest of Notus", address=863, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (8): 1st Hall Wall Cubby": MMZero3LocationData(region="Forest of Notus", address=864, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (9): 1st Hall Wall Cubby": MMZero3LocationData(region="Forest of Notus", address=865, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (10): 1st Hall Ceiling": MMZero3LocationData(region="Forest of Notus", address=866, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (11): 1st Hall Ceiling": MMZero3LocationData(region="Forest of Notus", address=867, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (12): Cubby Above Breakable Block": MMZero3LocationData(region="Forest of Notus", address=868, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (13): Cubby Above Breakable Block": MMZero3LocationData(region="Forest of Notus", address=869, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (14): Lower Wall Cubby": MMZero3LocationData(region="Forest of Notus", address=870, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (15): Lower Wall Cubby": MMZero3LocationData(region="Forest of Notus", address=871, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (16): Lower Wall Cubby": MMZero3LocationData(region="Forest of Notus", address=872, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (17): Middle Wall Cubby": MMZero3LocationData(region="Forest of Notus", address=873, can_create=legacy_itemsanity_on),
+    "Forest of Notus Energy (2): Top Wall Cubby": MMZero3LocationData(region="Forest of Notus", address=874, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (18): After Miniboss, Behind Block": MMZero3LocationData(region="Forest of Notus", address=875, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (19): After Miniboss, Behind Block": MMZero3LocationData(region="Forest of Notus", address=876, can_create=legacy_itemsanity_on),
+    "Forest of Notus Energy (3): Upper Ruins Cubby": MMZero3LocationData(region="Forest of Notus", address=877, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (20): Upper Cubby Above Spikes": MMZero3LocationData(region="Forest of Notus", address=878, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (21): Upper Cubby Above Spikes": MMZero3LocationData(region="Forest of Notus", address=879, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (22): Lower Cubby Above Spikes": MMZero3LocationData(region="Forest of Notus", address=880, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (23): Lower Cubby Above Spikes": MMZero3LocationData(region="Forest of Notus", address=881, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (24): Lower Cubby Above Spikes": MMZero3LocationData(region="Forest of Notus", address=882, can_create=legacy_itemsanity_on),
+    "Forest of Notus Energy (4): Ruins Drop": MMZero3LocationData(region="Forest of Notus", address=883, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (25): Mid Wall Pocket": MMZero3LocationData(region="Forest of Notus", address=884, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (26): Mid Wall Pocket": MMZero3LocationData(region="Forest of Notus", address=885, can_create=legacy_itemsanity_on),
+    "Forest of Notus Energy (5): Final Cubby": MMZero3LocationData(region="Forest of Notus", address=886, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (27): Hidden Ceiling Passage": MMZero3LocationData(region="Forest of Notus", address=887, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (28): Hidden Ceiling Passage": MMZero3LocationData(region="Forest of Notus", address=888, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (29): Hidden Ceiling Passage": MMZero3LocationData(region="Forest of Notus", address=889, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (30): Hidden Ceiling Passage": MMZero3LocationData(region="Forest of Notus", address=890, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (31): Hidden Ceiling Passage": MMZero3LocationData(region="Forest of Notus", address=891, can_create=legacy_itemsanity_on),
+    "Forest of Notus E-Crystal (32): Hidden Ceiling Passage": MMZero3LocationData(region="Forest of Notus", address=892, can_create=legacy_itemsanity_on),
+
+    "Computer Zone 2 Energy (1): Ledge After Pipe": MMZero3LocationData(region="Computer Zone 2", address=893, can_create=legacy_itemsanity_on),
+    "Computer Zone 2 Energy (2): Dip in Snowy Slope": MMZero3LocationData(region="Computer Zone 2", address=894, can_create=legacy_itemsanity_on),
+    "Computer Zone 2 E-Crystal (1): Bottom of Descent": MMZero3LocationData(region="Computer Zone 2", address=895, can_create=legacy_itemsanity_on),
+    "Computer Zone 2 E-Crystal (2): Bottom of Descent": MMZero3LocationData(region="Computer Zone 2", address=896, can_create=legacy_itemsanity_on),
+
+    "Crystal Cave E-Crystal (1): Ledge in Surface Pit": MMZero3LocationData(region="Crystal Cave", address=897, can_create=legacy_itemsanity_on),
+    "Crystal Cave E-Crystal (2): Upper Crystal Pillars": MMZero3LocationData(region="Crystal Cave", address=898, can_create=legacy_itemsanity_on),
+    "Crystal Cave E-Crystal (3): Upper Crystal Pillars": MMZero3LocationData(region="Crystal Cave", address=899, can_create=legacy_itemsanity_on),
+    "Crystal Cave E-Crystal (4): Upper Crystal Pillars": MMZero3LocationData(region="Crystal Cave", address=900, can_create=legacy_itemsanity_on),
+    "Crystal Cave E-Crystal (5): Upper Crystal Pillars": MMZero3LocationData(region="Crystal Cave", address=901, can_create=legacy_itemsanity_on),
+    "Crystal Cave Energy (1): Ledge on Left Cave Wall": MMZero3LocationData(region="Crystal Cave", address=902, can_create=legacy_itemsanity_on),
+    "Crystal Cave E-Crystal (6): Behind Golem": MMZero3LocationData(region="Crystal Cave", address=903, can_create=legacy_itemsanity_on),
+    "Crystal Cave E-Crystal (7): Behind Golem": MMZero3LocationData(region="Crystal Cave", address=904, can_create=legacy_itemsanity_on),
+    "Crystal Cave E-Crystal (8): Behind Golem": MMZero3LocationData(region="Crystal Cave", address=905, can_create=legacy_itemsanity_on),
+    "Crystal Cave E-Crystal (9): Rock Chasm Before Ship": MMZero3LocationData(region="Crystal Cave", address=906, can_create=legacy_itemsanity_on),
+    "Crystal Cave E-Crystal (10): Ship's Left Fins": MMZero3LocationData(region="Crystal Cave", address=907, can_create=legacy_itemsanity_on),
+    "Crystal Cave E-Crystal (11): Ship's Left Fins": MMZero3LocationData(region="Crystal Cave", address=908, can_create=legacy_itemsanity_on),
+    "Crystal Cave Energy (2): Ship's Left Fins": MMZero3LocationData(region="Crystal Cave", address=909, can_create=legacy_itemsanity_on),
+    "Crystal Cave E-Crystal (12): Wreckage Past Ship": MMZero3LocationData(region="Crystal Cave", address=910, can_create=legacy_itemsanity_on),
+    "Crystal Cave E-Crystal (13): Wreckage Past Ship": MMZero3LocationData(region="Crystal Cave", address=911, can_create=legacy_itemsanity_on),
+
+    "Shuttle Factory E-Crystal (1): Descent From Start": MMZero3LocationData(region="Shuttle Factory", address=912, can_create=legacy_itemsanity_on),
+    "Shuttle Factory E-Crystal (2): Descent From Start": MMZero3LocationData(region="Shuttle Factory", address=913, can_create=legacy_itemsanity_on),
+    "Shuttle Factory E-Crystal (3): Ledges by Ladder": MMZero3LocationData(region="Shuttle Factory", address=914, can_create=legacy_itemsanity_on),
+    "Shuttle Factory Energy (1): Ledges by Ladder": MMZero3LocationData(region="Shuttle Factory", address=915, can_create=legacy_itemsanity_on),
+    "Shuttle Factory Energy (2): Behind Hanging Pipe": MMZero3LocationData(region="Shuttle Factory", address=916, can_create=legacy_itemsanity_on),
+    "Shuttle Factory Energy (3): Bottom of Final Climb": MMZero3LocationData(region="Shuttle Factory", address=917, can_create=legacy_itemsanity_on),
+    "Shuttle Factory E-Crystal (4): Right Side of Climb": MMZero3LocationData(region="Shuttle Factory", address=918, can_create=legacy_itemsanity_on),
+    "Shuttle Factory Energy (4): Top of Final Climb": MMZero3LocationData(region="Shuttle Factory", address=919, can_create=legacy_itemsanity_on),
+
+    "Neo Arcadia Temple E-Crystal (1): 1st Wall Nook": MMZero3LocationData(region="Neo Arcadia Temple", address=920, can_create=legacy_itemsanity_on),
+    "Neo Arcadia Temple E-Crystal (2): In Spike Pit": MMZero3LocationData(region="Neo Arcadia Temple", address=921, can_create=legacy_itemsanity_on),
+    "Neo Arcadia Temple E-Crystal (3): In Spike Pit": MMZero3LocationData(region="Neo Arcadia Temple", address=922, can_create=legacy_itemsanity_on),
+    "Neo Arcadia Temple E-Crystal (4): In Spike Pit": MMZero3LocationData(region="Neo Arcadia Temple", address=923, can_create=legacy_itemsanity_on),
+    "Neo Arcadia Temple E-Crystal (5): Above Spike Pit": MMZero3LocationData(region="Neo Arcadia Temple", address=924, can_create=legacy_itemsanity_on),
+
+    "Temple of Ice Energy (1): 1st Flooded Room Pillar": MMZero3LocationData(region="Temple of Ice", address=925, can_create=legacy_itemsanity_on),
+    "Temple of Ice Energy (2): Pit After 1st Flooded Room": MMZero3LocationData(region="Temple of Ice", address=926, can_create=legacy_itemsanity_on),
+    "Temple of Ice Energy (3): 2nd Flooded Room": MMZero3LocationData(region="Temple of Ice", address=927, can_create=legacy_itemsanity_on),
+
+    "Temple of Wind E-Crystal (1): 1st Laser Room": MMZero3LocationData(region="Temple of Wind", address=928, can_create=legacy_itemsanity_on),
+    "Temple of Wind E-Crystal (2): 1st Laser Room": MMZero3LocationData(region="Temple of Wind", address=929, can_create=legacy_itemsanity_on),
+    "Temple of Wind E-Crystal (3): Far Right Alcove": MMZero3LocationData(region="Temple of Wind", address=930, can_create=legacy_itemsanity_on),
+    "Temple of Wind E-Crystal (4): Far Right Alcove": MMZero3LocationData(region="Temple of Wind", address=931, can_create=legacy_itemsanity_on),
+    "Temple of Wind E-Crystal (5): 2nd Laser Room Entrance": MMZero3LocationData(region="Temple of Wind", address=932, can_create=legacy_itemsanity_on),
+    "Temple of Wind E-Crystal (6): 2nd Laser Room Upper": MMZero3LocationData(region="Temple of Wind", address=933, can_create=legacy_itemsanity_on),
+    "Temple of Wind E-Crystal (7): 2nd Laser Room Upper": MMZero3LocationData(region="Temple of Wind", address=934, can_create=legacy_itemsanity_on),
+    "Temple of Wind Energy (1): 2nd Laser Room Lower": MMZero3LocationData(region="Temple of Wind", address=935, can_create=legacy_itemsanity_on),
+    "Temple of Wind E-Crystal (8): 2nd Laser Room Exit": MMZero3LocationData(region="Temple of Wind", address=936, can_create=legacy_itemsanity_on),
+    "Temple of Wind E-Crystal (9): 2nd Laser Room Exit": MMZero3LocationData(region="Temple of Wind", address=937, can_create=legacy_itemsanity_on),
+    "Temple of Wind E-Crystal (10): 2nd Laser Room Exit": MMZero3LocationData(region="Temple of Wind", address=938, can_create=legacy_itemsanity_on),
+    "Temple of Wind E-Crystal (11): Roof of 2nd Building": MMZero3LocationData(region="Temple of Wind", address=939, can_create=legacy_itemsanity_on),
+    "Temple of Wind Energy (2): Start of Pillar Climb": MMZero3LocationData(region="Temple of Wind", address=940, can_create=legacy_itemsanity_on),
+
+    "Yggdrasil Energy (1): Cubby by Ladder": MMZero3LocationData(region="Yggdrasil", address=941, can_create=legacy_itemsanity_on),
+    "Yggdrasil Energy (2): Cubby by Spikes": MMZero3LocationData(region="Yggdrasil", address=942, can_create=legacy_itemsanity_on),
+    "Yggdrasil Energy (3): Cubby by Ladder": MMZero3LocationData(region="Yggdrasil", address=943, can_create=legacy_itemsanity_on),
+    "Yggdrasil Energy (4): Ledge Before Boss": MMZero3LocationData(region="Yggdrasil", address=944, can_create=legacy_itemsanity_on),
 }
 
 # Cerveau's shop
-# Max 90 slots, locations 703 to 792
+# Max 90 slots, locations 704 to 793
 def shop_slot_is_stocked(slot: int) -> Callable[["MMZero3World"], bool]:
     """Slots past shop_slots are not created in the seed."""
     def can_create(world: "MMZero3World") -> bool:
@@ -636,16 +809,16 @@ for form_number, form_name in enumerate(form_names):
 location_categories: Dict[str, Container[int]] = {
     "Secret Disks": range(1, 181),
     "Chips": range(197, 206),
-    "Subtanks": [221, 222, 695, 696],
+    "Subtanks": [221, 222, Data.AP_LOC_IMPORT_SUBTANK_FIRST, Data.AP_LOC_IMPORT_SUBTANK_FIRST + 1],
     "Weapons": range(226, 228),
     "1-UPs": [*range(Data.AP_LOC_EXLIFE_FIRST, Data.AP_LOC_EXLIFE_FIRST + Data.AP_EXLIFE_COUNT),
               *range(Data.AP_LOC_IMPORT_EXLIFE_FIRST, Data.AP_LOC_IMPORT_EXLIFE_FIRST + Data.AP_IMPORT_EXLIFE_COUNT)],
     "Minibosses": [*range(242, 253), *range(Data.AP_LOC_IMPORT_MINIBOSS_FIRST,
                                             Data.AP_LOC_IMPORT_MINIBOSS_FIRST + Data.AP_IMPORT_MINIBOSS_COUNT)],
-    "Refights": range(697, 703),
-    "Itemsanity": range(Data.AP_LOC_ITEMSANITY_FIRST,
-                                          Data.AP_LOC_ITEMSANITY_FIRST
-                                          + Data.AP_ITEMSANITY_COUNT),
+    "Refights": range(Data.AP_LOC_IMPORT_REFIGHT_FIRST, Data.AP_LOC_IMPORT_REFIGHT_FIRST + 6),
+    "Itemsanity": [*range(Data.AP_LOC_ITEMSANITY_FIRST, Data.AP_LOC_ITEMSANITY_FIRST + Data.AP_ITEMSANITY_COUNT),
+                   *range(Data.AP_LOC_IMPORT_ITEMSANITY_FIRST,
+                          Data.AP_LOC_IMPORT_ITEMSANITY_FIRST + Data.AP_IMPORT_ITEMSANITY_COUNT)],
     "Shop": range(Data.AP_SHOP_LOCATION_FIRST,
                   Data.AP_SHOP_LOCATION_FIRST + Data.AP_SHOP_SLOTS_MAX),
     "Forms": range(383, 391),

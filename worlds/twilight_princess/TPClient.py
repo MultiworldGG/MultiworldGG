@@ -42,8 +42,6 @@ root.withdraw()
 
 from NetUtils import NetworkItem, ClientStatus
 
-from .ClientUtils import ITEM_APID_BASE
-
 if TYPE_CHECKING:
     import kvui
 
@@ -377,16 +375,31 @@ class TPContext(CommonContext):
                 )
 
             if args["slot_data"] is not None and (
-                not args["slot_data"]["World Version"]
-                or args["slot_data"]["World Version"] != VERSION
+                args["slot_data"]["World Version"] is not None
             ):
-                logger.info(
-                    f"""Error: Client version does not match version of generated seed. 
-                            Things may not work as intended,
-                            Seed version:{args["slot_data"]["World Version"]} client version:{VERSION}"""
-                )
+                version = args["slot_data"]["World Version"]
+                assert isinstance(version, str)
+                sem_ver = version.split(".")
+                ref_sem_ver = VERSION.split(".")
+                assert len(sem_ver) == 3
+                assert len(ref_sem_ver) == 3
+                if DEBUGGING:
+                    logger.info(f"{version=}, {VERSION=}")
+
+                if sem_ver[0] != ref_sem_ver[0] or sem_ver[1] != ref_sem_ver[1]:
+                    logger.info(
+                        f"""Error: Client version does not match version of generated seed. 
+                                Things may not work as intended,
+                                Seed version:{version} client version:{VERSION}"""
+                    )
+                elif sem_ver[2] != ref_sem_ver[2]:
+                    logger.info(
+                        f"Info: Client and generation Minor version do not match.\nNo action required"
+                    )
+                else:
+                    logger.info(f"""Connected Using Seed & client version:{VERSION}""")
             else:
-                logger.info(f"""Connected Using Seed & client version:{VERSION}""")
+                logger.info(f"""Could not get Versions""")
             self.server_data_built = False
             self.server_data = deepcopy(server_data)
 

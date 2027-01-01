@@ -26,7 +26,7 @@ def _undertale_is_route(world: "UndertaleWorld", route: int):
 @dataclasses.dataclass()
 class _undertale_can_get_inf_gold(Rule["UndertaleWorld"], game="Undertale"):
     def _instantiate(self, world: "UndertaleWorld") -> Rule.Resolved:
-        return (((CanReachRegion("room_water_piano") & CanReachRegion("room_shop5")) | Has("Out of Logic Access"))).resolve(world)
+        return (((Has("Dog Residue") & CanReachRegion("room_shop5")) | Has("Out of Logic Access"))).resolve(world)
 
 @dataclasses.dataclass()
 class _undertale_has_keys(Rule["UndertaleWorld"], game="Undertale"):
@@ -39,16 +39,16 @@ def _undertale_exp_available(state: CollectionState, world: "UndertaleWorld", pl
     exp = 0
     pack_size = FromOption(KillSanityPackSize).resolve(world)
     if state.can_reach("Ruins Grind Rooms", "Region", player):
-        exp += (min(20, state.count("Ruins Population Pack", player) * pack_size) * 2)
+        exp += (min(world.options.ruins_kill_count.value, state.count("Ruins Population Pack", player) * pack_size) * 2)
         if state.can_reach("room_basement4", "Region", player) and state.count("Ruins Population Pack", player) * \
-                pack_size >= 20:
+                pack_size >= world.options.ruins_kill_count.value:
             exp += 150
     if state.can_reach("Snowdin Grind Rooms", "Region", player):
-        exp += (min(15, state.count("Snowdin Population Pack", player) * pack_size) * 1)
-        if state.count("Snowdin Population Pack", player) * pack_size >= 16:
+        exp += (min(world.options.snowdin_kill_count.value, state.count("Snowdin Population Pack", player) * pack_size) * 1)
+        if state.count("Snowdin Population Pack", player) * pack_size >= world.options.snowdin_kill_count.value:
             exp += 22
         if state.can_reach("room_fogroom", "Region", player) and state.count("Snowdin Population Pack", player) * \
-                pack_size >= 16:
+                pack_size >= world.options.snowdin_kill_count.value:
             exp += 200
     if state.can_reach("room_tundra5", "Region", player):
         exp += 30
@@ -57,7 +57,7 @@ def _undertale_exp_available(state: CollectionState, world: "UndertaleWorld", pl
     if state.can_reach("room_tundra_poffzone", "Region", player):
         exp += 80
     if state.can_reach("Waterfall Grind Rooms", "Region", player):
-        exp += (min(18, state.count("Waterfall Population Pack", player) * pack_size) * 3)
+        exp += (min(world.options.waterfall_kill_count.value, state.count("Waterfall Population Pack", player) * pack_size) * 3)
     if state.can_reach("room_water14", "Region", player):
         exp += 52
     if state.can_reach("room_fire_turn", "Region", player):
@@ -65,14 +65,14 @@ def _undertale_exp_available(state: CollectionState, world: "UndertaleWorld", pl
     if state.can_reach("room_fire_spider", "Region", player):
         exp += 300
     if state.can_reach("Hotland Grind Rooms", "Region", player):
-        exp += (min(40, state.count("Hotland Population Pack", player) * pack_size) * 70)
+        exp += (min(world.options.hotland_kill_count.value, state.count("Hotland Population Pack", player) * pack_size) * 70)
     if state.can_reach("Waterfall Grind Rooms", "Region", player):
         if state.can_reach("room_water20", "Region", player) and (_undertale_return_reachable_def(state, world, player, _undertale_return_reachable_level(exp)) >= world.options.undying_req_def and _undertale_return_reachable_atk(state, world, player, _undertale_return_reachable_level(exp)) >= world.options.undying_req_atk and _undertale_return_reachable_hp(state, world, player, _undertale_return_reachable_level(exp)) >= world.options.undying_req_hp) and state.has("ITEM", player) and state.count("Waterfall Population Pack", player) * \
-                pack_size >= 18:
+                pack_size >= world.options.waterfall_kill_count.value:
             exp += 1500
     if state.can_reach("Hotland Grind Rooms", "Region", player):
         if state.can_reach("room_fire_core_metttest", "Region", player) and \
-                state.count("Hotland Population Pack", player) * pack_size >= 40:
+                state.count("Hotland Population Pack", player) * pack_size >= world.options.hotland_kill_count.value:
             exp = 50000
     if state.can_reach("room_castle_finalshoehorn", "Region", player):
         exp = 99999

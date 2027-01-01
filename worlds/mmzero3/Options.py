@@ -10,14 +10,14 @@ class RequiredSecretDisks(Range):
     display_name = "Required Secret Disks"
     range_start = 0
     range_end = 100
-    default = 67
+    default = 80
 
 class RequiredStageClears(Range):
     """Percentage of the available stages you must clear to open the final stage."""
     display_name = "Required Stage Clears"
     range_start = 0
     range_end = 100
-    default = 100
+    default = 80
 
 
 class ExSkillRank(Choice):
@@ -62,12 +62,12 @@ class StartingWeapons(OptionSet):
     default = frozenset({"Buster", "Z-Saber"})
 
 class Itemsanity(Toggle):
-    """Makes every static life energy and E-Crystal pickup a location check (82 in total)."""
+    """Makes every static life energy and E-Crystal pickup a location check (82 in Zero 3's stages, 151 in Zero 2's)."""
     display_name = "Itemsanity"
 
 
 class ExtraLifeSanity(DefaultOnToggle):
-    """Makes every 1-UP pickup a location check (10 in Zero 3's stages, 21 in Zero 2's)."""
+    """Makes every 1-UP pickup a location check (10 in Zero 3's stages, 22 in Zero 2's)."""
     display_name = "Extra Life Sanity"
 
 
@@ -178,7 +178,7 @@ class LegacyStages(Choice):
     """
     Adds stages from Mega Man Zero 2 to the seed. Chain Rod included as a fifth weapon. Zero 2 forms are also added as location checks.
 
-    Enemy Randomizer, Stage Palette Randomizer, and Itemsanity are not currently supported for these stages.
+    Enemy Randomizer is not currently supported for these stages.
 
     Off: Zero 3's 16 stages only.
 
@@ -246,6 +246,41 @@ class AirSpinSlash(Choice):
     option_jump_slash = Data.AP_AIR_SPIN_JUMP_SLASH
     option_double_tap = Data.AP_AIR_SPIN_DOUBLE_TAP
     default = option_hold_up
+
+class HitBlood(DefaultOnToggle):
+    """Enemies splash blood (oil???) when hit."""
+    display_name = "Hit Blood"
+
+class ZeroColor(Choice):
+    """What decides Zero's color when he has both a body chip and a Zero 2 form equipped.
+
+    Body Chip: Body chip color, as in the vanilla game.
+
+    Form: Form color (From Zero 2).
+
+    Fixed: Always the color chosen in Zero Fixed Color.
+    """
+    display_name = "Zero Color"
+    option_body_chip = Data.AP_ZERO_COLOR_BODY_CHIP
+    option_form = Data.AP_ZERO_COLOR_FORM
+    option_fixed = Data.AP_ZERO_COLOR_FIXED
+    default = option_body_chip
+
+class ZeroFixedColor(Choice):
+    """Zero's color when Zero Color is Fixed."""
+    display_name = "Zero Fixed Color"
+    option_red = 0
+    option_green_light_chip_defense_form = 1
+    option_silver_absorber_chip_rise_form = 2
+    option_yellow_thunder_chip_energy_form = 3
+    option_orange_flame_chip_active_form = 4
+    option_blue_ice_chip_x_form = 5
+    option_black_proto_chip_proto_form = 6
+    option_ultima_chip_ultimate_form = 7
+    option_omega = 8
+    option_pink_erase_form = 9
+    option_violet_power_form = 10
+    default = option_red
 
 
 class ShopSlots(Range):
@@ -329,6 +364,9 @@ mmzero3_option_groups = [
         RandomizedPalettes,
         DiskNamePopup,
         EnemyDiskMarkers,
+        ZeroColor,
+        ZeroFixedColor,
+        HitBlood,
     ]),
 ]
 
@@ -352,6 +390,9 @@ class MMZero3Options(PerGameCommonOptions):
     attack_mode_b: AttackModeB
     double_tap_dash: DoubleTapDash
     air_spin_slash: AirSpinSlash
+    zero_color: ZeroColor
+    zero_fixed_color: ZeroFixedColor
+    hit_blood: HitBlood
     randomize_enemies: RandomizeEnemies
     enemy_difficulty: EnemyDifficulty
     start_inventory_from_pool: StartInventoryPool

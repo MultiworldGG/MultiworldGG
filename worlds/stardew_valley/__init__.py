@@ -107,7 +107,7 @@ class StardewWebWorld(WebWorld):
 
     setup_en = Tutorial(
         "Multiworld Setup Guide",
-        "A guide to playing Stardew Valley with Archipelago.",
+        "A guide to playing Stardew Valley with MultiworldGG.",
         "English",
         "setup_en.md",
         "setup/en",
@@ -116,7 +116,7 @@ class StardewWebWorld(WebWorld):
 
     setup_fr = Tutorial(
         "Guide de configuration MultiWorld",
-        "Un guide pour configurer Stardew Valley sur Archipelago",
+        "Un guide pour configurer Stardew Valley sur MultiworldGG",
         "Français",
         "setup_fr.md",
         "setup/fr",

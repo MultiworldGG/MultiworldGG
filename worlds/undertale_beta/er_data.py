@@ -344,6 +344,9 @@ portal_mapping: List[Portal] = [
 
     Portal(region="room_water_piano", destination="room_water14"),
 
+    Portal(region="room_water_piano", destination="room_water_dogroom"),
+    Portal(region="room_water_dogroom", destination="room_water_piano"),
+
     Portal(region="room_water_statue", destination="room_water14"),
     Portal(region="room_water_statue", destination="room_water_prewaterfall"),
 
@@ -660,6 +663,36 @@ portal_mapping: List[Portal] = [
     Portal(region="room_fogroom", destination="room_tundra_town"),
 
     Portal(region="room_shop1", destination="room_tundra_town"),
+    
+    Portal(region="room_asghouse1", destination="room_basement1_final"),
+    Portal(region="room_basement1_final", destination="room_asghouse1"),
+    
+    Portal(region="room_basement1_final", destination="room_basement2_final"),
+    Portal(region="room_basement2_final", destination="room_basement1_final"),
+    
+    Portal(region="room_basement2_final", destination="room_basement3_final"),
+    Portal(region="room_basement3_final", destination="room_basement2_final"),
+    
+    Portal(region="room_basement3_final", destination="room_basement4_final"),
+    Portal(region="room_basement4_final", destination="room_basement3_final"),
+    
+    Portal(region="room_basement4_final", destination="room_lastruins_corridor"),
+    Portal(region="room_lastruins_corridor", destination="room_basement4_final"),
+    
+    Portal(region="room_lastruins_corridor", destination="room_sanscorridor"),
+    Portal(region="room_sanscorridor", destination="room_lastruins_corridor"),
+    
+    Portal(region="room_sanscorridor", destination="room_castle_finalshoehorn"),
+    Portal(region="room_castle_finalshoehorn", destination="room_sanscorridor"),
+    
+    Portal(region="room_castle_finalshoehorn", destination="room_castle_coffins1"),
+    Portal(region="room_castle_coffins1", destination="room_castle_finalshoehorn"),
+    
+    Portal(region="room_castle_finalshoehorn", destination="room_castle_throneroom"),
+    Portal(region="room_castle_throneroom", destination="room_castle_finalshoehorn"),
+    
+    Portal(region="room_castle_coffins1", destination="room_castle_coffins2"),
+    Portal(region="room_castle_coffins2", destination="room_castle_coffins1"),
 
 ]
 
@@ -775,6 +808,7 @@ undertale_er_regions: Dict[str, RegionInfo] = {
     "room_water_onionsan": RegionInfo("room_water_onionsan"),
     "room_water14": RegionInfo("room_water14"),
     "room_water_piano": RegionInfo("room_water_piano"),
+    "room_water_dogroom": RegionInfo("room_water_dogroom"),
     "room_water_statue": RegionInfo("room_water_statue"),
     "room_water_prewaterfall": RegionInfo("room_water_prewaterfall"),
     "room_water_waterfall": RegionInfo("room_water_waterfall"),
@@ -945,7 +979,8 @@ undertale_er_regions: Dict[str, RegionInfo] = {
 
 genocide_missing_rooms: List[str] = ["room_fire_hotdog", "room_fire_walkandbranch", "room_fire_apron", "room_fire10", 
                                      "room_fire_rpuzzle", "room_fire_mewmew2", "room_fire_boysnightout", "room_fire_newsreport", 
-                                     "room_fire_coreview2", "room_tundra_sanshouse", "room_tundra_paproom", "room_tundra_sansroom", "room_fire_hotelbed"]
+                                     "room_fire_coreview2", "room_tundra_sanshouse", "room_tundra_paproom", "room_tundra_sansroom", "room_dogshrine", "room_fire_hotelbed"]
+neutral_missing_rooms: List[str] = ["room_tundra_sanshouse", "room_tundra_paproom", "room_tundra_sansroom", "room_dogshrine"]
 
 excluded_rooms: List[str] = ["room_area1", "room_ruins15E"]
 

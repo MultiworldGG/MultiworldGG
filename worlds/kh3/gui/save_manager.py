@@ -78,17 +78,15 @@ class SaveManagerView(View):
         return bool(run_ids) and all(self.can_delete(self.runs.get(run_id)) for run_id in run_ids)
 
     def needs_activation(self, run):
-        # Installed pak identity alone cannot establish ownership of the saves.
-        # Keep the normal activation path available after the seed guard rejects
-        # an externally copied pak, even if inventory calls that run active.
+        # Allow reactivation if the selected seed or player no longer matches the installed pak.
         return not run.active or bool(getattr(self.ctx, "save_seed_mismatch_active", False))
 
     def activation_menu_options(self, run, busy):
         if self.needs_activation(run):
             label = "Activate"
             enabled = not run.managed or run.pak_available
-        elif getattr(run, "has_save", False):
-            label = "Restore backup if saves are missing"
+        elif getattr(run, "seed_save_dir", None):
+            label = "Open seed saves"
             enabled = True
         else:
             label = "Activated"
@@ -142,8 +140,9 @@ class SaveManagerView(View):
                 self.app.spawn(self.edit(run.run_id))
             elif self.needs_activation(run) and run.pak_available:
                 self.ctx.request_activate_kh3_run(run.run_id)
-            elif run.active and getattr(run, "has_save", False):
-                self.ctx.restore_installed_backup_if_empty(expected_run_id=run.run_id)
+            elif run.active and getattr(run, "seed_save_dir", None):
+                self.ctx.open_kh3_save_dir()
+
 
     async def edit(self, run_id=None):
         from ..client_support.run_manager import split_kh3_run_server_address
@@ -179,12 +178,11 @@ class SaveManagerView(View):
             return
         if len(run_ids) == 1:
             title = "Delete Run"
-            message = (f"Permanently delete {self.runs[run_ids[0]].slot_name}'s seed pak, AP saves, and "
-                       "unshared bridge folder? Vanilla backups are kept.")
+            message = f"Permanently delete {self.runs[run_ids[0]].slot_name}'s run and seed pak?"
         else:
             title = "Delete Runs"
-            message = (f"Permanently delete all {len(run_ids)} selected runs, including their seed paks, AP saves, "
-                       "and unshared bridge folders? Vanilla backups are kept.")
+            message = f"Permanently delete all {len(run_ids)} selected runs and their seed paks?"
+        message += " This also deletes AP saves and bridge folders that no remaining run uses."
         accepted = await self.app.form(title, message, submit="Delete")
         if (accepted is not None and not self.ctx.kh3_run_action_running and not self.app.action_running
                 and self.can_delete_runs(run_ids)):
@@ -203,7 +201,7 @@ class SaveManagerView(View):
         if len(active) != 1 or not others:
             return
         accepted = await self.app.form("Delete Other Runs", f"Permanently delete {len(others)} inactive runs, including "
-                    "their AP saves and unshared bridge folders? The active run is kept.", submit="Delete")
+                    "their unshared AP saves and bridge folders? The active run is kept.", submit="Delete")
         if accepted is not None:
             self.ctx.request_delete_inactive_kh3_runs(others, active[0])
 

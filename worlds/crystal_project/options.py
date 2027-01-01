@@ -120,11 +120,14 @@ class StartingJobQuantity(Range):
 
 class DisableSparks(Toggle):
     """
-    When enabled, enemy sparks are disabled: enemies will completely ignore the player, and touching them does not start combat.
-    An Enable/Disable Sparks button will appear in the game's Archipelago menu that you can use to toggle spark disabling on and off.
-    Explore unbothered by fiery plebeians, re-enable them when you deign to grind XP or earn money, and re-disable them when you've had enough of their nonsense!
+    When enabled, all enemy sparks are disabled: enemies will completely ignore the player, and touching them does not start combat.
 
     However: if Kill Bosses is enabled, then boss sparks still have your number (a.k.a. chase you and start combat). They can sense your murderous intent.
+
+    When enabled, the game's Archipelago menu will have buttons which allow you to toggle spark battles on or off.
+    Using these, you can even disable boss sparks with Kill Bosses enabled if you like, after you Connect.
+
+    Explore unbothered by fiery plebeians, re-enable them when you deign to grind XP or earn money, and re-disable them when you've had enough of their nonsense!
     """
     display_name = "Disable Sparks"
 
@@ -499,10 +502,12 @@ class TrapLikelihood(Range):
 
 class DeathLink(Toggle):
     """
-    When enabled, links death between this game and other games that also have death link enabled.
-    When receiving a death link if the player is in combat they will die, if the player is not in combat they will be teleported to their start location.
+    All players in a multiworld with death-link enabled will die if any one of them does.
+    (If enabled, when another player with death-link dies, you will also die if in combat; otherwise, you are teleported to your start location.)
+
+    This can be disabled later in-game, but it cannot be re-enabled unless you load a save or start a new game.
     """
-    display_name = "Fill Full Map"
+    display_name = "Death Link"
 
 class ItemInfoMode(Choice):
     """

@@ -8,14 +8,14 @@ from ..command_executor import ClientCommandExecutor
 from ..mom_client import MoMClientRoute, MoMClientService
 from ..olympus_coliseum_compat import OlympusColiseumCompatResult
 from ..runtime_artifact_executor import RuntimeArtifactExecutor
-from ..runtime_artifact_service import RuntimeArtifactPlan
+from ..runtime_artifact_service import RuntimeArtifactActionKind, RuntimeArtifactPlan
 
 
 class ClientRuntimeMixin:
     """Runtime installation, launch preparation, GoA, MoM, and diagnostic export."""
 
-    def download_goa_mod(self) -> None:
-        self._apply_client_facade_plan(
+    def download_goa_mod(self) -> bool:
+        return self._apply_client_facade_plan(
             self._get_client_command_service().plan_facade_command(
                 self._client_api.ClientCommandKind.DOWNLOAD_GOA_MOD,
             )
@@ -35,11 +35,13 @@ class ClientRuntimeMixin:
             allow_hash=True,
         )
 
-    def ensure_goa_mod_installed(self) -> None:
+    def ensure_goa_mod_installed(self) -> bool:
         self._client_api.logger.info("Checking Garden of Assemblage mod before/with KH3 runtime install.")
-        self.download_goa_mod()
+        return self.download_goa_mod()
 
     def open_kh3_save_dir(self) -> None:
+        if self.seed_save_dir is None:
+            return
         self._apply_client_facade_plan(
             self._get_client_command_service().plan_facade_command(
                 self._client_api.ClientCommandKind.OPEN_KH3_SAVE_DIRECTORY,
@@ -143,7 +145,24 @@ class ClientRuntimeMixin:
         )
 
     def _apply_runtime_artifact_plan(self, plan: RuntimeArtifactPlan) -> bool:
-        return self._create_runtime_artifact_executor().apply_plan(plan)
+        uninstalling = any(action.kind is RuntimeArtifactActionKind.UNINSTALL_RUNTIME_ARTIFACTS
+                           for action in plan.actions)
+        if uninstalling:
+            self.stop_integrated_bridge()
+        previous = self.seed_save_dir
+        result = self._create_runtime_artifact_executor().apply_plan(plan)
+        self._refresh_seed_save_storage()
+        if previous != self.seed_save_dir:
+            self._get_run_manager_service().invalidate_inventory_cache()
+            if uninstalling or self.seed_save_dir is None:
+                return result
+            # Patch Game runs in a GUI worker. Restart the watcher on its owning loop.
+            task = self.integrated_bridge_task
+            if task is not None and not task.done():
+                task.get_loop().call_soon_threadsafe(self._schedule_integrated_bridge_restart_for_save_directory_change)
+            else:
+                self._schedule_integrated_bridge_restart_for_save_directory_change()
+        return result
 
     def _create_runtime_artifact_executor(self) -> RuntimeArtifactExecutor:
         return self._client_api.RuntimeArtifactExecutor(
@@ -152,11 +171,10 @@ class ClientRuntimeMixin:
                 root=lambda: self.kh3_dir,
                 mods=lambda: self.kh3_mods_dir,
                 bridge=lambda: self.bridge_dir,
-                saves=lambda: self.vanilla_save_dir,  # Engine.ini lives outside the redirected SaveGames tree.
+                saves=lambda: self.config_save_dir,  # Engine.ini lives outside the redirected SaveGames tree.
                 invalidate_runtime=lambda: self._get_client_status_presenter().invalidate_runtime_status_cache(),
                 invalidate_goa=lambda: self._get_client_status_presenter().invalidate_goa_status_cache(),
-                restore_vanilla=self.restore_vanilla_save_files,
-                disconnect_after_restore=self.disconnect_from_ap_server_for_vanilla_restore,
+                disconnect_after_uninstall=self.disconnect_from_ap_server_after_uninstall,
                 ensure_goa=self.ensure_goa_mod_installed,
                 configure_probe=self.configure_probe_for_current_bridge,
             ),
@@ -177,8 +195,8 @@ class ClientRuntimeMixin:
             kh3_dir=self.kh3_dir,
             bridge_dir=self.bridge_dir,
             kh3_mods_dir=self.kh3_mods_dir,
-            save_dir=self.bridge_save_dir,
-            config_save_dir=self.vanilla_save_dir,
+            save_dir=self.seed_save_dir,
+            config_save_dir=self.config_save_dir,
             ue4ss_log=self.bridge_ue4ss_log,
             include_crash_dumps=include_crash_dumps,
             capture_passive_dump=capture_passive_dump,
@@ -199,7 +217,7 @@ class ClientRuntimeMixin:
                 bridge=lambda: self.bridge_dir,
                 root=lambda: self.kh3_dir,
                 mods=lambda: self.kh3_mods_dir,
-                saves=lambda: self.bridge_save_dir,
+                saves=lambda: self.seed_save_dir,
                 probe_directory=lambda: self.probe_config_path.parent,
                 delete_sidecar=self._delete_bridge_file,
                 install_runtime=self._install_kh3_runtime_files,

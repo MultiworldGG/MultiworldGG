@@ -13,7 +13,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .run_actions import ActiveRunSaves
 from .run_manager import KH3RunInfo, KH3RunManagerError, KH3RunManagerService, KH3RunSuspensionResult
 from .seed_import_service import KH3SeedImportError, KH3SeedImportService, KH3SeedPreparationResult
 
@@ -35,12 +34,11 @@ class ConnectedRunCallbacks:
 @dataclass(frozen=True)
 class SuspensionCallbacks:
     bridge_dir: Callable[[], Path | None]
-    saves: Callable[[], ActiveRunSaves]
     game_running: Callable[[], bool]
     stop_bridge: Callable[[], None]
     wait_bridge: Callable[[], Awaitable[None]]
     restore_bridge: Callable[[Path], None]
-    apply: Callable[[KH3RunSuspensionResult, Path], None]
+    apply: Callable[[KH3RunSuspensionResult], None]
 
 
 @dataclass(frozen=True)
@@ -51,7 +49,6 @@ class AutoActivationRequest:
     server_address: str | None
     slot_name: str | None
     room_url: str | None
-    saves: ActiveRunSaves
 
 
 @dataclass(frozen=True)
@@ -60,7 +57,6 @@ class AutoActivationCallbacks:
     disable_checks: Callable[[], None]
     wait_bridge: Callable[[], Awaitable[None]]
     request: Callable[[], AutoActivationRequest]
-    remember_save_owner: Callable[[KH3RunInfo, Path], None]
     apply: Callable[[KH3RunInfo], None]
     disconnect_guard: Callable[[str], None]
     clear_pending: Callable[[], None]
@@ -81,48 +77,12 @@ class ConnectedRunService:
         try:
             if suspension.game_running():
                 raise KH3RunManagerError("Close KINGDOM HEARTS III before changing the active seed pak.")
-            saves = suspension.saves()
-            selected_save_dir, active_save_seed_id, active_save_run_id = saves.directory, saves.seed_id, saves.run_id
             suspension.stop_bridge()
             await suspension.wait_bridge()
             bridge_stopped = True
-            suspension_kwargs: dict[str, Any] = {
-                "save_dir_override": selected_save_dir,
-                "active_save_seed_id": active_save_seed_id,
-            }
-            if active_save_run_id:
-                suspension_kwargs["active_save_run_id"] = active_save_run_id
-            result = await asyncio.to_thread(
-                self._manager().suspend_installed_run,
-                **suspension_kwargs,
-            )
-            suspension.apply(result, selected_save_dir)
-            save_run = result.save_run
-            if save_run is None:
-                logger.info("Preserved the installed pak in Save Manager. The missing run's saves will be "
-                            "archived when the new run activates.")
-            elif save_run.run_id == result.run.run_id:
-                logger.info(
-                    "Preserved KH3 run %s (seed %s), stored %s current save file(s), and moved its live pak out "
-                    "of ~mods because %s.",
-                    result.run.slot_name,
-                    result.run.seed_id,
-                    result.saved_current_files,
-                    reason,
-                )
-            else:
-                logger.info(
-                    "Preserved installed KH3 run %s (seed %s), stored %s current save file(s) with matching "
-                    "managed run %s (seed %s), and moved the stale live pak out of ~mods because %s.",
-                    result.run.slot_name,
-                    result.run.seed_id,
-                    result.saved_current_files,
-                    save_run.slot_name,
-                    save_run.seed_id,
-                    reason,
-                )
-            for warning in result.warnings:
-                logger.warning("KH3 run preservation warning: %s", warning)
+            result = await asyncio.to_thread(self._manager().suspend_installed_run)
+            suspension.apply(result)
+            logger.info("Preserved KH3 run %s and removed its installed pak because %s.", result.run.slot_name, reason)
             return True
         except Exception as exc:
             self._client.warn(f"Could not preserve the previous KH3 run: {exc}")
@@ -236,15 +196,10 @@ class ConnectedRunService:
                 server_address=request.server_address,
                 connection_slot_name=request.slot_name,
                 room_url=request.room_url,
-                save_dir_override=request.saves.directory,
-                active_save_seed_id=request.saves.seed_id,
-                active_save_run_id=request.saves.run_id,
             )
             run = prepared.installed_run
             if run is None:
                 raise KH3RunManagerError("Automatic activation did not produce a managed run.")
-            # A completed file transaction retains its save owner after disconnection.
-            activation.remember_save_owner(run, request.saves.directory)
             if not activation.still_connected():
                 return
             activation.apply(run)

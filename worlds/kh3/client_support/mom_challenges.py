@@ -298,7 +298,8 @@ class MoMChallengeService:
     def pending_checks(self, completed: set[int]) -> set[int]:
         # A converted chest's clear unlocks Open. Its existing treasure path
         # sends the AP check only when the player actually opens that chest.
-        return {i for i in completed if self.challenges[i].get("music_chest_kind") != "vanilla"
+        return {i for i in completed if not self.challenges[i].get("local_junk")
+                and self.challenges[i].get("music_chest_kind") != "vanilla"
                 and self.challenges[i].get("music_chest_placement_version") != 1}
 
     def publish_clears(self, bridge_dir: Path) -> None:

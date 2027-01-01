@@ -4,9 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from ..run_actions import ActiveRunSaves, RunActionService, RunSelection
+from ..run_actions import RunActionService, RunSelection
 from ..run_manager import KH3RunActivationResult, KH3RunConnectionProfile, KH3RunInfo
-from ..save_file_policy import checked_root
 from ..seed_import_service import KH3SeedPreparationResult
 from ..seed_preparation import SeedPreparationService
 
@@ -90,7 +89,7 @@ class ClientRunActionsMixin:
         run = result.installed_run
         if run is None:
             return True
-        self._commit_prepared_seed_save_ownership(result)
+        self._clear_kh3_save_seed_guard_state()
         connection_slot_name = self._connection_slot_name_for_run(run)
         self._set_active_kh3_run_profile(run)
         self.seed_name = None
@@ -118,30 +117,9 @@ class ClientRunActionsMixin:
         return initialized
 
     def _clear_kh3_save_seed_guard_state(self) -> None:
-        self.kh3_pending_save_restore = ""
         self.save_seed_mismatch_active = False
         self.last_save_seed_status_warning = ""
         self.kh3_restart_required_seed_id = None
-
-    def _commit_prepared_seed_save_ownership(self, result: KH3SeedPreparationResult) -> None:
-        """Commit the save-profile handoff performed by an automatic run activation."""
-
-        run = result.installed_run
-        save_dir = result.activated_save_dir
-        if run is None or save_dir is None:
-            return
-        self.store_save_seed_associations_for_targets(
-            [save_dir],
-            run.seed_id,
-            run_id=run.run_id,
-        )
-        self._clear_kh3_save_seed_guard_state()
-        self._client_api.logger.info(
-            "Associated the active KH3 save profile %s with prepared run %s (seed %s).",
-            save_dir,
-            run.slot_name,
-            run.seed_id,
-        )
 
     async def _prepare_missing_seed_pak(self, *, trigger: str) -> KH3SeedPreparationResult | None:
         return await self._create_seed_preparation_service().prepare_missing(trigger=trigger)
@@ -168,7 +146,6 @@ class ClientRunActionsMixin:
             game_running=lambda: self._client_api.is_process_running(self._client_api.KH3_PROCESS_NAME),
             client=self._client_api.RunActionCallbacks(
                 set_status=self._set_kh3_run_action_status,
-                active_saves=self._active_kh3_run_saves,
                 stop_bridge=self._stop_kh3_run_bridge,
                 restore_bridge=self._restore_kh3_run_bridge,
                 select_run=self._select_activated_kh3_run,
@@ -184,18 +161,6 @@ class ClientRunActionsMixin:
 
     def _kh3_run_selection(self) -> RunSelection:
         return self._client_api.RunSelection(self.bridge_dir, getattr(self, "kh3_active_connection_profile_run_id", None))
-
-    def _active_kh3_run_saves(self) -> ActiveRunSaves:
-        active_save_dir, _source = self._get_client_status_presenter().active_runtime_save_directory()
-        checked_root(self.bridge_save_dir)
-        save_dir = checked_root(active_save_dir or self.bridge_save_dir)
-        return self._verified_run_saves(save_dir)
-
-    def _verified_run_saves(self, save_dir: Path) -> ActiveRunSaves:
-        seed_id, guard_version = self.save_seed_association_for_dir(save_dir)
-        if not seed_id or guard_version < self._client_api.KH3_SAVE_SEED_GUARD_VERSION:
-            return self._client_api.ActiveRunSaves(save_dir, None, None)
-        return self._client_api.ActiveRunSaves(save_dir, seed_id, self.save_run_association_for_dir(save_dir))
 
     async def _stop_kh3_run_bridge(self, *, disconnect: bool) -> None:
         if disconnect:
@@ -213,8 +178,8 @@ class ClientRunActionsMixin:
         if callable(warning):
             warning()
 
-    def _select_activated_kh3_run(self, result: KH3RunActivationResult, save_dir: Path) -> None:
-        self._apply_kh3_run_activation(result, save_dir)
+    def _select_activated_kh3_run(self, result: KH3RunActivationResult) -> None:
+        self._apply_kh3_run_activation(result)
         self._keep_kh3_run_selection_disconnected()
 
     def _initialize_activated_kh3_run(self, result: KH3RunActivationResult) -> bool:
@@ -229,13 +194,9 @@ class ClientRunActionsMixin:
             )
         return initialized
 
-    def _clear_deleted_kh3_run(self, run_id: str, save_dir: Path | None) -> None:
-        if save_dir is not None:
-            try:
-                self.clear_save_seed_associations_for_targets([save_dir], expected_run_id=run_id)
-            except Exception as exc:
-                self._client_api.logger.warning("The run was deleted, but its saved profile association could not be cleared: %s", exc)
-        self._apply_deleted_active_kh3_run()
+    def _clear_deleted_kh3_run(self) -> None:
+        self.seed_save_dir = None
+        self._clear_active_kh3_run()
 
     async def _activate_kh3_run_action(self, run_id: str) -> None:
         if not self._begin_kh3_run_action("Switching KH3 run..."):
@@ -246,7 +207,6 @@ class ClientRunActionsMixin:
             self._finish_kh3_run_action()
 
     def _clear_kh3_run_location_state(self) -> None:
-        self.kh3_pending_save_restore = ""
         self.location_key_to_id = {}
         self.location_id_to_bridge_key = {}
         self.location_id_to_display_name = {}
@@ -264,7 +224,7 @@ class ClientRunActionsMixin:
         self.kh3_restart_required_seed_id = None
         self._get_client_transport_service().clear_payload_cache()
 
-    def _apply_kh3_run_activation(self, result: KH3RunActivationResult, save_dir: Path) -> None:
+    def _apply_kh3_run_activation(self, result: KH3RunActivationResult) -> None:
         self.reset_server_state()
         self._set_active_kh3_run_profile(result.run)
         self._apply_kh3_run_server_address(result.run)
@@ -274,11 +234,6 @@ class ClientRunActionsMixin:
         self.auth = self._connection_slot_name_for_run(result.run)
         self.slot_data = {}
         self._clear_kh3_run_location_state()
-        self.store_save_seed_associations_for_targets(
-            [save_dir],
-            result.run.seed_id,
-            run_id=result.run.run_id,
-        )
 
     def _apply_kh3_run_server_address(self, run: KH3RunInfo | KH3RunConnectionProfile) -> None:
         remembered_address = str(run.server_address or "").strip()
@@ -345,8 +300,8 @@ class ClientRunActionsMixin:
         finally:
             self._finish_kh3_run_action()
 
-    def _apply_deleted_active_kh3_run(self) -> None:
-        """Clear only active AP runtime state after its local run has been permanently deleted."""
+    def _clear_active_kh3_run(self) -> None:
+        """Drop the selected run before changing installations or after deleting that run."""
 
         self._keep_kh3_run_selection_disconnected()
         self.reset_server_state()

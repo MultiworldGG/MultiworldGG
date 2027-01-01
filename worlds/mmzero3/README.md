@@ -2,6 +2,8 @@
 
 Thank you for checking out my project! Here you will find my development of a custom Archipelago World for Mega Man Zero 3 on the GBA. You should probably read everything here so you know what to expect before playing!
 
+This world also optionally adds all content from Mega Man Zero 2, read more about that below!
+
 There's a PopTracker pack for this world made by ambibii. [Get it here!](https://github.com/ambibii/mmz3-poptracker/releases/latest)
 
 <div align="center">
@@ -10,7 +12,7 @@ There's a PopTracker pack for this world made by ambibii. [Get it here!](https:/
 
 ## General Information (IMPORTANT)
 - **Locations:** All 180 secret disks, stage clears, an A+ rank clear in each of the 15 stages, the nine armor chips, both sub tanks, Cerveau's Recoil Rod and Shield Boomerang, and eleven miniboss fights. Optionally 10 extra life pickups, 82 itemsanity items, a configurable number of shop slots, and the legacy stages' checks.
-- **Item pool:** 180 secret disks, four weapons as progressive upgrade unlocks, nine armor chips, twelve EX Skills, two sub tanks, fifteen stage access items and two Story Progress items. E-Crystal pickups and optional traps are filler.
+- **Item pool:** 180 secret disks, four weapons as progressive upgrade unlocks, nine armor chips, twelve EX Skills, two sub tanks, fifteen stage access items and two Story Progress items. `legacy_stages` adds the Chain Rod, Zero 2's nine forms and the stage access items. E-Crystal pickups and optional traps are filler.
 - There's a modified mission select screen, which allows you to select from any level as long as you have its access item.
   - Boss portraits are in groups of four like in vanilla, but now you can tab between the pages with left and right on the d-pad (the shoulder buttons work too).
   - Hovering a level tells you how many of its secret disks, items, 1-UPs, and bosses you have found, as well as your best rank achieved.
@@ -18,7 +20,7 @@ There's a PopTracker pack for this world made by ambibii. [Get it here!](https:/
 - To beat the game, clear the Abandoned Research Laboratory. It won't open until you have cleared a configurable percent of the other stages (default: all) AND you are holding a configurable percent of the secret disks (default: 67%, which is 120)
 - Later NPC conversations, and the checks attached to them, are gated behind the two Story Progress items.
 - EX Skills are awarded based on your score on the level you just completed, rather than on your average score going into that level. (Yes, that's how they worked in the vanilla game). Your global rank score is calculated based on your average of all of your highest scores on completed levels.
-- `legacy_stages` adds all stages from Mega Man Zero 2, as well as the Chain Rod. Can either shuffle the stages into the Zero 3 stages, or add them all on top. Requires a Zero 2 USA ROM to generate.
+- `legacy_stages` adds all stages from Mega Man Zero 2, as well as the Chain Rod and Zero 2's forms. Can either shuffle the stages into the Zero 3 stages, or add them all on top. Requires a Zero 2 USA ROM to patch.
 
 ## Weapon Progression
 
@@ -39,11 +41,54 @@ The upgrade progress is shown in game as stars in the pause menu, like in Zero 1
 Note: Anything you list in `starting_weapons`  begins at step 1. You will still have to collect the progressive items in order to upgrade it.
 
 ## Legacy Stages
-With `legacy_stages` on, your seed also gets all sixteen stages from Mega Man Zero 2, along with the Chain Rod as a fifth weapon and Zero 2's forms as locations. `all` adds them on top of Zero 3's for 32 stages, and `shuffle` swaps some of them in for Zero 3's stages.
+With `legacy_stages` on, your seed also gets all sixteen stages from Mega Man Zero 2, along with the Chain Rod as a fifth weapon and Zero 2's forms as items and locations. `all` adds them on top of Zero 3's for 32 stages, and `shuffle` swaps some of them in for Zero 3's stages.
 
 Requires a Mega Man Zero 2 US ROM in order to pull the necessary data.
 
-The enemy randomizer, randomized palettes and itemsanity are not implemented in the Zero 2 stages yet.
+The enemy randomizer is not implemented in the Zero 2 stages yet.
+
+### Zero 2's Forms
+To equip a form you have received, open the pause menu and select the Zero spinning figure in the middle.
+
+The effects from the forms have been slightly modified from their Zero 2 versions. They now also provide stat bonuses based on their stars, in addition to their normal bonuses.
+
+| Form | Effect |
+|---|---|
+| Energy | Enemies drop much more items. The Buster is slightly stronger, but only 2 shots can exist on screen (down from 3). Movement speed decreased slightly. The 3-hit Saber combo is much slower, but deals the same damage. |
+| Erase | Saber slashes and thrown shields erase bullets. Take slightly less damage. One slash instead of a combo. |
+| Defense | Takes 2/3 damage with no knockback. The shield boomerang deals more damage, the Saber does much less damage. |
+| Rise | The third Saber slash is a quicker, stronger rising slash. Movement speed slightly increased. |
+| Power | Saber combo replaced with a slow Saber slash that hits hard. Other weapons are slightly stronger too. Movement speed slightly decreased. |
+| Active | Jumping and dashing Saber attacks can spin. Movement speed greatly increased. One slash instead of a combo. |
+| X | Much stronger Buster with 4 shots on screen. Movement speed slightly increased. One slash instead of a combo. |
+| Proto | Every weapon deals more damage, but Zero takes double damage and only the Shield Boomerang can be charged. One slash instead of a combo. |
+| Ultimate | Every weapon is a bit stronger, takes slightly less damage, and movement speed slightly increased. Charged attacks can be performed without charge using button commands. |
+
+The Ultimate Form's commands (facing right) are:
+
+| Weapon | Command | Attack |
+|---|---|---|
+| Buster | ↓↘→ | Half charge  |
+| Buster | ↓↘→↓↘→ | Full charge  |
+| Z-Saber | →↘↓ | Charged slash |
+| Recoil Rod | ↓↘→ | Charged thrust |
+| Recoil Rod | →↗↑ | Charged thrust upward |
+| Recoil Rod | →↘↓ | Charged thrust downward (Rod jump) |
+| Shield Boomerang | ↓↘→ | Charged throw |
+| Chain Rod | →↘↓ | Charged spin |
+
+Every form except Ultimate is also a location. The challenges are based on the ones from Zero 2. Unlike in Zero 2, you don't need to do them all in one level.
+
+| Location | Unlock requirements |
+|---|---|
+| Energy Form | Pick up 25 life capsules |
+| Erase Form | Block 30 enemy bullets with the Shield Boomerang |
+| Defense Form | Kill 20 enemies with a thrown Shield Boomerang |
+| Rise Form | Kill 10 enemies with a mid-air Saber slash |
+| Power Form | Pull with the Chain Rod 30 times |
+| Active Form | Kill 20 enemies with a dashing Saber slash |
+| X Form | Kill 50 enemies with the Buster |
+| Proto Form | Clear Yggdrasil (only included if your seed contains the stage) |
 
 ## Cerveau Shop
 Cerveau now has a shop, visit it by pressing L or R on his secret disk analysis screen. Items are purchasable by using e-Crystals. Press SELECT on an unbought item to send a hint for it. Prices and amount of items are configurable using YAML options.
@@ -59,10 +104,10 @@ Cerveau now has a shop, visit it by pressing L or R on his secret disk analysis 
 
 ## Options
 - `required_secret_disks`:  
-  The percentage of the 180 secret disks you need to be holding before the final stage will open. Default is 67%, which is 120 disks.
+  The percentage of the 180 secret disks you need to be holding before the final stage will open. Default is 80%, which is 144 disks.
 
-- `required_stage_clears`:\
-  The percentage of the other stages you need to clear before the final stage will open. Default is 100%.
+- `required_stage_clears`:  
+  The percentage of the other stages you need to clear before the final stage will open. Default is 80%.
 
 - `final_stage_rank`:  
   The rank you must get on clearing a stage in order to count toward opening the final stage. Default is F, which means any clear will count.
@@ -74,10 +119,10 @@ Cerveau now has a shop, visit it by pressing L or R on his secret disk analysis 
   Which of the four you begin with. To give all, use `starting_weapons: ['Buster', 'Z-Saber', 'Recoil Rod', 'Shield Boomerang']` 
 
 - `extra_life_sanity`:  
-  The game's static 1-UP pickups become location checks.
+  Static 1-UP pickups added as location checks: 10 in Zero 3 stages, and 22 in Zero 2. On by default.
 
 - `itemsanity`:  
-  The game's 82 static life capsules and E-Crystals become location checks.
+  Static life capsules and E-Crystals added as location checks: 82 in Zero 3 stages and 151 in Zero 2.
 
 - `select_button`:  
   The select button's functionality. Choose between Cycling the sub weapon (default), the main weapon, the head, body or foot chip, or use the fullest subtank.
@@ -128,13 +173,22 @@ Cerveau now has a shop, visit it by pressing L or R on his secret disk analysis 
   On by default. When a Secret Disk arrives from Archipelago, a small message box appears to describe it.
 
 - `randomized_palettes`:  
-  Every stage is drawn in a randomly chosen color scheme.
+  Every stage is drawn in a randomly chosen color scheme
+
+- `zero_color`:  
+  What decides Zero's color when he has both a body chip and a Zero 2 form equipped. `body_chip` (default) prefers selected body chip, `form` prefers selected form, and `fixed` is always the color chosen in the next option.
+
+- `zero_fixed_color`:  
+  Color for `fixed`.
+
+- `hit_blood`:  
+  On by default. Brings back the red splash from the Japanese release when you kill an enemy or boss with a Saber slash.
 
 - `shop_slots` / `shop_price_scale`:  
   How many slots Cerveau's shop has (default 30, max 90) and how expensive they are, as a percentage.
 
-- `legacy_stages`:\
-  Adds Mega Man Zero 2's sixteen stages: `all` to add them on top of Zero 3's for 32 stages total, or `shuffle` to shuffle them around with Zero 3's instead. Requires a Zero 2 ROM in your Archipelago folder.
+- `legacy_stages`:  
+  Adds Mega Man Zero 2's levels (and items): `all` to add 16 new levels  on top of Zero 3's for 32 stages total, or `shuffle` to shuffle them around with Zero 3's instead, with the total count remaining at 16. Requires a Zero 2 ROM in your Archipelago folder.
 
 - `legacy_shuffle_count`:\
   ONLY WHEN `shuffle` is selected for legacy_stages! How many of Zero 3's 15 stages are replaced. Set to 0 for `coin_flip` for a 50/50 chance each. NOTE: Zero 2 stages have fewer locations than Zero 3 stages, so shuffling stages can cause generation failures due to the lack of locations. If this were to happen, the world will automatically add slots to Cerveau's shop until the world can generate. Enable Extra-Life Sanity or Itemsanity for more locations if desired.
@@ -156,7 +210,7 @@ Items and locations are sorted into groups. Try using `!hint`.
 
 | items | |
 | --- | --- |
-| by type | `Secret Disks`, `Stage Access`, `Chips`, `Body Chips`, `Foot Chips`, `Head Chips`, `EX Skills`, `Subtanks`, `Weapons`, `Traps` |
+| by type | `Secret Disks`, `Stage Access`, `Chips`, `Body Chips`, `Foot Chips`, `Head Chips`, `EX Skills`, `Subtanks`, `Weapons`, `Forms`, `Traps` |
 
 For example: `!hint Stage Access` or `!missing Sub Arcadia`.
 
@@ -176,10 +230,14 @@ For example: `!hint Stage Access` or `!missing Sub Arcadia`.
 - The Zero 2 levels are also an early work in progress. Many of the bugs are undocumented right now. But expect a lot of small graphic issues, minor gameplay differences, or slight incorrect randomization logic. If you find anything big or gamebreaking, please feel free to report these issues on the discord.
   
 ## Planned Features.
-- A weapon wheel on SELECT for swapping chips and weapons without opening the menu. Right now you can only select one at once.
+- Levels from the rest of the Zero games.
+- Enemy Randomizer support for Zero 2 levels.
+- Configurable options from in game rather than relying on YAML options.
 - Breakable containers and other collectables as location checks.
 - Level geometry or entrance randomization.
+- Some kind of training mode or practice dummy to test combos on.
 - Something to do with the minigames.
+- Probably split this readme into multiple files or something.
 
 ---
 Report bugs on [GitHub](https://github.com/brodieberger/MMZero3Archipelago/issues).
